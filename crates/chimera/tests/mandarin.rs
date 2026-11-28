@@ -65,7 +65,8 @@ fn a_mixed_line_routes_each_word_to_its_front_end() {
     g.load_dict("you\tY UW1\n");
     let out = read_lyrics("我爱 you, 你。", &[&English(&g), &Korean, &Mandarin(&l)]);
     let shown: Vec<(&str, bool, bool)> = out.iter().map(|s| (s.text.as_str(), s.word_end, s.phrase_end)).collect();
-    assert_eq!(shown, [("我", false, false), ("爱", true, false), ("you", true, true), ("你", true, true)]);
+    // fork (正音): English syllables are shown in 正音 (jeongeum_en.rs)
+    assert_eq!(shown, [("我", false, false), ("爱", true, false), ("유", true, true), ("你", true, true)]);
     // no lexicon loaded: Han reads as nothing, the rest is unaffected
     let empty = MandarinLexicon::new();
     assert_eq!(read_lyrics("我 you", &[&English(&g), &Mandarin(&empty)]).len(), 1);
@@ -90,10 +91,11 @@ fn pinyin_with_tones_is_mandarin_and_without_is_english() {
     // ("café" English's "caf", not "caf" and a pinyin "é"), and nothing in it is lost: "Zürich über"
     // sings "Z rich ber" as on main (review of #78: it sang "Z ber")
     let e: Vec<String> = typed("hello café it's Zürich über").into_iter().map(|x| x.0).collect();
-    assert_eq!(e, ["hel", "lo", "caf", "it's", "Z", "rich", "ber"]);
+    // fork (正音): English syllables are shown in 正音 (jeongeum_en.rs)
+    assert_eq!(e, ["\u{1112}\u{119e}\u{11af}", "\u{b85c}", "\u{ce90}\u{3184}", "\u{1159}\u{1175}\u{11c0}\u{c2a4}", "\u{1140}\u{1175}", "\u{111b}\u{1175}\u{11f9}\u{ce58}", "\u{1107}\u{1165}\u{11eb}"]);
     // a one-letter word stays English ("room a1", French "à")
     let a: Vec<String> = typed("a1 à").into_iter().map(|x| x.0).collect();
-    assert_eq!(a, ["a"]); // "à" isn't English's (accented letters are skipped, as on main)
+    assert_eq!(a, ["\u{c560}"]); // 애, the letter-to-sound [æ] in 正音; // "à" isn't English's (accented letters are skipped, as on main)
 }
 
 #[test]

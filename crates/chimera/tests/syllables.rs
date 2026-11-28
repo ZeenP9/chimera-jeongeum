@@ -49,7 +49,7 @@ fn spelling_splits_to_match() {
 #[test]
 fn lyrics_words_melisma_phrase_ends_unreduced_function_words() {
     let syl = lyrics_to_syllables("Twinkle little star, how I - wonder", &word);
-    assert_eq!(syl.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["Twin", "kle", "lit", "tle", "star", "how", "I", "~", "won", "der"]);
+    assert_eq!(syl.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["\u{d2b8}\u{c719}", "\u{d074}", "\u{1105}\u{1175}\u{11f9}", "\u{d2c0}", "\u{c2a4}\u{1110}\u{d7c5}\u{11eb}", "\u{d558}\u{110b}\u{1197}", "\u{c544}\u{c774}", "~", "\u{c6d0}", "\u{1103}\u{1165}\u{11eb}"]); // fork (正音): shown in 正音
     assert!(syl[4].phrase_end);
     assert_eq!(syl[7].melisma, Some(true));
     assert_eq!(syl[7].nucleus.ipa, "aɪ");
@@ -165,7 +165,8 @@ fn text_after_a_letter_no_front_end_reads_is_kept() {
     // (as before the router). A front end must never swallow what follows.
     let g2p = chimera::phonetics::english::EnglishG2P::new(); // letter-to-sound: reads any word
     let texts: Vec<String> = lyrics_to_syllables("Zürich über", &g2p).into_iter().map(|s| s.text).collect();
-    assert!(texts.iter().any(|t| t == "rich") && texts.iter().any(|t| t == "ber"), "{texts:?}");
+    // fork (正音): English syllables are shown in 正音 (jeongeum_en.rs)
+    assert!(texts.iter().any(|t| t == "\u{111b}\u{1175}\u{11f9}\u{ce58}") && texts.iter().any(|t| t == "\u{1107}\u{1165}\u{11eb}"), "{texts:?}");
 }
 
 #[test]
@@ -205,7 +206,8 @@ fn a_declined_word_goes_to_the_next_front_end_and_nothing_is_lost() {
     use chimera::phonetics::syllables::{English, read_lyrics};
     let g2p = chimera::phonetics::english::EnglishG2P::new();
     let texts: Vec<String> = read_lyrics("HEY there LOUD", &[&Shouting, &English(&g2p)]).into_iter().map(|s| s.text).collect();
-    assert_eq!(texts, ["!HEY", "there", "!LOUD"]);
+    // fork (正音): English syllables are shown in 正音 (jeongeum_en.rs)
+    assert_eq!(texts, ["!HEY", "ᄐힻᇫ어ᇫ", "!LOUD"]);
     // the front end that declined a word can't claim a piece of it: "MIXed" is English's, not a
     // shouted "MIX" and "ed"
     let texts: Vec<String> = read_lyrics("MIXed", &[&Shouting, &English(&g2p)]).into_iter().map(|s| s.text).collect();

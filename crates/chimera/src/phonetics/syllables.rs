@@ -216,13 +216,9 @@ impl<W: WordSource> FrontEnd for English<'_, W> {
         let mut syls: Vec<Syllable> = Vec::new();
         for part in &parts {
             let sy = syllabify_segments(&self.0.word(&part.to_lowercase(), false));
-            let spell: Vec<String> = if parts.len() > 1 {
-                let mut v = vec![part.to_string()];
-                v.extend(std::iter::repeat_n("~".to_string(), sy.len().saturating_sub(1)));
-                v
-            } else {
-                split_spelling(part, sy.len())
-            };
+            // fork (正音): the note shows the syllable's sound in 正音, not a piece of the English
+            // spelling (jeongeum_en.rs; the sound is the dictionary's, unchanged)
+            let spell: Vec<String> = super::jeongeum_en::spell_word(&sy);
             for (i, s) in sy.into_iter().enumerate() {
                 syls.push(Syllable { text: spell.get(i).cloned().unwrap_or_else(|| "~".into()), onset: s.onset, nucleus: s.nucleus, coda: s.coda, melisma: None, word_end: false, phrase_end: false, ..Default::default() });
             }
