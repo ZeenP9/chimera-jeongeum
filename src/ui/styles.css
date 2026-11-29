@@ -620,6 +620,19 @@ input[type="range"]::-moz-range-thumb {
   display: none;
 }
 
+/* that: the th pair's second half drawn as an image with its ㅌ lowered (same mask idea) */
+.th-pair > .th-drawn {
+  background: currentColor;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+}
+
+.th-pair > .th-drawn > span {
+  display: none;
+}
+
 .syl.held {
   color: var(--text-dim);
 }

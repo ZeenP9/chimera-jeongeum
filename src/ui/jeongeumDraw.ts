@@ -184,6 +184,54 @@ export function doubleFinal(lv: string, letter: string, px: number): Drawn | nul
   return out;
 }
 
+/** th + a block closed by ㅌ (that 드ᇫᅟᅢᇀ): its ㅌ is drawn this much lower, in em (user, 2026-11-29) */
+export const TH_T_DROP = 0.015;
+const T_FINAL = "\u11c0";
+
+/** whether the second half of a th pair gets its final ㅌ lowered */
+export function dropsFinal(b: string): boolean {
+  return b.normalize("NFD").endsWith(T_FINAL);
+}
+
+const dropCache = new Map<string, Drawn | null>();
+
+/**
+ * A block, white on transparent, at `px` canvas pixels, with its final moved down `drop` em: the
+ * final is what lies below the lowest empty row. Null if there is no such row.
+ */
+export function lowerFinal(text: string, px: number, drop: number): Drawn | null {
+  const key = `${text}@${px}@${drop}`;
+  if (dropCache.has(key)) return dropCache.get(key) ?? null;
+  const font = `400 ${px}px ${JEONGEUM_FONT}`;
+  const g = glyph(text, font);
+  const d = g && pixels(g);
+  let out: Drawn | null = null;
+  if (g && d) {
+    const dy = Math.round(drop * px);
+    let top = -1;
+    let seen = false;
+    for (let y = g.h - 1; y >= 0 && top < 0; y--) {
+      let any = false;
+      for (let x = 0; x < g.w && !any; x++) any = d[(y * g.w + x) * 4 + 3] > 40;
+      if (any) seen = true;
+      else if (seen) top = y + 1;
+    }
+    if (top > 0) {
+      const c = document.createElement("canvas");
+      c.width = g.w;
+      c.height = g.h + dy;
+      const x = c.getContext("2d");
+      if (x) {
+        x.drawImage(g.c, 0, 0, g.w, top, 0, 0, g.w, top);
+        x.drawImage(g.c, 0, top, g.w, g.h - top, 0, top + dy, g.w, g.h - top);
+        out = { canvas: c, adv: g.adv, asc: g.asc, des: g.des + dy };
+      }
+    }
+  }
+  dropCache.set(key, out);
+  return out;
+}
+
 const wordCache = new Map<string, Drawn | null>();
 
 /**
@@ -228,7 +276,9 @@ export function drawWord(text: string, px: number): Drawn | null {
           c.save();
           c.translate(ox + at + bx, base);
           c.scale(TH_SCALE, 1);
-          c.fillText(b, 0, 0);
+          const low = dropsFinal(b) ? lowerFinal(b, px, TH_T_DROP) : null;
+          if (low) c.drawImage(low.canvas, 0, -low.asc);
+          else c.fillText(b, 0, 0);
           c.restore();
         },
       });

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
-import { JEONGEUM_FONT, TH_OVERLAP, TH_SCALE, doubleFinal, parts, ready } from "../jeongeumDraw.ts";
+import { JEONGEUM_FONT, TH_OVERLAP, TH_SCALE, TH_T_DROP, doubleFinal, dropsFinal, lowerFinal, parts, ready } from "../jeongeumDraw.ts";
 
 /**
  * A syllable's 正音 as DOM text, with th pairs and ㅿ double finals drawn the user's way
@@ -30,6 +30,21 @@ async function fitTh(el: HTMLSpanElement) {
   // b's ink starts TH_OVERLAP em before a's ink ends
   b.style.marginLeft = `${(TH_SCALE * ma.actualBoundingBoxRight + TH_SCALE * mb.actualBoundingBoxLeft - TH_SCALE * ma.width) * k - TH_OVERLAP * fs}px`;
   b.style.marginRight = `${(TH_SCALE - 1) * mb.width * k}px`;
+  // that 드ᇫᅟᅢᇀ: the second half's final ㅌ sits TH_T_DROP em lower, so that half is drawn as an image
+  const text = b.dataset.text ?? b.textContent ?? "";
+  if (dropsFinal(text)) {
+    const low = lowerFinal(text, PROBE, TH_T_DROP);
+    if (low) {
+      const url = `url(${low.canvas.toDataURL()})`;
+      b.dataset.text = text;
+      b.classList.add("th-drawn");
+      b.style.width = `${low.adv * k}px`;
+      b.style.height = `${(low.asc + low.des) * k}px`;
+      b.style.verticalAlign = `${-low.des * k}px`;
+      b.style.setProperty("mask-image", url);
+      b.style.setProperty("-webkit-mask-image", url);
+    }
+  }
 }
 
 /** the ㅿ double final as one image, its colour the text's (a mask over currentColor) */
@@ -85,7 +100,9 @@ export function JeongeumText({ text }: { text: string }) {
         ) : "th" in x ? (
           <span key={i} className="th-pair" aria-hidden="true">
             <span>{x.th[0]}</span>
-            <span>{x.th[1]}</span>
+            <span data-text={x.th[1]}>
+              <span>{x.th[1]}</span>
+            </span>
           </span>
         ) : (
           <span key={`${i}${x.dj.text}`} className="dj" aria-hidden="true" data-lv={x.dj.lv} data-letter={x.dj.letter} data-text={x.dj.text}>
