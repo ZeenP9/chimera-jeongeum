@@ -601,6 +601,29 @@ input[type="range"]::-moz-range-thumb {
   transform-origin: left center;
 }
 
+/* ㅿ + a loose ㅌ ㄷ ㄴ ㄹ drawn as one block with a double final (JeongeumText): three copies of the
+   block, each showing one part. The final row starts at 58 % of the em box and splits at its middle. */
+.dj {
+  display: inline-grid;
+  letter-spacing: 0;
+}
+
+.dj > span {
+  grid-area: 1 / 1;
+}
+
+.dj-top {
+  clip-path: inset(0 0 42% 0);
+}
+
+.dj-sios {
+  clip-path: polygon(0 58%, 50% 58%, 50% 100%, 0 100%);
+}
+
+.dj-right {
+  clip-path: polygon(50% 58%, 100% 58%, 100% 100%, 50% 100%);
+}
+
 .syl.held {
   color: var(--text-dim);
 }
