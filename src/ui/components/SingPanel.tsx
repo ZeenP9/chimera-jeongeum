@@ -288,7 +288,7 @@ export function SingRight() {
       <Screen className="s-voice" title="Voice">
         <SongControls />
       </Screen>
-      <Screen className="s-keys" title="Keys" sub={next ? `Next: ${next}` : ""} tools={<MidiButton />}>
+      <Screen className="s-keys" title="Keys" sub={next ? <>Next: <JeongeumText text={next} /></> : ""} tools={<MidiButton />}>
         <Keys />
       </Screen>
     </div>

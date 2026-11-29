@@ -1,115 +1,58 @@
 import { useLayoutEffect, useRef } from "react";
+import { JEONGEUM_FONT, TH_OVERLAP, TH_SCALE, doubleFinal, parts, ready } from "../jeongeumDraw.ts";
 
 /**
- * A sung syllable's 正音, with two kinds of letters drawn closer than the font sets them
- * (user, 2026-11-29). Everything else is plain text, and the text itself (copy, screen readers) is
- * unchanged.
- *
- * - th: 트ᇫ or 드ᇫ followed by a block with no consonant of its own (think 트ᇫᅟᅵᆼ, that 드ᇫᅟᅢᇀ) is
- *   drawn with both halves at 85 % width, their ink overlapping by 0.20 em.
- * - ㅿ + ㅌ ㄷ ㄴ ㄹ: a block closed by ㅿ (the r colour) and followed by a loose ㅌ ㄷ ㄴ ㄹ (earth 어ᇫㅌ스,
- *   turn 터ᇫㄴ, world 워ᇫㄹ드) is drawn as one block with a double final. Unicode has no such
- *   finals, so the block is put together from the font's own: the top and the ㅿ from the block
- *   with ㅿㅂ, the right half of the final row from the block with ㄹ + the letter (ㄹㅌ ㄹㄷ ㄹㄴ ㄹㄹ).
- *   The ㅿ is widened 15 %, growing leftward, so the letter beside it does not move.
- *
- * Positions are measured from the glyphs' ink once the 正音 face has loaded, so they hold whichever
- * font the page ends up with.
+ * A syllable's 正音 as DOM text, with th pairs and ㅿ double finals drawn the user's way
+ * (jeongeumDraw.ts): the lyric chips (정간보) and the Keys window's "Next". The text itself is
+ * unchanged, for copying and screen readers.
  */
 
-const SCALE = 0.85;
-const OVERLAP = 0.2;
-const TH = new Set(["트ᇫ", "트ᇫ", "드ᇫ", "드ᇫ"]);
-const FILL = "ᅟ";
-const PANSIOS = "ᇫ";
-/** ㅿㅂ: the double final whose left half is ㅿ */
-const PANSIOS_PIEUP = "ퟳ";
-/** the loose letter → a double final with it in the right half */
-const RIGHT: Record<string, string> = { "ㅌ": "ᆴ", "ㄷ": "ᇎ", "ㄴ": "ᇍ", "ㄹ": "ᇐ" };
-/** where the final row starts, and where it splits, as fractions of the em box */
-const ROW = 0.58;
-const MID = 0.5;
-const WIDEN = 1.15;
-// one syllable block: a modern syllable with any trailing finals, a conjoining L+ V+ T* run, or one character
-const BLOCK = /[가-힣][ᆨ-ᇿퟋ-ퟻ]*|[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*|[\s\S]/gu;
-
-type Part = string | { th: [string, string] } | { dj: [string, string] };
-
-function parts(text: string): Part[] {
-  const b = text.match(BLOCK) ?? [];
-  const out: Part[] = [];
-  for (let i = 0; i < b.length; i++) {
-    const next = b[i + 1];
-    if (TH.has(b[i]) && next !== undefined && next.startsWith(FILL) && next.length > 1) {
-      out.push({ th: [b[i], next] });
-      i++;
-    } else if (b[i].length > 1 && b[i].endsWith(PANSIOS) && next !== undefined && RIGHT[next]) {
-      const lv = b[i].normalize("NFD").slice(0, -1);
-      out.push({ dj: [lv + PANSIOS_PIEUP, lv + RIGHT[next]] });
-      i++;
-    } else if (typeof out[out.length - 1] === "string") {
-      out[out.length - 1] += b[i];
-    } else {
-      out.push(b[i]);
-    }
-  }
-  return out;
-}
-
-let measure: CanvasRenderingContext2D | null = null;
-let inkCanvas: HTMLCanvasElement | null = null;
-/** Metrics are taken at this size and scaled: at the chips' 10 px they come back rounded to whole pixels. */
+/** Metrics are taken at this size and scaled: at the chips' size they come back rounded to whole pixels. */
 const PROBE = 100;
+let measure: CanvasRenderingContext2D | null = null;
 
-/** the right edge of `text`'s ink inside the left part of the final row, in em */
-function inkRight(text: string, font: string): number | null {
-  inkCanvas ??= document.createElement("canvas");
-  inkCanvas.width = PROBE;
-  inkCanvas.height = Math.ceil(PROBE * 1.3);
-  const c = inkCanvas.getContext("2d", { willReadFrequently: true });
-  if (!c) return null;
-  c.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
-  c.font = font;
-  c.textBaseline = "top";
-  c.fillText(text, 0, 0);
-  const d = c.getImageData(0, 0, inkCanvas.width, inkCanvas.height).data;
-  let right = -1;
-  for (let y = Math.floor(ROW * PROBE); y < inkCanvas.height; y++) {
-    for (let x = 0; x < MID * PROBE; x++) {
-      if (d[(y * inkCanvas.width + x) * 4 + 3] > 60 && x > right) right = x;
-    }
-  }
-  return right < 0 ? null : (right + 1) / PROBE;
-}
-
-async function fit(el: HTMLSpanElement) {
+async function fitTh(el: HTMLSpanElement) {
+  const [a, b] = el.children as unknown as [HTMLSpanElement, HTMLSpanElement];
+  if (!a || !b) return;
   const cs = getComputedStyle(el);
   const fs = parseFloat(cs.fontSize);
   const font = `${cs.fontStyle} ${cs.fontWeight} ${PROBE}px ${cs.fontFamily}`;
-  // the 正音 face is fetched only when its glyphs are first needed (unicode-range), so wait for it:
-  // measured before it arrives, the fallback face's boxes are the wrong ones
+  // the 正音 face is fetched only when its glyphs are first needed (unicode-range): measured before
+  // it arrives, the fallback face's boxes put the halves ~2 px too far apart
   await document.fonts?.load(font, el.textContent ?? "").catch(() => {});
-  if (el.classList.contains("dj")) {
-    const sios = el.children[1] as HTMLElement | undefined;
-    const right = inkRight(sios?.textContent ?? "", font);
-    if (sios && right !== null) {
-      sios.style.transformOrigin = `${right}em 0`;
-      sios.style.transform = `scaleX(${WIDEN})`;
-    }
-    return;
-  }
-  const [a, b] = el.children as unknown as [HTMLSpanElement, HTMLSpanElement];
-  if (!a || !b) return;
   measure ??= document.createElement("canvas").getContext("2d");
   if (!measure) return;
   measure.font = font;
   const k = fs / PROBE;
   const ma = measure.measureText(a.textContent ?? "");
   const mb = measure.measureText(b.textContent ?? "");
-  a.style.marginRight = `${(SCALE - 1) * ma.width * k}px`;
-  // b's ink starts OVERLAP em before a's ink ends
-  b.style.marginLeft = `${(SCALE * ma.actualBoundingBoxRight + SCALE * mb.actualBoundingBoxLeft - SCALE * ma.width) * k - OVERLAP * fs}px`;
-  b.style.marginRight = `${(SCALE - 1) * mb.width * k}px`;
+  a.style.marginRight = `${(TH_SCALE - 1) * ma.width * k}px`;
+  // b's ink starts TH_OVERLAP em before a's ink ends
+  b.style.marginLeft = `${(TH_SCALE * ma.actualBoundingBoxRight + TH_SCALE * mb.actualBoundingBoxLeft - TH_SCALE * ma.width) * k - TH_OVERLAP * fs}px`;
+  b.style.marginRight = `${(TH_SCALE - 1) * mb.width * k}px`;
+}
+
+/** the ㅿ double final as one image, its colour the text's (a mask over currentColor) */
+async function fitDj(el: HTMLSpanElement) {
+  const { lv, letter, text } = el.dataset;
+  if (!lv || !letter) return;
+  const fs = parseFloat(getComputedStyle(el).fontSize);
+  // drawn large and scaled down by the mask: at the chips' 12 px the gap between the vowel and the
+  // final row is under a pixel, too small to find
+  const px = PROBE;
+  const font = `400 ${px}px ${JEONGEUM_FONT}`;
+  if (!ready(font, `${lv}ퟳᆴ`)) await document.fonts?.load(font, `${lv}ퟳᆴ`).catch(() => {});
+  const d = doubleFinal(lv, letter, px);
+  if (!d) return; // stays as the plain text it was rendered with
+  const url = `url(${d.canvas.toDataURL()})`;
+  el.classList.add("dj-drawn"); // its text child (React's) is hidden, the image shows
+  const k = fs / px;
+  el.style.width = `${d.adv * k}px`;
+  el.style.height = `${(d.asc + d.des) * k}px`;
+  el.style.verticalAlign = `${-d.des * k}px`;
+  el.style.setProperty("mask-image", url);
+  el.style.setProperty("-webkit-mask-image", url);
+  el.title = text ?? "";
 }
 
 export function JeongeumText({ text }: { text: string }) {
@@ -119,7 +62,11 @@ export function JeongeumText({ text }: { text: string }) {
   useLayoutEffect(() => {
     if (!drawn || !ref.current) return;
     let live = true;
-    const run = () => live && ref.current?.querySelectorAll<HTMLSpanElement>(".th-pair, .dj").forEach((e) => void fit(e));
+    const run = () => {
+      if (!live || !ref.current) return;
+      ref.current.querySelectorAll<HTMLSpanElement>(".th-pair").forEach((e) => void fitTh(e));
+      ref.current.querySelectorAll<HTMLSpanElement>(".dj").forEach((e) => void fitDj(e));
+    };
     run();
     document.fonts?.addEventListener("loadingdone", run);
     return () => {
@@ -141,10 +88,8 @@ export function JeongeumText({ text }: { text: string }) {
             <span>{x.th[1]}</span>
           </span>
         ) : (
-          <span key={i} className="dj" aria-hidden="true">
-            <span className="dj-top">{x.dj[0]}</span>
-            <span className="dj-sios">{x.dj[0]}</span>
-            <span className="dj-right">{x.dj[1]}</span>
+          <span key={`${i}${x.dj.text}`} className="dj" aria-hidden="true" data-lv={x.dj.lv} data-letter={x.dj.letter} data-text={x.dj.text}>
+            <span>{x.dj.text}</span>
           </span>
         ),
       )}

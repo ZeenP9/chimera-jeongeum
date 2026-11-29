@@ -601,27 +601,23 @@ input[type="range"]::-moz-range-thumb {
   transform-origin: left center;
 }
 
-/* ㅿ + a loose ㅌ ㄷ ㄴ ㄹ drawn as one block with a double final (JeongeumText): three copies of the
-   block, each showing one part. The final row starts at 58 % of the em box and splits at its middle. */
+/* ㅿ + a loose ㅌ ㄷ ㄴ ㄹ as one block with a double final (jeongeumDraw.ts): drawn as an image used
+   as a mask over the text colour, so it follows the chip's state; until drawn, the plain text shows */
 .dj {
-  display: inline-grid;
+  display: inline-block;
   letter-spacing: 0;
 }
 
-.dj > span {
-  grid-area: 1 / 1;
+.dj.dj-drawn {
+  background: currentColor;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
 }
 
-.dj-top {
-  clip-path: inset(0 0 42% 0);
-}
-
-.dj-sios {
-  clip-path: polygon(0 58%, 50% 58%, 50% 100%, 0 100%);
-}
-
-.dj-right {
-  clip-path: polygon(50% 58%, 100% 58%, 100% 100%, 50% 100%);
+.dj.dj-drawn > span {
+  display: none;
 }
 
 .syl.held {
@@ -2186,7 +2182,9 @@ input[type="range"]::-moz-range-thumb {
   color: var(--text);
   padding: 2px 7px;
   font-family: var(--font);
-  font-size: 10px;
+  /* 12 px for every script (正音, Han, Devanagari, Thai…): at 10 px a double final is 3 px wide
+     (user, 2026-11-29) */
+  font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;

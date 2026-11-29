@@ -3,8 +3,10 @@
  * the lips as it sounds. When the next one starts, it shrinks, dims and flies up and away, so a
  * fast scat run leaves a short trail instead of a pile-up.
  */
-import { hfont, label, seg } from "./render/vector.ts";
+import { hfont, seg } from "./render/vector.ts";
 import type { OverlayFn } from "./components/AnatomyView.tsx";
+import { hasHangul } from "./jeongeumDraw.ts";
+import { jeongeumLabel, jeongeumLabelWidth } from "./render/jeongeumLabel.ts";
 
 /** What is being said now. `key` changes with each new syllable or word (equal text may repeat). */
 export interface MouthWord {
@@ -64,14 +66,15 @@ export function mouthWords(now: () => MouthWord | null, color: string, side: 1 |
       const u = Math.min(1, age / FADE);
       const text = wd.text.toUpperCase();
       ctx.font = hfont(base, "m");
-      const wide = ctx.measureText(text).width * 1.08;
+      // 正音 is drawn as the lyric chips draw it (jeongeumLabel)
+      const wide = (hasHangul(text) ? jeongeumLabelWidth(ctx, text, { size: base, weight: "m", ls: 0 }) : ctx.measureText(text).width) * 1.08;
       const size = (wide > room ? (base * room) / wide : base) * (1 - 0.55 * u);
       const alpha = left === null ? 1 : 0.75 * (1 - u) ** 1.5;
       const o = { size, color, weight: "m" as const, ls: 0.05, alpha, moving: left !== null };
       if (below) {
         const half = (Math.min(wide, room) * (1 - 0.55 * u)) / 2;
-        label(ctx, text, Math.min(w - 8 - half, Math.max(8 + half, lx)), by + age * 120, { ...o, align: "center" });
-      } else label(ctx, text, x0 + side * age * 240, ly + size * 0.36 - age * 200, { ...o, align: side > 0 ? "left" : "right" });
+        jeongeumLabel(ctx, text, Math.min(w - 8 - half, Math.max(8 + half, lx)), by + age * 120, { ...o, align: "center" });
+      } else jeongeumLabel(ctx, text, x0 + side * age * 240, ly + size * 0.36 - age * 200, { ...o, align: side > 0 ? "left" : "right" });
     }
     if (!below && trail[trail.length - 1].left === null) seg(ctx, lx + side * 10, ly, x0 - side * 10, ly, color, 1, { dash: [2, 5], alpha: 0.7 });
   };
