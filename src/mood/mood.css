@@ -47,6 +47,8 @@
 .jt-leader { fill: none; stroke: var(--green); stroke-width: 0.55; opacity: 0.8; }
 .jt-label { fill: var(--green); font-size: 9.5px; letter-spacing: 0.3px; font-family: system-ui, "Segoe UI", "Noto Sans CJK KR", "Malgun Gothic", sans-serif; filter: drop-shadow(0 0 1px var(--green)); }
 .jt-latin { font-size: 8.2px; }
+/* the chosen region's name on the right turns white gold (사용자 지정 2026-11-30); the left names stay green */
+.jt-label.jt-right.chosen { fill: #f3e9cc; filter: drop-shadow(0 0 1px rgba(243, 233, 204, 0.6)); }
 .jt-dot { fill: #3a3f42; }
 .jt-dot.on { fill: #ff6a5a; filter: drop-shadow(0 0 1px #ff4a3d) drop-shadow(0 0 2.5px #ff4a3d); }
 /* white gold: the tabs' white with a little gold in it, so the page isn't all green */

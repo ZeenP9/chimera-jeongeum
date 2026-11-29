@@ -26,7 +26,7 @@ export function useMoodPage(): EncoderPage[] {
       encoders: [
         { label: "Dry/Wet", value: room, min: 0, max: 0.5, onChange: setRoom, format: (v) => ({ value: String(Math.round(v * 100)), unit: "%" }) },
         {
-          label: "Size",
+          label: "Mass",
           value: size,
           min: 0,
           max: 1,

@@ -335,7 +335,7 @@ export function ToneSelect() {
                       <text
                         x={tx}
                         y={ROWS[k] + 3.2}
-                        className="jt-label jt-right"
+                        className={`jt-label jt-right${!mute && id === hanRegion ? " chosen" : ""}`}
                       >
                         <tspan className="jt-latin">{lat}-</tspan>
                         {[...han].map((c, i) => (
