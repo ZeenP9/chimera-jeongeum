@@ -243,7 +243,7 @@ fn th_joins_its_vowel_through_a_final_bansios_or_an_off_glide() {
 
 #[test]
 fn s_and_a_stop_closing_a_syllable_stay_loose_but_sp_is_one_block() {
-    // fork (正音), user 2026-11-29: st sk stay 스ㅌ 스ㅋ (no two-consonant onsets like ᄹ); sp is 슾 (clasp 클래슾); a closing ts is ㅊ: under the block when that place is free (cats 캧), else 츠 (hearts ᄒퟅᇫ츠), an s before it ㅅ (texts 텤ㅅ츠)
+    // fork (正音), user 2026-11-29: st sk stay 스ㅌ 스ㅋ (no two-consonant onsets like ᄹ); sp is 슾 (clasp 클ᄅᆞᅢ슾); a closing ts is ㅊ: under the block when that place is free (cats ᄏᆞᅢᆾ), else 츠 (hearts ᄒퟅᇫ츠), an s before it ㅅ (texts 텤ㅅ츠)
     let path = format!("{}/../../public/data/cmudict.txt.gz", env!("CARGO_MANIFEST_DIR"));
     let mut dict = String::new();
     std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&std::fs::read(&path).unwrap()[..]), &mut dict).unwrap();
@@ -255,9 +255,9 @@ fn s_and_a_stop_closing_a_syllable_stay_loose_but_sp_is_one_block() {
         [
             "\u{1157}\u{1165}\u{11EB}\u{C2A4}\u{314C}",
             "\u{B370}\u{C2A4}\u{314B}",
-            "\u{D074}\u{B798}\u{C2BE}",
+            "\u{D074}\u{1105}\u{119E}\u{1162}\u{C2BE}",
             "\u{D164}\u{3145}\u{CE20}",
-            "\u{CEA7}",
+            "\u{110F}\u{119E}\u{1162}\u{11BE}",
             "\u{1112}\u{D7C5}\u{11EB}\u{CE20}",
         ]
     );
@@ -266,8 +266,8 @@ fn s_and_a_stop_closing_a_syllable_stay_loose_but_sp_is_one_block() {
 #[test]
 fn english_stops_after_a_stress_and_the_american_tap() {
     // fork (正音), user 2026-11-29: p t k opening an unstressed syllable after a stressed one are
-    // unaspirated, ㅃ ㄸ ㄲ (apple 애쁠), after a final only when it holds ㆆ (pickle 피ᇹ끌; twinkle
-    // 트윙클, napkin 냎킨, doctor ᄃퟅᆿ터ᇫ stay); American t d there after a vowel are a tap, 초성 ㄹ
+    // unaspirated, ㅃ ㄸ ㄲ (apple ᄋᆞᅢ쁠), after a final only when it holds ㆆ (pickle 피ᇹ끌; twinkle
+    // 트윙클, napkin ᄂᆞᅢᇁ킨, doctor ᄃퟅᆿ터ᇫ stay); American t d there after a vowel are a tap, 초성 ㄹ
     // (city 씨리), with ᇹ before it after a stressed lax vowel (little 리ᇹ를, middle 미ᇹ를); no ᇹ under
     // a word-initial ㅆ, which holds ㆆ already (city 씨, system 씨).
     let path = format!("{}/../../public/data/cmudict.txt.gz", env!("CARGO_MANIFEST_DIR"));
@@ -278,6 +278,6 @@ fn english_stops_after_a_stress_and_the_american_tap() {
     let texts: Vec<String> = lyrics_to_syllables("apple happy pickle twinkle napkin doctor city little middle system", &g2p).into_iter().map(|s| s.text).collect();
     assert_eq!(
         texts,
-        ["\u{c560}", "\u{c060}", "\u{d574}", "\u{c090}", "\u{1111}\u{1175}\u{11f9}", "\u{b04c}", "\u{d2b8}\u{c719}", "\u{d074}", "\u{b0ce}", "\u{d0a8}", "\u{1103}\u{d7c5}\u{11bf}", "\u{1110}\u{1165}\u{11eb}", "\u{c528}", "\u{b9ac}", "\u{1105}\u{1175}\u{11f9}", "\u{b97c}", "\u{1106}\u{1175}\u{11f9}", "\u{b97c}", "\u{c528}", "\u{c2a4}\u{1110}\u{d7ba}\u{11b7}"]
+        ["\u{110b}\u{119e}\u{1162}", "\u{c060}", "\u{1112}\u{119e}\u{1162}", "\u{c090}", "\u{1111}\u{1175}\u{11f9}", "\u{b04c}", "\u{d2b8}\u{c719}", "\u{d074}", "\u{1102}\u{119e}\u{1162}\u{11c1}", "\u{d0a8}", "\u{1103}\u{d7c5}\u{11bf}", "\u{1110}\u{1165}\u{11eb}", "\u{c528}", "\u{b9ac}", "\u{1105}\u{1175}\u{11f9}", "\u{b97c}", "\u{1106}\u{1175}\u{11f9}", "\u{b97c}", "\u{c528}", "\u{c2a4}\u{1110}\u{d7ba}\u{11b7}"]
     );
 }

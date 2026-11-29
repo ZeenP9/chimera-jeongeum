@@ -92,10 +92,10 @@ fn pinyin_with_tones_is_mandarin_and_without_is_english() {
     // sings "Z rich ber" as on main (review of #78: it sang "Z ber")
     let e: Vec<String> = typed("hello café it's Zürich über").into_iter().map(|x| x.0).collect();
     // fork (正音): English syllables are shown in 正音 (jeongeum_en.rs); it's is ᅙᅵᆾ, its ts one ㅊ
-    assert_eq!(e, ["\u{1112}\u{119e}\u{11af}", "\u{b85c}", "\u{ce90}\u{3184}", "\u{1159}\u{1175}\u{11be}", "\u{1140}\u{1175}", "\u{111b}\u{1175}\u{11f9}\u{ce58}", "\u{1107}\u{1165}\u{11eb}"]);
+    assert_eq!(e, ["\u{1112}\u{119e}\u{11af}", "\u{b85c}", "\u{110f}\u{119e}\u{1162}\u{3184}", "\u{1159}\u{1175}\u{11be}", "\u{1140}\u{1175}", "\u{111b}\u{1175}\u{11f9}\u{ce58}", "\u{1107}\u{1165}\u{11eb}"]);
     // a one-letter word stays English ("room a1", French "à")
     let a: Vec<String> = typed("a1 à").into_iter().map(|x| x.0).collect();
-    assert_eq!(a, ["\u{c560}"]); // 애, the letter-to-sound [æ] in 正音; // "à" isn't English's (accented letters are skipped, as on main)
+    assert_eq!(a, ["\u{110b}\u{119e}\u{1162}"]); // ᄋᆞᅢ, the letter-to-sound [æ] in 正音; // "à" isn't English's (accented letters are skipped, as on main)
 }
 
 #[test]

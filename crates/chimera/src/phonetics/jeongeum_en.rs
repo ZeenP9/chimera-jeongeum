@@ -9,11 +9,11 @@
 //!   tʃ dʒ ㅊ ㅈ, s 는 낱말 첫머리에서 ㅆ.
 //! - 모음 없이 닫는 자음: 무성 p t k 는 받침 (자리가 찼으면 낱자 ㅍ ㅌ ㅋ), 유성 b d g 는 브 드 그
 //!   (ㅡ 가 유성의 표지), ɫ 은 ㅭ.
-//! - 음절 끝 ts 는 ㅊ 한 자음: 받침 자리가 비면 받침 ᆾ (cats 캧, its ᅙᅵᆾ), 차 있으면 츠 (hearts ᄒퟅᇫ츠),
+//! - 음절 끝 ts 는 ㅊ 한 자음: 받침 자리가 비면 받침 ᆾ (cats ᄏᆞᅢᆾ, its ᅙᅵᆾ), 차 있으면 츠 (hearts ᄒퟅᇫ츠),
 //!   바로 앞 s 는 ㅅ (texts 텤ㅅ츠).
 //! - 음절 끝 s + 무성 파열음은 스 + 낱자 (first ᅗᅥ스ㅌ, desk 데스ㅋ), sp 만 슾 (clasp 클래슾). 초성에 자음 둘
 //!   (ᄹ ᄸ ᄺ) 은 쓰지 않는다: 겹자음은 종성에만 (user 2026-11-29). 빠르거나 짧은 음표의 슽 슼 은 아직 없다.
-//! - 모음: ɔ ᅟᆟ, ɑ ᅟퟅ, ʊ ᅟᆗ, æ ㅐ (ㆍㅐ 는 낱자가 없어 캔버스에서 붙여 그릴 때까지), ɛ ㅔ, ʌ ㅓ.
+//! - 모음: ɔ ᅟᆟ, ɑ ᅟퟅ, ʊ ᅟᆗ, æ ㆍㅐ (ᄋᆞᅢ: 글꼴이 조합하지 못해 화면이 그려 붙인다, src/ui/jeongeumDraw.ts; wæ jæ 는 ㅙ ㅒ, th 뒤 드ᇫᅟᅢ 는 그대로), ɛ ㅔ, ʌ ㅓ.
 //! - ɪ = ᅙᅵ = ᅟᅵᇹ: 초성에 자음이 없으면 ᅙᅵ, 강세가 있고 뒤가 무성 자음이며 받침이 비면 ᇹ. 한 음절에 ㆆ 은 하나.
 //! - ə: 낱말 첫머리 ᅙᆞ; 가획자(ㄱ ㄷ ㅂ ㅈ ㅋ ㅌ ㅍ ㅊ ㅎ) 뒤 열린 음절은 ㆍ; 받침이 있거나 ㅅ ㆄ ㅸ 뒤면 ᅟힺ (ɘ);
 //!   자음 + əl / ən 은 ㅡ (블, 슨); sonorant(ㄴ ㄹ ㅁ ㆁ ㅿ ᄛ) 뒤는 ᅟᆞᇹ, 받침이 있으면 그 자음을 앞 덩이의
@@ -250,7 +250,7 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
         };
         let mut co_main: Vec<&str> = if s_stop.is_some() { co[..co.len() - 2].to_vec() } else { co.clone() };
         // t + s closing a syllable is one consonant, ㅊ: like p t k it goes under the block when that
-        // place is free (cats 캧, lets 렟, its ᅙᅵᆾ), else it is written 츠 after it (hearts ᄒퟅᇫ츠); an s
+        // place is free (cats ᄏᆞᅢᆾ, lets 렟, its ᅙᅵᆾ), else it is written 츠 after it (hearts ᄒퟅᇫ츠); an s
         // just before it is ㅅ, 츠 carrying the ㅡ (texts 텤ㅅ츠). User 2026-11-29
         if co_main.len() >= 2 && co_main[co_main.len() - 2..] == ["t", "s"] {
             co_main.truncate(co_main.len() - 2);
@@ -322,10 +322,10 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
                 c = 'ᄅ';
             }
             // p t k alone opening an unstressed syllable right after a stressed one are unaspirated
-            // (the dictionary is broad; its stress digits say where): ㅃ ㄸ ㄲ, apple 애쁠, happy 해삐.
+            // (the dictionary is broad; its stress digits say where): ㅃ ㄸ ㄲ, apple ᄋᆞᅢ쁠, happy ᄒᆞᅢ삐.
             // After a final only when it holds ㆆ (ㄱ ㄷ ㅂ ㅈ ㆆ; in English spelling, the lax vowel's ᇹ:
             // pickle 피ᇹ끌); after any other (ㅍ ㅌ ㅋ ㆁ ㅿ, a loose ㆄ) they stay ㅍ ㅌ ㅋ: twinkle
-            // 트윙클, napkin 냎킨, doctor ᄃퟅᆿ터ᇫ (user 2026-11-29). Display only: the planner still
+            // 트윙클, napkin ᄂᆞᅢᇁ킨, doctor ᄃퟅᆿ터ᇫ (user 2026-11-29). Display only: the planner still
             // aspirates them.
             else if !first
                 && !stressed
@@ -347,7 +347,18 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
             if y_i {
                 text.push('이');
             }
-            text.push_str(&block(c, vj, head_jong));
+            if v == "ae" {
+                // æ is ᄋᆞᅢ, ㆍ then ㅐ in one syllable, so it never reads as ɛ (ㅐ): cat ᄏᆞᅢᇀ, apple
+                // ᄋᆞᅢ쁠. No font composes it; the UI draws it (src/ui/jeongeumDraw.ts) (user 2026-11-29)
+                text.push(c);
+                text.push('\u{119e}');
+                text.push(vj);
+                if let Some(x) = head_jong {
+                    text.push(x);
+                }
+            } else {
+                text.push_str(&block(c, vj, head_jong));
+            }
         }
         if let Some(t) = tail {
             text.push_str(&block(IEUNG, jung(t), j));

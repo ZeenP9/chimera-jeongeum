@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
-import { JEONGEUM_FONT, TH_OVERLAP, TH_SCALE, TH_T_DROP, doubleFinal, dropsFinal, lowerFinal, parts, ready } from "../jeongeumDraw.ts";
+import { JEONGEUM_FONT, TH_OVERLAP, TH_SCALE, TH_T_DROP, aeBlock, doubleFinal, dropsFinal, lowerFinal, parts, ready } from "../jeongeumDraw.ts";
 
 /**
- * A syllable's 正音 as DOM text, with th pairs and ㅿ double finals drawn the user's way
+ * A syllable's 正音 as DOM text, with th pairs, ㅿ double finals and æ (ᄋᆞᅢ) drawn the user's way
  * (jeongeumDraw.ts): the lyric chips (정간보) and the Keys window's "Next". The text itself is
  * unchanged, for copying and screen readers.
  */
@@ -70,6 +70,27 @@ async function fitDj(el: HTMLSpanElement) {
   el.title = text ?? "";
 }
 
+/** æ (ᄋᆞᅢ) as one image, the same way */
+async function fitAe(el: HTMLSpanElement) {
+  const text = el.dataset.text;
+  if (!text) return;
+  const fs = parseFloat(getComputedStyle(el).fontSize);
+  const px = PROBE;
+  const font = `400 ${px}px ${JEONGEUM_FONT}`;
+  if (!ready(font, text)) await document.fonts?.load(font, text).catch(() => {});
+  const d = aeBlock(text, px);
+  if (!d) return;
+  const url = `url(${d.canvas.toDataURL()})`;
+  el.classList.add("dj-drawn");
+  const k = fs / px;
+  el.style.width = `${d.adv * k}px`;
+  el.style.height = `${(d.asc + d.des) * k}px`;
+  el.style.verticalAlign = `${-d.des * k}px`;
+  el.style.setProperty("mask-image", url);
+  el.style.setProperty("-webkit-mask-image", url);
+  el.title = text;
+}
+
 export function JeongeumText({ text }: { text: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const p = parts(text);
@@ -80,7 +101,8 @@ export function JeongeumText({ text }: { text: string }) {
     const run = () => {
       if (!live || !ref.current) return;
       ref.current.querySelectorAll<HTMLSpanElement>(".th-pair").forEach((e) => void fitTh(e));
-      ref.current.querySelectorAll<HTMLSpanElement>(".dj").forEach((e) => void fitDj(e));
+      ref.current.querySelectorAll<HTMLSpanElement>(".dj:not(.ae)").forEach((e) => void fitDj(e));
+      ref.current.querySelectorAll<HTMLSpanElement>(".ae").forEach((e) => void fitAe(e));
     };
     run();
     document.fonts?.addEventListener("loadingdone", run);
@@ -103,6 +125,10 @@ export function JeongeumText({ text }: { text: string }) {
             <span data-text={x.th[1]}>
               <span>{x.th[1]}</span>
             </span>
+          </span>
+        ) : "ae" in x ? (
+          <span key={`${i}${x.ae}`} className="dj ae" aria-hidden="true" data-text={x.ae}>
+            <span>{x.ae}</span>
           </span>
         ) : (
           <span key={`${i}${x.dj.text}`} className="dj" aria-hidden="true" data-lv={x.dj.lv} data-letter={x.dj.letter} data-text={x.dj.text}>
