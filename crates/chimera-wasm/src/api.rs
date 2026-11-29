@@ -135,6 +135,11 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
             st.mandarin.load_region(arg::<u8>(req, "region")?, &arg::<String>(req, "text")?);
             Ok(json!(true))
         }
+        // 正音: the Cantonese lexicon (public/data/cantonese.txt.gz), read when the Select knob is on 越 Cantonese
+        "yueLoad" => {
+            st.mandarin.cantonese.load(&arg::<String>(req, "text")?);
+            Ok(json!(true))
+        }
         "zhLoad" => {
             st.mandarin.load(&arg::<String>(req, "text")?);
             Ok(json!(true))

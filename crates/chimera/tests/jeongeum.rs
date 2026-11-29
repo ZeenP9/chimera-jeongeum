@@ -497,6 +497,7 @@ fn dongbei_reads_a_character_with_harbins_tone_class() {
 
 /// Only 北京 and 東北 have their tones yet (사용자 지정 2026-11-30): 西南, 中原, 越, 閩, 客家 and 吳 on the
 /// Select knob sing as tone-mute does, without tones, until theirs come, even with 東北's table loaded.
+/// (越 reads Cantonese once its own lexicon is loaded, tests/jeongeum_yue.rs; here it isn't.)
 #[test]
 fn regions_without_tones_yet_sing_as_tone_mute() {
     use chimera::phonetics::jeongeum::{HAN_TONES_BEIJING, HAN_TONES_DONGBEI, HAN_TONES_MUTE, JeongeumHan, set_han_tones};

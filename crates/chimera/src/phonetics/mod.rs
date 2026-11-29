@@ -15,6 +15,7 @@ pub mod jeongeum_deva;
 pub mod jeongeum_en;
 pub mod jeongeum_kana;
 pub mod jeongeum_pl;
+pub mod jeongeum_yue;
 pub mod korean;
 pub mod mandarin;
 pub mod planner;

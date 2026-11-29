@@ -126,16 +126,43 @@ async function fetchGzText(url: string): Promise<string> {
 /** Han characters, which the Mandarin front end reads once its lexicon is loaded. */
 export const hasHan = (text: string): boolean => /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/u.test(text);
 
+/** 正音: the Select knob's region as last sent (`setHanTones`, without its tone-mute bit); 5 is 越 Cantonese. */
+let hanRegion = 1;
+const CANTONESE = 5;
+let yueLoaded = false;
+let yueLoading: Promise<void> | null = null;
+/** 正音: the Cantonese lexicon (public/data/cantonese.txt.gz, tools/build-cantonese.py), fetched once, when the knob is on 越 Cantonese. */
+function loadCantonese(): Promise<void> {
+  if (yueLoaded) return Promise.resolve();
+  yueLoading ??= fetchGzText(`${import.meta.env.BASE_URL}data/cantonese.txt.gz`).then(
+    (text) => {
+      call("yueLoad", { text });
+      yueLoaded = true;
+    },
+    (e) => {
+      yueLoading = null;
+      throw e;
+    },
+  );
+  return yueLoading;
+}
+
 /** The Mandarin front end's lexicon (character and phrase readings), fetched once when needed. */
 export class MandarinLexicon {
   private loading: Promise<void> | null = null;
   private isLoaded = false;
 
+  /** 正音: with the knob on 越 Cantonese, Han characters aren't ready until the Cantonese lexicon is in too */
   get loaded(): boolean {
-    return this.isLoaded;
+    return this.isLoaded && (hanRegion !== CANTONESE || yueLoaded);
   }
 
   load(url = `${import.meta.env.BASE_URL}data/mandarin.txt.gz`): Promise<void> {
+    if (hanRegion === CANTONESE && !yueLoaded) return Promise.all([this.loadMandarin(url), loadCantonese()]).then(() => {});
+    return this.loadMandarin(url);
+  }
+
+  private loadMandarin(url: string): Promise<void> {
     if (this.isLoaded) return Promise.resolve();
     if (this.loading) return this.loading;
     // 正音: with it, the regions' tone classes (tools/build-han-regions.py; 4 = 東北 on the Tone page's Select knob)
@@ -173,6 +200,7 @@ export function setJeongeumMarks(bits: number): void {
  * alone, as the original CHIMERA reads them), 1 北京 … 8 吳 (crates/chimera/src/phonetics/jeongeum.rs `set_han_tones`).
  */
 export function setHanTones(region: number): void {
+  hanRegion = region & 15;
   call("setHanTones", { region });
 }
 

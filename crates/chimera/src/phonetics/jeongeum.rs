@@ -65,18 +65,32 @@ pub fn mark(bit: u8) -> bool {
 /// 성조 없이 중국어 소리만), 1 = 北京(官), 2 西南(官), 3 中原(官), 4 東北(官), 5 越 Cantonese, 6 閩 Min-Nan,
 /// 7 客家 Hakka, 8 吳 Shanghai. 北京 과 東北(`DONGBEI_TONES`) 만 성조가 있고, 나머지는 제 독음·성조가 들어올
 /// 때까지 tone-mute 와 같이 성조 없이 읽는다 (사용자 지정 2026-11-30; 그 전에는 북경어 성조로 읽었다).
+/// 越 Cantonese 는 광동어 사전이 실려 있으면 광동어 독음과 제 성조로 읽는다 (jeongeum_yue.rs).
 pub const HAN_TONES_MUTE: u8 = 0;
 pub const HAN_TONES_BEIJING: u8 = 1;
 pub const HAN_TONES_DONGBEI: u8 = 4;
+pub const HAN_TONES_CANTONESE: u8 = 5;
+/// `set_han_tones` 값에 더하면: 그 지역의 소리로 읽되 성조는 뺀다 (tone-mute). 지역 없이 0 만 오면 북경어 소리에
+/// 성조 없음 (이전 방식 그대로).
+pub const HAN_TONES_MUTED: u8 = 16;
 thread_local! {
     static HAN_TONES: Cell<u8> = const { Cell::new(HAN_TONES_BEIJING) };
 }
-/// 한자 독음의 성조를 정한다 (`HAN_TONES_*`). 이 스레드에서 다음에 읽는 글부터.
+/// 한자 독음의 성조를 정한다 (`HAN_TONES_*`, tone-mute 는 `+ HAN_TONES_MUTED`). 이 스레드에서 다음에 읽는 글부터.
 pub fn set_han_tones(region: u8) {
     HAN_TONES.with(|t| t.set(region));
 }
+/// 성조를 싣는 지역. tone-mute 면 0 (`HAN_TONES_MUTE`).
 pub fn han_tones() -> u8 {
-    HAN_TONES.with(|t| t.get())
+    let v = HAN_TONES.with(|t| t.get());
+    if v & HAN_TONES_MUTED != 0 { HAN_TONES_MUTE } else { v }
+}
+/// 한자를 어느 지역의 소리로 읽는가 (tone-mute 여도 그 지역). 지역 없는 0 은 북경.
+pub fn han_region() -> u8 {
+    match HAN_TONES.with(|t| t.get()) & !HAN_TONES_MUTED {
+        0 => HAN_TONES_BEIJING,
+        r => r,
+    }
 }
 /// 고른 지역에 성조가 있는가: 北京 과 東北 뿐이다. 없으면 tone-mute 처럼 읽는다.
 pub fn han_tones_sung() -> bool {
@@ -1256,7 +1270,7 @@ const CHAO_STEP: f64 = 2.0;
 /// 높이로 모음을 가로질러 미끄러지고(`ramp_in`·`ramp_out`), 셋은 가운데 높이를 거쳐 간다. 숫자 셋인 굴곡조는
 /// 구 끝(`last`)이 아니면 앞의 둘만 낸다 (북경어의 반3성 21 과 같이). 높이는 숫자 그대로이고 끝점을 더 멀리 잡는
 /// 보정은 하지 않는다.
-fn chao_bends(digits: &str, last: bool) -> Vec<Bend> {
+pub(crate) fn chao_bends(digits: &str, last: bool) -> Vec<Bend> {
     let l: Vec<f64> = digits.chars().filter_map(|c| c.to_digit(10)).map(|d| (d as f64 - 3.0) * CHAO_STEP).collect();
     let b = |at, len, st, ramp_in, ramp_out| Bend { at, len, max: 3.0, st, ramp_in, ramp_out };
     match l[..] {
@@ -1274,6 +1288,7 @@ fn chao_bends(digits: &str, last: bool) -> Vec<Bend> {
 
 /// 한자(간체) → 중국어 독음을 正音으로: 사전으로 병음·성조를 읽고(어구 우선, 성조 변화 포함), 소리는 중국어
 /// 처리기의 음가로 내되 음절 글자는 正音 표기로 바꾸고 성조는 正音 표기대로 싣는다. 중국어 처리기의 상위호환.
+/// Select 노브가 越 Cantonese 이고 광동어 사전이 실려 있으면 광동어로 읽는다 (jeongeum_yue.rs).
 pub struct JeongeumHan<'a>(pub &'a MandarinLexicon);
 
 impl FrontEnd for JeongeumHan<'_> {
@@ -1281,10 +1296,13 @@ impl FrontEnd for JeongeumHan<'_> {
         is_han(c)
     }
     fn word(&self, run: &str) -> Vec<Syllable> {
+        if han_region() == HAN_TONES_CANTONESE && self.0.cantonese.is_loaded() {
+            return self.0.cantonese.word(run, han_tones() != HAN_TONES_MUTE);
+        }
         let cs: Vec<char> = run.chars().collect();
         // 지역(Select 노브)의 성조 갈래로 읽는다: 표가 있는 지역(東北)에서는 그 지역에서 갈래가 다른 글자의 성조가
         // 바뀐다 (国 guo2 → 東北 3성). 소리는 북경어 그대로다
-        let pys = self.0.read_in(run, han_tones());
+        let pys = self.0.read_in(run, han_region());
         let mut syls = Mandarin(self.0).word(run);
         // 음절 ↔ 글자 맞추기: 음절 글자는 한 글자(儿화는 두 글자), 읽지 못한 글자는 음절이 없다
         let mut i = 0;

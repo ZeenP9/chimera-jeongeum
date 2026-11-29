@@ -37,7 +37,8 @@ export function route(m: Marks): "ipa" | "jeongeum" {
 /**
  * The Tone page's Select knob (사용자 지정 2026-11-29): whose tones Han characters are read with. Chinese
  * speakers share the characters but read them with their own sounds and tones. The ids are the engine's
- * (jeongeum.rs `HAN_TONES_*`); 北京 and 東北 have their tones; the others read without tones, as tone-mute does, until theirs come (사용자 지정 2026-11-30).
+ * (jeongeum.rs `HAN_TONES_*`); 北京 and 東北 have their tones and 越 Cantonese its own sounds and tones; the others read
+ * without tones, as tone-mute does, until theirs come (사용자 지정 2026-11-30).
  * `name` is what the knob's window shows.
  */
 export const HAN_REGIONS = [
@@ -72,9 +73,12 @@ interface MoodState {
   toggleToneMute: () => void;
 }
 
-/** What the engine is sent for the Select knob: 0 when muted, else the region. */
+/**
+ * What the engine is sent for the Select knob: the region, plus 16 when muted (jeongeum.rs
+ * `HAN_TONES_MUTED`): the region's sounds without its tones.
+ */
 export function hanTones(s: { hanRegion: number; toneMute: boolean }): number {
-  return s.toneMute ? 0 : s.hanRegion;
+  return s.hanRegion + (s.toneMute ? 16 : 0);
 }
 
 export const useMood = create<MoodState>((set, get) => ({

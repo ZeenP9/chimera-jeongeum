@@ -34,6 +34,9 @@ pub struct MandarinLexicon {
     /// 正音: a region's own tone classes (the Tone page's Select knob, `jeongeum::HAN_TONES_*`):
     /// character → (the tone this lexicon reads it with, the region's)
     regions: HashMap<u8, HashMap<char, (u8, u8)>>,
+    /// 正音: Cantonese readings of the same characters, for the Select knob's 越 Cantonese
+    /// (jeongeum_yue.rs; empty until public/data/cantonese.txt.gz is loaded into it)
+    pub cantonese: super::jeongeum_yue::CantoneseLexicon,
 }
 
 impl MandarinLexicon {

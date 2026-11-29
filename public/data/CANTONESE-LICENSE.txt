@@ -1,0 +1,9 @@
+public/data/cantonese.txt.gz is built by tools/build-cantonese.py from
+
+- rime-cantonese (粵語拼音方案), by 粵語計算語言學基礎建設組 (CanCLID), https://github.com/rime/rime-cantonese
+  at commit 259f0e48bba840c3a2e0d117539e96937f3d89bc: jyut6ping3.chars.dict.yaml and jyut6ping3.words.dict.yaml,
+  licensed under Creative Commons Attribution 4.0 International (https://creativecommons.org/licenses/by/4.0/).
+  Changes: each character keeps its highest-weighted reading only, words are kept where their reading differs
+  from their characters' own, and simplified forms are added.
+- Unicode's Unihan_Readings.txt (kCantonese), Unicode 18.0.0, used only to choose between equally weighted
+  readings, under the Unicode License v3 (https://www.unicode.org/license.txt).

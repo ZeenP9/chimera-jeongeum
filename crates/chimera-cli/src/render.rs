@@ -66,6 +66,14 @@ pub fn zh() -> Result<MandarinLexicon, String> {
         flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut text).map_err(|e| format!("{path}: {e}"))?;
         l.load_region(region, &text);
     }
+    // 正音: the Cantonese lexicon (tools/build-cantonese.py), only when the run reads Cantonese (CHIMERA_HAN_TONES=5 or 21)
+    if chimera::phonetics::jeongeum::han_region() == chimera::phonetics::jeongeum::HAN_TONES_CANTONESE {
+        let path = repo_path("public/data/cantonese.txt.gz");
+        let gz = std::fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
+        let mut text = String::new();
+        flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut text).map_err(|e| format!("{path}: {e}"))?;
+        l.cantonese.load(&text);
+    }
     Ok(l)
 }
 

@@ -82,6 +82,13 @@ pub fn expand(ipa: &str) -> Option<&'static [&'static str]> {
         "ɔɪ" => &["ɔ", "ɪ"],
         "eɪ" => &["e", "i"],
         "oʊ" => &["o", "u"],
+        // 正音 Cantonese (jeongeum_yue.rs): the short-a diphthongs of 西 sai1 and 口 hau2, and eu, iu, ui, eoi
+        "ɐɪ" => &["ɐ", "ɪ"],
+        "ɐʊ" => &["ɐ", "ʊ"],
+        "ɛʊ" => &["ɛ", "ʊ"],
+        "iu" => &["i", "u"],
+        "ui" => &["u", "i"],
+        "ɵy" => &["ɵ", "y"],
         "ɚ" => &["ɝ"],
         // 正音 ⊙ (British English, jeongeum_en.rs): the centring diphthongs of near, square, cure
         "ɪə" => &["ɪ", "ə"],
