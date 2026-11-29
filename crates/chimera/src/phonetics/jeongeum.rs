@@ -44,6 +44,9 @@ pub struct Jeongeum;
 ///     · 초성 ㄲ ㄸ ㅃ ㅉ = 기식 없는 k˭ t˭ p˭ tɕ˭ (ㆆ 없이) · 초성 ㅊ + 모음 + 종성 ㆆ = tɕ˭ + 모음 (2026-11-27)
 pub const MARK_I: u8 = 1;
 pub const MARK_EU: u8 = 2;
+/// ⊙ (the top slice): English lyrics are read the British way and sung so (jeongeum_en.rs `british`);
+/// off, they sound as the English front end reads them (American) and 正音 only shows that
+pub const MARK_ARAE: u8 = 4;
 thread_local! {
     static MARKS: Cell<u8> = const { Cell::new(0) };
 }

@@ -83,6 +83,10 @@ pub fn expand(ipa: &str) -> Option<&'static [&'static str]> {
         "eɪ" => &["e", "i"],
         "oʊ" => &["o", "u"],
         "ɚ" => &["ɝ"],
+        // 正音 ⊙ (British English, jeongeum_en.rs): the centring diphthongs of near, square, cure
+        "ɪə" => &["ɪ", "ə"],
+        "ɛə" => &["ɛ", "ə"],
+        "ʊə" => &["ʊ", "ə"],
         // rising diphthongs: a short close glide into the main vowel (Mandarin's medials: 话 ua,
         // 天 iɛ, 学 yɛ), written as one nucleus so the glide sings on the beat, inside the note
         // 正音 3성: ㅢ식 굴곡 — ɨ 활음이 주모음으로 미끄러진다 (로컬 시제품)

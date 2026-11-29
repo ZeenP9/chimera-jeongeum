@@ -8,15 +8,18 @@ export type Marks = Record<Slice, boolean>;
 /** Reading bits the 正音 reader understands (crates/chimera/src/phonetics/jeongeum.rs `MARK_*`). */
 export const READ_I = 1; // ᆜ as [ɨ]: Polish, Russian
 export const READ_EU = 2; // Sanskrit, Hindi
+export const READ_ARAE = 4; // ⊙: English read the British way (jeongeum_en.rs `british`)
 
 /**
  * What the switch asks of the reader. All off is the default (neutral) reading. Left + right together is a
  * mode of its own (French written in 正音), not the two readings at once; its rules are not set yet, so it
- * reads as neutral. The top and bottom slices send nothing yet (see `route`).
+ * reads as neutral. The top slice sends READ_ARAE: English lyrics are read the British way, in 正音, and
+ * sung so. The bottom slice sends nothing yet.
  */
 export function readingBits(m: Marks): number {
-  if (m.i && m.eu) return 0;
-  return (m.i ? READ_I : 0) | (m.eu ? READ_EU : 0);
+  const top = m.arae ? READ_ARAE : 0;
+  if (m.i && m.eu) return top;
+  return (m.i ? READ_I : 0) | (m.eu ? READ_EU : 0) | top;
 }
 
 /**
@@ -24,7 +27,8 @@ export function readingBits(m: Marks): number {
  *   "ipa"      (off, the default): the input's own front end makes IPA, the engine sings that, and 正音 only
  *              shows it on the canvas (the back dancer);
  *   "jeongeum" (on): the input is first written in 正音, and that 正音 is read to IPA for the engine.
- * Not wired yet: the host reads this when it routes lyrics (src/mood/README.md).
+ * Wired for English only (READ_ARAE, read by the engine's English front end); other inputs still take the
+ * "ipa" path whatever the slice says.
  */
 export function route(m: Marks): "ipa" | "jeongeum" {
   return m.arae ? "jeongeum" : "ipa";

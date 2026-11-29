@@ -71,14 +71,14 @@ fn jung(v: &str) -> char {
 /// nucleus → (the block's vowel, the off-glide's own block)
 fn nucleus(ipa: &str) -> (&'static str, Option<&'static str>) {
     match ipa {
-        "i" | "ɪ" => ("i", None),
+        "i" | "ɪ" | "ɪə" => ("i", None),
         "eɪ" => ("e", Some("i")),
-        "ɛ" => ("e", None),
+        "ɛ" | "ɛə" => ("e", None),
         "æ" => ("ae", None),
         "ɑ" => ("Aa", None),
         "ɔ" | "ɒ" => ("Aeo", None),
         "oʊ" => ("o", Some("U")),
-        "ʊ" => ("U", None),
+        "ʊ" | "ʊə" => ("U", None),
         "u" => ("u", None),
         "ə" => ("A", None),
         "aɪ" => ("a", Some("i")),
@@ -148,8 +148,76 @@ fn add_jong(s: &mut String, j: char) -> bool {
     false
 }
 
-/// A word's syllables → their 正音 spelling, one string per syllable.
-pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
+/// 영국식으로 읽을 때 [æ] 가 [ɑː] 가 되는 낱말 (bath 류; 사전에 영국식 발음이 없어 목록으로 둔다).
+const BATH: &[&str] = &[
+    "half", "halves", "calf", "can't", "cant", "aunt", "dance", "dances", "dancing", "danced", "chance", "chances", "france", "glance", "advance",
+    "answer", "answers", "ask", "asks", "asked", "asking", "task", "mask", "basket", "bath", "path", "paths", "pathway", "rather", "father", "laugh",
+    "laughs", "laughed", "laughing", "laughter", "after", "afternoon", "last", "lasts", "past", "fast", "faster", "vast", "cast", "castle", "master",
+    "pass", "passed", "passing", "class", "glass", "grass", "brass", "branch", "branches", "plant", "plants", "grant", "slant", "command", "demand",
+    "example", "sample", "staff", "craft", "draft", "shaft", "raft", "disaster", "nasty", "clasp", "grasp", "gasp", "banana", "drama",
+];
+/// 미국식 사전이 [ʌ] 로 주지만 영국식으로는 [ɒ] 인 흔한 낱말.
+const LOT_WORDS: &[&str] = &["of", "was", "wasn't", "what", "what's", "from", "want", "wants", "wanted", "because"];
+
+/// ⊙: a word's syllables (the American dictionary's) read the British way, in place. Returns, per
+/// syllable, whether its vowel was the unstressed er (answer, river): that keeps a final ㅿ when
+/// written (ə(r) = ᅟᅥᇫ) though the r itself no longer sounds.
+/// - no r after a vowel: ɝ → ɜ, ɚ → ə; near, square and cure end in ə (ɪə ɛə ʊə); car and for lose it
+/// - a written o that America says [ɑ] is [ɒ] (hot, gone, rock)
+/// - the bath words' [æ] is [ɑ]
+pub fn british(sy: &mut [SyllableParts], word: &str) -> Vec<bool> {
+    let w = word.to_lowercase();
+    let letters: Vec<char> = w.chars().collect();
+    // the written vowel groups, to tell an o from an a behind the same [ɑ]
+    let mut groups: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < letters.len() {
+        if "aeiouy".contains(letters[i]) {
+            let s = i;
+            while i < letters.len() && "aeiouy".contains(letters[i]) {
+                i += 1;
+            }
+            groups.push(letters[s..i].iter().collect());
+        } else {
+            i += 1;
+        }
+    }
+    if groups.len() > sy.len() && w.ends_with('e') {
+        groups.pop(); // a silent final e
+    }
+    let aligned = groups.len() == sy.len();
+    let bath = BATH.contains(&w.as_str());
+    let lot_word = LOT_WORDS.contains(&w.as_str());
+    let mut er = vec![false; sy.len()];
+    for (k, s) in sy.iter_mut().enumerate() {
+        let had_r = s.coda.iter().any(|c| c.ipa == "ɹ");
+        s.coda.retain(|c| c.ipa != "ɹ");
+        let after_w = s.onset.last().is_some_and(|c| c.ipa == "w");
+        let written_o = if aligned { groups[k].contains('o') && !groups[k].contains('a') } else { w.contains('o') && !w.contains('a') };
+        let nu = s.nucleus.ipa.clone();
+        let new: String = match nu.as_str() {
+            "ɚ" => {
+                er[k] = true;
+                "ə"
+            }
+            "ɝ" => "ɜ",
+            "i" | "ɪ" if had_r => "ɪə",
+            "ɛ" if had_r => "ɛə",
+            "ʊ" | "u" if had_r => "ʊə",
+            "ɑ" if !had_r && (written_o || after_w) => "ɒ",
+            "ʌ" if lot_word => "ɒ",
+            "æ" if bath && s.nucleus.stress.unwrap_or(1) > 0 => "ɑ",
+            x => x,
+        }
+        .to_string();
+        s.nucleus.ipa = new;
+    }
+    er
+}
+
+/// A word's syllables → their 正音 spelling, one string per syllable. `er`: from [`british`], or
+/// empty.
+pub fn spell_word(sy: &[SyllableParts], er: &[bool]) -> Vec<String> {
     let mut out: Vec<String> = Vec::with_capacity(sy.len());
     for (k, s) in sy.iter().enumerate() {
         let first = k == 0;
@@ -162,7 +230,9 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
         let stressed = s.nucleus.stress.unwrap_or(if sy.len() == 1 { 1 } else { 0 }) > 0;
         let next_c: &str = co.first().copied().or_else(|| sy.get(k + 1).and_then(|n| n.onset.first()).map(|x| x.ipa.as_str())).unwrap_or("");
 
-        let (mut v, off) = nucleus(nu);
+        let was_er = er.get(k).copied().unwrap_or(false);
+        let centring = matches!(nu, "ɪə" | "ɛə" | "ʊə");
+        let (mut v, off) = if was_er { ("eo", None) } else { nucleus(nu) };
         let glide = match on.last() {
             Some(&g) if g == "w" || g == "j" => {
                 on.pop();
@@ -170,7 +240,7 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
             }
             _ => None,
         };
-        if nu == "ə" && glide.is_none() {
+        if nu == "ə" && glide.is_none() && !was_er {
             if let Some(&c) = on.last() {
                 if co.first().is_some_and(|x| matches!(*x, "l" | "ɫ" | "n")) && !is_sonorant(c) {
                     v = "eu"; // syllabic l n: 블 플 슨
@@ -179,7 +249,7 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
                 }
             }
         }
-        let y_i = glide == Some("j") && nu == "ɪ" && on.is_empty();
+        let y_i = glide == Some("j") && matches!(nu, "ɪ" | "ɪə") && on.is_empty();
         if glide == Some("w") {
             v = with_w(v);
         }
@@ -215,7 +285,7 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
         // ə after a sonorant, which holds no ㆆ of its own
         let mut schwa_final = false;
         let mut lead: Option<char> = None;
-        if nu == "ə" && is_sonorant(last) && glide.is_none() && n_on == 1 {
+        if nu == "ə" && !was_er && is_sonorant(last) && glide.is_none() && n_on == 1 {
             if prev_open && !first && !co.is_empty() {
                 lead = Some(jong(last).unwrap_or(if last == "z" { J_BANSIOS } else { 'ᆯ' }));
                 last = "";
@@ -235,13 +305,13 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
         let tail: Option<&str> = if open_final_o { None } else { off };
         let mut j: Option<char> = None;
         let mut after = String::new();
-        if matches!(nu, "ɝ" | "ɚ") || (r_coda && matches!(nu, "ɑ" | "ɔ" | "ʌ" | "ə" | "aɪ" | "aʊ" | "ɔɪ" | "oʊ" | "u" | "æ")) {
+        if matches!(nu, "ɝ" | "ɚ") || was_er || (r_coda && matches!(nu, "ɑ" | "ɔ" | "ʌ" | "ə" | "aɪ" | "aʊ" | "ɔɪ" | "oʊ" | "u" | "æ")) {
             j = Some(J_BANSIOS);
         }
         if schwa_final {
             j = Some(J_YEORIN);
         }
-        let r_block = r_coda && matches!(nu, "i" | "ɪ" | "ʊ" | "ɛ" | "eɪ");
+        let r_block = centring || (r_coda && matches!(nu, "i" | "ɪ" | "ʊ" | "ɛ" | "eɪ"));
         // s + p closing the syllable: 슾, ㅍ as 스's final (clasp 클래슾, not 클래스ㅍ). st sk stay 스ㅌ 스ㅋ;
         // no two-consonant onset (ᄹ ᄸ ᄺ): 正音 doubles consonants only in finals (user 2026-11-29)
         let s_stop = match co.as_slice() {
@@ -278,9 +348,10 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
         }
         let lax = nu == "ɪ" || (nu == "eɪ" && !co.is_empty());
         let th = matches!(last, "θ" | "ð");
-        // not under ㅆ: word-initial s is ㅅ + ㆆ already (city 씨리, not 씨ᇹ리; user 2026-11-29)
+        // not under ㅆ: word-initial s is ㅅ + ㆆ already (city 씨리, British 씨티; not 씨ᇹ리; user 2026-11-29)
         // and before an American tap: its ᇹ and the tap's ㄹ make the r-like sound (little 리ᇹ를, middle 미ᇹ를)
-        let tap_next = co.is_empty()
+        let tap_next = !super::jeongeum::mark(super::jeongeum::MARK_ARAE)
+            && co.is_empty()
             && sy.get(k + 1).is_some_and(|n| n.onset.len() == 1 && matches!(n.onset[0].ipa.as_str(), "t" | "d") && n.nucleus.stress.is_some_and(|x| x == 0));
         if lax && stressed && (is_voiceless(next_c) || tap_next) && j.is_none() && !r_block && !last.is_empty() && !th && !(last == "s" && first && n_on == 1) {
             j = Some(J_YEORIN);
@@ -316,10 +387,13 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
         } else {
             let mut c = if last == "s" && first && n_on == 1 { '\u{110a}' } else { cho(last) };
             // American t and d between a vowel and an unstressed vowel are a tap: 초성 ㄹ (city 씨리,
-            // water 워러ᇫ, little 리ᇹ를, middle 미ᇹ를) (user 2026-11-29)
+            // water 워러ᇫ, little 리ᇹ를, middle 미ᇹ를); British keeps 티 터 (user 2026-11-29)
+            let british = super::jeongeum::mark(super::jeongeum::MARK_ARAE);
             let after_vowel = k > 0 && sy[k - 1].coda.iter().all(|c| c.ipa == "ɹ");
             if matches!(last, "t" | "d") && !first && !stressed && n_on == 1 && after_vowel {
-                c = 'ᄅ';
+                if !british {
+                    c = 'ᄅ';
+                }
             }
             // p t k alone opening an unstressed syllable right after a stressed one are unaspirated
             // (the dictionary is broad; its stress digits say where): ㅃ ㄸ ㄲ, apple ᄋᆞᅢ쁠, happy ᄒᆞᅢ삐.
@@ -341,7 +415,7 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
                 };
             }
             let no_cons = last.is_empty() && s.onset.len() == usize::from(glide.is_some());
-            if no_cons && ((glide.is_none() && matches!(nu, "ə" | "ɪ")) || (glide.is_some() && nu == "ɪ")) {
+            if no_cons && !was_er && ((glide.is_none() && matches!(nu, "ə" | "ɪ")) || (glide.is_some() && nu == "ɪ") || y_i) {
                 c = YEORIN; // ㆆ on top when no consonant leads: ᅙᅵᆫ ᅙᅱᆯ ᅙᆞ
             }
             if y_i {

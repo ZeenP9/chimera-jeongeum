@@ -138,11 +138,11 @@ fn run(args: Vec<String>) -> Result<(), String> {
 }
 
 fn main() -> ExitCode {
-    // 正音: CHIMERA_MARKS=i,eu turns the ㅣ → ɨ and ㅡ → ḥ reading switches on for this run
+    // 正音: CHIMERA_MARKS=i,eu,arae turns the ㅣ → ɨ, ㅡ → ḥ and ⊙ (British English) reading switches on for this run
     if let Ok(v) = std::env::var("CHIMERA_MARKS") {
-        use chimera::phonetics::jeongeum::{MARK_EU, MARK_I, set_marks};
+        use chimera::phonetics::jeongeum::{MARK_ARAE, MARK_EU, MARK_I, set_marks};
         let bit = |k: &str, b: u8| if v.split(',').any(|x| x.trim() == k) { b } else { 0 };
-        set_marks(bit("i", MARK_I) | bit("eu", MARK_EU));
+        set_marks(bit("i", MARK_I) | bit("eu", MARK_EU) | bit("arae", MARK_ARAE));
     }
     match run(std::env::args().skip(1).collect()) {
         Ok(()) => ExitCode::SUCCESS,

@@ -281,3 +281,22 @@ fn english_stops_after_a_stress_and_the_american_tap() {
         ["\u{110b}\u{119e}\u{1162}", "\u{c060}", "\u{1112}\u{119e}\u{1162}", "\u{c090}", "\u{1111}\u{1175}\u{11f9}", "\u{b04c}", "\u{d2b8}\u{c719}", "\u{d074}", "\u{1102}\u{119e}\u{1162}\u{11c1}", "\u{d0a8}", "\u{1103}\u{d7c5}\u{11bf}", "\u{1110}\u{1165}\u{11eb}", "\u{c528}", "\u{b9ac}", "\u{1105}\u{1175}\u{11f9}", "\u{b97c}", "\u{1106}\u{1175}\u{11f9}", "\u{b97c}", "\u{c528}", "\u{c2a4}\u{1110}\u{d7ba}\u{11b7}"]
     );
 }
+
+#[test]
+fn british_english_under_the_top_slice() {
+    // fork (正音), user 2026-11-29: ⊙ on reads English the British way and sings it so: no r after a
+    // vowel (car, her; answer keeps its written ᇫ), near ends in ə, a written o said [ɑ] is [ɒ] (hot),
+    // the bath words' æ is ɑ (bath, answer), and t stays t (water, city), no tap
+    use chimera::phonetics::jeongeum::{MARK_ARAE, set_marks};
+    let path = format!("{}/../../public/data/cmudict.txt.gz", env!("CARGO_MANIFEST_DIR"));
+    let mut dict = String::new();
+    std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&std::fs::read(&path).unwrap()[..]), &mut dict).unwrap();
+    let mut g2p = chimera::phonetics::english::EnglishG2P::new();
+    g2p.load_dict(&dict);
+    set_marks(MARK_ARAE);
+    let syl = lyrics_to_syllables("car near hot bath water city answer", &g2p);
+    set_marks(0);
+    let got: Vec<(String, String)> = syl.into_iter().map(|s| (s.text, s.nucleus.ipa)).collect();
+    let want = [("\u{110f}\u{d7c5}", "ɑ"), ("\u{b2c8}\u{c5b4}\u{11eb}", "ɪə"), ("\u{1112}\u{119f}\u{11c0}", "ɒ"), ("\u{1107}\u{d7c5}\u{11c0}\u{c2a4}", "ɑ"), ("\u{c6cc}", "ɔ"), ("\u{1110}\u{1165}\u{11eb}", "ə"), ("\u{c528}", "ɪ"), ("\u{d2f0}", "i"), ("\u{110b}\u{d7c5}\u{11ab}", "ɑ"), ("\u{1109}\u{1165}\u{11eb}", "ə")]; // ᄏퟅ 니어ᇫ ᄒᆟᇀ ᄇퟅᇀ스 워 터ᇫ 씨 티 ᄋퟅᆫ 서ᇫ
+    assert_eq!(got, want.map(|(a, b)| (a.to_string(), b.to_string())));
+}
