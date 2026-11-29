@@ -12,6 +12,8 @@ export interface MoodHost {
   setRoomShape(size: number, decay: number): void;
   /** the 正音 reader's reading switches, as `READ_*` bits (src/mood/store.ts), from the next text read */
   setReadingMarks(bits: number): void;
+  /** how Han characters carry their tones: 0 tone-mute, 1 to 8 a region (`HAN_REGIONS`, src/mood/store.ts) */
+  setHanTones(region: number): void;
 }
 
 const NONE: MoodHost = {
@@ -19,6 +21,7 @@ const NONE: MoodHost = {
   setRoom() {},
   setRoomShape() {},
   setReadingMarks() {},
+  setHanTones() {},
 };
 let host: MoodHost = NONE;
 

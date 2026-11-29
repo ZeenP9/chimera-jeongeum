@@ -4,7 +4,7 @@
  */
 import { engine } from "../audio/AudioEngine.ts";
 import { inPlugin } from "../audio/pluginBridge.ts";
-import { setJeongeumMarks } from "../wasm/engine.ts";
+import { setHanTones, setJeongeumMarks } from "../wasm/engine.ts";
 import { setMoodHost } from "./host.ts";
 
 setMoodHost({
@@ -12,6 +12,7 @@ setMoodHost({
   setRoom: (mix) => engine.setRoom(mix),
   setRoomShape: (size, decay) => engine.setRoomShape(size, decay),
   setReadingMarks: (bits) => setJeongeumMarks(bits),
+  setHanTones: (region) => setHanTones(region),
 });
 
 export { resendMood } from "./store.ts";

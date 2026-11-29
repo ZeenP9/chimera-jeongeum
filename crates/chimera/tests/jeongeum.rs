@@ -423,3 +423,23 @@ fn ng_eo_is_the_mandarin_er_and_with_bansiot_its_consonant() {
         assert_eq!(read_pl(text).1, ipa, "{text}");
     }
 }
+
+/// The Tone page's Select knob (사용자 지정 2026-11-29): Han characters sing their tones as pitch bends, and
+/// tone-mute reads them as the original CHIMERA does, the same sounds without a bend.
+#[test]
+fn tone_mute_sings_han_characters_without_their_tones() {
+    use chimera::phonetics::jeongeum::{HAN_TONES_BEIJING, HAN_TONES_MUTE, JeongeumHan, set_han_tones};
+    use chimera::phonetics::mandarin::MandarinLexicon;
+    use chimera::phonetics::syllables::read_lyrics;
+    let mut l = MandarinLexicon::new();
+    l.load("你\tni3\n好\thao3\n去\tqu4\n学\txue2\n");
+    let read = || read_lyrics("你好去学", &[&JeongeumHan(&l)]);
+    let toned = read();
+    assert!(toned.iter().all(|s| !s.pitch.is_empty()), "every syllable here has a 2nd, 3rd or 4th tone");
+    set_han_tones(HAN_TONES_MUTE);
+    let muted = read();
+    set_han_tones(HAN_TONES_BEIJING);
+    assert!(muted.iter().all(|s| s.pitch.is_empty()));
+    let sound = |v: &[chimera::phonetics::Syllable]| v.iter().map(|s| (s.text.clone(), s.nucleus.ipa.clone())).collect::<Vec<_>>();
+    assert_eq!(sound(&toned), sound(&muted), "the spelling and the sounds stay");
+}

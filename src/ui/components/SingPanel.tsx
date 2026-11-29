@@ -1,4 +1,5 @@
 import { useMoodPage } from "../../mood/MoodPage.tsx";
+import { ToneSelect } from "../../mood/ToneSelect.tsx";
 import { useEffect, useRef, useState } from "react";
 import { inPlugin } from "../../audio/pluginBridge.ts";
 import { useStore } from "../store.ts";
@@ -141,6 +142,8 @@ function SongControls() {
         {
           name: "Tone",
           encoders: [{ label: "Bright", value: source.brightness, min: 0, max: 1, onChange: (v) => setSource({ brightness: v }), format: (v) => ({ value: String(Math.round(v * 100)), unit: "%" }) }],
+          // 正音: whose tones Han characters are sung with, or tone-mute
+          extra: <ToneSelect />,
         },
       ]}
     />

@@ -1,6 +1,6 @@
 # 正音 Mood box
 
-Sing·Play 노브 묶음의 **Mood** 페이지다. 잔향 노브 세 개(Dry/Wet · Size · Decay)와 정음 네 조각 스위치, 그리고 스위치 아래 표시 칸으로 이루어진다.
+Sing·Play 노브 묶음의 **Mood** 페이지다. 잔향 노브 세 개(Dry/Wet · Size · Decay)와 정음 네 조각 스위치, 그리고 스위치 아래 표시 칸으로 이루어진다. Sing의 **Tone** 페이지에 놓이는 한자 성조 Select 노브도 이 상자에 들어 있다.
 
 정음키메라는 나중에 성숙한 원본 CHIMERA를 새로 fork한 뒤 이 상자만 옮겨 붙일 계획이다. 그래서 이 폴더는 원본 코드와 맞닿는 곳이 가장 적도록 짜여 있다.
 
@@ -12,16 +12,17 @@ Sing·Play 노브 묶음의 **Mood** 페이지다. 잔향 노브 세 개(Dry/Wet
 | `store.ts` | 상자의 상태(잔향 값, 네 조각), 스위치 → 읽기 비트(`readingBits`), 위 조각 → 경로(`route`), `resendMood` | 아니오 |
 | `room.ts` | 잔향: 임펄스 응답을 만들고 Web Audio로 끼워 넣는 `Room` | 아니오 |
 | `MoodPage.tsx` | 노브 세 개와 스위치를 노브 한 페이지로 내놓는 `useMoodPage()` | 원본의 `EncoderPage` 타입만 |
-| `JeongeumSwitch.tsx`, `JeongeumLegend.tsx`, `mood.css` | 네 조각 스위치와 표시 칸 | 원본의 CSS 변수(`--white` 등)와 노브 칸 클래스(`.encoder`, `.enc-label`, `.enc-value`, `.enc-unit`)만 |
+| `JeongeumSwitch.tsx`, `JeongeumLegend.tsx`, `ToneSelect.tsx`, `mood.css` | 네 조각 스위치와 표시 칸, Tone 페이지의 Select 노브 | 원본의 CSS 변수(`--white` 등)와 노브 칸 클래스(`.encoder`, `.enc-label`, `.enc-value`, `.enc-unit`)만 |
 | `chimera.ts` | **이 fork에 상자를 끼우는 파일.** 원본 엔진을 아는 곳은 여기뿐 | 예 |
 
 ## 새 fork에 옮길 때 할 일
 
 1. `src/mood/` 폴더를 통째로 복사한다.
-2. `chimera.ts`를 새 원본에 맞게 고친다. `MoodHost`의 네 가지만 채우면 된다.
+2. `chimera.ts`를 새 원본에 맞게 고친다. `MoodHost`의 다섯 가지만 채우면 된다.
    - `inPlugin`: 플러그인 안이면 Mood 페이지를 숨긴다(DAW가 잔향을 맡는다).
    - `setRoom`, `setRoomShape`: 잔향 값 전달. 새 원본에 잔향이 없으면 아래 3번처럼 `Room`을 끼운다.
    - `setReadingMarks`: 정음 리더의 읽기 비트 전달. 정음 리더를 아직 붙이지 않았다면 빈 함수로 둬도 상자는 돌아간다.
+   - `setHanTones`: Select 노브의 값(0 tone-mute, 1–8 지역) 전달. 새 원본의 중국어 처리기가 성조를 내지 않으면 빈 함수로 둔다.
 3. 오디오 출력에 `Room`을 끼운다(`src/audio/AudioEngine.ts`, 이 fork에서 「正音 Mood box」 주석이 달린 네 곳).
    - `readonly room = new Room();`
    - 마스터 다음 출력 직전: `const out = inPlugin ? master : this.room.attach(ctx, master);`, 이후 출력들은 `out`에 잇는다.
@@ -30,11 +31,12 @@ Sing·Play 노브 묶음의 **Mood** 페이지다. 잔향 노브 세 개(Dry/Wet
 5. 노브 줄에 상자가 들어갈 자리를 만든다(`src/ui/components/Encoder.tsx`).
    - `EncoderSpec.slot`: 노브 색을 자리와 따로 정한다(Mood는 초록·빨강·흰색).
    - `EncoderPage.extra`: 노브가 아닌 것(스위치)을 줄의 빈자리에 넣는다.
-6. 노브 페이지 목록에 `...useMoodPage()`를 넣는다(이 fork: `SingPanel.tsx`의 `SongControls`, `VoiceControls.tsx`).
+6. 노브 페이지 목록에 `...useMoodPage()`를 넣는다(이 fork: `SingPanel.tsx`의 `SongControls`, `VoiceControls.tsx`). Tone 페이지에는 `extra: <ToneSelect />`를 넣는다(이 fork: `SingPanel.tsx`). 노브는 지금 열린 페이지 탭(`.enc-tab.on`) 아래로 스스로 자리를 옮긴다.
 7. 정음 리더를 쓸 경우, 엔진 쪽 세 곳을 함께 옮긴다.
    - `crates/chimera/src/phonetics/jeongeum.rs`의 `set_marks`, `MARK_I`, `MARK_EU`. `store.ts`의 `READ_*`와 값이 같아야 한다.
    - `crates/chimera-wasm/src/api.rs`의 `"setJeongeumMarks"`
    - `src/wasm/engine.ts`의 `setJeongeumMarks`
+   - 한자 성조: `jeongeum.rs`의 `set_han_tones`, `HAN_TONES_*`(`store.ts`의 `HAN_REGIONS` id와 같다), `api.rs`의 `"setHanTones"`, `engine.ts`의 `setHanTones`
 
 ## 네 조각과 표시 칸
 
@@ -47,6 +49,15 @@ Sing·Play 노브 묶음의 **Mood** 페이지다. 잔향 노브 세 개(Dry/Wet
 | 위 ⊙ | 경로 전환(아래) | 태극 (다른 조각이 켜지면 물러남) | `route()`만 있음 |
 
 모두 꺼진 상태가 기본이고, 기본 상태에서 주요 언어가 제대로 읽혀야 한다. 스위치는 대부분의 사용자가 건드리지 않는 미세 조정이다.
+
+## Tone 페이지의 Select 노브 (2026-11-29)
+
+중국어 화자들은 한자를 함께 쓰지만 같은 글자를 저마다의 소리와 성조로 읽는다. 이 노브는 입력창의 한자를 어느 지역의 성조로 읽을지 고른다.
+
+- 왼쪽: 北京(官) · 西南(官) · 中原(官) · 東北(官), 오른쪽: Cantonese-越 · Min-Nan-閩 · Hakka-客家 · Shanghai-吳. 점은 45° 간격, 12시와 6시는 비워 둔다.
+- 가운데를 누르면(PUSH - MUTE) **tone-mute**: 원본 키메라처럼 성조 없이 중국어 소리만 낸다. 원본이 성조를 넣지 않은 까닭은 성조가 Sing 탭의 멜로디와 섞이면 어색하다는 지적이었다.
+- 돌리는 법은 원본 노브와 같다: 위나 오른쪽으로 끌면 시계방향, 20 px에 한 칸(원본 노브의 160 px ÷ 8), 한 바퀴 돌아 처음으로 이어진다. 터치는 가로로만, 키보드는 방향키와 Enter·Space(누르기).
+- 지금은 북경어 성조만 있다. 다른 일곱 지역은 각 방언의 독음 사전과 성조 곡선이 들어올 때까지 북경어 성조로 읽는다.
 
 ## 위 조각: 두 가지 경로
 

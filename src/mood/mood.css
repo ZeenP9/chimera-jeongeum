@@ -36,3 +36,21 @@
 .jm-ipa.on { opacity: 1; filter: drop-shadow(0 0 1.6px var(--white)) drop-shadow(0 0 4px var(--blue)); }
 .jm-o { fill: none; stroke: var(--white); stroke-width: 0.9; opacity: 0.07; transition: opacity 0.15s; }
 .jm-o.on { opacity: 1; filter: drop-shadow(0 0 1.6px var(--white)) drop-shadow(0 0 4px var(--blue)); }
+/* 正音: the Tone page's Select knob (src/mood/ToneSelect.tsx). It takes the row's free places after Bright,
+   and its column is moved over so the knob is under the TONE tab */
+.enc-extra:has(.jt-select) { grid-column: 2 / -1; }
+.jt-select { justify-items: start; user-select: none; -webkit-user-select: none; }
+.jt-col { display: grid; justify-items: center; gap: 2px; }
+.jt-dial { position: relative; height: 76px; touch-action: pan-y; cursor: ns-resize; }
+.jt-dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.jt-dial:has(.enc-input:focus-visible) { outline: 1px dashed var(--green); outline-offset: 4px; }
+.jt-leader { fill: none; stroke: var(--green); stroke-width: 0.55; opacity: 0.8; }
+.jt-label { fill: var(--green); font-size: 9.5px; letter-spacing: 0.3px; font-family: system-ui, "Segoe UI", "Noto Sans CJK KR", "Malgun Gothic", sans-serif; filter: drop-shadow(0 0 1px var(--green)); }
+.jt-latin { font-size: 8.2px; }
+.jt-dot { fill: #3a3f42; }
+.jt-dot.on { fill: #ff4a3d; filter: drop-shadow(0 0 1.5px #ff4a3d) drop-shadow(0 0 3px #ff4a3d); }
+/* white gold: the tabs' white with a little gold in it, so the page isn't all green */
+.jt-push { fill: #f3e9cc; font-size: 8px; letter-spacing: 0.7px; font-family: "Hershey", "Archivo", sans-serif; filter: drop-shadow(0 0 1px rgba(243, 233, 204, 0.6)); }
+.encoder .jt-value { color: #f3e9cc; font-size: 19px; line-height: 29.4px; letter-spacing: 2px; text-shadow: 0 0 2px rgba(243, 233, 204, 0.6); white-space: nowrap; font-family: system-ui, "Segoe UI", "Noto Sans CJK KR", "Malgun Gothic", sans-serif; }
+.encoder .jt-value.mute { font-size: 15px; letter-spacing: 1px; font-family: "Archivo", sans-serif; }
+@media (max-width: 640px) { .enc-extra:has(.jt-select) { grid-column: 1 / -1; } }

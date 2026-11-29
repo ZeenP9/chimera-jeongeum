@@ -34,6 +34,23 @@ export function route(m: Marks): "ipa" | "jeongeum" {
   return m.arae ? "jeongeum" : "ipa";
 }
 
+/**
+ * The Tone page's Select knob (사용자 지정 2026-11-29): whose tones Han characters are read with. Chinese
+ * speakers share the characters but read them with their own sounds and tones. The ids are the engine's
+ * (jeongeum.rs `HAN_TONES_*`); only 北京 has its tones yet, and the others read as 北京 until theirs come.
+ * `name` is what the knob's window shows.
+ */
+export const HAN_REGIONS = [
+  { id: 1, name: "北京", label: "北京(官)" },
+  { id: 2, name: "西南", label: "西南(官)" },
+  { id: 3, name: "中原", label: "中原(官)" },
+  { id: 4, name: "東北", label: "東北(官)" },
+  { id: 5, name: "越", label: "Cantonese-越" },
+  { id: 6, name: "閩", label: "Min-Nan-閩" },
+  { id: 7, name: "客家", label: "Hakka-客家" },
+  { id: 8, name: "吳", label: "Shanghai-吳" },
+] as const;
+
 interface MoodState {
   /** how much of the room is mixed in (0 = dry, as the engine makes it) */
   room: number;
@@ -41,9 +58,20 @@ interface MoodState {
   roomSize: number;
   roomDecay: number;
   marks: Marks;
+  /** the Select knob's region (`HAN_REGIONS` id) and whether its centre is pushed in (tone-mute) */
+  hanRegion: number;
+  toneMute: boolean;
   setRoom: (v: number) => void;
   setRoomShape: (shape: { roomSize?: number; roomDecay?: number }) => void;
   toggleMark: (k: Slice) => void;
+  /** choose a region (and leave tone-mute) */
+  setHanRegion: (id: number) => void;
+  toggleToneMute: () => void;
+}
+
+/** What the engine is sent for the Select knob: 0 when muted, else the region. */
+export function hanTones(s: { hanRegion: number; toneMute: boolean }): number {
+  return s.toneMute ? 0 : s.hanRegion;
 }
 
 export const useMood = create<MoodState>((set, get) => ({
@@ -53,6 +81,8 @@ export const useMood = create<MoodState>((set, get) => ({
   roomSize: 0,
   roomDecay: 0.5,
   marks: { i: false, arae: false, eu: false, hieut: false },
+  hanRegion: 1,
+  toneMute: false,
   setRoom: (v) => {
     set({ room: v });
     moodHost().setRoom(v);
@@ -66,6 +96,14 @@ export const useMood = create<MoodState>((set, get) => ({
     set((s) => ({ marks: { ...s.marks, [k]: !s.marks[k] } }));
     moodHost().setReadingMarks(readingBits(get().marks));
   },
+  setHanRegion: (id) => {
+    set({ hanRegion: id, toneMute: false });
+    moodHost().setHanTones(hanTones(get()));
+  },
+  toggleToneMute: () => {
+    set((s) => ({ toneMute: !s.toneMute }));
+    moodHost().setHanTones(hanTones(get()));
+  },
 }));
 
 /** Send everything the box holds to the host again: call it whenever the host has a new engine. */
@@ -75,4 +113,5 @@ export function resendMood(): void {
   h.setRoom(s.room);
   h.setRoomShape(s.roomSize, s.roomDecay);
   h.setReadingMarks(readingBits(s.marks));
+  h.setHanTones(hanTones(s));
 }

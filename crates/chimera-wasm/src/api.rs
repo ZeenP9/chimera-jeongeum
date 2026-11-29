@@ -141,6 +141,11 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
             chimera::phonetics::jeongeum::set_marks(arg::<u8>(req, "bits")?);
             to_json(&true)
         }
+        // 正音: the Tone page's Select knob, how Han characters carry their tones (jeongeum::HAN_TONES_*; 0 tone-mute)
+        "setHanTones" => {
+            chimera::phonetics::jeongeum::set_han_tones(arg::<u8>(req, "region")?);
+            to_json(&true)
+        }
         "lyricsToSyllables" => to_json(&lyrics_in(&arg::<String>(req, "text")?, &st.g2p, &st.mandarin, arg::<Option<Lang>>(req, "lang")?.unwrap_or_default())),
         // Turkish needs no dictionary: its spelling rules are the G2P
         "trPhrases" => to_json(&turkish::to_phrases(&arg::<String>(req, "text")?)),

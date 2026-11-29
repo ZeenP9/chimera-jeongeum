@@ -165,6 +165,14 @@ export function setJeongeumMarks(bits: number): void {
   call("setJeongeumMarks", { bits });
 }
 
+/**
+ * 正音: how Han characters carry their tones, from the Tone page's Select knob: 0 tone-mute (the sounds
+ * alone, as the original CHIMERA reads them), 1 北京 … 8 吳 (crates/chimera/src/phonetics/jeongeum.rs `set_han_tones`).
+ */
+export function setHanTones(region: number): void {
+  call("setHanTones", { region });
+}
+
 export function lyricsToSyllables(text: string, lang: Lang = "en"): Syllable[] {
   return call("lyricsToSyllables", { text, lang });
 }
