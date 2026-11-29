@@ -50,6 +50,11 @@ fn english_hood_is_still_the_english_vowel() {
             assert!(eng > 1000.0 && man < eng - 50.0, "female: ʊ̠ F2 {man} vs ʊ {eng}");
             continue;
         }
+        if body == "male" {
+            // fork (正音): the male body's ʊ follows the female body's since 2026-11-30 (「14살」, F2 1003)
+            assert!(eng > 950.0 && man < eng - 50.0, "male: ʊ̠ F2 {man} vs ʊ {eng}");
+            continue;
+        }
         assert!(eng > 1100.0, "{body}: English ʊ F2 {eng} moved");
         assert!(man < 0.9 * eng, "{body}: ʊ̠ F2 {man} vs ʊ {eng}");
     }

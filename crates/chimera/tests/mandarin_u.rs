@@ -50,7 +50,14 @@ fn english_and_ipa_text_still_sing_the_english_vowels() {
             assert!(t[body][BACK_U].formants[1] + 150.0 < t[body]["u"].formants[1], "female: u̠ F2 {} vs u {}", t[body][BACK_U].formants[1], t[body]["u"].formants[1]);
             continue;
         }
-        assert!(t[body]["u"].formants[1] > 990.0 * if body == "male" { 1.0 } else { 1.1 }, "{body} English u moved");
+        if body == "male" {
+            // fork (正音): the male body's u is the user's since 2026-11-30 (「14살」: 380/930, the tract
+            // 0.24 cm² open at least), a back u as the female body's; u̠ stays the contributor's, further back
+            assert!(t[body]["u"].formants[1] < 960.0, "male u is the back u: F2 {}", t[body]["u"].formants[1]);
+            assert!(t[body][BACK_U].formants[1] + 150.0 < t[body]["u"].formants[1], "male: u̠ F2 {} vs u {}", t[body][BACK_U].formants[1], t[body]["u"].formants[1]);
+            continue;
+        }
+        assert!(t[body]["u"].formants[1] > 990.0 * 1.1, "{body} English u moved");
         assert!(t[body][BACK_U].formants[1] < 0.8 * t[body]["u"].formants[1], "{body}: u̠ F2 {} vs u {}", t[body][BACK_U].formants[1], t[body]["u"].formants[1]);
     }
 }
