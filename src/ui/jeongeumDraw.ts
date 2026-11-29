@@ -110,16 +110,25 @@ function finalsStart(a: Uint8ClampedArray, b: Uint8ClampedArray, w: number, h: n
   return null;
 }
 
-/** below row `top`: the empty column nearest the middle (between the final's two letters), and the left letter's right edge */
-function split(d: Uint8ClampedArray, w: number, h: number, top: number): { split: number; right: number } | null {
+/**
+ * Below row `top`: the column between the final's two letters, the one with the least ink near
+ * the middle (in the deployed font the ㅿ of ㅿㅂ touches the ㅂ, so there may be no empty one),
+ * and the left letter's right edge left of it.
+ */
+function split(d: Uint8ClampedArray, w: number, h: number, top: number, at?: number): { split: number; right: number } {
   const ink = (px: number, py: number) => d[(py * w + px) * 4 + 3] > 40;
-  let best = -1;
-  for (let px = Math.floor(w * 0.3); px < w * 0.7; px++) {
-    let any = false;
-    for (let py = top; py < h && !any; py++) any = ink(px, py);
-    if (!any && (best < 0 || Math.abs(px - w / 2) < Math.abs(best - w / 2))) best = px;
+  let best = at ?? -1;
+  if (at === undefined) {
+    let least = Infinity;
+    for (let px = Math.floor(w * 0.3); px < w * 0.7; px++) {
+      let n = 0;
+      for (let py = top; py < h; py++) if (ink(px, py)) n++;
+      if (n < least || (n === least && Math.abs(px - w / 2) < Math.abs(best - w / 2))) {
+        least = n;
+        best = px;
+      }
+    }
   }
-  if (best < 0) return null;
   let right = -1;
   for (let py = top; py < h; py++) for (let px = 0; px < best; px++) if (ink(px, py) && px > right) right = px;
   return { split: best, right: right + 1 };
@@ -149,8 +158,9 @@ export function doubleFinal(lv: string, letter: string, px: number): Drawn | nul
   const pd = pp && pixels(pp);
   if (donor && pp && dd && pd && donor.w === pp.w && donor.h === pp.h) {
     const top = finalsStart(dd, pd, donor.w, donor.h);
+    // one split for both: the donor's letters part cleanly, the ㅿ of ㅿㅂ may touch its ㅂ
     const fd = top === null ? null : split(dd, donor.w, donor.h, top);
-    const fp = top === null ? null : split(pd, pp.w, pp.h, top);
+    const fp = top === null || !fd ? null : split(pd, pp.w, pp.h, top, fd.split);
     const c = document.createElement("canvas");
     c.width = donor.w;
     c.height = donor.h;
