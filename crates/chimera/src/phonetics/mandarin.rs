@@ -189,18 +189,18 @@ fn third_tones(py: &mut [String]) {
 }
 
 /// Fraction of a vowel nasalised before -n/-ng.
-const NASAL_LEAD: f64 = 0.6;
+pub(crate) const NASAL_LEAD: f64 = 0.6;
 
 /// A rhyme's ending (the off-glide of ai ei ao ou, a nasal coda) is one closing movement at the end
 /// of the syllable, this long at most (s): Mandarin's 韵尾 is where the vowel ends up, not a second
 /// sound (`Syllable::closing`).
-const CLOSING: f64 = 0.2;
+pub(crate) const CLOSING: f64 = 0.2;
 
 /// Mandarin's sung timing: a nasal coda is a short murmur at the end of a closing rhyme. The place
 /// cue is in the vowel's last formant movement (the song planner moves the tongue body toward the
 /// coda over the vowel's last 150 ms). Held 130 and 100 ms after a vowel that didn't move, as they
 /// were, a native listener heard a second sound: 昂 as an + ng.
-fn coda_dur(ipa: &str) -> Option<f64> {
+pub(crate) fn coda_dur(ipa: &str) -> Option<f64> {
     match ipa {
         "ŋ" => Some(0.08),
         "n" => Some(0.07),
@@ -211,7 +211,7 @@ fn coda_dur(ipa: &str) -> Option<f64> {
 /// Mandarin's sung onset timing, where the defaults blurred contrasts: an unaspirated affricate's
 /// frication short (j heard as q), nasal onsets long enough to hear (n heard as y), f long enough
 /// to tell from sh.
-fn onset_dur(ipa: &str, aspirated: Option<bool>) -> Option<f64> {
+pub(crate) fn onset_dur(ipa: &str, aspirated: Option<bool>) -> Option<f64> {
     match (ipa, aspirated) {
         ("tɕ" | "tʂ" | "ts", Some(false)) => Some(0.08),
         ("n" | "m", _) => Some(0.09),
@@ -234,14 +234,14 @@ const MANDARIN_VOT: f64 = 0.09;
 /// Mandarin Singing Corpus", NeurIPS 2022 Datasets and Benchmarks (CC BY-NC-SA 4.0). Only
 /// aggregate figures like these come from it: none of its audio, annotations or alignments is
 /// in this repository.
-const ONSET_SHARE: f64 = 0.55;
+pub(crate) const ONSET_SHARE: f64 = 0.55;
 
 /// How long after an initial's own segment the voice starts (s): the aspiration; an unaspirated
 /// stop's burst (11-17 ms measured on the renders) or affricate's (18); a fricative's release
 /// (25-34; [ɕ]'s is 3). The song planner starts the vowel that long before the beat
 /// (`Syllable::voice_lag`): sung with the vowel's segment on the beat, the voice came in 35-45 ms
 /// after it and 110 ms after an aspirated initial, where singers' is on it.
-fn voice_lag(ipa: &str, aspirated: Option<bool>) -> Option<f64> {
+pub(crate) fn voice_lag(ipa: &str, aspirated: Option<bool>) -> Option<f64> {
     match (ipa, aspirated) {
         (_, Some(true)) => Some(MANDARIN_VOT),
         ("p" | "t" | "k", Some(false)) => Some(0.015),
