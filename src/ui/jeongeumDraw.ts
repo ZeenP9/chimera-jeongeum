@@ -185,7 +185,7 @@ export function doubleFinal(lv: string, letter: string, px: number): Drawn | nul
 }
 
 /** th + a block closed by ㅌ (that 드ᇫᅟᅢᇀ): its ㅌ is drawn this much lower, in em (user, 2026-11-29) */
-export const TH_T_DROP = 0.015;
+export const TH_T_DROP = 0.01;
 const T_FINAL = "\u11c0";
 
 /** whether the second half of a th pair gets its final ㅌ lowered */
