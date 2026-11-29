@@ -278,7 +278,11 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
         }
         let lax = nu == "ɪ" || (nu == "eɪ" && !co.is_empty());
         let th = matches!(last, "θ" | "ð");
-        if lax && stressed && is_voiceless(next_c) && j.is_none() && !r_block && !last.is_empty() && !th {
+        // not under ㅆ: word-initial s is ㅅ + ㆆ already (city 씨리, not 씨ᇹ리; user 2026-11-29)
+        // and before an American tap: its ᇹ and the tap's ㄹ make the r-like sound (little 리ᇹ를, middle 미ᇹ를)
+        let tap_next = co.is_empty()
+            && sy.get(k + 1).is_some_and(|n| n.onset.len() == 1 && matches!(n.onset[0].ipa.as_str(), "t" | "d") && n.nucleus.stress.is_some_and(|x| x == 0));
+        if lax && stressed && (is_voiceless(next_c) || tap_next) && j.is_none() && !r_block && !last.is_empty() && !th && !(last == "s" && first && n_on == 1) {
             j = Some(J_YEORIN);
         }
 
@@ -311,6 +315,31 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
             }
         } else {
             let mut c = if last == "s" && first && n_on == 1 { '\u{110a}' } else { cho(last) };
+            // American t and d between a vowel and an unstressed vowel are a tap: 초성 ㄹ (city 씨리,
+            // water 워러ᇫ, little 리ᇹ를, middle 미ᇹ를) (user 2026-11-29)
+            let after_vowel = k > 0 && sy[k - 1].coda.iter().all(|c| c.ipa == "ɹ");
+            if matches!(last, "t" | "d") && !first && !stressed && n_on == 1 && after_vowel {
+                c = 'ᄅ';
+            }
+            // p t k alone opening an unstressed syllable right after a stressed one are unaspirated
+            // (the dictionary is broad; its stress digits say where): ㅃ ㄸ ㄲ, apple 애쁠, happy 해삐.
+            // After a final only when it holds ㆆ (ㄱ ㄷ ㅂ ㅈ ㆆ; in English spelling, the lax vowel's ᇹ:
+            // pickle 피ᇹ끌); after any other (ㅍ ㅌ ㅋ ㆁ ㅿ, a loose ㆄ) they stay ㅍ ㅌ ㅋ: twinkle
+            // 트윙클, napkin 냎킨, doctor ᄃퟅᆿ터ᇫ (user 2026-11-29). Display only: the planner still
+            // aspirates them.
+            else if !first
+                && !stressed
+                && n_on == 1
+                && sy[k - 1].nucleus.stress.is_some_and(|x| x > 0)
+                && (sy[k - 1].coda.is_empty() || out.last().is_some_and(|t| t.ends_with('\u{11f9}')))
+            {
+                c = match last {
+                    "p" => '\u{1108}',
+                    "t" => '\u{1104}',
+                    "k" => '\u{1101}',
+                    _ => c,
+                };
+            }
             let no_cons = last.is_empty() && s.onset.len() == usize::from(glide.is_some());
             if no_cons && ((glide.is_none() && matches!(nu, "ə" | "ɪ")) || (glide.is_some() && nu == "ɪ")) {
                 c = YEORIN; // ㆆ on top when no consonant leads: ᅙᅵᆫ ᅙᅱᆯ ᅙᆞ

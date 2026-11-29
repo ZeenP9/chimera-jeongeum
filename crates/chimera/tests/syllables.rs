@@ -49,7 +49,7 @@ fn spelling_splits_to_match() {
 #[test]
 fn lyrics_words_melisma_phrase_ends_unreduced_function_words() {
     let syl = lyrics_to_syllables("Twinkle little star, how I - wonder", &word);
-    assert_eq!(syl.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["\u{d2b8}\u{c719}", "\u{d074}", "\u{1105}\u{1175}\u{11f9}", "\u{d2c0}", "\u{c2a4}\u{1110}\u{d7c5}\u{11eb}", "\u{d558}\u{110b}\u{1197}", "\u{c544}\u{c774}", "~", "\u{c6d0}", "\u{1103}\u{1165}\u{11eb}"]); // fork (正音): shown in 正音
+    assert_eq!(syl.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["\u{d2b8}\u{c719}", "\u{d074}", "\u{1105}\u{1175}\u{11f9}", "\u{b97c}", "\u{c2a4}\u{1110}\u{d7c5}\u{11eb}", "\u{d558}\u{110b}\u{1197}", "\u{c544}\u{c774}", "~", "\u{c6d0}", "\u{1103}\u{1165}\u{11eb}"]); // fork (正音): shown in 正音; little's t is the American tap, 를
     assert!(syl[4].phrase_end);
     assert_eq!(syl[7].melisma, Some(true));
     assert_eq!(syl[7].nucleus.ipa, "aɪ");
@@ -260,5 +260,24 @@ fn s_and_a_stop_closing_a_syllable_stay_loose_but_sp_is_one_block() {
             "\u{CEA7}",
             "\u{1112}\u{D7C5}\u{11EB}\u{CE20}",
         ]
+    );
+}
+
+#[test]
+fn english_stops_after_a_stress_and_the_american_tap() {
+    // fork (正音), user 2026-11-29: p t k opening an unstressed syllable after a stressed one are
+    // unaspirated, ㅃ ㄸ ㄲ (apple 애쁠), after a final only when it holds ㆆ (pickle 피ᇹ끌; twinkle
+    // 트윙클, napkin 냎킨, doctor ᄃퟅᆿ터ᇫ stay); American t d there after a vowel are a tap, 초성 ㄹ
+    // (city 씨리), with ᇹ before it after a stressed lax vowel (little 리ᇹ를, middle 미ᇹ를); no ᇹ under
+    // a word-initial ㅆ, which holds ㆆ already (city 씨, system 씨).
+    let path = format!("{}/../../public/data/cmudict.txt.gz", env!("CARGO_MANIFEST_DIR"));
+    let mut dict = String::new();
+    std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&std::fs::read(&path).unwrap()[..]), &mut dict).unwrap();
+    let mut g2p = chimera::phonetics::english::EnglishG2P::new();
+    g2p.load_dict(&dict);
+    let texts: Vec<String> = lyrics_to_syllables("apple happy pickle twinkle napkin doctor city little middle system", &g2p).into_iter().map(|s| s.text).collect();
+    assert_eq!(
+        texts,
+        ["\u{c560}", "\u{c060}", "\u{d574}", "\u{c090}", "\u{1111}\u{1175}\u{11f9}", "\u{b04c}", "\u{d2b8}\u{c719}", "\u{d074}", "\u{b0ce}", "\u{d0a8}", "\u{1103}\u{d7c5}\u{11bf}", "\u{1110}\u{1165}\u{11eb}", "\u{c528}", "\u{b9ac}", "\u{1105}\u{1175}\u{11f9}", "\u{b97c}", "\u{1106}\u{1175}\u{11f9}", "\u{b97c}", "\u{c528}", "\u{c2a4}\u{1110}\u{d7ba}\u{11b7}"]
     );
 }
