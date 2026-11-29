@@ -61,6 +61,9 @@ interface MoodState {
   /** the Select knob's region (`HAN_REGIONS` id) and whether its centre is pushed in (tone-mute) */
   hanRegion: number;
   toneMute: boolean;
+  /** where the Select knob points (degrees clockwise from the top): it turns freely, not in steps */
+  toneKnobAngle: number;
+  setToneKnobAngle: (deg: number) => void;
   setRoom: (v: number) => void;
   setRoomShape: (shape: { roomSize?: number; roomDecay?: number }) => void;
   toggleMark: (k: Slice) => void;
@@ -83,6 +86,9 @@ export const useMood = create<MoodState>((set, get) => ({
   marks: { i: false, arae: false, eu: false, hieut: false },
   hanRegion: 1,
   toneMute: false,
+  // 北京's dot
+  toneKnobAngle: -22.5,
+  setToneKnobAngle: (deg) => set({ toneKnobAngle: deg }),
   setRoom: (v) => {
     set({ room: v });
     moodHost().setRoom(v);

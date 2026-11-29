@@ -48,7 +48,7 @@
 .jt-label { fill: var(--green); font-size: 9.5px; letter-spacing: 0.3px; font-family: system-ui, "Segoe UI", "Noto Sans CJK KR", "Malgun Gothic", sans-serif; filter: drop-shadow(0 0 1px var(--green)); }
 .jt-latin { font-size: 8.2px; }
 .jt-dot { fill: #3a3f42; }
-.jt-dot.on { fill: #ff4a3d; filter: drop-shadow(0 0 1.5px #ff4a3d) drop-shadow(0 0 3px #ff4a3d); }
+.jt-dot.on { fill: #ff6a5a; filter: drop-shadow(0 0 1px #ff4a3d) drop-shadow(0 0 2.5px #ff4a3d); }
 /* white gold: the tabs' white with a little gold in it, so the page isn't all green */
 .jt-push { fill: #f3e9cc; font-size: 8px; letter-spacing: 0.7px; font-family: "Hershey", "Archivo", sans-serif; filter: drop-shadow(0 0 1px rgba(243, 233, 204, 0.6)); }
 .encoder .jt-value { color: #f3e9cc; font-size: 19px; line-height: 29.4px; letter-spacing: 2px; text-shadow: 0 0 2px rgba(243, 233, 204, 0.6); white-space: nowrap; font-family: system-ui, "Segoe UI", "Noto Sans CJK KR", "Malgun Gothic", sans-serif; }

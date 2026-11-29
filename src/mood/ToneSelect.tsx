@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import "./mood.css";
+import { moodHost } from "./host.ts";
 import { HAN_REGIONS, useMood } from "./store.ts";
 
 /**
@@ -20,13 +21,11 @@ import { HAN_REGIONS, useMood } from "./store.ts";
 const RK = 22;
 const RD = 28;
 const RL = 38;
-// the third row (中原, Hakka) is level with its dots, and its leaders run straight across; the top row's
-// characters start a third of the way up from the foot of Bright's name beside the knob; the rows are
-// evenly spaced, so the other leaders bend, up to the top two rows and down to the bottom one
+// the middle two rows (西南 中原, Min-Nan Hakka) are level with their dots, and their leaders run straight
+// across; the top and bottom rows are as far again, and their leaders bend up and down to them
 // (사용자 지정 2026-11-29)
-const THIRD = RD * Math.cos((67.5 * Math.PI) / 180);
-const TOP = -39.6;
-const ROWS = [0, 1, 2, 3].map((k) => TOP + ((THIRD - TOP) * k) / 2);
+const MID = RD * Math.cos((67.5 * Math.PI) / 180);
+const ROWS = [-3 * MID, -MID, MID, 3 * MID];
 // how steeply the bent leaders climb or fall (from the level)
 const CLIMB = (60 * Math.PI) / 180;
 const ANG = [22.5, 67.5, 112.5, 157.5];
@@ -40,7 +39,12 @@ const X0 = -84;
 const X1 = 108;
 const Y0 = -38;
 const H = 76;
-const STEP = 20;
+// turning: the encoders' 270° over 160 px, and a dot lights when the knob points within NEAR° of it
+const DEG_PER_PX = 270 / 160;
+const NEAR = 12;
+// the dots, and the lit one (사용자 지정 2026-11-29: 75 % of the first size)
+const DOT = 1.125;
+const LIT = 1.425;
 // the column is centred on the svg's box, the knob is this far left of that: the window under it moves over too
 const OFF = (X0 + X1) / 2;
 // the window's text stands on the top of the % under Bright's number (measured at 150 %): the 한자 sit a
@@ -55,6 +59,14 @@ const pt = (deg: number, r: number) =>
     r * Math.sin((deg * Math.PI) / 180),
     -r * Math.cos((deg * Math.PI) / 180),
   ] as const;
+/** the dot the knob points at, if it is within NEAR° of one */
+const nearest = (deg: number) => {
+  for (const id of RING) {
+    const d = ((((deg - angleOf(id)) % 360) + 540) % 360) - 180;
+    if (Math.abs(d) <= NEAR) return id;
+  }
+  return null;
+};
 const angleOf = (id: number) =>
   RING.indexOf(id) < 4 ? ANG[RING.indexOf(id)] : -ANG[LEFT.indexOf(id)];
 
@@ -63,6 +75,8 @@ export function ToneSelect() {
   const mute = useMood((s) => s.toneMute);
   const setRegion = useMood((s) => s.setHanRegion);
   const toggleMute = useMood((s) => s.toggleToneMute);
+  const angle = useMood((s) => s.toneKnobAngle);
+  const setAngle = useMood((s) => s.setToneKnobAngle);
   const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -121,9 +135,15 @@ export function ToneSelect() {
     void document.fonts?.ready.then(measure);
   }, []);
 
-  const turn = (steps: number) => {
-    const i = RING.indexOf(hanRegion);
-    setRegion(RING[(((i + steps) % 8) + 8) % 8]);
+  // turned like a volume knob: it goes where the hand takes it, and as it comes near a dot that region is
+  // chosen (and tone-mute let go); between dots the last region chosen holds, with no dot lit
+  const turnTo = (deg: number) => {
+    const was = nearest(useMood.getState().toneKnobAngle);
+    setAngle(deg);
+    const id = nearest(deg);
+    // a click as the knob reaches a dot, like a detent
+    if (id !== null && id !== was) moodHost().tick();
+    if (id !== null && (id !== hanRegion || mute)) setRegion(id);
   };
 
   // the right labels end on one line, where Min-Nan-閩 ends: Min-Nan starts right after its leader, the long
@@ -140,7 +160,7 @@ export function ToneSelect() {
     const [dx, dy] = pt(ang, RD);
     const y = ROWS[k];
     const end = side * (Math.abs(textX) - 2.5);
-    if (k === 2)
+    if (k === 1 || k === 2)
       return `M${(dx + side * 3.5).toFixed(2)} ${dy.toFixed(2)}H${end.toFixed(2)}`;
     // up (or down) and out from the dot, then across
     const ux = side * Math.cos(CLIMB),
@@ -152,9 +172,9 @@ export function ToneSelect() {
   };
 
   const chosen = region(hanRegion);
-  const sel = mute ? null : angleOf(hanRegion);
-  const [p1x, p1y] = sel === null ? [0, 0] : pt(sel, RK * 0.85);
-  const [p2x, p2y] = sel === null ? [0, 0] : pt(sel, RK);
+  const lit = mute ? null : nearest(angle);
+  const [p1x, p1y] = pt(angle, RK * 0.85);
+  const [p2x, p2y] = pt(angle, RK);
 
   return (
     <div ref={root} className="encoder jt-select">
@@ -173,7 +193,7 @@ export function ToneSelect() {
             drag.current = {
               x: e.clientX,
               y: e.clientY,
-              at: 0,
+              at: angle,
               id: e.pointerId,
               touch: e.pointerType === "touch",
               moved: false,
@@ -188,11 +208,7 @@ export function ToneSelect() {
               dy = e.clientY - d.y;
             if (Math.hypot(dx, dy) > 3) d.moved = true;
             if (d.touch && Math.abs(dx) < 6) return;
-            const steps = Math.trunc((d.touch ? dx : dx - dy) / STEP);
-            if (steps !== d.at) {
-              turn(steps - d.at);
-              d.at = steps;
-            }
+            turnTo(d.at + (d.touch ? dx : dx - dy) * DEG_PER_PX);
           }}
           onPointerUp={(e) => {
             const d = drag.current;
@@ -208,6 +224,11 @@ export function ToneSelect() {
             aria-hidden="true"
           >
             <defs>
+              <radialGradient id="jt-glow">
+                <stop offset="0" stopColor="#ff4a3d" stopOpacity=".55" />
+                <stop offset=".35" stopColor="#ff4a3d" stopOpacity=".18" />
+                <stop offset="1" stopColor="#ff4a3d" stopOpacity="0" />
+              </radialGradient>
               <radialGradient id="jt-rim" cx="40%" cy="30%" r="80%">
                 <stop offset="0" stopColor="#ffffff" />
                 <stop offset=".35" stopColor="#d9dde0" />
@@ -257,7 +278,7 @@ export function ToneSelect() {
                 />
               );
             })}
-            {sel !== null && (
+            {
               <line
                 x1={p1x}
                 y1={p1y}
@@ -267,11 +288,11 @@ export function ToneSelect() {
                 strokeWidth={1.4}
                 strokeLinecap="round"
               />
-            )}
+            }
             {([-1, 1] as const).map((side) =>
               (side < 0 ? LEFT : RIGHT).map((id, k) => {
                 const [dx, dy] = pt(side * ANG[k], RD);
-                const on = !mute && id === hanRegion;
+                const on = id === lit;
                 const tx = side < 0 ? -start : rightX(k);
                 const r = region(id);
                 const [lat, han] =
@@ -283,10 +304,14 @@ export function ToneSelect() {
                     : [r.label, ""];
                 return (
                   <g key={id}>
+                    {/* lit, the lamp throws a little light on the black around it, as the 正音 switch's lit slices do */}
+                    {on && (
+                      <circle cx={dx} cy={dy} r={7} fill="url(#jt-glow)" />
+                    )}
                     <circle
                       cx={dx}
                       cy={dy}
-                      r={on ? 1.9 : 1.5}
+                      r={on ? LIT : DOT}
                       className={on ? "jt-dot on" : "jt-dot"}
                     />
                     <path d={leader(side, k, tx)} className="jt-leader" />
@@ -320,7 +345,7 @@ export function ToneSelect() {
                 );
               }),
             )}
-            <text x={0} y={RK + 23} textAnchor="middle" className="jt-push">
+            <text x={0} y={RK + 28} textAnchor="middle" className="jt-push">
               PUSH - MUTE
             </text>
           </svg>
@@ -334,7 +359,12 @@ export function ToneSelect() {
             value={RING.indexOf(hanRegion)}
             aria-label="Tones of Han characters (Enter: tone-mute)"
             aria-valuetext={mute ? "tone-mute" : chosen.label}
-            onChange={(e) => setRegion(RING[Number(e.target.value)])}
+            onChange={(e) => {
+              const id = RING[Number(e.target.value)];
+              setAngle(angleOf(id));
+              setRegion(id);
+              moodHost().tick();
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();

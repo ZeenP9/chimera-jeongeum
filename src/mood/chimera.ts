@@ -13,6 +13,7 @@ setMoodHost({
   setRoomShape: (size, decay) => engine.setRoomShape(size, decay),
   setReadingMarks: (bits) => setJeongeumMarks(bits),
   setHanTones: (region) => setHanTones(region),
+  tick: () => engine.playTick(),
 });
 
 export { resendMood } from "./store.ts";

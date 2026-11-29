@@ -14,6 +14,8 @@ export interface MoodHost {
   setReadingMarks(bits: number): void;
   /** how Han characters carry their tones: 0 tone-mute, 1 to 8 a region (`HAN_REGIONS`, src/mood/store.ts) */
   setHanTones(region: number): void;
+  /** the Select knob's click as it reaches a dot (src/mood/tick.ts): quiet, beside the voice, never in it */
+  tick(): void;
 }
 
 const NONE: MoodHost = {
@@ -22,6 +24,7 @@ const NONE: MoodHost = {
   setRoomShape() {},
   setReadingMarks() {},
   setHanTones() {},
+  tick() {},
 };
 let host: MoodHost = NONE;
 
