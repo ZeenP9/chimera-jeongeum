@@ -237,6 +237,9 @@ export interface Bend {
   len: number;
   max: number;
   st: number;
+  /** 正音: glide in / out over this share of the vowel (a tone's contour) instead of a quick step */
+  rampIn?: number;
+  rampOut?: number;
 }
 
 export interface SungNote {

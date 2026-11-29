@@ -163,7 +163,9 @@ fn bend_gestures(bends: &[Bend], hz: f64, a: f64, b: f64, out: &mut Vec<Gesture>
             Edge::End => (b - len, b + 0.02),
         };
         let f = hz * crate::math::pow(2.0, bend.st / 12.0);
-        out.push(Gesture::new(t0, t1, 0.015, 0.04, BEND_STRENGTH, Targets::default().with(ControlKey::F0, f)).label("bend"));
+        let ramp_in = bend.ramp_in.map_or(0.015, |r| js_max(0.015, r * d));
+        let ramp_out = bend.ramp_out.map_or(0.04, |r| js_max(0.04, r * d));
+        out.push(Gesture::new(t0, t1, ramp_in, ramp_out, BEND_STRENGTH, Targets::default().with(ControlKey::F0, f)).label("bend"));
     }
 }
 

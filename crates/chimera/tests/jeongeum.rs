@@ -443,3 +443,54 @@ fn tone_mute_sings_han_characters_without_their_tones() {
     let sound = |v: &[chimera::phonetics::Syllable]| v.iter().map(|s| (s.text.clone(), s.nucleus.ipa.clone())).collect::<Vec<_>>();
     assert_eq!(sound(&toned), sound(&muted), "the spelling and the sounds stay");
 }
+
+/// The Select knob's 東北 (사용자 지정 2026-11-29): the same sounds and the same tone classes as 北京, sung
+/// with Northeastern Mandarin's tone values 44 · 35 · 213 · 53, two semitones a level around the note,
+/// gliding between the levels.
+#[test]
+fn dongbei_sings_the_same_syllables_with_its_own_tone_values() {
+    use chimera::phonetics::jeongeum::{HAN_TONES_BEIJING, HAN_TONES_DONGBEI, JeongeumHan, set_han_tones};
+    use chimera::phonetics::mandarin::MandarinLexicon;
+    use chimera::phonetics::syllables::read_lyrics;
+    let mut l = MandarinLexicon::new();
+    l.load("妈\tma1\n麻\tma2\n马\tma3\n骂\tma4\n");
+    let read = || read_lyrics("妈麻马骂马", &[&JeongeumHan(&l)]);
+    let beijing = read();
+    set_han_tones(HAN_TONES_DONGBEI);
+    let dongbei = read();
+    set_han_tones(HAN_TONES_BEIJING);
+    let sound = |v: &[chimera::phonetics::Syllable]| v.iter().map(|s| (s.text.clone(), s.nucleus.ipa.clone())).collect::<Vec<_>>();
+    assert_eq!(sound(&beijing), sound(&dongbei));
+    let st = |i: usize| dongbei[i].pitch.iter().map(|b| b.st).collect::<Vec<_>>();
+    assert_eq!(st(0), [2.0], "44: level, a step above the note");
+    assert_eq!(st(1), [0.0, 4.0], "35");
+    assert_eq!(st(2), [-2.0, -4.0], "213 inside a phrase: 21");
+    assert_eq!(st(3), [4.0, 0.0], "53");
+    assert_eq!(st(4), [-2.0, -4.0, 0.0], "213 at the end of a phrase");
+    assert!(dongbei[1].pitch[1].ramp_in.is_some(), "the pitch glides to the second level");
+    assert!(beijing.iter().all(|s| s.pitch.iter().all(|b| b.ramp_in.is_none() && b.ramp_out.is_none())), "北京 is as it was");
+}
+
+/// 東北 reads a character with the tone class it has in Harbin (사용자 지정 2026-11-30): 国 is a second
+/// tone in the lexicon and a third in Harbin, so 東北 sings it 21 inside a phrase where 北京 sings a
+/// second tone. A character the table doesn't list keeps the lexicon's tone, a reading with
+/// another tone than the one the table goes by is left alone, and the third-tone sandhi follows
+/// the region's tones.
+#[test]
+fn dongbei_reads_a_character_with_harbins_tone_class() {
+    use chimera::phonetics::jeongeum::{HAN_TONES_BEIJING, HAN_TONES_DONGBEI, JeongeumHan, set_han_tones};
+    use chimera::phonetics::mandarin::MandarinLexicon;
+    use chimera::phonetics::syllables::read_lyrics;
+    let mut l = MandarinLexicon::new();
+    l.load("国\tguo2\n家\tjia1\n好\thao3\n长\tzhang3\n很\then3\n");
+    l.load_region(HAN_TONES_DONGBEI, "国\t23\n长\t31\n");
+    assert_eq!(l.read_in("国家", HAN_TONES_BEIJING), ["guo2", "jia1"]);
+    assert_eq!(l.read_in("国家", HAN_TONES_DONGBEI), ["guo3", "jia1"]);
+    assert_eq!(l.read_in("国好", HAN_TONES_DONGBEI), ["guo2", "hao3"], "third + third: the first is sung second");
+    assert_eq!(l.read_in("很长", HAN_TONES_DONGBEI), ["hen3", "chang2"], "the table is about zhang3, not this reading");
+    set_han_tones(HAN_TONES_DONGBEI);
+    let s = read_lyrics("国家", &[&JeongeumHan(&l)]);
+    set_han_tones(HAN_TONES_BEIJING);
+    assert_eq!(s[0].pitch.iter().map(|b| b.st).collect::<Vec<_>>(), [-2.0, -4.0], "213 inside a phrase: 21");
+    assert_eq!(s[0].nucleus.ipa, read_lyrics("国家", &[&JeongeumHan(&l)])[0].nucleus.ipa, "the sound is 北京's");
+}

@@ -138,9 +138,12 @@ export class MandarinLexicon {
   load(url = `${import.meta.env.BASE_URL}data/mandarin.txt.gz`): Promise<void> {
     if (this.isLoaded) return Promise.resolve();
     if (this.loading) return this.loading;
-    this.loading = fetchGzText(url).then(
-      (text) => {
+    // 正音: with it, the regions' tone classes (tools/build-han-regions.py; 4 = 東北 on the Tone page's Select knob)
+    const regions = [{ region: 4, file: "han-dongbei.txt.gz" }];
+    this.loading = Promise.all([fetchGzText(url), ...regions.map((r) => fetchGzText(`${import.meta.env.BASE_URL}data/${r.file}`))]).then(
+      ([text, ...tables]) => {
         call("zhLoad", { text });
+        tables.forEach((t, k) => call("zhLoadRegion", { region: regions[k].region, text: t }));
         this.isLoaded = true;
       },
       (e) => {

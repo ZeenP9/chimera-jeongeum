@@ -130,6 +130,11 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
         }
         "g2pPhrases" => to_json(&st.g2p.to_phrases(&arg::<String>(req, "text")?)),
         "g2pWord" => to_json(&st.g2p.word(&arg::<String>(req, "word")?, arg::<Option<bool>>(req, "reduce")?.unwrap_or(true))),
+        // 正音: a region's tone classes for Han characters (public/data/han-*.txt.gz), region as jeongeum::HAN_TONES_*
+        "zhLoadRegion" => {
+            st.mandarin.load_region(arg::<u8>(req, "region")?, &arg::<String>(req, "text")?);
+            Ok(json!(true))
+        }
         "zhLoad" => {
             st.mandarin.load(&arg::<String>(req, "text")?);
             Ok(json!(true))

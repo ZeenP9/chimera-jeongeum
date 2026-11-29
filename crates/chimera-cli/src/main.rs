@@ -138,6 +138,10 @@ fn run(args: Vec<String>) -> Result<(), String> {
 }
 
 fn main() -> ExitCode {
+    // 正音: CHIMERA_HAN_TONES=0..8 sets the Tone page's Select knob for this run (0 tone-mute, 1 北京, 4 東北)
+    if let Some(r) = std::env::var("CHIMERA_HAN_TONES").ok().and_then(|v| v.parse::<u8>().ok()) {
+        chimera::phonetics::jeongeum::set_han_tones(r);
+    }
     // 正音: CHIMERA_MARKS=i,eu,arae turns the ㅣ → ɨ, ㅡ → ḥ and ⊙ (British English) reading switches on for this run
     if let Ok(v) = std::env::var("CHIMERA_MARKS") {
         use chimera::phonetics::jeongeum::{MARK_ARAE, MARK_EU, MARK_I, set_marks};

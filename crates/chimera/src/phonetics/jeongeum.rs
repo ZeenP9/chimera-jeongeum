@@ -63,9 +63,11 @@ pub fn mark(bit: u8) -> bool {
 
 /// 한자 독음의 성조 (사용자 지정 2026-11-29): Tone 페이지의 Select 노브가 고른다. 0 = tone-mute (원본 키메라처럼
 /// 성조 없이 중국어 소리만), 1 = 北京(官), 2 西南(官), 3 中原(官), 4 東北(官), 5 越 Cantonese, 6 閩 Min-Nan,
-/// 7 客家 Hakka, 8 吳 Shanghai. 아직 방언별 독음·성조가 없어 1 이상은 모두 북경어 성조로 읽는다.
+/// 7 客家 Hakka, 8 吳 Shanghai. 東北 은 제 성조값으로 읽고(`DONGBEI_TONES`), 나머지는 아직 방언별 독음·성조가 없어
+/// 북경어 성조로 읽는다.
 pub const HAN_TONES_MUTE: u8 = 0;
 pub const HAN_TONES_BEIJING: u8 = 1;
+pub const HAN_TONES_DONGBEI: u8 = 4;
 thread_local! {
     static HAN_TONES: Cell<u8> = const { Cell::new(HAN_TONES_BEIJING) };
 }
@@ -1220,13 +1222,49 @@ const ER: &str = "\u{114C}\u{1165}\u{11EB}";
 /// 화면 표기일 뿐이다. 표기를 바꿔도 소리는 달라지지 않는다. (그 전에는 표기에 ㆆ 이 없으면 처리기의 첫머리 [ʔ] 를
 /// 떼고, 구 끝 3성에 [ɨ] 활음을 붙였다.)
 fn apply_tone(s: &mut Syllable, tone: u8, last: bool) {
-    let bend = |at, len, max, st| Bend { at, len, max, st };
+    if han_tones() == HAN_TONES_DONGBEI {
+        s.pitch = match tone {
+            1..=4 => chao_bends(DONGBEI_TONES[tone as usize - 1], last),
+            _ => vec![],
+        };
+        return;
+    }
+    let bend = |at, len, max, st| Bend { at, len, max, st, ramp_in: None, ramp_out: None };
     match tone {
         2 => s.pitch = vec![bend(Edge::Start, 0.75, 0.6, -4.0)],
         3 if !last => s.pitch = vec![bend(Edge::End, 0.8, 0.5, -3.0)],
         3 => s.pitch = vec![bend(Edge::Middle, 0.4, 0.35, -2.0), bend(Edge::End, 0.35, 0.3, 3.0)],
         4 => s.pitch = vec![bend(Edge::End, 0.85, 0.5, -8.0)],
         _ => {}
+    }
+}
+
+/// 東北官話(하얼빈·선양)의 1~4성 조치 (사용자가 준 「주요 4대 관화 방언구 성조 음높이 비교」 표, 2026-11-29):
+/// 음평 44 · 양평 35 · 상성 213 · 거성 53. 자음·모음은 북경어 사전 그대로이고, 어느 글자가 몇 성인가는 하얼빈의
+/// 성조 갈래를 따른다 (사용자 지정 2026-11-30: `MandarinLexicon::read_in`, public/data/han-dongbei.txt.gz;
+/// 북경어 사전과 갈래가 다른 글자만 실려 있다). 漢字音典의 哈爾濱 은 양평을 24, 瀋陽 은 음평을 33 으로 적는다.
+const DONGBEI_TONES: [&str; 4] = ["44", "35", "213", "53"];
+
+/// 조치(趙元任 5단 음높이 숫자)의 한 단이 몇 반음인가. 읽는 음이 가운데 3단이다.
+const CHAO_STEP: f64 = 2.0;
+
+/// 조치 숫자("44", "35", "213") → 음높이 굽이. 같은 숫자 둘은 그 높이로 평평하게, 다른 숫자 둘은 앞 높이에서 뒤
+/// 높이로 모음을 가로질러 미끄러지고(`ramp_in`·`ramp_out`), 셋은 가운데 높이를 거쳐 간다. 숫자 셋인 굴곡조는
+/// 구 끝(`last`)이 아니면 앞의 둘만 낸다 (북경어의 반3성 21 과 같이). 높이는 숫자 그대로이고 끝점을 더 멀리 잡는
+/// 보정은 하지 않는다.
+fn chao_bends(digits: &str, last: bool) -> Vec<Bend> {
+    let l: Vec<f64> = digits.chars().filter_map(|c| c.to_digit(10)).map(|d| (d as f64 - 3.0) * CHAO_STEP).collect();
+    let b = |at, len, st, ramp_in, ramp_out| Bend { at, len, max: 3.0, st, ramp_in, ramp_out };
+    match l[..] {
+        [a] => vec![b(Edge::Start, 1.0, a, None, None)],
+        [a, z] if a == z => vec![b(Edge::Start, 1.0, a, None, None)],
+        [a, z] | [a, z, _] if l.len() == 2 || !last => vec![b(Edge::Start, 0.3, a, None, Some(0.6)), b(Edge::End, 0.7, z, Some(0.6), None)],
+        [a, m, z] => vec![
+            b(Edge::Start, 0.15, a, None, Some(0.3)),
+            b(Edge::Middle, 0.35, m, Some(0.25), Some(0.3)),
+            b(Edge::End, 0.35, z, Some(0.35), None),
+        ],
+        _ => vec![],
     }
 }
 
@@ -1240,7 +1278,9 @@ impl FrontEnd for JeongeumHan<'_> {
     }
     fn word(&self, run: &str) -> Vec<Syllable> {
         let cs: Vec<char> = run.chars().collect();
-        let pys = self.0.read(run);
+        // 지역(Select 노브)의 성조 갈래로 읽는다: 표가 있는 지역(東北)에서는 그 지역에서 갈래가 다른 글자의 성조가
+        // 바뀐다 (国 guo2 → 東北 3성). 소리는 북경어 그대로다
+        let pys = self.0.read_in(run, han_tones());
         let mut syls = Mandarin(self.0).word(run);
         // 음절 ↔ 글자 맞추기: 음절 글자는 한 글자(儿화는 두 글자), 읽지 못한 글자는 음절이 없다
         let mut i = 0;

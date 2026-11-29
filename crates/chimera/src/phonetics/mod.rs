@@ -181,4 +181,11 @@ pub struct Bend {
     pub len: f64,
     pub max: f64,
     pub st: f64,
+    /// 正音: the bend comes in over this share of the vowel instead of 15 ms, so the pitch glides
+    /// to it (a tone's contour between two levels). None: a quick step
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ramp_in: Option<f64>,
+    /// 正音: and goes out over this share of the vowel instead of 40 ms. None: a quick step
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ramp_out: Option<f64>,
 }

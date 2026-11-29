@@ -37,7 +37,7 @@ export function route(m: Marks): "ipa" | "jeongeum" {
 /**
  * The Tone page's Select knob (사용자 지정 2026-11-29): whose tones Han characters are read with. Chinese
  * speakers share the characters but read them with their own sounds and tones. The ids are the engine's
- * (jeongeum.rs `HAN_TONES_*`); only 北京 has its tones yet, and the others read as 北京 until theirs come.
+ * (jeongeum.rs `HAN_TONES_*`); 北京 and 東北 have their tones; the others read as 北京 until theirs come.
  * `name` is what the knob's window shows.
  */
 export const HAN_REGIONS = [

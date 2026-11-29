@@ -31,6 +31,9 @@ pub struct MandarinLexicon {
     chars: HashMap<char, String>,
     phrases: HashMap<String, Vec<String>>,
     longest: usize,
+    /// 正音: a region's own tone classes (the Tone page's Select knob, `jeongeum::HAN_TONES_*`):
+    /// character → (the tone this lexicon reads it with, the region's)
+    regions: HashMap<u8, HashMap<char, (u8, u8)>>,
 }
 
 impl MandarinLexicon {
@@ -53,6 +56,27 @@ impl MandarinLexicon {
         }
     }
 
+    /// 正音: load a region's tone classes, "克<TAB>41" lines (public/data/han-*.txt.gz, from
+    /// tools/build-han-regions.py): 克 is the first tone there where this lexicon reads the fourth.
+    pub fn load_region(&mut self, region: u8, text: &str) {
+        let table = self.regions.entry(region).or_default();
+        for line in text.lines() {
+            let Some((w, tones)) = line.split_once('\t') else { continue };
+            let (mut cs, mut ts) = (w.chars(), tones.chars().filter_map(|c| c.to_digit(10)));
+            if let (Some(c), None, Some(from), Some(to)) = (cs.next(), cs.next(), ts.next(), ts.next()) {
+                table.insert(c, (from as u8, to as u8));
+            }
+        }
+    }
+
+    /// 正音: [`read`](Self::read) with the tone classes of a region: a character the region puts in
+    /// another class is read with that tone, where it has the reading the region's table goes by
+    /// (the lexicon's own tone for it), and then the tone sandhi. A region without a table reads
+    /// as `read` does.
+    pub fn read_in(&self, run: &str, region: u8) -> Vec<String> {
+        self.read_with_source(run, self.regions.get(&region)).into_iter().map(|(p, _)| p).collect()
+    }
+
     pub fn is_loaded(&self) -> bool {
         !self.chars.is_empty()
     }
@@ -60,12 +84,12 @@ impl MandarinLexicon {
     /// A run of Han characters → one numbered pinyin syllable per character ("" where unknown),
     /// by longest phrase match, then tone sandhi.
     pub fn read(&self, run: &str) -> Vec<String> {
-        self.read_with_source(run).into_iter().map(|(p, _)| p).collect()
+        self.read_with_source(run, None).into_iter().map(|(p, _)| p).collect()
     }
 
     /// [`read`](Self::read), with whether each reading came from a phrase (rather than the
     /// character's own most common reading).
-    fn read_with_source(&self, run: &str) -> Vec<(String, bool)> {
+    fn read_with_source(&self, run: &str, region: Option<&HashMap<char, (u8, u8)>>) -> Vec<(String, bool)> {
         let cs: Vec<char> = run.chars().collect();
         let mut out: Vec<String> = Vec::with_capacity(cs.len());
         let mut from_phrase: Vec<bool> = Vec::with_capacity(cs.len());
@@ -95,6 +119,15 @@ impl MandarinLexicon {
             let before: String = cs[i.saturating_sub(2)..i].iter().collect();
             if !from_phrase[i] && DEGREE_WORDS.iter().any(|w| before.ends_with(w)) {
                 out[i] = adjective.to_string();
+            }
+        }
+        if let Some(table) = region {
+            for (c, py) in cs.iter().zip(out.iter_mut()) {
+                if let Some(&(from, to)) = table.get(c) {
+                    if tone(py) == from {
+                        set_tone(py, to);
+                    }
+                }
             }
         }
         sandhi(&cs, &mut out);
@@ -434,7 +467,7 @@ impl FrontEnd for Mandarin<'_> {
     fn word(&self, run: &str) -> Vec<Syllable> {
         let cs: Vec<char> = run.chars().collect();
         let mut out: Vec<Syllable> = Vec::new();
-        for (i, ((py, phrase), c)) in self.0.read_with_source(run).iter().zip(&cs).enumerate() {
+        for (i, ((py, phrase), c)) in self.0.read_with_source(run, None).iter().zip(&cs).enumerate() {
             // erhua: 儿 after another syllable is its rhotic ending (一会儿 er5, 块儿, 哪儿), unless it's
             // a word's own syllable (女儿, 婴儿, or a phrase reading it with a tone): lyrics' 儿 is
             // mostly erhua. The data marks 哪儿/这儿/那儿 toned and lacks 婴儿-type words, hence the lists.
