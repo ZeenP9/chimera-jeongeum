@@ -21,7 +21,8 @@ export function useMoodPage(): EncoderPage[] {
   if (moodHost().inPlugin) return [];
   return [
     {
-      name: "Mood",
+      // the page's name on its tab (사용자 지정 2026-11-30: AYRE, before that Mood; the code keeps "mood")
+      name: "Ayre",
       encoders: [
         { label: "Dry/Wet", value: room, min: 0, max: 0.5, onChange: setRoom, format: (v) => ({ value: String(Math.round(v * 100)), unit: "%" }) },
         {
