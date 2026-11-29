@@ -9,6 +9,15 @@ for tests and the `chimera` CLI.
 It adds a front end that reads Hunminjeongeum (正音) spelling. The original is
 [jamesondh/chimera-vocal-synth](https://github.com/jamesondh/chimera-vocal-synth).
 
+On the Sing screen, each note's chip shows the sound of its syllable in 正音, whatever script the
+lyrics were typed in: kana, Han characters (Mandarin) or English. The 正音 here only shows what is
+sung; the voice still takes its sounds from the language's own front end. The spellings follow
+the examples on [hun-min.com](https://hun-min.com).
+
+| Japanese kana | Mandarin | English |
+|---|---|---|
+| ![さくら さくら shown in 正音](docs/jeongeum/jeongeum_ja_sakura.png) | ![送别 shown in 正音](docs/jeongeum/jeongeum_zh_songbie.png) | ![Daisy Bell shown in 正音](docs/jeongeum/jeongeum_en_daisy_bell.png) |
+
 ## Vision & scope
 
 1. **One instrument**: a physically modeled voice (lungs, vocal folds, throat, mouth). No
@@ -104,6 +113,11 @@ bun tools/musicxml-to-notes.ts score.mxl P1 --out p1.json   # a score's part →
 ```
 
 ## Female vowels (Jeongeum fork)
+
+In this fork the female body has more IPA vowels than upstream (ʉ ʏ ɘ ɵ ɜ ɞ ɶ and the lowered
+e̞ ø̞ ɤ̞ o̞ ɔ̞ ɐ̞), and its vowels were re-placed one by one: where a vowel hissed, the narrowest
+point of its vocal tract was widened and the vowel fitted again. The male and child bodies are
+upstream's.
 
 The female body's vowels as they sound (F1/F2, measured from the fitted postures), each with the
 narrowest point of its vocal tract where that is 0.55 cm² or less. That point makes the frication
