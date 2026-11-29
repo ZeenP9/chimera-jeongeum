@@ -9,6 +9,10 @@
 //!   tʃ dʒ ㅊ ㅈ, s 는 낱말 첫머리에서 ㅆ.
 //! - 모음 없이 닫는 자음: 무성 p t k 는 받침 (자리가 찼으면 낱자 ㅍ ㅌ ㅋ), 유성 b d g 는 브 드 그
 //!   (ㅡ 가 유성의 표지), ɫ 은 ㅭ.
+//! - 음절 끝 ts 는 ㅊ 한 자음: 받침 자리가 비면 받침 ᆾ (cats 캧, its ᅙᅵᆾ), 차 있으면 츠 (hearts ᄒퟅᇫ츠),
+//!   바로 앞 s 는 ㅅ (texts 텤ㅅ츠).
+//! - 음절 끝 s + 무성 파열음은 스 + 낱자 (first ᅗᅥ스ㅌ, desk 데스ㅋ), sp 만 슾 (clasp 클래슾). 초성에 자음 둘
+//!   (ᄹ ᄸ ᄺ) 은 쓰지 않는다: 겹자음은 종성에만 (user 2026-11-29). 빠르거나 짧은 음표의 슽 슼 은 아직 없다.
 //! - 모음: ɔ ᅟᆟ, ɑ ᅟퟅ, ʊ ᅟᆗ, æ ㅐ (ㆍㅐ 는 낱자가 없어 캔버스에서 붙여 그릴 때까지), ɛ ㅔ, ʌ ㅓ.
 //! - ɪ = ᅙᅵ = ᅟᅵᇹ: 초성에 자음이 없으면 ᅙᅵ, 강세가 있고 뒤가 무성 자음이며 받침이 비면 ᇹ. 한 음절에 ㆆ 은 하나.
 //! - ə: 낱말 첫머리 ᅙᆞ; 가획자(ㄱ ㄷ ㅂ ㅈ ㅋ ㅌ ㅍ ㅊ ㅎ) 뒤 열린 음절은 ㆍ; 받침이 있거나 ㅅ ㆄ ㅸ 뒤면 ᅟힺ (ɘ);
@@ -35,14 +39,14 @@ fn cho(c: &str) -> char {
 /// A consonant under a block (p t k and the sonorants; b d g and the fricatives never sit there).
 fn jong(c: &str) -> Option<char> {
     Some(match c {
-        "p" => 'ᇁ', "t" => 'ᇀ', "k" => 'ᆿ', "m" => 'ᆷ', "n" => 'ᆫ', "ŋ" => 'ᆼ', "l" => 'ᆯ', "ɫ" => '\u{11d9}',
+        "ts" => 'ᆾ', "p" => 'ᇁ', "t" => 'ᇀ', "k" => 'ᆿ', "m" => 'ᆷ', "n" => 'ᆫ', "ŋ" => 'ᆼ', "l" => 'ᆯ', "ɫ" => '\u{11d9}',
         _ => return None,
     })
 }
 /// A closing consonant written after the block.
 fn loose(c: &str) -> &'static str {
     match c {
-        "p" => "ㅍ", "t" => "ㅌ", "k" => "ㅋ", "f" => "ㆄ", "v" => "ㅸ", "s" | "θ" => "스", "z" => "\u{1140}\u{1173}",
+        "p" => "ㅍ", "t" => "ㅌ", "k" => "ㅋ", "ts" => "츠", "f" => "ㆄ", "v" => "ㅸ", "s" | "θ" => "스", "z" => "\u{1140}\u{1173}",
         "d" | "ɾ" => "드", "b" => "브", "g" => "그", "tʃ" => "치", "dʒ" => "지", "ʃ" => "\u{1109}\u{119b}", "ʒ" => "\u{1140}\u{1175}",
         "ð" => "드ᇫ", "m" => "ㅁ", "n" => "ㄴ", "l" => "ㄹ", "ɫ" => "ㅭ", "ŋ" => "ㆁ",
         _ => "",
@@ -238,7 +242,21 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
             j = Some(J_YEORIN);
         }
         let r_block = r_coda && matches!(nu, "i" | "ɪ" | "ʊ" | "ɛ" | "eɪ");
-        if let Some(&c0) = co.first() {
+        // s + p closing the syllable: 슾, ㅍ as 스's final (clasp 클래슾, not 클래스ㅍ). st sk stay 스ㅌ 스ㅋ;
+        // no two-consonant onset (ᄹ ᄸ ᄺ): 正音 doubles consonants only in finals (user 2026-11-29)
+        let s_stop = match co.as_slice() {
+            [.., "s", "p"] => Some("\u{C2BE}"),
+            _ => None,
+        };
+        let mut co_main: Vec<&str> = if s_stop.is_some() { co[..co.len() - 2].to_vec() } else { co.clone() };
+        // t + s closing a syllable is one consonant, ㅊ: like p t k it goes under the block when that
+        // place is free (cats 캧, lets 렟, its ᅙᅵᆾ), else it is written 츠 after it (hearts ᄒퟅᇫ츠); an s
+        // just before it is ㅅ, 츠 carrying the ㅡ (texts 텤ㅅ츠). User 2026-11-29
+        if co_main.len() >= 2 && co_main[co_main.len() - 2..] == ["t", "s"] {
+            co_main.truncate(co_main.len() - 2);
+            co_main.push("ts");
+        }
+        if let Some(&c0) = co_main.first() {
             if c0 == "θ" {
                 if j.is_none() && !r_block {
                     j = Some('ᇀ');
@@ -249,11 +267,14 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
             } else if j.is_none() && !r_block && jong(c0).is_some() {
                 j = jong(c0);
             } else {
-                after.push_str(loose(c0));
+                after.push_str(if c0 == "s" && co_main.get(1) == Some(&"ts") { "ㅅ" } else { loose(c0) });
             }
-            for c in &co[1..] {
-                after.push_str(loose(c));
+            for (i, c) in co_main.iter().enumerate().skip(1) {
+                after.push_str(if *c == "s" && co_main.get(i + 1) == Some(&"ts") { "ㅅ" } else { loose(c) });
             }
+        }
+        if let Some(x) = s_stop {
+            after.push_str(x);
         }
         let lax = nu == "ɪ" || (nu == "eɪ" && !co.is_empty());
         let th = matches!(last, "θ" | "ð");
@@ -274,8 +295,9 @@ pub fn spell_word(sy: &[SyllableParts]) -> Vec<String> {
                 _ => None,
             };
             match eu {
-                // 듸ᇫ ᄃힺᇫ: the vowel inside the ㄷ + ㅿ block
-                Some(e) if head_jong.is_none() && tail.is_none() && glide.is_none() => {
+                // 듸ᇫ ᄃힺᇫ: the vowel inside the ㄷ + ㅿ block. A final ㅿ (ɚ: mother 머ᄃힺᇫ) is the
+                // block's own, and an off-glide (eɪ: they ᄃힻᇫ이) follows it as 이, never ᅙᅵ (a diphthong's ɪ is not the lax vowel ɪ; user, 2026-11-29)
+                Some(e) if matches!(head_jong, None | Some(J_BANSIOS)) && glide.is_none() => {
                     text.push_str(&block(if last == "θ" { 'ᄐ' } else { 'ᄃ' }, e, Some(J_BANSIOS)));
                 }
                 _ => {

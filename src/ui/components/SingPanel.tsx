@@ -13,6 +13,7 @@ import { Menu } from "./Controls.tsx";
 import { PianoRoll } from "./PianoRoll.tsx";
 import { SpectrumView } from "./SpectrumView.tsx";
 import { Chip, Screen } from "./Screen.tsx";
+import { JeongeumText } from "./JeongeumText.tsx";
 import { LangPick } from "./LangPick.tsx";
 import { EncoderPages } from "./Encoder.tsx";
 import { noteName } from "./VoiceControls.tsx";
@@ -73,7 +74,7 @@ function Lyrics() {
               aria-current={!demo && i === cursor ? "step" : undefined}
               title={s.melisma ? "Held vowel: carries the previous syllable onto this note" : `Sing from “${s.text}”`}
             >
-              {s.text}
+              <JeongeumText text={s.text} />
             </button>
             {s.phraseEnd && (
               <span className="breath-mark" aria-label="breath">

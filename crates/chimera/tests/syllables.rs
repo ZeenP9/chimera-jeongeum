@@ -213,3 +213,52 @@ fn a_declined_word_goes_to_the_next_front_end_and_nothing_is_lost() {
     let texts: Vec<String> = read_lyrics("MIXed", &[&Shouting, &English(&g2p)]).into_iter().map(|s| s.text).collect();
     assert!(texts.iter().all(|t| !t.starts_with('!')), "{texts:?}");
 }
+
+#[test]
+fn th_joins_its_vowel_through_a_final_bansios_or_an_off_glide() {
+    // fork (正音), user 2026-11-29: th + ɚ is one block (mother 머ᄃힺᇫ, as the ᄃힺᇫ), and they is
+    // ᄃힻᇫ이, thigh ᄐힹᇫ이 (the off-glide follows as 이, not ᅙᅵ); before, both were 드ᇫ + a block with no consonant.
+    // three keeps its own onset ᄛ (트ᇫᄛᅵ); that, think keep the pair (a final other than ㅿ).
+    let path = format!("{}/../../public/data/cmudict.txt.gz", env!("CARGO_MANIFEST_DIR"));
+    let mut dict = String::new();
+    std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&std::fs::read(&path).unwrap()[..]), &mut dict).unwrap();
+    let mut g2p = chimera::phonetics::english::EnglishG2P::new();
+    g2p.load_dict(&dict);
+    let texts: Vec<String> = lyrics_to_syllables("mother author they thigh three that think", &g2p).into_iter().map(|s| s.text).collect();
+    assert_eq!(
+        texts,
+        [
+            "\u{BA38}",
+            "\u{1103}\u{D7BA}\u{11EB}",
+            "\u{110B}\u{119F}",
+            "\u{1110}\u{D7BA}\u{11EB}",
+            "\u{1103}\u{D7BB}\u{11EB}\u{C774}",
+            "\u{1110}\u{D7B9}\u{11EB}\u{C774}",
+            "\u{D2B8}\u{11EB}\u{111B}\u{1175}",
+            "\u{B4DC}\u{11EB}\u{115F}\u{1162}\u{11C0}",
+            "\u{D2B8}\u{11EB}\u{115F}\u{1175}\u{11BC}\u{314B}",
+        ]
+    );
+}
+
+#[test]
+fn s_and_a_stop_closing_a_syllable_stay_loose_but_sp_is_one_block() {
+    // fork (正音), user 2026-11-29: st sk stay 스ㅌ 스ㅋ (no two-consonant onsets like ᄹ); sp is 슾 (clasp 클래슾); a closing ts is ㅊ: under the block when that place is free (cats 캧), else 츠 (hearts ᄒퟅᇫ츠), an s before it ㅅ (texts 텤ㅅ츠)
+    let path = format!("{}/../../public/data/cmudict.txt.gz", env!("CARGO_MANIFEST_DIR"));
+    let mut dict = String::new();
+    std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&std::fs::read(&path).unwrap()[..]), &mut dict).unwrap();
+    let mut g2p = chimera::phonetics::english::EnglishG2P::new();
+    g2p.load_dict(&dict);
+    let texts: Vec<String> = lyrics_to_syllables("first desk clasp texts cats hearts", &g2p).into_iter().map(|s| s.text).collect();
+    assert_eq!(
+        texts,
+        [
+            "\u{1157}\u{1165}\u{11EB}\u{C2A4}\u{314C}",
+            "\u{B370}\u{C2A4}\u{314B}",
+            "\u{D074}\u{B798}\u{C2BE}",
+            "\u{D164}\u{3145}\u{CE20}",
+            "\u{CEA7}",
+            "\u{1112}\u{D7C5}\u{11EB}\u{CE20}",
+        ]
+    );
+}

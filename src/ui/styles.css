@@ -588,6 +588,19 @@ input[type="range"]::-moz-range-thumb {
   cursor: pointer;
 }
 
+/* th in 正音 (트ᇫ 드ᇫ + a block with no consonant): both halves narrowed and overlapped (JeongeumText) */
+.th-pair {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.th-pair > span {
+  display: inline-block;
+  letter-spacing: 0;
+  transform: scaleX(0.85);
+  transform-origin: left center;
+}
+
 .syl.held {
   color: var(--text-dim);
 }
