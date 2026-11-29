@@ -435,11 +435,11 @@ fn tone_mute_sings_han_characters_without_their_tones() {
     l.load("你\tni3\n好\thao3\n去\tqu4\n学\txue2\n");
     let read = || read_lyrics("你好去学", &[&JeongeumHan(&l)]);
     let toned = read();
-    assert!(toned.iter().all(|s| !s.pitch.is_empty()), "every syllable here has a 2nd, 3rd or 4th tone");
+    assert!(toned.iter().all(|s| s.tone.is_some()), "北京 gives every syllable its tone's target");
     set_han_tones(HAN_TONES_MUTE);
     let muted = read();
     set_han_tones(HAN_TONES_BEIJING);
-    assert!(muted.iter().all(|s| s.pitch.is_empty()));
+    assert!(muted.iter().all(|s| s.pitch.is_empty() && s.tone.is_none()));
     let sound = |v: &[chimera::phonetics::Syllable]| v.iter().map(|s| (s.text.clone(), s.nucleus.ipa.clone())).collect::<Vec<_>>();
     assert_eq!(sound(&toned), sound(&muted), "the spelling and the sounds stay");
 }
@@ -468,7 +468,7 @@ fn dongbei_sings_the_same_syllables_with_its_own_tone_values() {
     assert_eq!(st(3), [4.0, 0.0], "53");
     assert_eq!(st(4), [-2.0, -4.0, 0.0], "213 at the end of a phrase");
     assert!(dongbei[1].pitch[1].ramp_in.is_some(), "the pitch glides to the second level");
-    assert!(beijing.iter().all(|s| s.pitch.iter().all(|b| b.ramp_in.is_none() && b.ramp_out.is_none())), "北京 is as it was");
+    assert!(beijing.iter().all(|s| s.pitch.is_empty() && s.tone.is_some()) && dongbei.iter().all(|s| s.tone.is_none()), "北京 sings targets, 東北 bends");
 }
 
 /// 東北 reads a character with the tone class it has in Harbin (사용자 지정 2026-11-30): 国 is a second
@@ -510,13 +510,48 @@ fn regions_without_tones_yet_sing_as_tone_mute() {
         set_han_tones(region);
         let s = read_lyrics("国家好去学", &[&JeongeumHan(&l)]);
         set_han_tones(HAN_TONES_BEIJING);
-        s.iter().map(|s| (s.text.clone(), s.nucleus.ipa.clone(), s.pitch.iter().map(|b| (b.st, b.len, b.max)).collect::<Vec<_>>())).collect::<Vec<_>>()
+        s.iter().map(|s| (s.text.clone(), s.nucleus.ipa.clone(), s.pitch.iter().map(|b| (b.st, b.len, b.max)).collect::<Vec<_>>(), s.tone)).collect::<Vec<_>>()
     };
     let mute = sung(HAN_TONES_MUTE);
-    assert!(mute.iter().all(|s| s.2.is_empty()));
+    assert!(mute.iter().all(|s| s.2.is_empty() && s.3.is_none()));
     for region in [2, 3, 5, 6, 7, 8] {
         assert_eq!(sung(region), mute, "region {region}");
     }
     assert_ne!(sung(HAN_TONES_BEIJING), mute, "北京 has its tones");
     assert_ne!(sung(HAN_TONES_DONGBEI), mute, "東北 has its own");
+}
+
+/// 北京's tones are qTA targets (사용자 지정 2026-11-30, in place of the stepped bends): the values of
+/// Prom-on, Xu & Thipakorn (2009), table V, and the pitch they make through a phrase: a second tone
+/// dips and comes up to just under the first's height, a third lies low, a fourth peaks early and falls.
+#[test]
+fn beijing_sings_its_tones_as_targets_the_pitch_approaches() {
+    use chimera::control::score::ControlKey;
+    use chimera::phonetics::jeongeum::JeongeumHan;
+    use chimera::phonetics::mandarin::MandarinLexicon;
+    use chimera::phonetics::sing::{SongOptions, SungNote, plan_song};
+    use chimera::phonetics::syllables::read_lyrics;
+    let mut l = MandarinLexicon::new();
+    l.load("妈\tma1\n麻\tma2\n马\tma3\n骂\tma4\n");
+    let syls = read_lyrics("妈麻马骂", &[&JeongeumHan(&l)]);
+    let t: Vec<_> = syls.iter().map(|s| s.tone.unwrap()).map(|t| (t.slope, t.height, t.strength)).collect();
+    assert_eq!(t, [(0.0, 0.0, 54.5), (93.4, -2.2, 40.7), (0.0, -8.9, 34.1), (-106.4, -2.5, 39.3)]);
+    let hz = 220.0;
+    let notes: Vec<SungNote> = syls.into_iter().map(|syl| SungNote { midi: 57.0, beats: 1.0, syl }).collect();
+    let plan = plan_song(&notes, &SongOptions { bpm: 280.0, t0: 0.3, ..Default::default() });
+    let beat = 60.0 / 280.0;
+    // the tone gestures' targets, in semitones from the note, by syllable
+    let st = |k: usize| -> Vec<f64> {
+        let (a, b) = (0.3 + k as f64 * beat - 0.03, 0.3 + (k as f64 + 1.0) * beat - 0.03);
+        plan.gestures.iter().filter(|g| g.label.as_ref().is_some_and(|x| x.as_str() == "tone") && g.t0 >= a && g.t0 < b).map(|g| 12.0 * (g.targets.get(ControlKey::F0).unwrap() / hz).log2()).collect()
+    };
+    let min = |v: &[f64]| v.iter().cloned().fold(f64::MAX, f64::min);
+    let max = |v: &[f64]| v.iter().cloned().fold(f64::MIN, f64::max);
+    assert!(st(0).iter().all(|x| x.abs() < 0.01), "the first tone stays on the note: {:?}", st(0));
+    let second = st(1);
+    assert!(min(&second) < -5.0 && *second.last().unwrap() > -3.5 && max(&second) < 0.5, "a dip, then up to under the note: {second:?}");
+    assert!(*st(2).last().unwrap() < -7.5, "the third tone lies low: {:?}", st(2));
+    let fourth = st(3);
+    // after a third tone it starts from the bottom: up six semitones or more, then down again
+    assert!(max(&fourth) - fourth[0] > 6.0 && *fourth.last().unwrap() < max(&fourth) - 2.0, "the fourth peaks and falls: {fourth:?}");
 }

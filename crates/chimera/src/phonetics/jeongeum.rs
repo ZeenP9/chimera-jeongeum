@@ -1233,12 +1233,28 @@ pub fn pinyin_to_jeongeum(py: &str) -> Option<&'static str> {
 /// 儿 의 正音 표기: ᅌᅥᇫ (사용자 지정 2026-11-27)
 const ER: &str = "\u{114C}\u{1165}\u{11EB}";
 
-/// 성조를 노래의 음높이 굽이로 싣는다 (멜로디 음에서 반음 단위로): 1성(경성 포함) 평평 · 2성 아래에서 올라감 ·
-/// 3성 구 끝(`last`)이면 온3성 214 (내려갔다 오름), 구 안이면 반3성 21 (내려가기만) · 4성 크게 하강.
-/// 3성+3성 → 2성은 사전이 이미 바꿔 온다.
+/// 北京 성조의 qTA 목표 (사용자 지정 2026-11-30: 그때까지의 계단식 굽이 「디폴트」를 대신한다): Prom-on, Xu &
+/// Thipakorn, "Modeling tone and intonation in Mandarin and English as a process of target approximation",
+/// JASA 125 (2009) 표 5 의 화자 평균값. 기울기(반음/초) · 높이(반음, 음절 끝에서의 값; 논문의 기준은 발화 첫
+/// 음높이이고 여기서는 음표의 음) · 세기(1/초). 목소리는 음절마다 이 목표선에 다가가고, 앞 음절이 끝난 높이와
+/// 속도를 이어받는다 (`sing::tone_gestures`).
+/// 논문에 없는 것: 경성 (1성과 3성의 가운데 높이에 약한 세기로 둔 임시값), 구 끝의 3성·4성 (논문의 문장은 모두
+/// 1성으로 끝난다. 구 끝 3성은 올라가는 꼬리 없이 낮게, 4성은 −2.5 에서 끝난다).
+fn qta_target(tone: u8) -> super::ToneTarget {
+    let (slope, height, strength) = match tone {
+        1 => (0.0, 0.0, 54.5),
+        2 => (93.4, -2.2, 40.7),
+        3 => (0.0, -8.9, 34.1),
+        4 => (-106.4, -2.5, 39.3),
+        _ => (0.0, -4.5, 20.0),
+    };
+    super::ToneTarget { slope, height, strength }
+}
+
+/// 성조를 음높이로 싣는다. 北京: qTA 목표 (`qta_target`). 東北: 제 조치의 굽이 (`DONGBEI_TONES`; 3성은 구 끝
+/// (`last`)에서만 213 을 다 낸다). 3성+3성 → 2성은 사전이 이미 바꿔 온다.
 /// 소리(자음·모음)는 손대지 않는다 (사용자 지정 2026-11-27): 한자의 소리는 중국어 처리기의 것 그대로이고 正音 은
-/// 화면 표기일 뿐이다. 표기를 바꿔도 소리는 달라지지 않는다. (그 전에는 표기에 ㆆ 이 없으면 처리기의 첫머리 [ʔ] 를
-/// 떼고, 구 끝 3성에 [ɨ] 활음을 붙였다.)
+/// 화면 표기일 뿐이다.
 fn apply_tone(s: &mut Syllable, tone: u8, last: bool) {
     if han_tones() == HAN_TONES_DONGBEI {
         s.pitch = match tone {
@@ -1247,14 +1263,8 @@ fn apply_tone(s: &mut Syllable, tone: u8, last: bool) {
         };
         return;
     }
-    let bend = |at, len, max, st| Bend { at, len, max, st, ramp_in: None, ramp_out: None };
-    match tone {
-        2 => s.pitch = vec![bend(Edge::Start, 0.75, 0.6, -4.0)],
-        3 if !last => s.pitch = vec![bend(Edge::End, 0.8, 0.5, -3.0)],
-        3 => s.pitch = vec![bend(Edge::Middle, 0.4, 0.35, -2.0), bend(Edge::End, 0.35, 0.3, 3.0)],
-        4 => s.pitch = vec![bend(Edge::End, 0.85, 0.5, -8.0)],
-        _ => {}
-    }
+    s.pitch = vec![];
+    s.tone = Some(qta_target(tone));
 }
 
 /// 東北官話(하얼빈·선양)의 1~4성 조치 (사용자가 준 「주요 4대 관화 방언구 성조 음높이 비교」 표, 2026-11-29):

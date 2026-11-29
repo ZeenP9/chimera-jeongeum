@@ -137,6 +137,10 @@ pub struct Syllable {
     /// accent, a scoop); none: the note's pitch as written
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub pitch: Vec<Bend>,
+    /// 正音: the syllable's tone as a pitch target the voice approaches through the syllable
+    /// (qTA), carried on from the syllable before; None: the note's pitch and `pitch`'s bends
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub tone: Option<ToneTarget>,
     /// nasalise this fraction of the vowel before a closing rhyme's nasal coda (`closing`; at most
     /// 0.25 s), as Mandarin does; None: the velum lowers only for the nasal itself
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -170,6 +174,18 @@ pub enum Edge {
     /// centred on the vowel's middle (a dip or a peak inside the note: Mandarin's tone 3)
     Middle,
     End,
+}
+
+/// 正音: a tone as a pitch target (quantitative target approximation: Prom-on, Xu &
+/// Thipakorn, JASA 125, 2009): a line of `slope` (semitones a second; semitones from the note, t in seconds
+/// from the syllable's start; `height` is where the line ends, at the syllable's end), approached at `strength` (1/s) from wherever the
+/// syllable before left it (a critically damped third-order system).
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ToneTarget {
+    pub slope: f64,
+    pub height: f64,
+    pub strength: f64,
 }
 
 /// A bend of the pitch inside a sung note: `st` semitones from the note, at the vowel's start or

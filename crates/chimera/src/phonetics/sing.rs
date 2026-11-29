@@ -169,6 +169,76 @@ fn bend_gestures(bends: &[Bend], hz: f64, a: f64, b: f64, out: &mut Vec<Gesture>
     }
 }
 
+/// 正音: the syllable length the tone targets' slopes are for (s).
+const TONE_SYLLABLE: f64 = 0.2;
+
+/// 正音: the pitch through one syllable approaching its tone's target (qTA), from the state
+/// (semitones from the note, st/s, st/s²) the syllable before left; returns the state at its end.
+///   f0(t) = (m·t + b) + (c1 + c2·t + c3·t²)·e^(−λt),
+///   c1 = f0(0) − b,  c2 = f0'(0) + c1·λ − m,  c3 = (f0''(0) + 2·c2·λ − c1·λ²) / 2
+/// The curve is given to the voice as pitch targets every 20 ms.
+fn tone_gestures(t: super::ToneTarget, state: (f64, f64, f64), hz: f64, a: f64, b: f64, out: &mut Vec<Gesture>) -> (f64, f64, f64) {
+    let d = js_max(0.0, b - a);
+    // the height is where the target line ends, at the syllable's end (read the other way, at its
+    // start, a rise ran 15 to 29 semitones over the high tone; this way a rising tone dips and
+    // comes up to just under it and a falling tone peaks early, as measured tones do). The slopes
+    // are those of syllables about 0.2 s long: a longer syllable moves over its first 0.2 s and
+    // then holds the height it came to
+    let moving = js_min(d, TONE_SYLLABLE);
+    let (m, l) = (t.slope, t.strength);
+    let h = t.height - m * moving;
+    let c1 = state.0 - h;
+    let c2 = state.1 + c1 * l - m;
+    let c3 = (state.2 + 2.0 * c2 * l - c1 * l * l) / 2.0;
+    let at = |x: f64| {
+        let e = crate::math::exp(-l * x);
+        let poly = c1 + c2 * x + c3 * x * x;
+        let dpoly = c2 + 2.0 * c3 * x;
+        (m * x + h + poly * e, m + (dpoly - l * poly) * e, (2.0 * c3 - 2.0 * l * dpoly + l * l * poly) * e)
+    };
+    // the voice follows its pitch targets a little late: each is the curve this much further on
+    const AHEAD: f64 = 0.03;
+    const STEP: f64 = 0.02;
+    let mut x = 0.0;
+    while x < moving {
+        let x1 = js_min(moving, x + STEP);
+        let f = hz * crate::math::pow(2.0, at(js_min(moving, x1 + AHEAD)).0 / 12.0);
+        out.push(Gesture::new(a + x, a + x1, STEP, STEP, BEND_STRENGTH, Targets::default().with(ControlKey::F0, f)).label("tone"));
+        x = x1;
+    }
+    let end = at(moving);
+    if d > moving {
+        // the rest of a long syllable: the same height held, from the state the movement left
+        let held = super::ToneTarget { slope: 0.0, height: t.height, strength: l };
+        return tone_gestures_held(held, end, hz, a + moving, b, out);
+    }
+    end
+}
+
+/// 正音: a static target held to the syllable's end (the tail of a long syllable).
+fn tone_gestures_held(t: super::ToneTarget, state: (f64, f64, f64), hz: f64, a: f64, b: f64, out: &mut Vec<Gesture>) -> (f64, f64, f64) {
+    let d = js_max(0.0, b - a);
+    let (h, l) = (t.height, t.strength);
+    let c1 = state.0 - h;
+    let c2 = state.1 + c1 * l;
+    let c3 = (state.2 + 2.0 * c2 * l - c1 * l * l) / 2.0;
+    let at = |x: f64| {
+        let e = crate::math::exp(-l * x);
+        let poly = c1 + c2 * x + c3 * x * x;
+        let dpoly = c2 + 2.0 * c3 * x;
+        (h + poly * e, (dpoly - l * poly) * e, (2.0 * c3 - 2.0 * l * dpoly + l * l * poly) * e)
+    };
+    const STEP: f64 = 0.02;
+    let mut x = 0.0;
+    while x < d {
+        let x1 = js_min(d, x + STEP);
+        let f = hz * crate::math::pow(2.0, at(js_min(d, x1 + 0.03)).0 / 12.0);
+        out.push(Gesture::new(a + x, a + x1, STEP, STEP, BEND_STRENGTH, Targets::default().with(ControlKey::F0, f)).label("tone"));
+        x = x1;
+    }
+    at(d)
+}
+
 fn melisma(s: &Syllable) -> bool {
     s.melisma == Some(true)
 }
@@ -360,6 +430,21 @@ pub fn plan_song(notes: &[SungNote], o: &SongOptions) -> Plan {
             segments.extend(plan.segments);
             for &(k, a, b) in &bend_spans {
                 bend_gestures(&notes[k].syl.pitch, hz_of(k), a, b, &mut gestures);
+            }
+            // 正音: tones as targets the pitch approaches, the state carried from syllable to
+            // syllable through the phrase (a syllable is from its vowel's start to the next one's)
+            let mut state = (0.0, 0.0, 0.0);
+            for k in i..=j {
+                let end = if k < j { starts[k + 1] } else { last_end };
+                match notes[k].syl.tone {
+                    Some(t) if !melisma(&notes[k].syl) => {
+                        if k > i {
+                            state.0 += 12.0 * crate::math::log2(hz_of(k - 1) / hz_of(k));
+                        }
+                        state = tone_gestures(t, state, hz_of(k), starts[k], end, &mut gestures);
+                    }
+                    _ => state = (0.0, 0.0, 0.0),
+                }
             }
             // a closing rhyme's nasal coda: the velum comes down gradually over the nasalised part of
             // the vowel (strength 2 follows the ramp itself, see Articulators) instead of dropping

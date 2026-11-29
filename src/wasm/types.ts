@@ -221,6 +221,8 @@ export interface Syllable {
   phraseEnd: boolean;
   /** pitch bends inside the sung note, written by the syllable's front end (a tone, an accent) */
   pitch?: Bend[];
+  /** 正音: the syllable's tone as a pitch target the voice approaches through the syllable (qTA; 北京's tones) */
+  tone?: { slope: number; height: number; strength: number };
   /** nasalise this fraction of the vowel before a closing rhyme's nasal coda (see `closing`; unset: none) */
   nasalLead?: number;
   /** the rhyme's ending (an off-glide, a nasal coda) is one closing movement at the note's end, this long at most (s); unset: a held part */
