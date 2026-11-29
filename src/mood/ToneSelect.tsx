@@ -135,17 +135,19 @@ export function ToneSelect() {
     void document.fonts?.ready.then(measure);
   }, []);
 
-  // turned like a volume knob: it goes where the hand takes it, and as it comes near a dot that region is
-  // chosen (and tone-mute let go); between dots the last region chosen holds, with no dot lit
   // the centre pushed in (tone-mute) or let out: a switch's '달깍', its catch higher when let out
   const push = () => {
     moodHost().tick(useMood.getState().toneMute ? "unmute" : "mute");
     toggleMute();
   };
+  // turned like a volume knob: it goes where the hand takes it, and as it comes near a dot that region is
+  // chosen (and tone-mute let go); between dots the last region chosen holds, with no dot lit.
+  // Near a dot the knob is drawn onto it, as if by a magnet (사용자 지정 2026-11-30): it never rests a little
+  // off a dot. The hand's own angle is kept by the drag, so pulling on past NEAR° lets it go again.
   const turnTo = (deg: number) => {
     const was = nearest(useMood.getState().toneKnobAngle);
-    setAngle(deg);
     const id = nearest(deg);
+    setAngle(id !== null ? angleOf(id) : deg);
     // a click as the knob reaches a dot, like a detent
     if (id !== null && id !== was) moodHost().tick();
     if (id !== null && (id !== hanRegion || mute)) setRegion(id);
