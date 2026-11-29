@@ -63,8 +63,8 @@ pub fn mark(bit: u8) -> bool {
 
 /// 한자 독음의 성조 (사용자 지정 2026-11-29): Tone 페이지의 Select 노브가 고른다. 0 = tone-mute (원본 키메라처럼
 /// 성조 없이 중국어 소리만), 1 = 北京(官), 2 西南(官), 3 中原(官), 4 東北(官), 5 越 Cantonese, 6 閩 Min-Nan,
-/// 7 客家 Hakka, 8 吳 Shanghai. 東北 은 제 성조값으로 읽고(`DONGBEI_TONES`), 나머지는 아직 방언별 독음·성조가 없어
-/// 북경어 성조로 읽는다.
+/// 7 客家 Hakka, 8 吳 Shanghai. 北京 과 東北(`DONGBEI_TONES`) 만 성조가 있고, 나머지는 제 독음·성조가 들어올
+/// 때까지 tone-mute 와 같이 성조 없이 읽는다 (사용자 지정 2026-11-30; 그 전에는 북경어 성조로 읽었다).
 pub const HAN_TONES_MUTE: u8 = 0;
 pub const HAN_TONES_BEIJING: u8 = 1;
 pub const HAN_TONES_DONGBEI: u8 = 4;
@@ -77,6 +77,10 @@ pub fn set_han_tones(region: u8) {
 }
 pub fn han_tones() -> u8 {
     HAN_TONES.with(|t| t.get())
+}
+/// 고른 지역에 성조가 있는가: 北京 과 東北 뿐이다. 없으면 tone-mute 처럼 읽는다.
+pub fn han_tones_sung() -> bool {
+    matches!(han_tones(), HAN_TONES_BEIJING | HAN_TONES_DONGBEI)
 }
 
 const BASE: u32 = 0xAC00;
@@ -1313,7 +1317,7 @@ impl FrontEnd for JeongeumHan<'_> {
                 // 제 음절로 읽는 儿 (儿子, 女儿) 도 같은 글자다; 표의 er2 와도 같다 (er2 ᅌᅥᇫ · er3 ᄋힺᅌᅥᇫ · er4 ᅌᅥᇹ; er1 · er5 는 그렇게 읽는 글자가 없어 표기를 두지 않는다)
                 s.text = ER.to_string();
             }
-            if han_tones() != HAN_TONES_MUTE {
+            if han_tones_sung() {
                 apply_tone(s, tone, i + n >= cs.len());
             }
             // 성절 자음: 중국어 처리기는 n·ng·m 을 모두 [ən]으로 근사한다. 正音 표기대로 받침을 낸다

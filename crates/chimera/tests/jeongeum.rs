@@ -494,3 +494,28 @@ fn dongbei_reads_a_character_with_harbins_tone_class() {
     assert_eq!(s[0].pitch.iter().map(|b| b.st).collect::<Vec<_>>(), [-2.0, -4.0], "213 inside a phrase: 21");
     assert_eq!(s[0].nucleus.ipa, read_lyrics("国家", &[&JeongeumHan(&l)])[0].nucleus.ipa, "the sound is 北京's");
 }
+
+/// Only 北京 and 東北 have their tones yet (사용자 지정 2026-11-30): 西南, 中原, 越, 閩, 客家 and 吳 on the
+/// Select knob sing as tone-mute does, without tones, until theirs come, even with 東北's table loaded.
+#[test]
+fn regions_without_tones_yet_sing_as_tone_mute() {
+    use chimera::phonetics::jeongeum::{HAN_TONES_BEIJING, HAN_TONES_DONGBEI, HAN_TONES_MUTE, JeongeumHan, set_han_tones};
+    use chimera::phonetics::mandarin::MandarinLexicon;
+    use chimera::phonetics::syllables::read_lyrics;
+    let mut l = MandarinLexicon::new();
+    l.load("国\tguo2\n家\tjia1\n好\thao3\n去\tqu4\n学\txue2\n");
+    l.load_region(HAN_TONES_DONGBEI, "国\t23\n");
+    let sung = |region: u8| {
+        set_han_tones(region);
+        let s = read_lyrics("国家好去学", &[&JeongeumHan(&l)]);
+        set_han_tones(HAN_TONES_BEIJING);
+        s.iter().map(|s| (s.text.clone(), s.nucleus.ipa.clone(), s.pitch.iter().map(|b| (b.st, b.len, b.max)).collect::<Vec<_>>())).collect::<Vec<_>>()
+    };
+    let mute = sung(HAN_TONES_MUTE);
+    assert!(mute.iter().all(|s| s.2.is_empty()));
+    for region in [2, 3, 5, 6, 7, 8] {
+        assert_eq!(sung(region), mute, "region {region}");
+    }
+    assert_ne!(sung(HAN_TONES_BEIJING), mute, "北京 has its tones");
+    assert_ne!(sung(HAN_TONES_DONGBEI), mute, "東北 has its own");
+}
