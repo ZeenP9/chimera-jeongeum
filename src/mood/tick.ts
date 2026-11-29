@@ -1,7 +1,6 @@
 /**
- * 正音 Mood box: the Select knob's detent click as it reaches a dot (사용자 지정 2026-11-29: "dogak wood"
- * of the samples, 18 dB under the voice's peak): a wooden knob's '도각', a round knock and a short catch
- * just after it, clear but small beside the voice.
+ * 正音 Mood box: the Select knob's clicks, clear but small beside the voice: a wooden '도각' as it reaches a
+ * dot, and a switch's '달깍' as its centre is pushed in and let out (`clickSamples` below).
  *
  * It never touches the voice. The engine sings in its AudioWorklet and its sound goes master → room →
  * speakers; the click is a short buffer played by its own node straight to the speakers, mixed there by
@@ -10,8 +9,8 @@
  * plugin it is not played (it would land on the DAW's track).
  */
 
-/** the voice's peak as the engine makes it (≈ 0.75), less 18 dB */
-const PEAK = 0.75 * Math.pow(10, -18 / 20);
+/** the voice's peak as the engine makes it (≈ 0.75), less 20 dB */
+const PEAK = 0.75 * Math.pow(10, -20 / 20);
 /** at most one click in this long (s): a fast turn past several dots doesn't rattle */
 const GAP = 0.03;
 
@@ -45,17 +44,29 @@ function knock(
   return out;
 }
 
-/** 30 ms: the '도' (850 Hz, dying over 4 ms) and 4 ms later the '각' (2.4 kHz, 1.2 ms, at 0.8), at PEAK.
- * Fixed seeds: every click is the same click. */
-function clickSamples(rate: number): Float32Array<ArrayBuffer> {
-  const n = Math.round(0.03 * rate);
-  const d = knock(rate, n, 850, 850 * 0.25, 0.004, 5);
-  const g = knock(rate, n, 2400, 2400 * 0.2, 0.0012, 7);
-  const lag = Math.round(0.004 * rate);
+/** Which click: the knob reaching a dot, or its centre pushed in (tone-mute) or let out again. */
+export type TickKind = "detent" | "mute" | "unmute";
+
+/**
+ * A knock and, `lag` s later, a catch at `mix` of it, `len` s long, at PEAK. Fixed seeds: every click of
+ * a kind is the same click.
+ */
+function twoPart(
+  rate: number,
+  len: number,
+  knockAt: [f: number, bw: number, decay: number],
+  catchAt: [f: number, bw: number, decay: number],
+  lag: number,
+  mix: number,
+): Float32Array<ArrayBuffer> {
+  const n = Math.round(len * rate);
+  const d = knock(rate, n, ...knockAt, 5);
+  const g = knock(rate, n, ...catchAt, 7);
+  const k = Math.round(lag * rate);
   const sum = new Float64Array(n);
   let peak = 0;
   for (let i = 0; i < n; i++) {
-    sum[i] = d[i] + (i >= lag ? 0.8 * g[i - lag] : 0);
+    sum[i] = d[i] + (i >= k ? mix * g[i - k] : 0);
     peak = Math.max(peak, Math.abs(sum[i]));
   }
   const out = new Float32Array(n);
@@ -63,22 +74,59 @@ function clickSamples(rate: number): Float32Array<ArrayBuffer> {
   return out;
 }
 
+/**
+ * The clicks the user picked from samples (2026-11-29/30), all 20 dB under the voice:
+ * - detent, "dogak wood": a round 850 Hz knock (4 ms) and 4 ms later a 2.4 kHz catch (1.2 ms) at 0.8;
+ * - mute, "bakelite": a pushed switch's '달깍', a low 420 Hz knock (7 ms) and 9 ms later a 2.1 kHz
+ *   catch (1.4 ms) at 0.9;
+ * - unmute, "higher": the same switch let out, its catch four semitones up (2.65 kHz), so the ear can
+ *   tell which way it went.
+ */
+function clickSamples(rate: number, kind: TickKind): Float32Array<ArrayBuffer> {
+  if (kind === "detent")
+    return twoPart(
+      rate,
+      0.03,
+      [850, 850 * 0.25, 0.004],
+      [2400, 2400 * 0.2, 0.0012],
+      0.004,
+      0.8,
+    );
+  const f = kind === "mute" ? 2100 : 2650;
+  return twoPart(
+    rate,
+    0.05,
+    [420, 420 * 0.3, 0.007],
+    [f, f * 0.2, 0.0014],
+    0.009,
+    0.9,
+  );
+}
+
 export class Tick {
-  private buffer: AudioBuffer | null = null;
+  private buffers = new Map<TickKind, AudioBuffer>();
   private last = -1;
 
-  play(ctx: AudioContext): void {
+  play(ctx: AudioContext, kind: TickKind = "detent"): void {
     if (ctx.state !== "running") return;
-    if (this.last >= 0 && ctx.currentTime - this.last < GAP) return;
-    if (!this.buffer || this.buffer.sampleRate !== ctx.sampleRate) {
-      const s = clickSamples(ctx.sampleRate);
-      this.buffer = ctx.createBuffer(1, s.length, ctx.sampleRate);
-      this.buffer.copyToChannel(s, 0);
+    // fast turns don't rattle; a push always sounds
+    if (
+      kind === "detent" &&
+      this.last >= 0 &&
+      ctx.currentTime - this.last < GAP
+    )
+      return;
+    let buffer = this.buffers.get(kind);
+    if (!buffer || buffer.sampleRate !== ctx.sampleRate) {
+      const s = clickSamples(ctx.sampleRate, kind);
+      buffer = ctx.createBuffer(1, s.length, ctx.sampleRate);
+      buffer.copyToChannel(s, 0);
+      this.buffers.set(kind, buffer);
     }
     const src = ctx.createBufferSource();
-    src.buffer = this.buffer;
+    src.buffer = buffer;
     src.connect(ctx.destination);
     src.start();
-    this.last = ctx.currentTime;
+    if (kind === "detent") this.last = ctx.currentTime;
   }
 }

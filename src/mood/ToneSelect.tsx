@@ -137,6 +137,11 @@ export function ToneSelect() {
 
   // turned like a volume knob: it goes where the hand takes it, and as it comes near a dot that region is
   // chosen (and tone-mute let go); between dots the last region chosen holds, with no dot lit
+  // the centre pushed in (tone-mute) or let out: a switch's '달깍', its catch higher when let out
+  const push = () => {
+    moodHost().tick(useMood.getState().toneMute ? "unmute" : "mute");
+    toggleMute();
+  };
   const turnTo = (deg: number) => {
     const was = nearest(useMood.getState().toneKnobAngle);
     setAngle(deg);
@@ -213,7 +218,7 @@ export function ToneSelect() {
           onPointerUp={(e) => {
             const d = drag.current;
             drag.current = null;
-            if (d && d.id === e.pointerId && !d.moved && d.centre) toggleMute();
+            if (d && d.id === e.pointerId && !d.moved && d.centre) push();
           }}
           onPointerCancel={() => (drag.current = null)}
           onLostPointerCapture={() => (drag.current = null)}
@@ -368,7 +373,7 @@ export function ToneSelect() {
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                toggleMute();
+                push();
               }
             }}
           />

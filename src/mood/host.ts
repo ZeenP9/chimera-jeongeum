@@ -1,3 +1,4 @@
+import type { TickKind } from "./tick.ts";
 /**
  * 正音 Mood box: what it needs from the CHIMERA it is fitted to. The box never imports the host's engine or
  * store; the host hands it these with `setMoodHost` (in this fork: src/mood/chimera.ts). On a new fork, write
@@ -14,8 +15,8 @@ export interface MoodHost {
   setReadingMarks(bits: number): void;
   /** how Han characters carry their tones: 0 tone-mute, 1 to 8 a region (`HAN_REGIONS`, src/mood/store.ts) */
   setHanTones(region: number): void;
-  /** the Select knob's click as it reaches a dot (src/mood/tick.ts): quiet, beside the voice, never in it */
-  tick(): void;
+  /** the Select knob's clicks (src/mood/tick.ts): quiet, beside the voice, never in it */
+  tick(kind?: TickKind): void;
 }
 
 const NONE: MoodHost = {

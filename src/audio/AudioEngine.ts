@@ -7,7 +7,7 @@ import { chimeraModule } from "../wasm/chimera.ts";
 import { inPlugin, ipc, sendToPlugin, setParam, volumeToDb } from "./pluginBridge.ts";
 // 正音 Mood box: the room after the voice (src/mood/README.md)
 import { Room } from "../mood/room.ts";
-import { Tick } from "../mood/tick.ts";
+import { Tick, type TickKind } from "../mood/tick.ts";
 import { SampleAnalyser, type Analyser } from "./sampleAnalyser.ts";
 import { preferPlaybackSession } from "./session.ts";
 import type { ToWorklet, FromWorklet, TelemetryMessage, PlannedMessage, CreatureTelemetryMessage } from "../worklet/protocol.ts";
@@ -440,8 +440,8 @@ export class AudioEngine {
   }
 
   /** 正音 Mood box: the Select knob's click. Not in the plugin: it would land on the DAW's track. */
-  playTick(): void {
-    if (this.ctx && !inPlugin) this.tick.play(this.ctx);
+  playTick(kind: TickKind = "detent"): void {
+    if (this.ctx && !inPlugin) this.tick.play(this.ctx, kind);
   }
 
   /** 正音 Mood box: the room's size and how live it is (0 to 1 each). */
