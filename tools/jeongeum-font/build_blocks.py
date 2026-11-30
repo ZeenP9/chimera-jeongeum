@@ -348,21 +348,28 @@ for i in feat('tjmo').LookupListIndex:
 # 4. the final under ㆍㅐ, moved left (trial, 2026-12-01). Noto sets one final for every jamo-built block of a class, flush with the
 #    vowel's right edge and well inside the initial's left edge: under ᄒᆞᅢ its centre is 66 units right of the centre of what is above.
 #    Copies of that class's finals, FINAL_SHIFT units to the left, after ㆍㅐ only.
-if FINAL_SHIFT:
-    ae_base = [x.LigGlyph for x in lig_st.ligatures[cm[0x119E]] if x.Component == [cm[0x1162]]][0]; ae_jj = vform['jj'][ae_base]
-    (k,) = [k for k, st in enumerate(tj_chain) if ae_jj in st.BacktrackCoverage[0].glyphs]
+def shift_finals(vjj, amount):
+    (k,) = [k for k, st in enumerate(tj_chain) if vjj in st.BacktrackCoverage[0].glyphs]
+    global gid
     moved = {}
-    for v in sorted(set(tvar[k].values()), key=gid.__getitem__):
+    for v in sorted(set(tvar[k].values()) | {made[k] for made in new_t.values()}, key=gid.__getitem__):
         cs_ = contours(v) if v in gs else None
         if not cs_: continue
-        moved[v] = add([tr(c, -FINAL_SHIFT) for c in cs_], v)
+        moved[v] = add([tr(c, -amount) for c in cs_], v)
     f.setGlyphOrder(order); gid = {n: i for i, n in enumerate(order)}
     ss = single(moved)
     st = ot.ChainContextSubst(); st.Format = 3
-    st.BacktrackCoverage = [cov_of([ae_jj])]; st.BacktrackGlyphCount = 1
+    st.BacktrackCoverage = [cov_of([vjj])]; st.BacktrackGlyphCount = 1
     st.InputCoverage = [cov_of(moved)]; st.InputGlyphCount = 1; st.LookAheadCoverage = []; st.LookAheadGlyphCount = 0
     r = ot.SubstLookupRecord(); r.SequenceIndex = 0; r.LookupListIndex = ss; st.SubstLookupRecord = [r]; st.SubstCount = 1
     extra.append(add_lookup(6, st))
+if FINAL_SHIFT:
+    ae_base = [x.LigGlyph for x in lig_st.ligatures[cm[0x119E]] if x.Component == [cm[0x1162]]][0]
+    shift_finals(vform['jj'][ae_base], FINAL_SHIFT)
+# 4b. the final under ㅡㅐ (that: ㄷ + ㅡㅐ + ㅿㅌ), EU_AE_FINAL_SHIFT units left (user, 2026-12-01: 0.07 em; the ㅿㅌ stood flush with the
+#     ㅐ's right edge, its centre 72 units right of the centre of what is above, and looked pushed to the right)
+EU_AE_FINAL_SHIFT = 70
+shift_finals(new_v['eu_ae']['jj'], EU_AE_FINAL_SHIFT)
 # 5. ᄋᆞ and ㅐ further apart (user, 2026-12-01: first about 0.2 em more than the 97 units between ㅇ and ㅐ, NARROW 0.5; the initial then looked elongated, so a gap of about 0.09 em on the 12 px chips, NARROW 0.8). There is no room in the cell
 #    but the initial's: before ㆍㅐ without a final the initial is NARROW of its width, from its left edge, and its uprights are
 #    brought back to weight by laying the outline over itself shifted left and right (a horizontal smear; plain letters only:

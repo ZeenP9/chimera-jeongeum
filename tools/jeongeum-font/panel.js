@@ -6,7 +6,7 @@
   const P = document.createElement('div'); P.id = 'jg-panel';
   P.style.cssText = 'position:fixed;left:0;top:0;width:640px;height:240px;background:#000;z-index:2147483647;overflow:hidden;margin:0;padding:0;-webkit-font-smoothing:antialiased;user-select:none;pointer-events:none';
   const FF = 'Hershey, Archivo, "Jeongeum Hangul", system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif';
-  const items = ['ᄒᆞᅢᇀ','ᄋᆞᅢ','쁠','ᄒᆞᅢᆫ','드','ᄏᆞᅢᇀ','ᄉᆞᅢᆷ','ᄆᆞᅢ','해','햇','핸','그ᅢ','오ᅳᆫ','어ᇫᆼ','ᅗᆟᇫ'];
+  const items = ['ᄒᆞᅢᇀ','ᄋᆞᅢ','쁠','ᄒᆞᅢᆫ','드','ᄏᆞᅢᇀ','ᄉᆞᅢᆷ','ᄆᆞᅢ','해','햇','핸','그ᅢ','오ᅳᆫ','어ᇫᆼ','\u1103\u1173\u1162\u11EB\u11C0'];
   const put = (t, x, y, size, ls) => { const s = document.createElement('span'); s.textContent = t;
     s.style.cssText = `position:absolute;left:${x}px;top:${y}px;font-family:${FF};font-size:${size}px;font-weight:400;letter-spacing:${ls}px;line-height:${size * 1.45}px;color:#fff;white-space:nowrap;-webkit-font-smoothing:antialiased`; P.appendChild(s); };
   items.forEach((t, i) => put(t, 10 + i * 40, 10, 12, 1.68));          // the chips' own size and tracking
