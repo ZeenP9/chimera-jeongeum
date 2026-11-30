@@ -1,6 +1,6 @@
 /**
  * label() for text with 正音 in it, on a canvas: the Latin runs in Hershey as label() draws them,
- * the 正音 runs as the lyric chips draw them (jeongeumDraw.ts: th pairs, ㅿ double finals, in the
+ * the 正音 runs as the lyric chips draw them (jeongeumDraw.ts: blocks joined in the font, th pairs, in the
  * 正音 face, never the system's, which cannot compose old Hangul: ᅙᆞ fell apart into ㆆ ㆍ).
  * Used by the face screen (the words at the mouth, the "Syllable" line), not by the pitch roll.
  */

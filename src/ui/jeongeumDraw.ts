@@ -1,18 +1,19 @@
 /**
- * Drawing 正音 the way the user writes it, where the font alone cannot (user, 2026-11-29). Shared by
- * the lyric chips (정간보), the Keys window's "Next" and the words at the mouth.
+ * Drawing 正音 the way the user writes it. Shared by the lyric chips (정간보), the Keys window's
+ * "Next" and the words at the mouth.
  *
- * - th: 트ᇫ or 드ᇫ followed by a block with no consonant of its own (think 트ᇫᅟᅵᆼ, that 드ᇫᅟᅢᇀ) is
- *   drawn with both halves at 85 % width, their ink overlapping by 0.20 em.
+ * Since the 正音 font has the blocks itself (tools/jeongeum-font: ㅡ+ㅐ, ㅿ+ㄴ ㄷ ㄹ ㅁ ㅇ ㅌ), what used
+ * to be pasted together as a picture is now plain text in that font (user, 2026-12-01):
+ * - th before ㅐ or ㅣ: 드ᇫ + ᅟᅢᇀ (that) is shown as the one block ㄷ + ㅡㅐ + ㅿㅌ, 트ᇫ + ᅟᅵᆼ (think) as
+ *   ㅌ + ㅢ + ㅿㅇ: the ㅡ joins the vowel, the ㅿ joins the final.
  * - ㅿ + ㅌ ㄷ ㄴ ㄹ: a block closed by ㅿ (the r colour) and followed by a loose ㅌ ㄷ ㄴ ㄹ (earth 어ᇫㅌ스,
- *   turn 터ᇫㄴ, world 워ᇫㄹ드) is drawn as one block with a double final. Unicode has no such
- *   finals. The block is the font's own with an old double final holding the letter on the right (어 + ㄴㅌ): its initial, vowel and
- *   right-hand final are untouched, and only the left letter of its final is replaced, by the ㅿ of the block with ㅿㅂ
- *   (ퟳ), widened 15 % leftward. Where the final row starts and where its two letters part are
- *   measured from the glyphs' pixels, not assumed: a fixed cut at 58 % of the line box ran through
- *   the vowel on the page.
+ *   turn 터ᇫㄴ, world 워ᇫㄹ드) is shown as one block with the font's double final.
  *
- * The text itself is never changed: these only draw it.
+ * Still drawn, because the font has no block for it:
+ * - th before any other vowel (the 드ᇫᅟᅥ, thought 트ᇫᅟᅩᇀ), or with a final the font has no ㅿ cluster
+ *   for: both halves at 85 % width, their ink overlapping by 0.20 em.
+ *
+ * The text itself is never changed: these only show it.
  */
 
 export const TH_SCALE = 0.85;
@@ -20,22 +21,39 @@ export const TH_OVERLAP = 0.2;
 const TH = new Set(["트ᇫ", "트ᇫ", "드ᇫ", "드ᇫ"]);
 const FILL = "ᅟ";
 const PANSIOS = "ᇫ";
-/** ㅿㅂ: the double final whose left half is ㅿ */
-const PANSIOS_PIEUP = "ퟳ";
-/**
- * the loose letter → an old double final with it on the right (ㄴㅌ ㄹㄷ ㄹㄴ ㄹㄹ). Not the modern ㄹㅌ
- * for ㅌ: 엁 is a precomposed glyph, drawn apart from the jamo-composed 어 + ㅿㅂ, so the two do not
- * match above the final row.
- */
-const RIGHT: Record<string, string> = { "ㅌ": "ᇉ", "ㄷ": "ᇎ", "ㄴ": "ᇍ", "ㄹ": "ᇐ" };
-const WIDEN = 1.15;
+/** the loose letter after a ㅿ final → the final it becomes beside the ㅿ (the font's ㅿㅌ ㅿㄷ ㅿㄴ ㅿㄹ) */
+const RIGHT: Record<string, string> = { "ㅌ": "\u11c0", "ㄷ": "\u11ae", "ㄴ": "\u11ab", "ㄹ": "\u11af" };
+/** th + this vowel → the vowel with the th's ㅡ in it: ㅡ+ㅐ (the font's own block), ㅢ */
+const TH_VOWEL: Record<string, string> = { "\u1162": "\u1173\u1162", "\u1175": "\u1174" };
+/** the final after that vowel → the final with the th's ㅿ in it; ㅿㅂ is Unicode's own (U+D7F3) */
+const TH_FINAL: Record<string, string> = {
+  "": "\u11eb",
+  "\u11ab": "\u11eb\u11ab",
+  "\u11ae": "\u11eb\u11ae",
+  "\u11af": "\u11eb\u11af",
+  "\u11b7": "\u11eb\u11b7",
+  "\u11bc": "\u11eb\u11bc",
+  "\u11c0": "\u11eb\u11c0",
+  "\u11b8": "\ud7f3",
+};
+
+/** a th pair as one block (that: ㄷ + ㅡㅐ + ㅿㅌ), or null where the font has no such block */
+function thBlock(a: string, b: string): string | null {
+  const lead = a.normalize("NFD")[0];
+  const rest = [...b].slice(1);
+  if (rest.length < 1 || rest.length > 2) return null;
+  const v = TH_VOWEL[rest[0]];
+  const t = TH_FINAL[rest[1] ?? ""];
+  return v !== undefined && t !== undefined ? lead + v + t : null;
+}
+
 // one syllable block: a modern syllable with any trailing finals, a conjoining L+ V+ T* run, or one character
 const BLOCK = /[가-힣][ᆨ-ᇿퟋ-ퟻ]*|[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*|[\s\S]/gu;
 /** the face 正音 is drawn in: the deployed subset first, then the same font if it is installed */
 export const JEONGEUM_FONT = '"Jeongeum Hangul", "Noto Sans CJK KR", "Noto Sans KR", sans-serif';
 const HANGUL = /[ᄀ-ᇿ㄰-㆏ꥠ-꥿가-퟿]/u;
 
-export type Part = string | { th: [string, string] } | { dj: { lv: string; letter: string; text: string } };
+export type Part = string | { th: [string, string] };
 
 export function hasHangul(text: string): boolean {
   return HANGUL.test(text);
@@ -44,18 +62,22 @@ export function hasHangul(text: string): boolean {
 export function parts(text: string): Part[] {
   const b = text.match(BLOCK) ?? [];
   const out: Part[] = [];
+  const plain = (t: string) => {
+    if (typeof out[out.length - 1] === "string") out[out.length - 1] += t;
+    else out.push(t);
+  };
   for (let i = 0; i < b.length; i++) {
     const next = b[i + 1];
     if (TH.has(b[i]) && next !== undefined && next.startsWith(FILL) && next.length > 1) {
-      out.push({ th: [b[i], next] });
+      const one = thBlock(b[i], next);
+      if (one) plain(one);
+      else out.push({ th: [b[i], next] });
       i++;
     } else if (b[i].length > 1 && b[i].endsWith(PANSIOS) && next !== undefined && RIGHT[next]) {
-      out.push({ dj: { lv: b[i].normalize("NFD").slice(0, -1), letter: next, text: b[i] + next } });
+      plain(b[i] + RIGHT[next]);
       i++;
-    } else if (typeof out[out.length - 1] === "string") {
-      out[out.length - 1] += b[i];
     } else {
-      out.push(b[i]);
+      plain(b[i]);
     }
   }
   return out;
@@ -95,45 +117,6 @@ function glyph(text: string, font: string): Glyph | null {
   return { c, w: c.width, h: c.height, asc, des, adv: m.width };
 }
 
-/**
- * Where the two blocks' finals start: the first row from the top where their left halves differ.
- * Above it both are the same initial and vowel (pixel for pixel: same font, same size); a fixed
- * fraction or an empty band does not do, since a vowel's stem can run down to the ㅿ (워).
- */
-function finalsStart(a: Uint8ClampedArray, b: Uint8ClampedArray, w: number, h: number): number | null {
-  const half = Math.floor(w / 2);
-  for (let y = 0; y < h; y++) {
-    let diff = 0;
-    for (let x = 0; x < half; x++) if (a[(y * w + x) * 4 + 3] > 40 !== b[(y * w + x) * 4 + 3] > 40) diff++;
-    if (diff > 0) return y;
-  }
-  return null;
-}
-
-/**
- * Below row `top`: the column between the final's two letters, the one with the least ink near
- * the middle (in the deployed font the ㅿ of ㅿㅂ touches the ㅂ, so there may be no empty one),
- * and the left letter's right edge left of it.
- */
-function split(d: Uint8ClampedArray, w: number, h: number, top: number, at?: number): { split: number; right: number } {
-  const ink = (px: number, py: number) => d[(py * w + px) * 4 + 3] > 40;
-  let best = at ?? -1;
-  if (at === undefined) {
-    let least = Infinity;
-    for (let px = Math.floor(w * 0.3); px < w * 0.7; px++) {
-      let n = 0;
-      for (let py = top; py < h; py++) if (ink(px, py)) n++;
-      if (n < least || (n === least && Math.abs(px - w / 2) < Math.abs(best - w / 2))) {
-        least = n;
-        best = px;
-      }
-    }
-  }
-  let right = -1;
-  for (let py = top; py < h; py++) for (let px = 0; px < best; px++) if (ink(px, py) && px > right) right = px;
-  return { split: best, right: right + 1 };
-}
-
 const pixels = (g: Glyph) => g.c.getContext("2d", { willReadFrequently: true })?.getImageData(0, 0, g.w, g.h).data ?? null;
 
 export interface Drawn {
@@ -144,47 +127,7 @@ export interface Drawn {
   des: number;
 }
 
-const djCache = new Map<string, Drawn | null>();
-
-/** a ㅿ double-final block, white on transparent, at `px` canvas pixels; null if the font cannot make it */
-export function doubleFinal(lv: string, letter: string, px: number): Drawn | null {
-  const font = `400 ${px}px ${JEONGEUM_FONT}`;
-  const key = `${lv}${letter}@${px}`;
-  if (djCache.has(key)) return djCache.get(key) ?? null;
-  const donor = glyph(lv + RIGHT[letter], font);
-  const pp = glyph(lv + PANSIOS_PIEUP, font);
-  let out: Drawn | null = null;
-  const dd = donor && pixels(donor);
-  const pd = pp && pixels(pp);
-  if (donor && pp && dd && pd && donor.w === pp.w && donor.h === pp.h) {
-    const top = finalsStart(dd, pd, donor.w, donor.h);
-    // one split for both: the donor's letters part cleanly, the ㅿ of ㅿㅂ may touch its ㅂ
-    const fd = top === null ? null : split(dd, donor.w, donor.h, top);
-    const fp = top === null || !fd ? null : split(pd, pp.w, pp.h, top, fd.split);
-    const c = document.createElement("canvas");
-    c.width = donor.w;
-    c.height = donor.h;
-    const x = c.getContext("2d");
-    if (x && top !== null && fd && fp) {
-      x.drawImage(donor.c, 0, 0);
-      x.clearRect(0, top, fd.split, donor.h - top); // the ㄹ out
-      x.save();
-      x.beginPath();
-      x.rect(0, top, fp.split, pp.h - top);
-      x.clip();
-      x.translate(fp.right, 0); // the ㅿ in, 15 % wider, growing leftward
-      x.scale(WIDEN, 1);
-      x.translate(-fp.right, 0);
-      x.drawImage(pp.c, 0, 0);
-      x.restore();
-      out = { canvas: c, adv: donor.adv, asc: donor.asc, des: donor.des };
-    }
-  }
-  djCache.set(key, out);
-  return out;
-}
-
-/** th + a block closed by ㅌ (that 드ᇫᅟᅢᇀ): its ㅌ is drawn this much lower, in em (user, 2026-11-29) */
+/** th + a block closed by ㅌ that stays a drawn pair (thought 트ᇫᅟᅩᇀ): its ㅌ is drawn this much lower, in em (user, 2026-11-29) */
 export const TH_T_DROP = 0.01;
 const T_FINAL = "\u11c0";
 
@@ -235,8 +178,8 @@ export function lowerFinal(text: string, px: number, drop: number): Drawn | null
 const wordCache = new Map<string, Drawn | null>();
 
 /**
- * A whole word, white on transparent, at `px` canvas pixels: plain runs as text, th pairs and ㅿ
- * double finals drawn as above. For canvases (the words at the mouth). Null until the face loads.
+ * A whole word, white on transparent, at `px` canvas pixels: plain runs as text, th pairs drawn
+ * as above. For canvases (the words at the mouth). Null until the face loads.
  */
 export function drawWord(text: string, px: number): Drawn | null {
   const font = `400 ${px}px ${JEONGEUM_FONT}`;
@@ -259,7 +202,7 @@ export function drawWord(text: string, px: number): Drawn | null {
       const at = x;
       pieces.push({ x: at, draw: (c, ox, base) => c.fillText(part, ox + at, base) });
       x += m.measureText(part).width;
-    } else if ("th" in part) {
+    } else {
       const [a, b] = part.th;
       const ma = m.measureText(a);
       const mb = m.measureText(b);
@@ -283,17 +226,6 @@ export function drawWord(text: string, px: number): Drawn | null {
         },
       });
       x += bx + TH_SCALE * mb.width;
-    } else {
-      const d = doubleFinal(part.dj.lv, part.dj.letter, px);
-      const at = x;
-      if (d) {
-        pieces.push({ x: at, draw: (c, ox, base) => c.drawImage(d.canvas, ox + at, base - d.asc) });
-        x += d.adv;
-      } else {
-        const t = part.dj.text;
-        pieces.push({ x: at, draw: (c, ox, base) => c.fillText(t, ox + at, base) });
-        x += m.measureText(t).width;
-      }
     }
   }
   const c = document.createElement("canvas");
