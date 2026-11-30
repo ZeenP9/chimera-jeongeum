@@ -1306,11 +1306,16 @@ pub(crate) fn chao_bends(digits: &str, last: bool) -> Vec<Bend> {
     match l[..] {
         [a] => vec![b(Edge::Start, 1.0, a, None, None)],
         [a, z] if a == z => vec![b(Edge::Start, 1.0, a, None, None)],
-        [a, z] | [a, z, _] if l.len() == 2 || !last => vec![b(Edge::Start, 0.3, a, None, Some(0.6)), b(Edge::End, 0.7, z, Some(0.6), None)],
+        // a level goes out over the same stretch the next comes in (a bend comes in BEFORE its
+        // start and goes out after its end): two levels cross over 0.2..0.8 of the vowel, three
+        // over 0.15..0.45 and 0.55..0.85. With the second level's own length 0.7 it came in from
+        // 0.3 of a vowel before the vowel began and the two were mixed from the start: a 53 fall
+        // began at +2.5 semitones instead of +4 (地, measured 2026-12-01)
+        [a, z] | [a, z, _] if l.len() == 2 || !last => vec![b(Edge::Start, 0.2, a, None, Some(0.6)), b(Edge::End, 0.2, z, Some(0.6), None)],
         [a, m, z] => vec![
             b(Edge::Start, 0.15, a, None, Some(0.3)),
-            b(Edge::Middle, 0.35, m, Some(0.25), Some(0.3)),
-            b(Edge::End, 0.35, z, Some(0.35), None),
+            b(Edge::Middle, 0.1, m, Some(0.3), Some(0.3)),
+            b(Edge::End, 0.15, z, Some(0.3), None),
         ],
         _ => vec![],
     }
