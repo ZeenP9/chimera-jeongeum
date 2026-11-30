@@ -29,7 +29,8 @@
 
 @font-face {
   /* 正音 (old Hangul): conjoining jamo composed into syllables. The Hangul blocks of Noto Sans CJK KR (SIL OFL) with
-     ㆍ+ㅐ composing into one block and larger ᄛ ㅱ ㅸ ㅹ ㆄ before the ㆍ vowels: tools/jeongeum-font/build.py */
+     ㆍ+ㅐ composing into one block, larger ᄛ ㅱ ㅸ ㅹ ㆄ before the ㆍ vowels, and blocks for compound vowels and double finals
+     Unicode has no letter for (베ㅡ 오ㅡ ᆜㅜ, ㅿㄴ ㄴㆆ ...): tools/jeongeum-font/ */
   font-family: "Jeongeum Hangul";
   src: url("/fonts/jeongeum-hangul.woff2") format("woff2");
   font-weight: 100 900;
