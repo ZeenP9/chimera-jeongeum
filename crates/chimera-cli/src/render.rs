@@ -66,12 +66,13 @@ pub fn zh() -> Result<MandarinLexicon, String> {
         flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut text).map_err(|e| format!("{path}: {e}"))?;
         l.load_region(region, &text);
     }
-    // 正音: the Cantonese or Hakka lexicon (tools/build-cantonese.py, build-hakka.py), only when the run reads it
-    // (CHIMERA_HAN_TONES=5 or 7, +16 for tone-mute)
-    use chimera::phonetics::jeongeum::{HAN_TONES_CANTONESE, HAN_TONES_HAKKA, han_region};
+    // 正音: the Cantonese, Southern Min or Hakka lexicon (tools/build-cantonese.py, build-minnan.py,
+    // build-hakka.py), only when the run reads it (CHIMERA_HAN_TONES=5, 6 or 7, +16 for tone-mute)
+    use chimera::phonetics::jeongeum::{HAN_TONES_CANTONESE, HAN_TONES_HAKKA, HAN_TONES_MINNAN, han_region};
     let extra = match han_region() {
         HAN_TONES_CANTONESE => Some("public/data/cantonese.txt.gz"),
         HAN_TONES_HAKKA => Some("public/data/hakka.txt.gz"),
+        HAN_TONES_MINNAN => Some("public/data/minnan.txt.gz"),
         _ => None,
     };
     if let Some(file) = extra {
@@ -79,7 +80,11 @@ pub fn zh() -> Result<MandarinLexicon, String> {
         let gz = std::fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
         let mut text = String::new();
         flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut text).map_err(|e| format!("{path}: {e}"))?;
-        if han_region() == HAN_TONES_HAKKA { l.hakka.load(&text) } else { l.cantonese.load(&text) }
+        match han_region() {
+            HAN_TONES_HAKKA => l.hakka.load(&text),
+            HAN_TONES_MINNAN => l.minnan.load(&text),
+            _ => l.cantonese.load(&text),
+        }
     }
     Ok(l)
 }

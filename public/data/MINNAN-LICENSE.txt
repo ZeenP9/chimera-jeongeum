@@ -1,0 +1,5 @@
+public/data/minnan.txt.gz is built by tools/build-minnan.py from 漢字音典 (MCPDict) at commit
+d3698e53483fbd92fa56cf77125913d3f398efe4:
+- tools/tables/output/臺北.tsv, one reading a character, its literary one
+- tools/tables/output/漳州.tsv and 泉州.tsv, for the characters the first lacks
+under MCPDict's MIT license, as public/data/HAN-REGIONS-LICENSE.txt gives it.

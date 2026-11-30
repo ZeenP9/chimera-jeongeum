@@ -128,9 +128,10 @@ export const hasHan = (text: string): boolean => /[\u3400-\u4dbf\u4e00-\u9fff\uf
 
 /** 正音: the Select knob's region as last sent (`setHanTones`, without its tone-mute bit). */
 let hanRegion = 1;
-/** 正音: the regions that read Han characters from a lexicon of their own (5 越 Cantonese, 7 客家 Hakka), each fetched once, when the knob is on it. */
+/** 正音: the regions that read Han characters from a lexicon of their own (5 越 Cantonese, 6 閩 Min-Nan, 7 客家 Hakka), each fetched once, when the knob is on it. */
 const REGION_LEXICONS: Record<number, { file: string; call: string; loaded: boolean; loading: Promise<void> | null }> = {
   5: { file: "cantonese.txt.gz", call: "yueLoad", loaded: false, loading: null },
+  6: { file: "minnan.txt.gz", call: "minLoad", loaded: false, loading: null },
   7: { file: "hakka.txt.gz", call: "hakLoad", loaded: false, loading: null },
 };
 function regionReady(): boolean {

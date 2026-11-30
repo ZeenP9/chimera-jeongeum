@@ -67,10 +67,12 @@ pub fn mark(bit: u8) -> bool {
 /// 때까지 tone-mute 와 같이 성조 없이 읽는다 (사용자 지정 2026-11-30; 그 전에는 북경어 성조로 읽었다).
 /// 越 Cantonese 는 광동어 사전이 실려 있으면 광동어 독음과 제 성조로 읽는다 (jeongeum_yue.rs).
 /// 客家 Hakka 는 객가어 사전이 실려 있으면 梅縣 독음과 제 성조로 읽는다 (jeongeum_hak.rs).
+/// 閩 Min-Nan 은 민남어 사전이 실려 있으면 臺北 문독과 제 성조로 읽는다 (jeongeum_min.rs).
 pub const HAN_TONES_MUTE: u8 = 0;
 pub const HAN_TONES_BEIJING: u8 = 1;
 pub const HAN_TONES_DONGBEI: u8 = 4;
 pub const HAN_TONES_CANTONESE: u8 = 5;
+pub const HAN_TONES_MINNAN: u8 = 6;
 pub const HAN_TONES_HAKKA: u8 = 7;
 /// `set_han_tones` 값에 더하면: 그 지역의 소리로 읽되 성조는 뺀다 (tone-mute). 지역 없이 0 만 오면 북경어 소리에
 /// 성조 없음 (이전 방식 그대로).
@@ -1337,17 +1339,24 @@ impl FrontEnd for JeongeumHan<'_> {
         if han_region() == HAN_TONES_CANTONESE && self.0.cantonese.is_loaded() {
             return self.0.cantonese.word(run, han_tones() != HAN_TONES_MUTE);
         }
-        if han_region() == HAN_TONES_HAKKA && self.0.hakka.is_loaded() {
-            // 客家: 사전(梅縣 표, 거기 없는 글자는 四縣 표에서 빌린 독음: 사용자 지정 2026-12-01)에 있는 글자는 객가어
-            // 독음과 성조로, 그래도 없는 글자는 북경어 소리로 성조 없이 읽는다
+        // 客家 · 閩: 제 사전에 있는 글자는 그 지역의 독음과 성조로, 없는 글자는 북경어 소리로 성조 없이 읽는다.
+        // 客家 사전은 梅縣 표에 四縣 표에서 빌린 독음을 보탠 것 (사용자 지정 2026-12-01), 閩 사전은 臺北 표의
+        // 문독에 漳州·泉州 표로 빈 글자를 채운 것 (사용자 지정 2026-12-01: 백독은 읽지 않는다)
+        type Reader = (fn(&str, &str) -> Option<Syllable>, fn(&str) -> Vec<Bend>);
+        let southern: Option<(&super::jeongeum_yue::CantoneseLexicon, Reader)> = match han_region() {
+            HAN_TONES_HAKKA if self.0.hakka.is_loaded() => Some((&self.0.hakka, (super::jeongeum_hak::hakka_syllable, super::jeongeum_hak::tone_bends))),
+            HAN_TONES_MINNAN if self.0.minnan.is_loaded() => Some((&self.0.minnan, (super::jeongeum_min::min_syllable, super::jeongeum_min::tone_bends))),
+            _ => None,
+        };
+        if let Some((lexicon, (syllable, bends))) = southern {
             let tones = han_tones() != HAN_TONES_MUTE;
             let mut out = Vec::new();
             for c in run.chars() {
                 let text = c.to_string();
-                match self.0.hakka.reading(c).and_then(|r| super::jeongeum_hak::hakka_syllable(r, &text).map(|s| (s, r))) {
+                match lexicon.reading(c).and_then(|r| syllable(r, &text).map(|s| (s, r))) {
                     Some((mut s, r)) => {
                         if tones {
-                            s.pitch = super::jeongeum_hak::tone_bends(r);
+                            s.pitch = bends(r);
                         }
                         out.push(s);
                     }

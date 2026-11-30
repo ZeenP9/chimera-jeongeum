@@ -145,6 +145,11 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
             st.mandarin.hakka.load(&arg::<String>(req, "text")?);
             Ok(json!(true))
         }
+        // 正音: the Southern Min lexicon (public/data/minnan.txt.gz), read when the Select knob is on 閩 Min-Nan
+        "minLoad" => {
+            st.mandarin.minnan.load(&arg::<String>(req, "text")?);
+            Ok(json!(true))
+        }
         "zhLoad" => {
             st.mandarin.load(&arg::<String>(req, "text")?);
             Ok(json!(true))

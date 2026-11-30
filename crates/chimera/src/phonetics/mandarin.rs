@@ -40,6 +40,9 @@ pub struct MandarinLexicon {
     /// 正音: Hakka readings, for the Select knob's 客家 Hakka (jeongeum_hak.rs; the same kind of table,
     /// characters only; empty until public/data/hakka.txt.gz is loaded into it)
     pub hakka: super::jeongeum_yue::CantoneseLexicon,
+    /// 正音: Southern Min readings (literary), for the Select knob's 閩 Min-Nan (jeongeum_min.rs; the same
+    /// kind of table, characters only; empty until public/data/minnan.txt.gz is loaded into it)
+    pub minnan: super::jeongeum_yue::CantoneseLexicon,
 }
 
 impl MandarinLexicon {
