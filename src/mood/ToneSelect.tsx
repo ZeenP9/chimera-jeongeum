@@ -41,7 +41,12 @@ const Y0 = -38;
 const H = 76;
 // turning: the encoders' 270° over 160 px, and a dot lights when the knob points within NEAR° of it
 const DEG_PER_PX = 270 / 160;
-const NEAR = 12;
+// 사용자 지정 2026-12-01: 1.5 times the pull of before (12°)
+const NEAR = 18;
+// 吳 Shanghai's dot pushes the knob away, as a like pole would (사용자 지정 2026-12-01: its tones will take
+// long to come): anywhere short of its neighbours' pull (45° − NEAR either side), the knob goes to the
+// neighbour on its side, so it never rests near 吳
+const REPELLED = 8;
 // the dots, and the lit one (사용자 지정 2026-11-29: 75 % of the first size)
 const DOT = 1.125;
 const LIT = 1.425;
@@ -62,6 +67,7 @@ const pt = (deg: number, r: number) =>
 /** the dot the knob points at, if it is within NEAR° of one */
 const nearest = (deg: number) => {
   for (const id of RING) {
+    if (id === REPELLED) continue;
     const d = ((((deg - angleOf(id)) % 360) + 540) % 360) - 180;
     if (Math.abs(d) <= NEAR) return id;
   }
@@ -146,7 +152,9 @@ export function ToneSelect() {
   // off a dot. The hand's own angle is kept by the drag, so pulling on past NEAR° lets it go again.
   const turnTo = (deg: number) => {
     const was = nearest(useMood.getState().toneKnobAngle);
-    const id = nearest(deg);
+    const off = ((((deg - angleOf(REPELLED)) % 360) + 540) % 360) - 180;
+    // pushed off 吳 to Hakka (before it) or 東北 (after it)
+    const id = Math.abs(off) < 45 - NEAR ? (off < 0 ? 7 : 4) : nearest(deg);
     setAngle(id !== null ? angleOf(id) : deg);
     // a click as the knob reaches a dot, like a detent
     if (id !== null && id !== was) moodHost().tick();
@@ -367,7 +375,12 @@ export function ToneSelect() {
             aria-label="Tones of Han characters (Enter: tone-mute)"
             aria-valuetext={mute ? "tone-mute" : chosen.label}
             onChange={(e) => {
-              const id = RING[Number(e.target.value)];
+              const to = Number(e.target.value);
+              const from = RING.indexOf(hanRegion);
+              // the arrow keys step over 吳, as the hand is pushed off it
+              let id = RING[to];
+              if (id === REPELLED)
+                id = RING[Math.max(0, Math.min(7, to + (to > from ? 1 : -1)))];
               setAngle(angleOf(id));
               setRegion(id);
               moodHost().tick();

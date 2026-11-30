@@ -441,7 +441,7 @@ export class AudioEngine {
 
   /** 正音 Mood box: the Select knob's click. Not in the plugin: it would land on the DAW's track. */
   playTick(kind: TickKind = "detent"): void {
-    if (this.ctx && !inPlugin) this.tick.play(this.ctx, kind);
+    if (!inPlugin) this.tick.play(this.ctx ?? null, kind);
   }
 
   /** 正音 Mood box: the room's size and how live it is (0 to 1 each). */

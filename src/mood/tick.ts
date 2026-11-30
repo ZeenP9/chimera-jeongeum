@@ -106,9 +106,46 @@ function clickSamples(rate: number, kind: TickKind): Float32Array<ArrayBuffer> {
 export class Tick {
   private buffers = new Map<TickKind, AudioBuffer>();
   private last = -1;
+  /** a small context of its own for the clicks until the voice's has started (see `play`) */
+  private own: AudioContext | null = null;
 
-  play(ctx: AudioContext, kind: TickKind = "detent"): void {
-    if (ctx.state !== "running") return;
+  /**
+   * Play a click. `ctx` is the voice's context, or null before the voice has started: the page makes
+   * it on the first Sing or key (사용자 지정 2026-12-01: after a refresh the knob clicked only once
+   * the voice had sung). Until then the clicks get a context of their own, made on the knob's touch
+   * (the page has had a gesture, so the browser lets it run), and closed once the voice's runs.
+   */
+  play(voice: AudioContext | null, kind: TickKind = "detent"): void {
+    let ctx: AudioContext;
+    if (voice && voice.state === "running") {
+      ctx = voice;
+      if (this.own) {
+        void this.own.close().catch(() => {});
+        this.own = null;
+        this.buffers.clear();
+        this.last = -1;
+      }
+    } else {
+      if (!this.own) {
+        try {
+          this.own = new AudioContext({ latencyHint: "interactive" });
+        } catch {
+          return;
+        }
+        this.buffers.clear();
+        this.last = -1;
+      }
+      ctx = this.own;
+      if (ctx.state !== "running") {
+        void ctx.resume().then(
+          () => {
+            if (ctx.state === "running") this.play(null, kind);
+          },
+          () => {},
+        );
+        return;
+      }
+    }
     // fast turns don't rattle; a push always sounds
     if (
       kind === "detent" &&
