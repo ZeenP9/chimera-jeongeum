@@ -3,7 +3,7 @@ import { ToneSelect } from "../../mood/ToneSelect.tsx";
 import { useEffect, useRef, useState } from "react";
 import { inPlugin } from "../../audio/pluginBridge.ts";
 import { useStore } from "../store.ts";
-import { useSing, playTune, stopSinging, soundingSyllable, sungNow, TUNES, ensureDictionary } from "../singing.ts";
+import { useSing, playTune, stopSinging, soundingSyllable, sungNow, lyricOf, TUNES, ensureDictionary } from "../singing.ts";
 import { engine } from "../../audio/AudioEngine.ts";
 import { canRecord, Clip } from "../../song/record.ts";
 import { mouthWords } from "../mouthWords.ts";
@@ -26,7 +26,7 @@ const RING = 0.85;
 /** the syllable being sung now: the tune's, or the one the held key is singing */
 function syllableNow(): string | null {
   const s = useSing.getState();
-  if (s.playing) return s.syllables[s.at]?.text ?? null;
+  if (s.playing) return s.syllables[s.at] ? lyricOf(s.syllables[s.at]) : null;
   return soundingSyllable();
 }
 
@@ -73,9 +73,9 @@ function Lyrics() {
               className={`syl${!demo && i === cursor ? " next" : ""}${i === at ? " now" : ""}${i < done ? " sung" : ""}${s.melisma ? " held" : ""}`}
               onClick={() => setCursor(i)}
               aria-current={!demo && i === cursor ? "step" : undefined}
-              title={s.melisma ? "Held vowel: carries the previous syllable onto this note" : `Sing from “${s.text}”`}
+              title={s.melisma ? "Held vowel: carries the previous syllable onto this note" : `Sing from “${lyricOf(s)}”`}
             >
-              <JeongeumText text={s.text} />
+              <JeongeumText text={lyricOf(s)} />
             </button>
             {s.phraseEnd && (
               <span className="breath-mark" aria-label="breath">
@@ -274,7 +274,7 @@ export function SingRight() {
   // opens on Sing without one
   useEffect(ensureDictionary, []);
   const ring = useStore((s) => s.artic.epilarynx >= RING - 0.05);
-  const next = useSing((s) => (s.playing ? null : (s.syllables[s.cursor]?.text ?? null)));
+  const next = useSing((s) => (s.playing || !s.syllables[s.cursor] ? null : lyricOf(s.syllables[s.cursor])));
   return (
     <div className="right right-sing">
       {/* the plugin sings what the host plays: no tunes to sing or record */}

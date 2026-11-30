@@ -198,7 +198,8 @@ impl Bridge {
             "/poll" => Reply { status: 200, mime: "application/octet-stream", body: Cow::Owned(self.poll()) },
             "/state" => self.state(),
             "/params" => Reply::json(&self.param_values()),
-            "/syllables" => Reply::json(&*self.shared.syllables.lock().unwrap_or_else(|e| e.into_inner())),
+            // fork (正音): with each syllable's 正音 layer (ForPage), here and in /state
+            "/syllables" => Reply::json(&chimera::phonetics::ForPage(&self.shared.syllables.lock().unwrap_or_else(|e| e.into_inner()))),
             "/speech" => Reply::json(&self.speech_lines()),
             _ if path.starts_with("/speech/") => self.spoken(&path["/speech/".len()..]),
             _ => Self::asset(path),
@@ -250,7 +251,7 @@ impl Bridge {
             "syllablesVersion": version,
             "settings": *self.params.settings.read().unwrap_or_else(|e| e.into_inner()),
             "params": self.param_values(),
-            "syllables": *s.syllables.lock().unwrap_or_else(|e| e.into_inner()),
+            "syllables": chimera::phonetics::ForPage(&s.syllables.lock().unwrap_or_else(|e| e.into_inner())),
             "cursor": s.cursor.load(Ordering::Relaxed),
             "speech": self.speech_lines(),
             "speechCursor": s.speech_cursor.load(Ordering::Relaxed),

@@ -156,7 +156,8 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
             chimera::phonetics::jeongeum::set_han_tones(arg::<u8>(req, "region")?);
             to_json(&true)
         }
-        "lyricsToSyllables" => to_json(&lyrics_in(&arg::<String>(req, "text")?, &st.g2p, &st.mandarin, arg::<Option<Lang>>(req, "lang")?.unwrap_or_default())),
+        // fork (正音): with each syllable's 正音 layer (ForPage)
+        "lyricsToSyllables" => to_json(&chimera::phonetics::ForPage(&lyrics_in(&arg::<String>(req, "text")?, &st.g2p, &st.mandarin, arg::<Option<Lang>>(req, "lang")?.unwrap_or_default()))),
         // Turkish needs no dictionary: its spelling rules are the G2P
         "trPhrases" => to_json(&turkish::to_phrases(&arg::<String>(req, "text")?)),
         // ---------------------------------------------------------------- creatures

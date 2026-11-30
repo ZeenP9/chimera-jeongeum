@@ -113,12 +113,36 @@ pub struct Plan {
     pub end: f64,
 }
 
+/// fork (正音): syllables as the page receives them, each with its 正音 layer beside upstream's
+/// fields (`jeongeum`, left out where a syllable has none). The two places the engine hands
+/// syllables to the page use it: the wasm's `lyricsToSyllables` and the plugin's bridge.
+pub struct ForPage<'a>(pub &'a [Syllable]);
+impl Serialize for ForPage<'_> {
+    fn serialize<S: serde::Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
+        #[derive(Serialize)]
+        struct One<'a> {
+            #[serde(flatten)]
+            syllable: &'a Syllable,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            jeongeum: Option<&'a str>,
+        }
+        ser.collect_seq(self.0.iter().map(|s| One { syllable: s, jeongeum: s.jeongeum.as_deref() }))
+    }
+}
+
 /// A sung syllable.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Syllable {
     /// lyric text shown on the note
     pub text: String,
+    /// fork (正音): the syllable's sound written in 正音, shown in place of `text` where the page
+    /// draws the lyric (the lyric chips, the piano roll, the words at the mouth). A second layer
+    /// beside `text`, which stays what upstream writes there (a piece of the spelling). None:
+    /// `text` is shown. Not written by `Syllable`'s own serialization, which stays upstream's
+    /// (its golden text compares the JSON key for key): the page receives it through `ForPage`
+    #[serde(default, skip_serializing)]
+    pub jeongeum: Option<String>,
     pub onset: Vec<Segment>,
     /// vowel (a diphthong stays one nucleus: "aɪ")
     pub nucleus: Segment,

@@ -198,8 +198,14 @@ interface Sounding {
 
 let sounding: Sounding | null = null;
 
+/**
+ * fork (正音): what the page draws for a syllable: its 正音 layer when the front end wrote one
+ * (English), otherwise its text. `text` itself stays upstream's piece of the spelling.
+ */
+export const lyricOf = (s: Syllable): string => s.jeongeum ?? s.text;
+
 /** How a syllable is written at the mouth: a hyphen when its word goes on. */
-const written = (s: Syllable) => s.text + (s.wordEnd ? "" : "-");
+const written = (s: Syllable) => lyricOf(s) + (s.wordEnd ? "" : "-");
 
 /**
  * The syllable being sung now, for the words at the mouth: the demo's note under the clock, or
@@ -219,7 +225,7 @@ export function sungNow(): { key: unknown; text: string } | null {
 
 /** The syllable whose vowel is sounding from the keys now (null when no key sings). */
 export function soundingSyllable(): string | null {
-  return sounding?.syl.text ?? null;
+  return sounding ? lyricOf(sounding.syl) : null;
 }
 /** keys down, oldest first */
 let keys: number[] = [];
@@ -305,9 +311,9 @@ export function followPluginNote(note: number, sung: number, serial: number, clo
   const syl = syls[sung] ?? AH;
   if (s && (!pressed || syl.melisma)) {
     s.midi = note;
-    s.note = addNote(note, clock, pressed ? syl.text : "~");
+    s.note = addNote(note, clock, pressed ? lyricOf(syl) : "~");
   } else {
-    sounding = { midi: note, syl: syl.melisma ? parentOf(syls, sung) : syl, tag: 0, note: addNote(note, clock, syl.text) };
+    sounding = { midi: note, syl: syl.melisma ? parentOf(syls, sung) : syl, tag: 0, note: addNote(note, clock, lyricOf(syl)) };
   }
 }
 
@@ -325,9 +331,9 @@ export function singNoteOn(midi: number, velocity: number, body: BodyMix): void 
   const syls = st.syllables.length ? st.syllables : [AH];
   const i = st.cursor % syls.length;
   const syl = syls[i];
-  if (syl.melisma && sounding) glide(midi, syl.text);
+  if (syl.melisma && sounding) glide(midi, lyricOf(syl));
   // a melisma with nothing held: sing its vowel again, without the onset
-  else startNote(syl.melisma ? { ...parentOf(syls, i), onset: [] } : syl, midi, velocity, body, syl.text);
+  else startNote(syl.melisma ? { ...parentOf(syls, i), onset: [] } : syl, midi, velocity, body, lyricOf(syl));
   useSing.setState({ cursor: (i + 1) % syls.length });
 }
 
@@ -453,7 +459,7 @@ export async function playTune(id: string, body: BodyMix, ready?: () => Promise<
   const parent: number[] = [];
   notes.forEach((n, i) => parent.push(n.syl.melisma && i > 0 ? parent[i - 1] : i));
   const shown = parent.map((p) => written(notes[p].syl));
-  demoRun = { id: planId, times, midi: notes.map((n) => n.midi), text: notes.map((n) => n.syl.text), shown, parent, from: own.length ? from : from.map(() => -1), end: plan.end, offset: null, hooks };
+  demoRun = { id: planId, times, midi: notes.map((n) => n.midi), text: notes.map((n) => lyricOf(n.syl)), shown, parent, from: own.length ? from : from.map(() => -1), end: plan.end, offset: null, hooks };
   useSing.setState({ syllables: own, cursor: Math.min(st.cursor, Math.max(0, own.length - 1)), playing: tune.id, at: -1 });
   return true;
 }

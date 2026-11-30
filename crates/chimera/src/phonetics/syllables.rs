@@ -216,14 +216,21 @@ impl<W: WordSource> FrontEnd for English<'_, W> {
         let mut syls: Vec<Syllable> = Vec::new();
         for part in &parts {
             let sy = syllabify_segments(&self.0.word(&part.to_lowercase(), false));
-            // fork (正音): the note shows the syllable's sound in 正音, not a piece of the English
-            // spelling (jeongeum_en.rs; the sound is the dictionary's, unchanged)
             let mut sy = sy;
-            // ⊙ on: the word is read the British way, and that is what sounds
+            // fork (正音) ⊙ on: the word is read the British way, and that is what sounds
             let er = if super::jeongeum::mark(super::jeongeum::MARK_ARAE) { super::jeongeum_en::british(&mut sy, part) } else { Vec::new() };
-            let spell: Vec<String> = super::jeongeum_en::spell_word(&sy, &er);
+            let spell: Vec<String> = if parts.len() > 1 {
+                let mut v = vec![part.to_string()];
+                v.extend(std::iter::repeat_n("~".to_string(), sy.len().saturating_sub(1)));
+                v
+            } else {
+                split_spelling(part, sy.len())
+            };
+            // fork (正音): beside the spelling, each syllable carries its sound written in 正音
+            // (jeongeum_en.rs), which the page shows instead; `text` and the sound are upstream's
+            let sound: Vec<String> = super::jeongeum_en::spell_word(&sy, &er);
             for (i, s) in sy.into_iter().enumerate() {
-                syls.push(Syllable { text: spell.get(i).cloned().unwrap_or_else(|| "~".into()), onset: s.onset, nucleus: s.nucleus, coda: s.coda, melisma: None, word_end: false, phrase_end: false, ..Default::default() });
+                syls.push(Syllable { text: spell.get(i).cloned().unwrap_or_else(|| "~".into()), jeongeum: sound.get(i).cloned(), onset: s.onset, nucleus: s.nucleus, coda: s.coda, melisma: None, word_end: false, phrase_end: false, ..Default::default() });
             }
         }
         syls

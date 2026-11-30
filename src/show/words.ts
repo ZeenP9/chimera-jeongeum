@@ -43,7 +43,8 @@ export function sungWords(m: Melody, syls: Syllable[], spell: Record<string, str
   syls.forEach((s, i) => parent.push(s.melisma && i > 0 ? parent[i - 1] : i));
   const shown = parent.map((p) => {
     const s = syls[p];
-    return (respell.get(s.text.toLowerCase()) ?? s.text) + (s.wordEnd ? "" : "-");
+    // fork (正音): a syllable's 正音 layer is what is drawn, as in Sing
+    return (s.jeongeum ?? respell.get(s.text.toLowerCase()) ?? s.text) + (s.wordEnd ? "" : "-");
   });
   return { times, shown, parent };
 }

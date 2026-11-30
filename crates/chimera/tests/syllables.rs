@@ -49,7 +49,7 @@ fn spelling_splits_to_match() {
 #[test]
 fn lyrics_words_melisma_phrase_ends_unreduced_function_words() {
     let syl = lyrics_to_syllables("Twinkle little star, how I - wonder", &word);
-    assert_eq!(syl.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["\u{d2b8}\u{c719}", "\u{d074}", "\u{1105}\u{1175}\u{11f9}", "\u{b97c}", "\u{c2a4}\u{1110}\u{d7c5}\u{11eb}", "\u{d558}\u{110b}\u{1197}", "\u{c544}\u{c774}", "~", "\u{c6d0}", "\u{1103}\u{1165}\u{11eb}"]); // fork (正音): shown in 正音; little's t is the American tap, 를
+    assert_eq!(syl.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["Twin", "kle", "lit", "tle", "star", "how", "I", "~", "won", "der"]);
     assert!(syl[4].phrase_end);
     assert_eq!(syl[7].melisma, Some(true));
     assert_eq!(syl[7].nucleus.ipa, "aɪ");
@@ -165,8 +165,7 @@ fn text_after_a_letter_no_front_end_reads_is_kept() {
     // (as before the router). A front end must never swallow what follows.
     let g2p = chimera::phonetics::english::EnglishG2P::new(); // letter-to-sound: reads any word
     let texts: Vec<String> = lyrics_to_syllables("Zürich über", &g2p).into_iter().map(|s| s.text).collect();
-    // fork (正音): English syllables are shown in 正音 (jeongeum_en.rs)
-    assert!(texts.iter().any(|t| t == "\u{111b}\u{1175}\u{11f9}\u{ce58}") && texts.iter().any(|t| t == "\u{1107}\u{1165}\u{11eb}"), "{texts:?}");
+    assert!(texts.iter().any(|t| t == "rich") && texts.iter().any(|t| t == "ber"), "{texts:?}");
 }
 
 #[test]
@@ -206,8 +205,7 @@ fn a_declined_word_goes_to_the_next_front_end_and_nothing_is_lost() {
     use chimera::phonetics::syllables::{English, read_lyrics};
     let g2p = chimera::phonetics::english::EnglishG2P::new();
     let texts: Vec<String> = read_lyrics("HEY there LOUD", &[&Shouting, &English(&g2p)]).into_iter().map(|s| s.text).collect();
-    // fork (正音): English syllables are shown in 正音 (jeongeum_en.rs)
-    assert_eq!(texts, ["!HEY", "ᄐힻᇫ어ᇫ", "!LOUD"]);
+    assert_eq!(texts, ["!HEY", "there", "!LOUD"]);
     // the front end that declined a word can't claim a piece of it: "MIXed" is English's, not a
     // shouted "MIX" and "ed"
     let texts: Vec<String> = read_lyrics("MIXed", &[&Shouting, &English(&g2p)]).into_iter().map(|s| s.text).collect();
@@ -224,7 +222,7 @@ fn th_joins_its_vowel_through_a_final_bansios_or_an_off_glide() {
     std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&std::fs::read(&path).unwrap()[..]), &mut dict).unwrap();
     let mut g2p = chimera::phonetics::english::EnglishG2P::new();
     g2p.load_dict(&dict);
-    let texts: Vec<String> = lyrics_to_syllables("mother author they thigh three that think", &g2p).into_iter().map(|s| s.text).collect();
+    let texts: Vec<String> = lyrics_to_syllables("mother author they thigh three that think", &g2p).into_iter().map(|s| s.jeongeum.unwrap_or(s.text)).collect();
     assert_eq!(
         texts,
         [
@@ -249,7 +247,7 @@ fn s_and_a_stop_closing_a_syllable_stay_loose_but_sp_is_one_block() {
     std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&std::fs::read(&path).unwrap()[..]), &mut dict).unwrap();
     let mut g2p = chimera::phonetics::english::EnglishG2P::new();
     g2p.load_dict(&dict);
-    let texts: Vec<String> = lyrics_to_syllables("first desk clasp texts cats hearts", &g2p).into_iter().map(|s| s.text).collect();
+    let texts: Vec<String> = lyrics_to_syllables("first desk clasp texts cats hearts", &g2p).into_iter().map(|s| s.jeongeum.unwrap_or(s.text)).collect();
     assert_eq!(
         texts,
         [
@@ -275,7 +273,7 @@ fn english_stops_after_a_stress_and_the_american_tap() {
     std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&std::fs::read(&path).unwrap()[..]), &mut dict).unwrap();
     let mut g2p = chimera::phonetics::english::EnglishG2P::new();
     g2p.load_dict(&dict);
-    let texts: Vec<String> = lyrics_to_syllables("apple happy pickle twinkle napkin doctor city little middle system", &g2p).into_iter().map(|s| s.text).collect();
+    let texts: Vec<String> = lyrics_to_syllables("apple happy pickle twinkle napkin doctor city little middle system", &g2p).into_iter().map(|s| s.jeongeum.unwrap_or(s.text)).collect();
     assert_eq!(
         texts,
         ["\u{110b}\u{119e}\u{1162}", "\u{c060}", "\u{1112}\u{119e}\u{1162}", "\u{c090}", "\u{1111}\u{1175}\u{11f9}", "\u{b04c}", "\u{d2b8}\u{c719}", "\u{d074}", "\u{1102}\u{119e}\u{1162}\u{11c1}", "\u{d0a8}", "\u{1103}\u{d7c5}\u{11bf}", "\u{1110}\u{1165}\u{11eb}", "\u{c528}", "\u{b9ac}", "\u{1105}\u{1175}\u{11f9}", "\u{b97c}", "\u{1106}\u{1175}\u{11f9}", "\u{b97c}", "\u{c528}", "\u{c2a4}\u{1110}\u{d7ba}\u{11b7}"]
@@ -296,7 +294,32 @@ fn british_english_under_the_top_slice() {
     set_marks(MARK_ARAE);
     let syl = lyrics_to_syllables("car near hot bath water city answer", &g2p);
     set_marks(0);
-    let got: Vec<(String, String)> = syl.into_iter().map(|s| (s.text, s.nucleus.ipa)).collect();
+    let got: Vec<(String, String)> = syl.into_iter().map(|s| (s.jeongeum.unwrap_or(s.text), s.nucleus.ipa)).collect();
     let want = [("\u{110f}\u{d7c5}", "ɑ"), ("\u{b2c8}\u{c5b4}\u{11eb}", "ɪə"), ("\u{1112}\u{119f}\u{11c0}", "ɒ"), ("\u{1107}\u{d7c5}\u{11c0}\u{c2a4}", "ɑ"), ("\u{c6cc}", "ɔ"), ("\u{1110}\u{1165}\u{11eb}", "ə"), ("\u{c528}", "ɪ"), ("\u{d2f0}", "i"), ("\u{110b}\u{d7c5}\u{11ab}", "ɑ"), ("\u{1109}\u{1165}\u{11eb}", "ə")]; // ᄏퟅ 니어ᇫ ᄒᆟᇀ ᄇퟅᇀ스 워 터ᇫ 씨 티 ᄋퟅᆫ 서ᇫ
     assert_eq!(got, want.map(|(a, b)| (a.to_string(), b.to_string())));
+}
+
+#[test]
+fn the_jeongeum_layer_rides_beside_the_spelling_and_only_to_the_page() {
+    // fork (正音), user 2026-11-30: an English syllable keeps upstream's `text` (a piece of the
+    // spelling, which upstream's tests and its TypeScript golden read) and carries its sound in 正音
+    // in a second layer. Before, the 正音 replaced `text`, and the plugin's
+    // an_edit_during_a_rebuild_reaches_the_rebuilt_core ("no") and syllables_match_typescript failed.
+    let path = format!("{}/../../public/data/cmudict.txt.gz", env!("CARGO_MANIFEST_DIR"));
+    let mut dict = String::new();
+    std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&std::fs::read(&path).unwrap()[..]), &mut dict).unwrap();
+    let mut g2p = chimera::phonetics::english::EnglishG2P::new();
+    g2p.load_dict(&dict);
+    let syl = lyrics_to_syllables("no", &g2p);
+    assert_eq!((syl[0].text.as_str(), syl[0].jeongeum.as_deref()), ("no", Some("노")));
+    // a syllable's own JSON is upstream's, key for key; the page's copy has the layer
+    let own = serde_json::to_value(&syl).unwrap();
+    assert!(own[0].get("jeongeum").is_none(), "{own}");
+    let page = serde_json::to_value(chimera::phonetics::ForPage(&syl)).unwrap();
+    assert_eq!((page[0]["text"].as_str(), page[0]["jeongeum"].as_str()), (Some("no"), Some("노")));
+    // and comes back from the page with it (the page hands syllables to the planner)
+    let back: Vec<chimera::phonetics::Syllable> = serde_json::from_value(page).unwrap();
+    assert_eq!(back, syl);
+    // Hangul is typed in 正音 already: no second layer
+    assert_eq!(lyrics_to_syllables("강", &g2p)[0].jeongeum, None);
 }

@@ -213,6 +213,8 @@ export interface Phrase {
 
 export interface Syllable {
   text: string;
+  /** fork (正音): the syllable's sound written in 正音, drawn in place of `text` (see `lyricOf`); unset: `text` is drawn */
+  jeongeum?: string;
   onset: Segment[];
   nucleus: Segment;
   coda: Segment[];
