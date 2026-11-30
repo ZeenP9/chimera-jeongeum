@@ -366,9 +366,9 @@ def shift_finals(vjj, amount):
 if FINAL_SHIFT:
     ae_base = [x.LigGlyph for x in lig_st.ligatures[cm[0x119E]] if x.Component == [cm[0x1162]]][0]
     shift_finals(vform['jj'][ae_base], FINAL_SHIFT)
-# 4b. the final under ㅡㅐ (that: ㄷ + ㅡㅐ + ㅿㅌ), EU_AE_FINAL_SHIFT units left (user, 2026-12-01: 0.07 em; the ㅿㅌ stood flush with the
+# 4b. the final under ㅡㅐ (that: ㄷ + ㅡㅐ + ㅿㅌ), EU_AE_FINAL_SHIFT units left (user, 2026-12-01: 0.06 em, after 0.07 proved too much; the ㅿㅌ stood flush with the
 #     ㅐ's right edge, its centre 72 units right of the centre of what is above, and looked pushed to the right)
-EU_AE_FINAL_SHIFT = 70
+EU_AE_FINAL_SHIFT = 60
 shift_finals(new_v['eu_ae']['jj'], EU_AE_FINAL_SHIFT)
 # 5. ᄋᆞ and ㅐ further apart (user, 2026-12-01: first about 0.2 em more than the 97 units between ㅇ and ㅐ, NARROW 0.5; the initial then looked elongated, so a gap of about 0.09 em on the 12 px chips, NARROW 0.8). There is no room in the cell
 #    but the initial's: before ㆍㅐ without a final the initial is NARROW of its width, from its left edge, and its uprights are
