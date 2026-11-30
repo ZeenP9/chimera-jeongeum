@@ -49,7 +49,10 @@ const NEAR = 15;
 // the last REPEL_GAP° either side of 吳 at once, so it never rests on that dot.
 const REPELLED = 8;
 const REPEL_GAP = 6;
-const REPEL_POWER = 0.5;
+// 사용자 지정 2026-12-01: 0.2 (0.5 was too mild)
+const REPEL_POWER = 0.2;
+// let go near 吳, the knob slides to the neighbour on its side over this long
+const SLIDE_MS = 160;
 /** where the knob shows for a hand `off`° from 吳 (|off| < 45° − NEAR): steeper as |off| nears 0 */
 const repelled = (off: number) => {
   const span = 45 - NEAR;
@@ -107,6 +110,8 @@ export function ToneSelect() {
     moved: boolean;
     centre: boolean;
   } | null>(null);
+  // the slide off 吳 under way, if any
+  const slide = useRef<number | null>(null);
 
   useLayoutEffect(() => {
     const el = root.current;
@@ -173,6 +178,32 @@ export function ToneSelect() {
     if (id !== null && (id !== hanRegion || mute)) setRegion(id);
   };
 
+  // let go inside 吳's span, the knob slides on to the neighbour on its side, eased out, and clicks there
+  // as if it had been turned onto it (사용자 지정 2026-12-01)
+  const settle = () => {
+    const from = useMood.getState().toneKnobAngle;
+    const off = ((((from - angleOf(REPELLED)) % 360) + 540) % 360) - 180;
+    if (Math.abs(off) >= 45 - NEAR) return;
+    const id = off < 0 ? 7 : 4;
+    const to = angleOf(id);
+    // the short way round: 東北 is stored at −157.5°, just past 吳's 157.5°
+    const by = ((((to - from) % 360) + 540) % 360) - 180;
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / SLIDE_MS);
+      if (k < 1) {
+        setAngle(from + by * (1 - (1 - k) ** 3));
+        slide.current = requestAnimationFrame(step);
+        return;
+      }
+      slide.current = null;
+      setAngle(to);
+      moodHost().tick();
+      if (id !== hanRegion || mute) setRegion(id);
+    };
+    slide.current = requestAnimationFrame(step);
+  };
+
   // the right labels end on one line, where Min-Nan-閩 ends: Min-Nan starts right after its leader, the long
   // outer two are pushed in, and 客 and 家 are set a little apart (사용자 지정 2026-11-29)
   const start = RL + 2.5;
@@ -217,10 +248,13 @@ export function ToneSelect() {
             const cx = r.left - X0,
               cy = r.top - Y0;
             (e.currentTarget as Element).setPointerCapture(e.pointerId);
+            if (slide.current !== null) cancelAnimationFrame(slide.current);
+            slide.current = null;
             drag.current = {
               x: e.clientX,
               y: e.clientY,
-              at: angle,
+              // a slide cut short starts the turn from where the knob now shows
+              at: useMood.getState().toneKnobAngle,
               id: e.pointerId,
               touch: e.pointerType === "touch",
               moved: false,
@@ -241,9 +275,16 @@ export function ToneSelect() {
             const d = drag.current;
             drag.current = null;
             if (d && d.id === e.pointerId && !d.moved && d.centre) push();
+            else if (d) settle();
           }}
-          onPointerCancel={() => (drag.current = null)}
-          onLostPointerCapture={() => (drag.current = null)}
+          onPointerCancel={() => {
+            if (drag.current) settle();
+            drag.current = null;
+          }}
+          onLostPointerCapture={() => {
+            if (drag.current) settle();
+            drag.current = null;
+          }}
         >
           <svg
             ref={svg}
