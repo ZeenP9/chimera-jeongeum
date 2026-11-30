@@ -1,6 +1,7 @@
 """The 正音 face (public/fonts/jeongeum-hangul.woff2): Noto Sans CJK KR (SIL OFL), its Hangul blocks, with two changes.
 
-1. ㆍ+ㅐ (and ㆍ+ㅏ+ㅣ) compose into one block (æ: ᄋᆞᅢ, ᄏᆞᅢᇀ). Three glyphs cloned after Noto's own ㆍㅔ (U+D7C6: the lone
+1. ㆍ+ㅐ (and ㆍ+ㅏ+ㅣ) compose into one block (æ: ᄋᆞᅢ, ᄏᆞᅢᇀ). (The ㅐ was first widened toward the initial, 40 / 25 units: fine
+   large, but at the chips' 12 px the two touched. User, 2026-12-01: too close. Now 0 / -25.) Three glyphs cloned after Noto's own ㆍㅔ (U+D7C6: the lone
    letter, the form without a final, the form with one): its ㆍ with Noto's ㅐ, and ㆍㅐ named wherever GSUB names ㆍㅔ.
 2. The initials stacked on ㅇ (ᄛ ㅱ ㅸ ㅹ ㆄ) before ퟅ ᆟ ퟆ ㆎ ㆍㅐ without a final: Noto squeezes them into the upper left to
    leave room for the ㆍ, which makes these five tiny. Here the small form is stretched downward from its top until ㅱ is
@@ -14,7 +15,7 @@ To rebuild (needs fonttools, brotli, uharfbuzz):
   curl -sSfL -o noto.otf https://github.com/notofonts/noto-cjk/raw/main/Sans/OTF/Korean/NotoSansCJKkr-Regular.otf
   pyftsubset noto.otf --unicodes="U+1100-11FF,U+302E-302F,U+3130-318F,U+A960-A97F,U+AC00-D7A3,U+D7B0-D7FF,U+25CC" \
       --layout-features='*' --output-file=base.otf
-  python3 build.py base.otf out.otf 40 25 big        # ㅐ's left stem 40 (no final) / 25 (final) units further left
+  python3 build.py base.otf out.otf 0 -25 big         # ㅐ in ㆍㅐ: Noto's width without a final, its left stem 25 units right with one
   python3 build_blocks.py out.otf final.otf            # compound vowels and double finals: see that file
   then save final.otf as woff2 (fontTools: f.flavor = "woff2").
 """
