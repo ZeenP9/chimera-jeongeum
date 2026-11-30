@@ -385,6 +385,10 @@ if FINAL_SHIFT:
 #     left were tried on the real screen, and the unmoved final of 94756ee was judged the best of the three)
 EU_AE_FINAL_SHIFT = 0
 if EU_AE_FINAL_SHIFT: shift_finals(new_v['eu_ae']['jj'], EU_AE_FINAL_SHIFT)
+# 4c. the final under ㅡㆍㅓ (thought: ㅌ + ㅡㆍㅓ + ㅿㅌ), EU_ARAEA_EO_FINAL_SHIFT units left (user, 2026-12-01, on the real chips: the final stood
+#     to the right; its centre was 62 units right of the centre of what is above, and is now under it)
+EU_ARAEA_EO_FINAL_SHIFT = 60
+if EU_ARAEA_EO_FINAL_SHIFT: shift_finals(new_v['eu_araea_eo']['jj'], EU_ARAEA_EO_FINAL_SHIFT)
 # 5. ᄋᆞ and ㅐ further apart (user, 2026-12-01: first about 0.2 em more than the 97 units between ㅇ and ㅐ, NARROW 0.5; the initial then looked elongated, so a gap of about 0.09 em on the 12 px chips, NARROW 0.8). There is no room in the cell
 #    but the initial's: before ㆍㅐ without a final the initial is NARROW of its width, from its left edge, and its uprights are
 #    brought back to weight by laying the outline over itself shifted left and right (a horizontal smear; plain letters only:
