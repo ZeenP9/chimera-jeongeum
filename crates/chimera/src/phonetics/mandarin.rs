@@ -37,6 +37,9 @@ pub struct MandarinLexicon {
     /// 正音: Cantonese readings of the same characters, for the Select knob's 越 Cantonese
     /// (jeongeum_yue.rs; empty until public/data/cantonese.txt.gz is loaded into it)
     pub cantonese: super::jeongeum_yue::CantoneseLexicon,
+    /// 正音: Hakka readings, for the Select knob's 客家 Hakka (jeongeum_hak.rs; the same kind of table,
+    /// characters only; empty until public/data/hakka.txt.gz is loaded into it)
+    pub hakka: super::jeongeum_yue::CantoneseLexicon,
 }
 
 impl MandarinLexicon {

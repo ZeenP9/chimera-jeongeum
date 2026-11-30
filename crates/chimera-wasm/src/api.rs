@@ -140,6 +140,11 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
             st.mandarin.cantonese.load(&arg::<String>(req, "text")?);
             Ok(json!(true))
         }
+        // 正音: the Hakka lexicon (public/data/hakka.txt.gz), read when the Select knob is on 客家 Hakka
+        "hakLoad" => {
+            st.mandarin.hakka.load(&arg::<String>(req, "text")?);
+            Ok(json!(true))
+        }
         "zhLoad" => {
             st.mandarin.load(&arg::<String>(req, "text")?);
             Ok(json!(true))

@@ -66,10 +66,12 @@ pub fn mark(bit: u8) -> bool {
 /// 7 客家 Hakka, 8 吳 Shanghai. 北京 과 東北(`DONGBEI_TONES`) 만 성조가 있고, 나머지는 제 독음·성조가 들어올
 /// 때까지 tone-mute 와 같이 성조 없이 읽는다 (사용자 지정 2026-11-30; 그 전에는 북경어 성조로 읽었다).
 /// 越 Cantonese 는 광동어 사전이 실려 있으면 광동어 독음과 제 성조로 읽는다 (jeongeum_yue.rs).
+/// 客家 Hakka 는 객가어 사전이 실려 있으면 梅縣 독음과 제 성조로 읽는다 (jeongeum_hak.rs).
 pub const HAN_TONES_MUTE: u8 = 0;
 pub const HAN_TONES_BEIJING: u8 = 1;
 pub const HAN_TONES_DONGBEI: u8 = 4;
 pub const HAN_TONES_CANTONESE: u8 = 5;
+pub const HAN_TONES_HAKKA: u8 = 7;
 /// `set_han_tones` 값에 더하면: 그 지역의 소리로 읽되 성조는 뺀다 (tone-mute). 지역 없이 0 만 오면 북경어 소리에
 /// 성조 없음 (이전 방식 그대로).
 pub const HAN_TONES_MUTED: u8 = 16;
@@ -1326,6 +1328,25 @@ impl FrontEnd for JeongeumHan<'_> {
     fn word(&self, run: &str) -> Vec<Syllable> {
         if han_region() == HAN_TONES_CANTONESE && self.0.cantonese.is_loaded() {
             return self.0.cantonese.word(run, han_tones() != HAN_TONES_MUTE);
+        }
+        if han_region() == HAN_TONES_HAKKA && self.0.hakka.is_loaded() {
+            // 客家: 사전(梅縣 표, 거기 없는 글자는 四縣 표에서 빌린 독음: 사용자 지정 2026-12-01)에 있는 글자는 객가어
+            // 독음과 성조로, 그래도 없는 글자는 북경어 소리로 성조 없이 읽는다
+            let tones = han_tones() != HAN_TONES_MUTE;
+            let mut out = Vec::new();
+            for c in run.chars() {
+                let text = c.to_string();
+                match self.0.hakka.reading(c).and_then(|r| super::jeongeum_hak::hakka_syllable(r, &text).map(|s| (s, r))) {
+                    Some((mut s, r)) => {
+                        if tones {
+                            s.pitch = super::jeongeum_hak::tone_bends(r);
+                        }
+                        out.push(s);
+                    }
+                    None => out.extend(Mandarin(self.0).word(&text)),
+                }
+            }
+            return out;
         }
         let cs: Vec<char> = run.chars().collect();
         // 지역(Select 노브)의 성조 갈래로 읽는다: 표가 있는 지역(東北)에서는 그 지역에서 갈래가 다른 글자의 성조가

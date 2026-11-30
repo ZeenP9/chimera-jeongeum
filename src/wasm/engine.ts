@@ -126,25 +126,30 @@ async function fetchGzText(url: string): Promise<string> {
 /** Han characters, which the Mandarin front end reads once its lexicon is loaded. */
 export const hasHan = (text: string): boolean => /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/u.test(text);
 
-/** 正音: the Select knob's region as last sent (`setHanTones`, without its tone-mute bit); 5 is 越 Cantonese. */
+/** 正音: the Select knob's region as last sent (`setHanTones`, without its tone-mute bit). */
 let hanRegion = 1;
-const CANTONESE = 5;
-let yueLoaded = false;
-let yueLoading: Promise<void> | null = null;
-/** 正音: the Cantonese lexicon (public/data/cantonese.txt.gz, tools/build-cantonese.py), fetched once, when the knob is on 越 Cantonese. */
-function loadCantonese(): Promise<void> {
-  if (yueLoaded) return Promise.resolve();
-  yueLoading ??= fetchGzText(`${import.meta.env.BASE_URL}data/cantonese.txt.gz`).then(
+/** 正音: the regions that read Han characters from a lexicon of their own (5 越 Cantonese, 7 客家 Hakka), each fetched once, when the knob is on it. */
+const REGION_LEXICONS: Record<number, { file: string; call: string; loaded: boolean; loading: Promise<void> | null }> = {
+  5: { file: "cantonese.txt.gz", call: "yueLoad", loaded: false, loading: null },
+  7: { file: "hakka.txt.gz", call: "hakLoad", loaded: false, loading: null },
+};
+function regionReady(): boolean {
+  return REGION_LEXICONS[hanRegion]?.loaded ?? true;
+}
+function loadRegion(): Promise<void> {
+  const r = REGION_LEXICONS[hanRegion];
+  if (!r || r.loaded) return Promise.resolve();
+  r.loading ??= fetchGzText(`${import.meta.env.BASE_URL}data/${r.file}`).then(
     (text) => {
-      call("yueLoad", { text });
-      yueLoaded = true;
+      call(r.call, { text });
+      r.loaded = true;
     },
     (e) => {
-      yueLoading = null;
+      r.loading = null;
       throw e;
     },
   );
-  return yueLoading;
+  return r.loading;
 }
 
 /** The Mandarin front end's lexicon (character and phrase readings), fetched once when needed. */
@@ -152,13 +157,13 @@ export class MandarinLexicon {
   private loading: Promise<void> | null = null;
   private isLoaded = false;
 
-  /** 正音: with the knob on 越 Cantonese, Han characters aren't ready until the Cantonese lexicon is in too */
+  /** 正音: with the knob on a region that has its own lexicon, Han characters aren't ready until that is in too */
   get loaded(): boolean {
-    return this.isLoaded && (hanRegion !== CANTONESE || yueLoaded);
+    return this.isLoaded && regionReady();
   }
 
   load(url = `${import.meta.env.BASE_URL}data/mandarin.txt.gz`): Promise<void> {
-    if (hanRegion === CANTONESE && !yueLoaded) return Promise.all([this.loadMandarin(url), loadCantonese()]).then(() => {});
+    if (!regionReady()) return Promise.all([this.loadMandarin(url), loadRegion()]).then(() => {});
     return this.loadMandarin(url);
   }
 

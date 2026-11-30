@@ -1,0 +1,5 @@
+public/data/hakka.txt.gz is built by tools/build-hakka.py from 漢字音典 (MCPDict) at commit
+d3698e53483fbd92fa56cf77125913d3f398efe4:
+- tools/tables/output/梅縣.tsv (entered from 《梅县话音档》 and 《梅县方言词典》)
+- tools/tables/output/臺灣四縣腔.tsv (from 《臺灣客語辭典》), for the characters the first lacks, respelt in its spelling
+under MCPDict's MIT license, as public/data/HAN-REGIONS-LICENSE.txt gives it.

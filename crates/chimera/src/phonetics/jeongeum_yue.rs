@@ -69,6 +69,11 @@ impl CantoneseLexicon {
         out
     }
 
+    /// A character's own reading, if the lexicon has it.
+    pub fn reading(&self, c: char) -> Option<&str> {
+        self.chars.get(&c).map(String::as_str)
+    }
+
     /// A run of Han characters → sung syllables, each shown as its character; with `tones`, each
     /// carries its tone's bends. A character without a reading is skipped.
     pub fn word(&self, run: &str, tones: bool) -> Vec<Syllable> {
@@ -193,30 +198,40 @@ pub fn jyutping_syllable(jp: &str, text: &str) -> Option<Syllable> {
         _ => ("", body),
     };
     let (nucleus, coda) = final_parts(fin)?;
+    let ini = match initial(ini) {
+        Some(i) => Some(i),
+        None if ini.is_empty() => None,
+        None => return None,
+    };
+    Some(sung_syllable(text, ini, nucleus, coda))
+}
+
+/// A sung syllable of a southern reading (Cantonese here, Hakka in jeongeum_hak.rs) from its
+/// sounds: an initial (its sounds, the first a consonant and any others glides, and for a stop or
+/// an affricate its aspiration), a nucleus and a coda ("" for none).
+/// The sung timing is the Mandarin front end's, whose initials these are: without it a fricative
+/// or an aspirated affricate took the note (笑 siu3 was voiced for 15 ms of its 286, 癡 ci1 for 60:
+/// the user's recording, 2026-11-30). A syllable with no initial (愛 oi3, 屋 uk1) starts with a
+/// soft glottal catch, as Mandarin's. A stop coda is unreleased: closed and held, no burst.
+pub(crate) fn sung_syllable(text: &str, initial: Option<(&[&str], Option<bool>)>, nucleus: &str, coda: &str) -> Syllable {
     let mut onset: Vec<Segment> = Vec::new();
     let mut voice_lag = None;
-    match initial(ini) {
+    match initial {
         Some((sounds, aspirated)) => {
             let vot = (aspirated == Some(true)).then_some(VOT);
-            // the sung timing of the Mandarin front end, whose initials these are: without it a
-            // fricative or an aspirated affricate took the note (笑 siu3 was voiced for 15 ms of
-            // its 286, 癡 ci1 for 60: the user's recording, 2026-11-30)
             onset.push(Segment { aspirated, vot, dur: onset_dur(sounds[0], aspirated), ..Segment::new(sounds[0]) });
             onset.extend(sounds[1..].iter().map(|g| Segment::new(g)));
             voice_lag = onset_voice_lag(if sounds[0] == "h" { "x" } else { sounds[0] }, aspirated);
         }
-        // a syllable with no initial (愛 oi3, 屋 uk1) starts with a soft glottal catch, as Mandarin's
-        None if ini.is_empty() => onset.push(Segment::new("ʔ")),
-        None => return None,
+        None => onset.push(Segment::new("ʔ")),
     }
     let coda: Vec<Segment> = match coda {
         "" => vec![],
-        // an unreleased stop: closed and held, no burst
         "p" | "t" | "k" => vec![Segment { aspirated: Some(false), ..Segment::new(coda) }],
         c => vec![Segment { dur: coda_dur(c), ..Segment::new(c) }],
     };
     let nasal = coda.first().is_some_and(|c| matches!(c.ipa.as_str(), "m" | "n" | "ŋ"));
-    Some(Syllable {
+    Syllable {
         text: text.to_string(),
         onset,
         nucleus: Segment::new(nucleus),
@@ -226,5 +241,5 @@ pub fn jyutping_syllable(jp: &str, text: &str) -> Option<Syllable> {
         closing: Some(CLOSING),
         onset_share: Some(ONSET_SHARE),
         ..Default::default()
-    })
+    }
 }
