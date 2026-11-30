@@ -41,12 +41,20 @@ const Y0 = -38;
 const H = 76;
 // turning: the encoders' 270° over 160 px, and a dot lights when the knob points within NEAR° of it
 const DEG_PER_PX = 270 / 160;
-// 사용자 지정 2026-12-01: 1.5 times the pull of before (12°)
-const NEAR = 18;
-// 吳 Shanghai's dot pushes the knob away, as a like pole would (사용자 지정 2026-12-01: its tones will take
-// long to come): anywhere short of its neighbours' pull (45° − NEAR either side), the knob goes to the
-// neighbour on its side, so it never rests near 吳
+// 사용자 지정 2026-12-01: 18° was too much; 15°
+const NEAR = 15;
+// 吳 Shanghai's dot is never chosen (사용자 지정 2026-12-01: its tones will take long to come). Inside its
+// neighbours' pull-free span (45° − NEAR either side) the knob runs ahead of the hand, faster the nearer it
+// comes to 吳 (사용자 지정 2026-12-01: an accelerating sweep, not a jump to the next dot), and it crosses
+// the last REPEL_GAP° either side of 吳 at once, so it never rests on that dot.
 const REPELLED = 8;
+const REPEL_GAP = 6;
+const REPEL_POWER = 0.5;
+/** where the knob shows for a hand `off`° from 吳 (|off| < 45° − NEAR): steeper as |off| nears 0 */
+const repelled = (off: number) => {
+  const span = 45 - NEAR;
+  return Math.sign(off || 1) * (REPEL_GAP + (span - REPEL_GAP) * (Math.abs(off) / span) ** REPEL_POWER);
+};
 // the dots, and the lit one (사용자 지정 2026-11-29: 75 % of the first size)
 const DOT = 1.125;
 const LIT = 1.425;
@@ -153,8 +161,12 @@ export function ToneSelect() {
   const turnTo = (deg: number) => {
     const was = nearest(useMood.getState().toneKnobAngle);
     const off = ((((deg - angleOf(REPELLED)) % 360) + 540) % 360) - 180;
-    // pushed off 吳 to Hakka (before it) or 東北 (after it)
-    const id = Math.abs(off) < 45 - NEAR ? (off < 0 ? 7 : 4) : nearest(deg);
+    // near 吳 the knob sweeps on ahead of the hand, and no dot is chosen there
+    if (Math.abs(off) < 45 - NEAR) {
+      setAngle(angleOf(REPELLED) + repelled(off));
+      return;
+    }
+    const id = nearest(deg);
     setAngle(id !== null ? angleOf(id) : deg);
     // a click as the knob reaches a dot, like a detent
     if (id !== null && id !== was) moodHost().tick();
