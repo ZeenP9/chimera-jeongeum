@@ -196,7 +196,8 @@ fn catalog() -> Res {
     use chimera::control::articulators::ARTIC_SPECS;
     use chimera::voice::human_voice::DEFAULT_SOURCE;
     let specs: serde_json::Map<String, Value> = ArticKey::ALL.iter().map(|k| (k.name().to_string(), serde_json::to_value(ARTIC_SPECS[k.index()]).unwrap())).collect();
-    let vowels: serde_json::Map<String, Value> = planner::vowel_table()
+    // 正音: the UI's vowel pad and chart show the tuned chart, which has every vowel either chart has
+    let vowels: serde_json::Map<String, Value> = planner::jeongeum_vowel_table()
         .iter()
         .map(|(body, t)| (body.clone(), Value::Object(t.iter().map(|(ipa, v)| (ipa.clone(), json!({ "artic": v.artic, "formants": v.formants }))).collect())))
         .collect();

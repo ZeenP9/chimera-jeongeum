@@ -290,6 +290,16 @@ fn lyric_tokens(text: &str, front_ends: &[&dyn FrontEnd]) -> Vec<Token> {
 /// Lyrics text → syllables, each word read by the first front end that claims it. Characters no
 /// front end claims (other scripts, symbols) are skipped.
 pub fn read_lyrics(text: &str, front_ends: &[&dyn FrontEnd]) -> Vec<Syllable> {
+    // 正音: kana in the lyrics → Japanese: the Tone page's selector is set aside while they're read
+    let selector = super::jeongeum::han_tones_for_lyrics(text);
+    let out = read_lyrics_inner(text, front_ends);
+    if let Some(was) = selector {
+        super::jeongeum::set_han_tones(was);
+    }
+    out
+}
+
+fn read_lyrics_inner(text: &str, front_ends: &[&dyn FrontEnd]) -> Vec<Syllable> {
     let mut out: Vec<Syllable> = Vec::new();
     // the word before this one and its front end, within a phrase
     let mut prev: Option<(usize, String)> = None;

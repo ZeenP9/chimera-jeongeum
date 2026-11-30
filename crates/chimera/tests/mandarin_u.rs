@@ -8,7 +8,6 @@ use chimera::analysis::lpc::{FormantOpts, estimate_formants};
 use chimera::anatomy::human::{BODY_FEMALE, BODY_MALE, HumanBody};
 use chimera::phonetics::ipa::tokenize_ipa;
 use chimera::phonetics::mandarin::pinyin_syllable;
-use chimera::phonetics::planner::vowel_table;
 use chimera::phonetics::sing::{SongOptions, SungNote, plan_song};
 use chimera::phonetics::{Segment, Syllable};
 use chimera::voice::human_voice::{HumanVoice, SourcePatch, oversample_for};
@@ -39,7 +38,8 @@ fn english_and_ipa_text_still_sing_the_english_vowels() {
     assert_eq!(ipas("hʊd"), ["h", "ʊ", "d"]); // hood
     // the mark can't be typed into the entry: the tokenizer drops it and sings the English u
     assert_eq!(ipas("hu\u{320}d"), ["h", "u", "d"]);
-    let t = vowel_table();
+    // fork: the tuned chart (the north slice's); upstream's chart is upstream's, sung with the north off
+    let t = chimera::phonetics::planner::jeongeum_vowel_table();
     for body in ["male", "female", "child"] {
         if body == "female" {
             // fork (正音): the female body's u is a back vowel set by the user (380/1040 since

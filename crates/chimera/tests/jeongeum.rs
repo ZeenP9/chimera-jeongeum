@@ -2,6 +2,12 @@
 use chimera::phonetics::english::EnglishG2P;
 use chimera::phonetics::syllables::lyrics_to_syllables;
 
+/// 정음 리더는 북쪽 조각(⊙)이 켜져 있을 때만 한글·정음을 읽는다 (사용자 지정 2026-11-30): 이 파일의 시험은
+/// 정음 리더의 것이라 모두 북쪽을 켜고 돈다. 다른 조각은 그 위에 더한다.
+fn north(bits: u8) {
+    chimera::phonetics::jeongeum::set_marks(bits | chimera::phonetics::jeongeum::MARK_ARAE);
+}
+
 fn read(text: &str) -> Vec<(String, Vec<String>, String)> {
     let g2p = EnglishG2P::new();
     lyrics_to_syllables(text, &g2p)
@@ -12,6 +18,7 @@ fn read(text: &str) -> Vec<(String, Vec<String>, String)> {
 
 #[test]
 fn a_lone_consonant_letter_is_read_with_the_vowel_of_heu_arae_a() {
+    north(0);
     // ㅸ typed alone (compatibility jamo, as a keyboard gives it) sang nothing: no vowel, and the
     // router didn't claim the letter. 正音 reads a lone consonant with ᅙᆞ's vowel [ə]
     for (typed, onset) in [("ㅸ", "β"), ("ᄫ", "β"), ("ㄱ", "k"), ("ㆆ", "ʔ")] {
@@ -25,6 +32,7 @@ fn a_lone_consonant_letter_is_read_with_the_vowel_of_heu_arae_a() {
 
 #[test]
 fn sanskrit_follows_the_books_spellings() {
+    north(0);
     let text: Vec<String> = read("गांधी पारमिता भूमि विभेद घोंघा").into_iter().map(|s| s.0).collect();
     assert_eq!(jamo(&text.concat()), jamo("간ᄃᆜ빠러미ᇹ따부후미ᄫᅵ베ㅡ더고호ᇰᄀᆣ"));
 }
@@ -50,6 +58,7 @@ fn jamo(s: &str) -> String {
 
 #[test]
 fn the_vowel_chart_matches_the_users_table() {
+    north(0);
     // 사용자 지정 2026-11-23: 모음사각도의 IPA 모음과 正音 모음
     for (typed, vowel) in [
         ("ᅟᆚ", "ø"), ("ᅟᆛ", "y"), ("ㆉ", "œ"), ("ᅟᆟ", "ɔ̞"), ("ᅙᅵ", "ɪ"), ("ᅟᅵᇹ", "ɪ"),
@@ -65,6 +74,7 @@ fn the_vowel_chart_matches_the_users_table() {
 
 #[test]
 fn the_female_bodys_vowels_keep_the_charts_order() {
+    north(0);
     // the female body's vowels are one speaker's (J. Beck's cardinal vowels, Seeing Speech), one
     // value per symbol, so going down each column of the IPA chart its calibrated F1 rises: the bug
     // was o̞ (Beck) under o (Hillenbrand). The male and child bodies are upstream's, for now
@@ -88,6 +98,7 @@ fn the_female_bodys_vowels_keep_the_charts_order() {
 
 #[test]
 fn the_jeongeum_vowels_take_their_symbol_from_the_syllable() {
+    north(0);
     // 사용자 지정 2026-11-23. ㅔ [e̞] whatever the onset; ㅐ [ɛ]; ㅚ [ø̞]; ㅏ [a] (2026-11-26; was [a]); ퟅ [ɑ]; ᆟ [ɔ̞].
     // ㅣ ㅡ ㅓ ㅗ by the coda: none or a 정음 sonorant (ㄴ ㄹ ㅁ ㅿ ㆁ, ㅇ) → i ɤ ʌ o̞, any other → ɪ ɯ ɤ̞ o
     for (typed, v) in [
@@ -113,6 +124,7 @@ fn the_jeongeum_vowels_take_their_symbol_from_the_syllable() {
 
 #[test]
 fn english_cup_and_jeongeum_keop_send_their_own_symbols() {
+    north(0);
     // English keeps the symbol upstream registered for it ("cup" is ʌ; 사용자 지정 2026-11-24, undoing
     // the fork's ɐ); 正音 컵 is ㅓ before ㅂ = [ɤ̞]
     let g2p = EnglishG2P::new();
@@ -123,6 +135,7 @@ fn english_cup_and_jeongeum_keop_send_their_own_symbols() {
 
 #[test]
 fn eo_with_a_bansiot_coda_is_the_r_coloured_vowel() {
+    north(0);
     // 사용자 지정: ᅟᅥᇫ = [ɝ] (English ɜːr); ɜ itself has no 正音 spelling. Hanzi zi ci si keep the apical ɿ
     for typed in ["ᅟᅥᇫ", "버ᇫ"] {
         assert_eq!(read(typed)[0].2, "ɝ", "{typed}");
@@ -142,6 +155,7 @@ fn read_pl(text: &str) -> (String, String) {
 /// 폴란드어 → 正音 (《正音으로 듣고쓰다》 217–218쪽): 책의 표와 예시의 표기, 폴란드어의 소리.
 #[test]
 fn polish_is_written_in_jeongeum_and_sounds_polish() {
+    north(0);
     for (pl, text, ipa) in [
         ("Szczebrzeszyn", "슈체ᇫ브ᅀᅰᄉᆜᆫ", "ʂtʂɛ bʐɛ ʂɨn"),
         ("odpowiedź", "ᄋᆟ트ᄑᆟᄫᅵ에ᄎᆜ", "ɔ tpɔ vjɛtɕ"),
@@ -174,6 +188,7 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
 /// 초성 없는 ᆜ 는 [iɯ] (2026-11-26), [ɨ] 는 ᅙᆜ.
 #[test]
 fn typed_i_eu_is_i_then_eu() {
+    north(0);
     for (w, ipa) in [
         ("ᄉᆜ", "ɕiɤ̤"), ("ᄉᆜᆫ", "ɕiɤ̤n"), ("ᅟᆜ", "iɯ"), ("ᅙᆜ", "ʔɨ"),
         ("ᄃᆜ", "diɤ"), ("ᄇᅼ", "bɐɤ"), ("ᄇᆣ", "baɤ"), ("ᄫᅼ", "βɐɤ"),
@@ -194,6 +209,7 @@ fn typed_i_eu_is_i_then_eu() {
 /// 2026-11-24). 직접 입력한 ᄃᅼ ᄀᅼ 은 다르다 (2026-11-27): 유성 자음 + ㅡ 로 풀리는 모음이고 뒤에 숨을 덧붙이지 않는다.
 #[test]
 fn a_breathy_syllable_breathes_out_after_its_vowel_only_at_a_phrase_end() {
+    north(0);
     let syl = lyrics_to_syllables("ध घ, भ का ध", &EnglishG2P::new());
     let codas: Vec<String> = syl.iter().map(|s| s.coda.iter().map(|c| c.ipa.as_str()).collect()).collect();
     assert_eq!(codas, ["", "h", "", "", "h"]);
@@ -209,6 +225,7 @@ fn a_breathy_syllable_breathes_out_after_its_vowel_only_at_a_phrase_end() {
 /// 받침 ㆁ 은 프랑스어 비모음의 표지: 중성 + ㆁ 을 한 묶음으로 비모음 다섯에 잇는다 (사용자 지정 2026-11-24).
 #[test]
 fn a_vowel_with_a_yesieung_coda_is_one_french_nasal_vowel() {
+    north(0);
     for (w, onset, v) in [("커ᇰ", "k", "ɒ"), ("ᄏힺᇰ", "k", "ɒ"), ("ᅟힺᇰ", "", "ɒ"), ("ᄫᅡᇰ", "β", "ɛ"), ("패ᇰ", "p", "ɛ"), ("보ᇰ", "p", "ɔ"), ("ᅟᆟᇰ", "", "œ"), ("롸ᇰ", "", "ɛ")] {
         let syl = lyrics_to_syllables(w, &EnglishG2P::new());
         assert_eq!(syl.len(), 1, "{w}");
@@ -232,6 +249,7 @@ fn a_vowel_with_a_yesieung_coda_is_one_french_nasal_vowel() {
 /// 포르투갈어 비이중모음: ᆟ + ᅌᅮ = [ɐ̃w] 한 음절 (coração 꼬라ᄉᆟᅌᅮ, 사용자 지정 2026-11-24).
 #[test]
 fn eo_then_ngu_is_the_portuguese_nasal_diphthong() {
+    north(0);
     let syl = lyrics_to_syllables("꼬라ᄉᆟᅌᅮ", &EnglishG2P::new());
     assert_eq!(syl.len(), 3);
     let last = &syl[2];
@@ -245,6 +263,7 @@ fn eo_then_ngu_is_the_portuguese_nasal_diphthong() {
 /// θ ð 는 초성 ㅌ ㄷ + 모음의 ㅡ + 받침 ㅿ 세 성분이 다 있을 때만; ㅡ 가 없으면 받침 ㅿ 은 권설 (사용자 지정 2026-11-24).
 #[test]
 fn the_dental_fricatives_need_all_three_parts() {
+    north(0);
     for (w, onset, v) in [("ᄐힺᇫ", "θ", "ʌ"), ("ᄐힹᇫ", "θ", "a"), ("타ᇫ", "ʈ", "a"), ("터ᇫ", "ʈ", "ʌ"), ("ᄃힺᇫ", "ð", "ʌ"), ("다ᇫ", "ɖ", "a"), ("따ᇫ", "ʈ", "a")] {
         let syl = lyrics_to_syllables(w, &EnglishG2P::new());
         assert_eq!(syl[0].onset[0].ipa, onset, "{w}");
@@ -264,6 +283,7 @@ fn the_dental_fricatives_need_all_three_parts() {
 /// 듸ᇫㅅ = 영어 this [ðɪs], 듸ᇫ스 = 한국인이 외래어로 읽는 [ðɪ sɤ].
 #[test]
 fn a_lone_consonant_letter_is_a_bare_consonant() {
+    north(0);
     for (w, ipa) in [("듸ᇫㅅ", "ðɪʔs"), ("듸ᇫ스", "ðɪʔ sɤ"), ("틔ᇫᆼㅋ", "θɪʔŋk"), ("ㅅ타", "sta"), ("버스", "pʌ sɤ"), ("ㅸ", "βə"), ("ㆄ", "fə")] {
         assert_eq!(read_pl(w).1, ipa, "{w}");
     }
@@ -272,6 +292,7 @@ fn a_lone_consonant_letter_is_a_bare_consonant() {
 /// 받침 ㅿ = 권설음화: 혀끝을 쓰지 않는 초성에서는 모음 뒤의 권설 접근음 [ɻ] (파ᇫ = par; 사용자 지정 2026-11-24).
 #[test]
 fn a_bansiot_coda_after_a_non_coronal_onset_is_a_retroflex_approximant() {
+    north(0);
     for (w, ipa) in [("파ᇫ", "paɻ"), ("가ᇫ", "kaɻ"), ("아ᇫ", "aɻ"), ("모ᇫ", "mo̞ɻ"), ("버ᇫ", "pɝ"), ("어ᇫ", "ɝ"), ("다ᇫ", "ɖa")] {
         assert_eq!(read_pl(w).1, ipa, "{w}");
     }
@@ -281,6 +302,7 @@ fn a_bansiot_coda_after_a_non_coronal_onset_is_a_retroflex_approximant() {
 /// (산스크리트 jaṇ = 저ᇈ). 북경어의 즤 츼 는 ㅢ 로 적어 겹치지 않는다 (사용자 지정 2026-11-24).
 #[test]
 fn a_bansiot_coda_makes_a_coronal_onset_retroflex() {
+    north(0);
     for (w, ipa) in [("나ᇫ", "ɳa"), ("사ᇫ", "ʂa"), ("자ᇫ", "dʐa"), ("저ᇫ", "dʐʌ"), ("차ᇫ", "tʂa"), ("저ᇈ", "dʐʌɳ"), ("셔ᇈ", "ʂʌɳ"), ("가ᇈ", "kaɳ"), ("떠ᇫ", "ʈʌ"), ("터ᇫ", "ʈʌ"), ("더ᇫ", "ɖʌ"), ("셔ᇫ", "ʂʌ"), ("즤", "tʂʅ"), ("저", "tɕʌ")] {
         assert_eq!(read_pl(w).1, ipa, "{w}");
     }
@@ -289,6 +311,7 @@ fn a_bansiot_coda_makes_a_coronal_onset_retroflex() {
 /// ㅡ 는 유성 표지: ㅈ ㄷ ㅂ + ㅡ결합 모음은 유성음 + 남은 모음 (ᄌힺ = 산스크리트 ja, ᄌힹ = jā; 사용자 지정 2026-11-24).
 #[test]
 fn a_combined_eu_vowel_voices_its_onset() {
+    north(0);
     for (w, ipa) in [("ᄌힺ", "dʑʌ"), ("ᄌힹ", "dʑa"), ("ᄃힹ", "da"), ("ᄇힺ", "bʌ"), ("저", "tɕʌ")] {
         assert_eq!(read_pl(w).1, ipa, "{w}");
     }
@@ -298,6 +321,7 @@ fn a_combined_eu_vowel_voices_its_onset() {
 /// 받침 ㅎ 이 인두 표지인 음절(중성에 ㆍ, 그리고 듷 ᅀᅳᇂ)과 겹받침 ㄶ ㅀ 은 건드리지 않는다.
 #[test]
 fn h_aspirates_its_neighbour_and_t_palatalises_before_i() {
+    north(0);
     for (w, ipa) in [
         ("좋다", "tɕo̞ ta"),
         ("놓고", "no̞ ko̞"),
@@ -323,6 +347,7 @@ fn h_aspirates_its_neighbour_and_t_palatalises_before_i() {
 /// 받침 ㅅ ㅆ, 연음, 된소리, 인두 표지 (사용자 지정 2026-11-26).
 #[test]
 fn codas_link_to_a_vowel_and_s_is_unreleased_at_a_word_end() {
+    north(0);
     for (w, ipa) in [
         ("여섯", "jʌ sɤ̞t"),
         ("여섯은", "jʌ sɤ̞s ɤn"),
@@ -346,6 +371,7 @@ fn codas_link_to_a_vowel_and_s_is_unreleased_at_a_word_end() {
 /// 프랑스어 r: 받침 ㅎ + 다음 음절 ㄹ (Paris 빻리), 받을 음절이 없으면 겹받침 ㅎㄹ (merci 메ᇶ씨).
 #[test]
 fn the_french_r_is_h_then_l_or_the_hl_coda() {
+    north(0);
     for (w, ipa) in [("빻리", "pʔa ʁi"), ("메ᇶ씨", "me̞ʁ ɕi"), ("멯ㄹ씨", "me̞ʁ ɕi")] {
         assert_eq!(read_pl(w).1, ipa, "{w}");
     }
@@ -355,9 +381,10 @@ fn the_french_r_is_h_then_l_or_the_hl_coda() {
 /// 나머지 세 조각은 자리만 있고 읽기를 바꾸지 않는다.
 #[test]
 fn the_i_switch_reads_the_yi_vowel_as_barred_i() {
+    north(0);
     use chimera::phonetics::jeongeum::{MARK_I, set_marks};
     for (bits, w, ipa) in [(0, "ᄉᆜ", "ɕiɤ̤"), (MARK_I, "ᄉᆜ", "sɨ"), (MARK_I, "ᄇᆜ", "pɨ"), (MARK_I, "ᅙᆜ", "ʔɨ"), (0, "ᅙᆜ", "ʔɨ"), (MARK_I, "시", "ɕi")] {
-        set_marks(bits);
+        north(bits);
         assert_eq!(read_pl(w).1, ipa, "{w} with switches {bits}");
     }
     set_marks(0);
@@ -366,6 +393,7 @@ fn the_i_switch_reads_the_yi_vowel_as_barred_i() {
 /// ㅡ → ḥ 스위치 (사용자 지정 2026-11-26): 산스크리트·힌디어를 정음으로 적었을 때의 읽기. 꺼지면 기본 그대로다.
 #[test]
 fn the_eu_switch_reads_sanskrit_and_hindi() {
+    north(0);
     use chimera::phonetics::jeongeum::{MARK_EU, set_marks};
     let ipa = |t: &str| read_pl(t).1.replace(' ', ".");
     let cases = [
@@ -402,9 +430,9 @@ fn the_eu_switch_reads_sanskrit_and_hindi() {
         ("사ᇫ", "ʂa", "ʂa"),
     ];
     for (text, off, on) in cases {
-        set_marks(0);
+        north(0);
         assert_eq!(ipa(text), off, "{text} (off)");
-        set_marks(MARK_EU);
+        north(MARK_EU);
         assert_eq!(ipa(text), on, "{text} (on)");
     }
     set_marks(0);
@@ -413,6 +441,7 @@ fn the_eu_switch_reads_sanskrit_and_hindi() {
 /// ᅌᅥ = [əɝ] (받침이 붙어도), ᅌᅥᇫ = [ɻ] (사용자 지정 2026-11-27).
 #[test]
 fn ng_eo_is_the_mandarin_er_and_with_bansiot_its_consonant() {
+    north(0);
     for (text, ipa) in [
         ("\u{114C}\u{1165}", "əɝ"),
         ("\u{114C}\u{1165}\u{11EB}", "əɝ"),            // 홀로: 제 음절
@@ -428,12 +457,14 @@ fn ng_eo_is_the_mandarin_er_and_with_bansiot_its_consonant() {
 /// tone-mute reads them as the original CHIMERA does, the same sounds without a bend.
 #[test]
 fn tone_mute_sings_han_characters_without_their_tones() {
+    north(0);
     use chimera::phonetics::jeongeum::{HAN_TONES_BEIJING, HAN_TONES_MUTE, JeongeumHan, set_han_tones};
     use chimera::phonetics::mandarin::MandarinLexicon;
     use chimera::phonetics::syllables::read_lyrics;
     let mut l = MandarinLexicon::new();
     l.load("你\tni3\n好\thao3\n去\tqu4\n学\txue2\n");
     let read = || read_lyrics("你好去学", &[&JeongeumHan(&l)]);
+    set_han_tones(HAN_TONES_BEIJING);
     let toned = read();
     assert!(toned.iter().all(|s| s.tone.is_some()), "北京 gives every syllable its tone's target");
     set_han_tones(HAN_TONES_MUTE);
@@ -449,12 +480,14 @@ fn tone_mute_sings_han_characters_without_their_tones() {
 /// gliding between the levels.
 #[test]
 fn dongbei_sings_the_same_syllables_with_its_own_tone_values() {
+    north(0);
     use chimera::phonetics::jeongeum::{HAN_TONES_BEIJING, HAN_TONES_DONGBEI, JeongeumHan, set_han_tones};
     use chimera::phonetics::mandarin::MandarinLexicon;
     use chimera::phonetics::syllables::read_lyrics;
     let mut l = MandarinLexicon::new();
     l.load("妈\tma1\n麻\tma2\n马\tma3\n骂\tma4\n");
     let read = || read_lyrics("妈麻马骂马", &[&JeongeumHan(&l)]);
+    set_han_tones(HAN_TONES_BEIJING);
     let beijing = read();
     set_han_tones(HAN_TONES_DONGBEI);
     let dongbei = read();
@@ -478,6 +511,7 @@ fn dongbei_sings_the_same_syllables_with_its_own_tone_values() {
 /// the region's tones.
 #[test]
 fn dongbei_reads_a_character_with_harbins_tone_class() {
+    north(0);
     use chimera::phonetics::jeongeum::{HAN_TONES_BEIJING, HAN_TONES_DONGBEI, JeongeumHan, set_han_tones};
     use chimera::phonetics::mandarin::MandarinLexicon;
     use chimera::phonetics::syllables::read_lyrics;
@@ -500,6 +534,7 @@ fn dongbei_reads_a_character_with_harbins_tone_class() {
 /// (越 reads Cantonese once its own lexicon is loaded, tests/jeongeum_yue.rs; here it isn't.)
 #[test]
 fn regions_without_tones_yet_sing_as_tone_mute() {
+    north(0);
     use chimera::phonetics::jeongeum::{HAN_TONES_BEIJING, HAN_TONES_DONGBEI, HAN_TONES_MUTE, JeongeumHan, set_han_tones};
     use chimera::phonetics::mandarin::MandarinLexicon;
     use chimera::phonetics::syllables::read_lyrics;
@@ -526,6 +561,7 @@ fn regions_without_tones_yet_sing_as_tone_mute() {
 /// dips and comes up to just under the first's height, a third lies low, a fourth peaks early and falls.
 #[test]
 fn beijing_sings_its_tones_as_targets_the_pitch_approaches() {
+    north(0);
     use chimera::control::score::ControlKey;
     use chimera::phonetics::jeongeum::JeongeumHan;
     use chimera::phonetics::mandarin::MandarinLexicon;
@@ -533,6 +569,7 @@ fn beijing_sings_its_tones_as_targets_the_pitch_approaches() {
     use chimera::phonetics::syllables::read_lyrics;
     let mut l = MandarinLexicon::new();
     l.load("妈\tma1\n麻\tma2\n马\tma3\n骂\tma4\n");
+    chimera::phonetics::jeongeum::set_han_tones(chimera::phonetics::jeongeum::HAN_TONES_BEIJING);
     let syls = read_lyrics("妈麻马骂", &[&JeongeumHan(&l)]);
     let t: Vec<_> = syls.iter().map(|s| s.tone.unwrap()).map(|t| (t.slope, t.height, t.strength)).collect();
     assert_eq!(t, [(0.0, 0.0, 54.5), (93.4, -2.2, 40.7), (0.0, -8.9, 34.1), (-106.4, -2.5, 39.3)]);
@@ -554,4 +591,25 @@ fn beijing_sings_its_tones_as_targets_the_pitch_approaches() {
     let fourth = st(3);
     // after a third tone it starts from the bottom: up six semitones or more, then down again
     assert!(max(&fourth) - fourth[0] > 6.0 && *fourth.last().unwrap() < max(&fourth) - 2.0, "the fourth peaks and falls: {fourth:?}");
+}
+
+/// 정음 플러그인의 기본 (사용자 지정 2026-11-30): PUSH-MUTE 가 켜진 채 시작해 한자를 원본 키메라처럼 성조 없이
+/// 읽고, 가나가 한 글자라도 섞인 가사는 일본어로 보아 셀렉터를 무시한다 (가나 없이 한자만이면 셀렉터대로).
+#[test]
+fn the_selector_starts_muted_and_stands_aside_for_lyrics_with_kana() {
+    north(0);
+    use chimera::phonetics::jeongeum::{HAN_TONES_BEIJING, HAN_TONES_DEFAULT, JeongeumHan, set_han_tones};
+    use chimera::phonetics::jeongeum_kana::JeongeumKana;
+    use chimera::phonetics::mandarin::MandarinLexicon;
+    use chimera::phonetics::syllables::read_lyrics;
+    let mut l = MandarinLexicon::new();
+    l.load("你\tni3\n好\thao3\n");
+    let fe: [&dyn chimera::phonetics::syllables::FrontEnd; 2] = [&JeongeumKana, &JeongeumHan(&l)];
+    let toned = |text: &str| read_lyrics(text, &fe).iter().filter(|s| s.tone.is_some() || !s.pitch.is_empty()).count();
+    assert_eq!(toned("你好"), 0, "a fresh engine reads Han characters without tones");
+    set_han_tones(HAN_TONES_BEIJING);
+    assert_eq!(toned("你好"), 2, "turned to 北京: tones");
+    assert_eq!(toned("你好です"), 0, "kana in the lyrics: the selector stands aside");
+    assert_eq!(toned("你好"), 2, "and is back for the next lyrics");
+    set_han_tones(HAN_TONES_DEFAULT);
 }

@@ -276,7 +276,7 @@ fn tokenize(input: &str, gaps: &mut Gaps) -> Vec<Segment> {
             for &c in &s[marks_from..i] {
                 if c == LOWERED {
                     let marked = format!("{tok}{c}");
-                    if super::planner::vowel_table().values().any(|vowels| vowels.contains_key(&marked)) {
+                    if super::planner::jeongeum_vowel_table().values().any(|vowels| vowels.contains_key(&marked)) {
                         tok = marked;
                         own.push(c);
                     }

@@ -63,10 +63,34 @@ pub struct VowelTarget {
 /// body name → IPA → calibrated vowel
 pub type VowelTable = BTreeMap<String, BTreeMap<String, VowelTarget>>;
 
-/// The calibrated vowel table (parsed once).
+/// The vowel table the voice sings with now (正音, 사용자 지정 2026-11-30): with the 正音 switch's north slice
+/// (⊙, `jeongeum::MARK_ARAE`) on, the "Korean CHIMERA", the user's tuned chart ([`jeongeum_vowel_table`]);
+/// off (the default), upstream's chart ([`upstream_vowel_table`]), so the plugin installed and left alone
+/// sings as upstream does.
 pub fn vowel_table() -> &'static VowelTable {
+    if super::jeongeum::mark(super::jeongeum::MARK_ARAE) { jeongeum_vowel_table() } else { upstream_vowel_table() }
+}
+
+/// The user's tuned vowel chart (`vowelTargets.generated.json`, parsed once): every vowel upstream's has,
+/// and more.
+pub fn jeongeum_vowel_table() -> &'static VowelTable {
     static T: OnceLock<VowelTable> = OnceLock::new();
     T.get_or_init(|| serde_json::from_str(include_str!("vowelTargets.generated.json")).expect("vowelTargets.generated.json"))
+}
+
+/// Upstream's vowel chart as it was at the fork (`vowelTargets.upstream.generated.json`: upstream commit
+/// 7c0f722's `vowelTargets.generated.json`, unchanged; parsed once). Not regenerated: it is upstream's.
+pub fn upstream_vowel_table() -> &'static VowelTable {
+    static T: OnceLock<VowelTable> = OnceLock::new();
+    T.get_or_init(|| serde_json::from_str(include_str!("vowelTargets.upstream.generated.json")).expect("vowelTargets.upstream.generated.json"))
+}
+
+/// The chart a vowel is sung from now. North off, a vowel upstream's chart lacks (the fork's ◌̞ vowels,
+/// and ʏ ɘ ɵ ɜ ɞ ɶ ʉ) is still sung from the tuned one: the fork's readers write them whatever the north
+/// slice says (越 Cantonese's eo is ɵ, and the Tone page's selector works with the north off).
+fn table_for(ipa: &str) -> &'static VowelTable {
+    let t = vowel_table();
+    if t.values().any(|b| b.contains_key(ipa)) { t } else { jeongeum_vowel_table() }
 }
 
 /// Diphthongs and r-coloured vowels expand to vowel sequences. American /eɪ oʊ/ glide toward
@@ -214,7 +238,7 @@ pub fn diphthong_parts(ipa: &str) -> Option<(&'static str, &'static str)> {
 }
 
 pub fn is_vowel(ipa: &str, body: BodyMix) -> bool {
-    let t = vowel_table();
+    let t = table_for(ipa);
     body.weights().iter().any(|(b, w)| *w > 0.0 && t.get(b.as_str()).is_some_and(|t| t.contains_key(ipa))) || expand(ipa).is_some()
 }
 
@@ -235,7 +259,7 @@ pub fn vowel_artic(ipa: &str, body: BodyMix) -> Option<ArticPatch> {
 }
 
 fn preset_vowel_artic(ipa: &str, body: BodyName) -> Option<ArticPatch> {
-    let t = vowel_table();
+    let t = table_for(ipa);
     let v = t.get(body.as_str()).and_then(|b| b.get(ipa)).or_else(|| t.get("male").and_then(|m| m.get(ipa)))?;
     let mut out = ArticPatch::default();
     for k in VOWEL_KEYS {
@@ -260,7 +284,8 @@ fn preset_vowel_artic(ipa: &str, body: BodyName) -> Option<ArticPatch> {
 
 /// Parse the vowel and consonant tables now (so nothing initialises lazily on the audio thread).
 pub fn init() {
-    vowel_table();
+    jeongeum_vowel_table();
+    upstream_vowel_table();
     super::inventory::init();
 }
 

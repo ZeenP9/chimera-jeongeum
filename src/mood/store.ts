@@ -22,17 +22,13 @@ export function readingBits(m: Marks): number {
   return (m.i ? READ_I : 0) | (m.eu ? READ_EU : 0) | top;
 }
 
-/**
- * The path text takes to the voice (the top slice, 사용자 지정 2026-11-28):
- *   "ipa"      (off, the default): the input's own front end makes IPA, the engine sings that, and 正音 only
- *              shows it on the canvas (the back dancer);
- *   "jeongeum" (on): the input is first written in 正音, and that 正音 is read to IPA for the engine.
- * Wired for English only (READ_ARAE, read by the engine's English front end); other inputs still take the
- * "ipa" path whatever the slice says.
+/*
+ * The north slice (⊙, 사용자 지정 2026-11-30, DESIGN_jeongeum_plugin.md) makes CHIMERA a Korean: the engine
+ * sings from the user's tuned vowel chart instead of upstream's, the 正音 reader reads Hangul instead of
+ * upstream's Korean front end, and English is read the British way (all on READ_ARAE). Off, with every
+ * slice off, the plugin leaves CHIMERA as upstream made it. (Before 2026-11-30 the slice was planned as a
+ * route, input → 正音 → the 正音 reader → the engine; that plan is dropped, with `route()`.)
  */
-export function route(m: Marks): "ipa" | "jeongeum" {
-  return m.arae ? "jeongeum" : "ipa";
-}
 
 /**
  * The Tone page's Select knob (사용자 지정 2026-11-29): whose tones Han characters are read with. Chinese
@@ -88,8 +84,9 @@ export const useMood = create<MoodState>((set, get) => ({
   roomSize: 0,
   roomDecay: 0.5,
   marks: { i: false, arae: false, eu: false, hieut: false },
+  // 北京 with PUSH-MUTE lit: upstream's reading of Han characters, until the knob is turned (사용자 지정 2026-11-30)
   hanRegion: 1,
-  toneMute: false,
+  toneMute: true,
   // 北京's dot
   toneKnobAngle: -22.5,
   setToneKnobAngle: (deg) => set({ toneKnobAngle: deg }),

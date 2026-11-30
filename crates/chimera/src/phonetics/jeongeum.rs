@@ -73,8 +73,20 @@ pub const HAN_TONES_CANTONESE: u8 = 5;
 /// `set_han_tones` 값에 더하면: 그 지역의 소리로 읽되 성조는 뺀다 (tone-mute). 지역 없이 0 만 오면 북경어 소리에
 /// 성조 없음 (이전 방식 그대로).
 pub const HAN_TONES_MUTED: u8 = 16;
+/// 기본값: 北京 에 PUSH-MUTE 가 켜진 상태 = 원본 키메라의 한자 읽기 (북경어, 성조 없음). 정음 플러그인을 깔아도
+/// 사용자가 노브를 돌리기 전에는 순정 키메라와 같다 (사용자 지정 2026-11-30, DESIGN_jeongeum_plugin.md).
+pub const HAN_TONES_DEFAULT: u8 = HAN_TONES_BEIJING | HAN_TONES_MUTED;
 thread_local! {
-    static HAN_TONES: Cell<u8> = const { Cell::new(HAN_TONES_BEIJING) };
+    static HAN_TONES: Cell<u8> = const { Cell::new(HAN_TONES_DEFAULT) };
+}
+/// 셀렉터는 한자로만 된 가사에만 쓴다 (사용자 지정 2026-11-30): 가나가 한 글자라도 섞인 가사는 일본어로 보고,
+/// 그 가사를 읽는 동안은 셀렉터를 무시하고 기본값(원본 키메라의 한자 읽기)으로 읽는다. 돌려준 값으로 되돌린다.
+pub fn han_tones_for_lyrics(text: &str) -> Option<u8> {
+    if !text.chars().any(super::jeongeum_kana::is_kana) {
+        return None;
+    }
+    let was = HAN_TONES.with(|t| t.replace(HAN_TONES_DEFAULT));
+    Some(was)
 }
 /// 한자 독음의 성조를 정한다 (`HAN_TONES_*`, tone-mute 는 `+ HAN_TONES_MUTED`). 이 스레드에서 다음에 읽는 글부터.
 pub fn set_han_tones(region: u8) {
@@ -1208,6 +1220,12 @@ impl FrontEnd for Jeongeum {
     }
     fn continues(&self, c: char) -> bool {
         is_block(c) || is_conjoining(c) || compat_tail(c).is_some() || compat_lead(c).is_some() || compat_vowel(c).is_some()
+    }
+    /// 북쪽 조각(⊙)이 켜져 있을 때만 읽는다 (사용자 지정 2026-11-30): 꺼져 있으면 한글은 원본 키메라의 한국어
+    /// 처리기(korean.rs)가 읽고, 붙여 넣은 옛한글·정음도 원본이 하는 대로 둔다. 정음 플러그인을 깔아도 기본
+    /// 상태는 순정 키메라와 같아야 한다 (DESIGN_jeongeum_plugin.md).
+    fn claims(&self, _word: &str) -> bool {
+        mark(MARK_ARAE)
     }
     /// 정음은 한글의 상위호환이고 표음 표기: 모든 한글을 쓴 대로 읽는다 (국물 = [국.물], 이어 읽으면 궁물로 적음).
     /// 형태주의 맞춤법(먹어 → 머거)을 발음으로 바꾸는 일은 이 처리기가 아니라 한글→정음 변환의 몫이다.

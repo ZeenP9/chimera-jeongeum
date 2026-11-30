@@ -244,12 +244,22 @@ type CalTable = BTreeMap<String, BTreeMap<String, ArticPatch>>;
 
 static BASE: LazyLock<Vec<PhonemeDef>> = LazyLock::new(base);
 static CAL: LazyLock<CalTable> = LazyLock::new(|| serde_json::from_str(include_str!("consonantTargets.generated.json")).expect("consonantTargets.generated.json"));
+/// 正音: upstream's consonant table as it was at the fork (upstream commit 7c0f722's
+/// `consonantTargets.generated.json`, unchanged). The table is calibrated in the male ɑ's context, so it
+/// goes with the vowel chart: north slice off, upstream's chart and this one (`planner::vowel_table`).
+static CAL_UPSTREAM: LazyLock<CalTable> = LazyLock::new(|| serde_json::from_str(include_str!("consonantTargets.upstream.generated.json")).expect("consonantTargets.upstream.generated.json"));
+
+/// The consonant table that goes with the vowel chart the voice sings with now.
+fn cal() -> &'static CalTable {
+    if super::jeongeum::mark(super::jeongeum::MARK_ARAE) { &CAL } else { &CAL_UPSTREAM }
+}
 static SYMBOLS: LazyLock<Vec<&'static str>> = LazyLock::new(|| BASE.iter().map(|p| p.ipa).collect());
 
 /// Parse the tables now (so nothing initialises lazily on the audio thread).
 pub fn init() {
     LazyLock::force(&BASE);
     LazyLock::force(&CAL);
+    LazyLock::force(&CAL_UPSTREAM);
     LazyLock::force(&SYMBOLS);
 }
 
@@ -263,7 +273,7 @@ fn by_ipa(ipa: &str) -> Option<&'static PhonemeDef> {
 /// is `Copy`).
 pub fn phoneme(ipa: &str, body: BodyMix) -> Option<PhonemeDef> {
     let p = by_ipa(ipa)?;
-    let of = |b: BodyName| match CAL.get(b.as_str()).and_then(|t| t.get(ipa)) {
+    let of = |b: BodyName| match cal().get(b.as_str()).and_then(|t| t.get(ipa)) {
         Some(cal) => {
             let mut t = p.targets;
             t.merge(cal);

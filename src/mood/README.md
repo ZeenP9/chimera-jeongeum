@@ -37,6 +37,7 @@ Sing·Play 노브 묶음의 **AYRE** 페이지다(2026-11-30에 Mood에서 이�
    - `crates/chimera/src/phonetics/jeongeum.rs`의 `set_marks`, `MARK_I`, `MARK_EU`. `store.ts`의 `READ_*`와 값이 같아야 한다.
    - `crates/chimera-wasm/src/api.rs`의 `"setJeongeumMarks"`
    - `src/wasm/engine.ts`의 `setJeongeumMarks`
+   - 가사 다시 읽기: `src/ui/singing.ts`의 `useMood.subscribe` 한 덩어리(북쪽 조각이나 성조 셀렉터가 바뀌면 가사를 다시 읽는다)
    - 한자 성조: `jeongeum.rs`의 `set_han_tones`, `HAN_TONES_*`(`store.ts`의 `HAN_REGIONS` id와 같다), `api.rs`의 `"setHanTones"`, `engine.ts`의 `setHanTones`
 
 ## 네 조각과 표시 칸

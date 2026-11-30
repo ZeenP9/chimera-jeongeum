@@ -17,6 +17,8 @@ import { EXHALE_LABEL } from "../wasm/engine.ts";
 import type { Gesture } from "../wasm/types.ts";
 import { nearestBody, type BodyMix } from "./body.ts";
 import { TUNES } from "../song/tunes.ts";
+// 正音 AYRE box: its switch and the Tone page's selector change how lyrics are read
+import { useMood } from "../mood/store.ts";
 import { fitSong, la, readSong } from "../song/fit.ts";
 
 /** A note on the piano roll, on the voice clock (s); t1 is null while it is held. */
@@ -165,6 +167,19 @@ useSing.subscribe((s, p) => {
   } catch {
     // not kept: the session still works
   }
+});
+
+// 正音 AYRE box: the north slice (⊙) hands Hangul to the 正音 reader and the Tone page's selector picks the
+// Han readings, so the lyrics are read again when either changes (the cursor stays)
+useMood.subscribe((m, p) => {
+  if (inPlugin || (m.marks === p.marks && m.hanRegion === p.hanRegion && m.toneMute === p.toneMute)) return;
+  // after the box has told the engine (its setters send right after they set)
+  queueMicrotask(() => {
+    const s = useSing.getState();
+    const syllables = lyricsToSyllables(s.lyrics, s.lang);
+    useSing.setState({ syllables, cursor: Math.min(s.cursor, Math.max(0, syllables.length - 1)) });
+    if (hasHan(s.lyrics) && !zh.loaded) ensureDictionary();
+  });
 });
 
 /**
