@@ -40,6 +40,10 @@
 //! floor lifted; ø̞ o̞ ɤ̞ ɔ̞ ɘ ɵ ɜ ɞ recomputed from the new fits.
 //! 2026-12-01 (user): o 467/910/2450 with the larynx within ±0.5 and the narrowest section 0.40 cm²
 //! at least, otherwise free (it was 467/899 with the larynx 1.14 up); o̞ recomputed (o·ɔ).
+//! Then ɒ ɐ ɨ ʊ œ refitted to the sound they had, with upstream calibrate's soft pulls added (root
+//! 0.002, larynx 0.006 toward 0, tongue body 0.006 toward where it was) and the narrowest section
+//! no narrower than before: their larynx and root had sat at the limits (ɨ -0.94, œ +0.91, ʊ +0.75,
+//! ɐ's root +0.85, ɒ's -0.70), which makes every transition through them long. ɔ̞ ɞ ɜ ɘ ø̞ recomputed.
 
 use serde::Serialize;
 
@@ -126,15 +130,15 @@ pub static VOWELS: &[VowelRef] = &[
     // fork (正音): symbols upstream lacked, from J. Beck's cardinal vowels (see the module note)
     vref("ʉ", "385/1580 set by the user 2026-11-28 (tongue held at (2.6, 7.52), lips 2.7-2.95 cm wide, root within ±0.7, calibrate.rs HELD_FREE; it sounds 407/1560; 385/1659 earlier that day); close central rounded, J. Beck 400/1745", [430.0, 1357.0, 1857.0], Some([385.0, 1580.0, 2135.0]), Some([444.6, 1944.46, 2280.36]), true, 0.0, 0.5),
     vref("ʏ", "F1 F2 set by the user 2026-11-25 (was the y–ø midpoint computed from J. Beck, 315/2275)", [370.0, 1750.0, 2374.0], Some([350.0, 2150.0, 2730.0]), Some([468.0, 2171.89, 2749.08]), true, 0.15, 0.1),
-    vref("ɘ", "ɨ–ə midpoint (computed; the central four stand around ə, user 2026-11-24), of their fitted formants since 2026-11-26 (recomputed 2026-11-28 for ɨ 359/1870, ə 525/1603; 439/1801 before, for ɨ 353/1999)", [466.0, 1497.0, 2194.0], Some([442.0, 1737.0, 2520.0]), Some([608.4, 2221.1, 3186.8]), false, 0.33, 0.5),
+    vref("ɘ", "ɨ–ə midpoint (computed; the central four stand around ə, user 2026-11-24), of their fitted formants since 2026-11-26 (recomputed 2026-11-28 for ɨ 359/1870, ə 525/1603; 439/1801 before, for ɨ 353/1999)", [466.0, 1496.0, 2214.0], Some([442.0, 1737.0, 2520.0]), Some([608.4, 2221.1, 3186.8]), false, 0.33, 0.5),
     vref("ɵ", "ʉ–ə midpoint (computed), of their fitted formants since 2026-11-26 (recomputed 2026-11-28 for ʉ 407/1560, ə 525/1603; 465/1620.5 for ʉ 405/1638 earlier that day, 455/1693.5 before, for ʉ 385/1784)", [476.0, 1373.0, 2100.0], Some([466.0, 1581.5, 2415.0]), Some([577.2, 1635.9, 2920.2]), true, 0.33, 0.5),
-    vref("ɜ", "ə–ɐ midpoint (computed), of their fitted formants since 2026-11-26 (ə 525/1603, ɐ 689/1581)", [583.0, 1399.0, 2479.0], Some([607.0, 1592.0, 2850.0]), Some([782.6, 1995.0, 3196.72]), false, 0.66, 0.5),
-    vref("ɞ", "a quarter of the way from ə to the ɶ–ɒ midpoint, as ɜ is to ä (computed), of their fitted formants since 2026-11-26 (ə 525/1603, ɶ 791/1476, ɒ 739/1029)", [559.0, 1309.0, 2389.0], Some([585.0, 1515.0, 2740.0]), Some([761.8, 1627.92, 3030.56]), true, 0.66, 0.5),
+    vref("ɜ", "ə–ɐ midpoint (computed), of their fitted formants since 2026-11-26 (ə 525/1603, ɐ 689/1581)", [583.0, 1401.0, 2474.0], Some([607.0, 1592.0, 2850.0]), Some([782.6, 1995.0, 3196.72]), false, 0.66, 0.5),
+    vref("ɞ", "a quarter of the way from ə to the ɶ–ɒ midpoint, as ɜ is to ä (computed), of their fitted formants since 2026-11-26 (ə 525/1603, ɶ 791/1476, ɒ 739/1029)", [558.0, 1309.0, 2388.0], Some([585.0, 1515.0, 2740.0]), Some([761.8, 1627.92, 3030.56]), true, 0.66, 0.5),
     vref("ɶ", "cardinal 12: F1 F2 set by the user 2026-11-26 to where ɐ̞ sounds (791/1476), told from it by its lips (calibrate.rs, the ɶ branch of the cost); was 780/1450", [693.0, 1257.0, 2396.0], Some([791.0, 1476.0, 2755.0]), Some([760.5, 1713.04, 2980.96]), true, 1.0, 0.05),
     vref("ɤ̞", "midpoint of ɤ and ʌ as they are heard, their fitted formants (computed; recomputed 2026-11-28 for ɤ 490/1299, ʌ 660/1283; 568.5/1294.5 before, for ɤ 477/1306; 585.5/1224 before that, for ɤ 486/1257, ʌ 685/1191), not of their targets", [543.0, 1118.0, 2261.0], Some([575.0, 1291.0, 2600.0]), Some([572.0, 1181.04, 2823.48]), false, 0.5, 1.0),
     vref("e̞", "midpoint of e and ɛ as they are heard, their fitted formants (user 2026-11-26; e 420/2424, ɛ 622/2065), not of their targets", [511.0, 1861.0, 2774.0], Some([521.0, 2244.5, 3190.0]), Some([547.3, 2550.94, 3366.6]), false, 0.5, 0.0),
-    vref("ø̞", "midpoint of ø and œ as they are heard, their fitted formants (computed; recomputed 2026-11-27 for ø 411/2182, œ 565/1768; before it 478.5/2000.5 for ø 392/2233), not of their targets; lips 1.65 cm wide (calibrate.rs, OE_LOWERED_WIDTH)", [485.0, 1716.0, 2427.0], Some([488.0, 1975.0, 2810.0]), Some([522.6, 2263.66, 3024.36]), true, 0.5, 0.05),
+    vref("ø̞", "midpoint of ø and œ as they are heard, their fitted formants (computed; recomputed 2026-11-27 for ø 411/2182, œ 565/1768; before it 478.5/2000.5 for ø 392/2233), not of their targets; lips 1.65 cm wide (calibrate.rs, OE_LOWERED_WIDTH)", [480.0, 1708.0, 2407.0], Some([488.0, 1975.0, 2810.0]), Some([522.6, 2263.66, 3024.36]), true, 0.5, 0.05),
     vref("o̞", "midpoint of o and ɔ as they are heard, their fitted formants (computed; recomputed 2026-11-28 for o 490/1046, ɔ 640/994; 561/1004 before, for o 481/1014; 545/1002 before, for o 450/1010; 551/925 before that, for o 469/939, ɔ 633/911), not of their targets", [528.0, 893.0, 2473.0], Some([565.0, 1020.0, 2995.0]), Some([508.3, 888.44, 3003.28]), true, 0.5, 1.0),
-    vref("ɔ̞", "midpoint of ɔ and ɒ as they are heard, their fitted formants (user 2026-11-27; ɔ 640/994, ɒ 739/1029); 680/910 the day before", [616.0, 881.0, 2572.0], Some([689.5, 1011.5, 2957.5]), Some([591.5, 937.65, 3248.8]), true, 0.83, 1.0),
+    vref("ɔ̞", "midpoint of ɔ and ɒ as they are heard, their fitted formants (user 2026-11-27; ɔ 640/994, ɒ 739/1029); 680/910 the day before", [613.0, 883.0, 2570.0], Some([689.5, 1011.5, 2957.5]), Some([591.5, 937.65, 3248.8]), true, 0.83, 1.0),
     vref("ɐ̞", "midpoint of a and ɑ as they are heard, their fitted formants (user 2026-11-25; a 835/1744, ɑ 748/1207). Was the ɐ–ä midpoint of targets, 775/1475, which a's unreached F1 put 70 Hz below the line from a to ɑ", [707.0, 1273.0, 2553.0], Some([791.0, 1476.0, 3160.0]), Some([825.5, 1602.65, 3453.4]), false, 0.92, 0.5),
 ];
