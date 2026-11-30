@@ -12,7 +12,7 @@ fn read(text: &str) -> Vec<(String, Vec<String>, String)> {
     let g2p = EnglishG2P::new();
     lyrics_to_syllables(text, &g2p)
         .into_iter()
-        .map(|s| (s.text, s.onset.into_iter().map(|o| o.ipa).collect(), s.nucleus.ipa))
+        .map(|s| (s.jeongeum.unwrap_or(s.text), s.onset.into_iter().map(|o| o.ipa).collect(), s.nucleus.ipa))
         .collect()
 }
 
@@ -144,7 +144,8 @@ fn eo_with_a_bansiot_coda_is_the_r_coloured_vowel() {
 
 fn read_pl(text: &str) -> (String, String) {
     let syl = lyrics_to_syllables(text, &EnglishG2P::new());
-    let t: Vec<String> = syl.iter().map(|s| s.text.clone()).collect();
+    // the 正音 layer (the router keeps the written word in `text`)
+    let t: Vec<String> = syl.iter().map(|s| s.jeongeum.clone().unwrap_or(s.text.clone())).collect();
     let ipa: Vec<String> = syl
         .iter()
         .map(|s| s.onset.iter().chain(std::iter::once(&s.nucleus)).chain(s.coda.iter()).map(|x| x.ipa.as_str()).collect::<String>())
@@ -612,4 +613,22 @@ fn the_selector_starts_muted_and_stands_aside_for_lyrics_with_kana() {
     assert_eq!(toned("你好です"), 0, "kana in the lyrics: the selector stands aside");
     assert_eq!(toned("你好"), 2, "and is back for the next lyrics");
     set_han_tones(HAN_TONES_DEFAULT);
+}
+
+/// 원간보 (사용자 지정 2026-11-30): a 正音-spelling reader's syllables keep the word as written in `text`
+/// and their 正音 in the layer beside it, so the page shows さくら, not 사ᄁᆕ라, with the switch off.
+#[test]
+fn the_fork_readers_keep_the_written_word_and_put_jeongeum_beside_it() {
+    north(0);
+    let fe: [&dyn chimera::phonetics::syllables::FrontEnd; 2] = [&chimera::phonetics::jeongeum_kana::JeongeumKana, &chimera::phonetics::jeongeum_deva::JeongeumDeva];
+    let written = |text: &str| chimera::phonetics::syllables::read_lyrics(text, &fe).into_iter().map(|s| (s.text, s.jeongeum.unwrap_or_default())).collect::<Vec<_>>();
+    let k = written("さくら");
+    assert_eq!(k.iter().map(|(t, _)| t.as_str()).collect::<String>(), "さくら");
+    assert_eq!(k.iter().map(|(t, _)| t.as_str()).collect::<Vec<_>>(), ["さ", "く", "ら"]);
+    assert_eq!(k[0].1, "사");
+    let d = written("भारत");
+    assert_eq!(d.iter().map(|(t, _)| t.as_str()).collect::<String>(), "भारत");
+    assert!(d.iter().all(|(_, j)| !j.is_empty()));
+    let small = written("きょう");
+    assert_eq!(small[0].0, "きょ", "a small kana stays with its kana");
 }

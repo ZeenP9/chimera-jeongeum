@@ -1327,6 +1327,9 @@ pub(crate) fn chao_bends(digits: &str, last: bool) -> Vec<Bend> {
 pub struct JeongeumHan<'a>(pub &'a MandarinLexicon);
 
 impl FrontEnd for JeongeumHan<'_> {
+    fn writes_jeongeum(&self) -> bool {
+        true
+    }
     fn starts(&self, c: char) -> bool {
         is_han(c)
     }
@@ -1412,7 +1415,9 @@ pub fn phrase_final_breath(syls: &mut [Syllable]) {
     let n = syls.len();
     for (i, s) in syls.iter_mut().enumerate() {
         let last = s.phrase_end || i + 1 == n;
-        if last && s.text.chars().any(|c| matches!(c, 'ᅼ' | 'ᆣ')) && s.coda.is_empty() && matches!(s.nucleus.ipa.as_str(), "ɐ" | "a") {
+        // the 正音 spelling: a fork reader's own (its layer) or the typed 正音 (`text`)
+        let spelt = s.jeongeum.as_deref().unwrap_or(&s.text);
+        if last && spelt.chars().any(|c| matches!(c, 'ᅼ' | 'ᆣ')) && s.coda.is_empty() && matches!(s.nucleus.ipa.as_str(), "ɐ" | "a") {
             s.coda.push(Segment { dur: Some(BREATH_PHRASE_END), ..Segment::new("h") });
         }
     }

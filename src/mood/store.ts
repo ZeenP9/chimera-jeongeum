@@ -70,6 +70,15 @@ interface MoodState {
 }
 
 /**
+ * Whether the page shows a syllable's 正音 layer (정간보) or upstream's text (원간보): 정간보 once any
+ * slice of the 正音 switch is on, 원간보 with all four off, as upstream shows it (사용자 지정 2026-11-30,
+ * DESIGN_jeongeum_plugin.md: every slice carries a 正音 letter, so pressing one brings the 正音 out).
+ */
+export function showsJeongeum(m: Marks): boolean {
+  return m.i || m.arae || m.eu || m.hieut;
+}
+
+/**
  * What the engine is sent for the Select knob: the region, plus 16 when muted (jeongeum.rs
  * `HAN_TONES_MUTED`): the region's sounds without its tones.
  */

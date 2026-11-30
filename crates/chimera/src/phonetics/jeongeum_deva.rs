@@ -159,6 +159,9 @@ struct Syl {
 pub struct JeongeumDeva;
 
 impl FrontEnd for JeongeumDeva {
+    fn writes_jeongeum(&self) -> bool {
+        true
+    }
     fn starts(&self, c: char) -> bool {
         is_deva(c) && c != '\u{0964}' && c != '\u{0965}'
     }

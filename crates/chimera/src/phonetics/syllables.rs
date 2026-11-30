@@ -177,6 +177,43 @@ fn is_lyric_punct(c: char) -> bool {
 
 /// A language front end: claims the words written in its script and turns each into sung syllables
 /// (IPA onset, nucleus and coda; each syllable's text is its part of the word's spelling).
+/// 正音: a word a 正音-spelling front end read (`FrontEnd::writes_jeongeum`): each syllable's spelling
+/// becomes its 正音 layer, and `text` gets the word as written, cut into as many pieces as there are
+/// syllables: one written unit each when the counts match (a Han character, a kana with its small
+/// kana, an akshara with its signs and conjuncts), else the units shared out in order as evenly as
+/// they go (玩儿 is one syllable; a Polish word is cut by count, not by its syllables).
+fn as_written(word: &str, syls: &mut [Syllable]) {
+    let mut units: Vec<String> = Vec::new();
+    let mut joined = false;
+    for c in word.chars() {
+        let small_kana = "ぁぃぅぇぉゃゅょゎっァィゥェォャュョヮッ".contains(c);
+        let deva_sign = matches!(c, '\u{0900}'..='\u{0903}' | '\u{093A}'..='\u{094F}' | '\u{0951}'..='\u{0957}' | '\u{0962}'..='\u{0963}');
+        let mark = matches!(c, '\u{0300}'..='\u{036F}');
+        match units.last_mut() {
+            Some(u) if small_kana || deva_sign || mark || joined => u.push(c),
+            _ => units.push(c.to_string()),
+        }
+        // a virama joins the next consonant to its akshara
+        joined = c == '\u{094D}';
+    }
+    let n = syls.len();
+    if n == 0 {
+        return;
+    }
+    let m = units.len();
+    let mut at = 0;
+    for (i, s) in syls.iter_mut().enumerate() {
+        // syllable i takes units [m*i/n, m*(i+1)/n)
+        let end = m * (i + 1) / n;
+        let piece: String = units[at.min(m)..end.min(m)].concat();
+        at = end;
+        if s.jeongeum.is_none() {
+            s.jeongeum = Some(std::mem::take(&mut s.text));
+        }
+        s.text = piece;
+    }
+}
+
 pub trait FrontEnd {
     /// A word this front end reads starts with `c`.
     fn starts(&self, c: char) -> bool;
@@ -189,6 +226,12 @@ pub trait FrontEnd {
     /// (pinyin and English share the Latin alphabet).
     fn claims(&self, _word: &str) -> bool {
         true
+    }
+    /// 正音: this front end spells its syllables in 正音 (the fork's kana, Han, Devanagari and Polish
+    /// readers). The router then keeps that spelling as the syllable's 正音 layer and puts the word as
+    /// written back into `text` (원간보), so the page shows what was typed unless a 正音 slice is on.
+    fn writes_jeongeum(&self) -> bool {
+        false
     }
     /// One word → its syllables (the router marks the last as the word's end).
     fn word(&self, word: &str) -> Vec<Syllable>;
@@ -320,6 +363,9 @@ fn read_lyrics_inner(text: &str, front_ends: &[&dyn FrontEnd]) -> Vec<Syllable> 
             Token::Word(k, w) => {
                 let before = prev.as_ref().filter(|(pk, _)| *pk == k).map(|(_, p)| p.as_str());
                 let mut syls = front_ends[k].word_after(&w, before);
+                if front_ends[k].writes_jeongeum() {
+                    as_written(&w, &mut syls);
+                }
                 if let Some(last) = syls.last_mut() {
                     last.word_end = true;
                 }

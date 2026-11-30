@@ -18,7 +18,7 @@ import type { Gesture } from "../wasm/types.ts";
 import { nearestBody, type BodyMix } from "./body.ts";
 import { TUNES } from "../song/tunes.ts";
 // 正音 AYRE box: its switch and the Tone page's selector change how lyrics are read
-import { useMood } from "../mood/store.ts";
+import { showsJeongeum, useMood } from "../mood/store.ts";
 import { fitSong, la, readSong } from "../song/fit.ts";
 
 /** A note on the piano roll, on the voice clock (s); t1 is null while it is held. */
@@ -217,7 +217,8 @@ let sounding: Sounding | null = null;
  * fork (正音): what the page draws for a syllable: its 正音 layer when the front end wrote one
  * (English), otherwise its text. `text` itself stays upstream's piece of the spelling.
  */
-export const lyricOf = (s: Syllable): string => s.jeongeum ?? s.text;
+// 正音 AYRE box: the 正音 layer (정간보) while a slice of its switch is on, else upstream's text (원간보)
+export const lyricOf = (s: Syllable): string => (showsJeongeum(useMood.getState().marks) ? (s.jeongeum ?? s.text) : s.text);
 
 /** How a syllable is written at the mouth: a hyphen when its word goes on. */
 const written = (s: Syllable) => lyricOf(s) + (s.wordEnd ? "" : "-");

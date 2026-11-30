@@ -498,6 +498,9 @@ fn vowelless(word: &str) -> bool {
 }
 
 impl FrontEnd for JeongeumPolish {
+    fn writes_jeongeum(&self) -> bool {
+        true
+    }
     fn starts(&self, ch: char) -> bool {
         ch.is_ascii_alphabetic() || is_polish_letter(ch)
     }

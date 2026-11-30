@@ -208,6 +208,9 @@ fn sound(m: &Mora, first: bool) -> (Vec<Segment>, &'static str) {
 pub struct JeongeumKana;
 
 impl FrontEnd for JeongeumKana {
+    fn writes_jeongeum(&self) -> bool {
+        true
+    }
     fn starts(&self, c: char) -> bool {
         is_kana(c)
     }
