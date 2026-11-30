@@ -94,7 +94,10 @@ export function JeongeumSwitch() {
               <Sign ch="ㅡ" x={13} y={0} className="" />
               <Sign ch="ㆆ" x={0} y={13} scale={0.78} className="" />
             </g>
-            <circle cx={0} cy={-16} r={1.2} className="jm-dot" />
+            {/* 남쪽이 켜지면 (북쪽과 상관없이, 사용자 지정 2026-11-30) 위 조각의 ㆍ가 꺼지고 한가운데로 옮겨 켜진다.
+                ㆆ 위에 ㆍ가 얹혀 아랍어 인두음의 정음 표기(유성 ᅙᆞᇂ, 무성 ᄒᆞᇹ)를 그린 꼴이 된다 */}
+            <circle cx={0} cy={-16} r={1.2} className={`jm-dot${marks.hieut ? " off" : ""}`} />
+            {marks.hieut && <circle cx={0} cy={0} r={1.2} className="jm-dot" />}
             <Sign ch="ɨ" x={-23.5} y={0} scale={0.85} className={`jm-ipa${on("i")}`} />
             <circle cx={0} cy={-16} r={6} className={`jm-o${on("arae")}`} />
             <Sign ch="ḥ" x={23.5} y={-0.3} scale={0.85} className={`jm-ipa${on("eu")}`} />
