@@ -11,11 +11,6 @@
  *   (ퟳ), widened 15 % leftward. Where the final row starts and where its two letters part are
  *   measured from the glyphs' pixels, not assumed: a fixed cut at 58 % of the line box ran through
  *   the vowel on the page.
- * - æ: a block with ㆍ then ㅐ (ᄋᆞᅢ, cat ᄏᆞᅢᇀ) is drawn as two glyphs side by side, since no font
- *   composes it: the initial with ㆍ (ᄋᆞ), emboldened and narrowed, then ㅐ with any final (ᅟᅢᇀ).
- *   Open: front 55 % wide and 0.04 em lower, ㅐ 120 % wide, 0.1 em apart. Closed: front 60 %, the
- *   back emboldened and 80 % wide, touching. Widths are of the ink, from its left edge; the gaps are
- *   ink to ink (user, 2026-11-29, tuned on the deployed font).
  *
  * The text itself is never changed: these only draw it.
  */
@@ -40,10 +35,7 @@ const BLOCK = /[가-힣][ᆨ-ᇿퟋ-ퟻ]*|[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ
 export const JEONGEUM_FONT = '"Jeongeum Hangul", "Noto Sans CJK KR", "Noto Sans KR", sans-serif';
 const HANGUL = /[ᄀ-ᇿ㄰-㆏ꥠ-꥿가-퟿]/u;
 
-export type Part = string | { th: [string, string] } | { dj: { lv: string; letter: string; text: string } } | { ae: string };
-
-/** ㆍ + ㅐ in one block (æ): its initial, and its final if any */
-const AE = /^([ᄀ-ᅟꥠ-ꥼ]+)\u119e\u1162([ᆨ-ᇿퟋ-ퟻ]*)$/u;
+export type Part = string | { th: [string, string] } | { dj: { lv: string; letter: string; text: string } };
 
 export function hasHangul(text: string): boolean {
   return HANGUL.test(text);
@@ -57,8 +49,6 @@ export function parts(text: string): Part[] {
     if (TH.has(b[i]) && next !== undefined && next.startsWith(FILL) && next.length > 1) {
       out.push({ th: [b[i], next] });
       i++;
-    } else if (AE.test(b[i])) {
-      out.push({ ae: b[i] });
     } else if (b[i].length > 1 && b[i].endsWith(PANSIOS) && next !== undefined && RIGHT[next]) {
       out.push({ dj: { lv: b[i].normalize("NFD").slice(0, -1), letter: next, text: b[i] + next } });
       i++;
@@ -242,103 +232,6 @@ export function lowerFinal(text: string, px: number, drop: number): Drawn | null
   return out;
 }
 
-/** æ (ᄋᆞᅢ): the user's settings, in em and fractions of the ink's width */
-export const AE_OPEN = { front: 0.55, frontDrop: 0.04, back: 1.2, backBold: false, gap: 0.1 };
-export const AE_CLOSED = { front: 0.6, frontDrop: 0, back: 0.8, backBold: true, gap: 0 };
-/** emboldening the font's one weight: an outline this thick, in em (the face has no bold) */
-export const AE_BOLD = 0.03;
-
-interface Ink {
-  c: HTMLCanvasElement;
-  /** where the pen started, the ink's left and right edges: canvas x */
-  x0: number;
-  l: number;
-  r: number;
-  asc: number;
-  des: number;
-  adv: number;
-}
-
-/** a glyph with its ink's horizontal extent, optionally emboldened (padded so the outline is not cut) */
-function inked(text: string, px: number, bold: boolean): Ink | null {
-  const font = `400 ${px}px ${JEONGEUM_FONT}`;
-  const c = document.createElement("canvas");
-  const x = c.getContext("2d", { willReadFrequently: true });
-  if (!x) return null;
-  x.font = font;
-  const m = x.measureText(text);
-  const pad = Math.ceil(px * AE_BOLD) + 2;
-  const asc = Math.ceil(m.fontBoundingBoxAscent);
-  const des = Math.ceil(m.fontBoundingBoxDescent);
-  c.width = Math.ceil(m.width) + 2 * pad;
-  c.height = asc + des;
-  x.font = font;
-  x.fillStyle = x.strokeStyle = "#fff";
-  x.fillText(text, pad, asc);
-  if (bold) {
-    x.lineWidth = AE_BOLD * px;
-    x.lineJoin = "round";
-    x.strokeText(text, pad, asc);
-  }
-  const d = x.getImageData(0, 0, c.width, c.height).data;
-  let l = c.width;
-  let r = -1;
-  for (let py = 0; py < c.height; py++)
-    for (let p = 0; p < c.width; p++)
-      if (d[(py * c.width + p) * 4 + 3] > 40) {
-        if (p < l) l = p;
-        if (p > r) r = p;
-      }
-  if (r < 0) return null;
-  return { c, x0: pad, l, r: r + 1, asc, des, adv: m.width };
-}
-
-const aeCache = new Map<string, Drawn | null>();
-
-/** an æ block (ᄋᆞᅢ, ᄏᆞᅢᇀ), white on transparent, at `px` canvas pixels; null if it is not one */
-export function aeBlock(text: string, px: number): Drawn | null {
-  const key = `${text}@${px}`;
-  if (aeCache.has(key)) return aeCache.get(key) ?? null;
-  const m = AE.exec(text);
-  let out: Drawn | null = null;
-  if (m) {
-    const [, init, fin] = m;
-    const s = fin ? AE_CLOSED : AE_OPEN;
-    const f = inked(`${init}\u119e`, px, true);
-    const b = inked(`${FILL}\u1162${fin}`, px, s.backBold);
-    if (f && b) {
-      // pen at x = 0: the front's ink keeps its left edge, the back's starts the gap after the front's ends
-      const fl = f.l - f.x0;
-      const fr = fl + (f.r - f.l) * s.front;
-      const bl = fr + s.gap * px;
-      const br = bl + (b.r - b.l) * s.back;
-      const adv = br + Math.max(0, b.adv - (b.r - b.x0)); // the back's own right side bearing
-      const dy = Math.round(s.frontDrop * px);
-      const asc = Math.max(f.asc, b.asc);
-      const des = Math.max(f.des + dy, b.des);
-      const c = document.createElement("canvas");
-      c.width = Math.max(1, Math.ceil(adv) + 1);
-      c.height = asc + des;
-      const x = c.getContext("2d");
-      if (x) {
-        x.save();
-        x.translate(fl, asc - f.asc + dy);
-        x.scale(s.front, 1);
-        x.drawImage(f.c, -f.l, 0);
-        x.restore();
-        x.save();
-        x.translate(bl, asc - b.asc);
-        x.scale(s.back, 1);
-        x.drawImage(b.c, -b.l, 0);
-        x.restore();
-        out = { canvas: c, adv, asc, des };
-      }
-    }
-  }
-  aeCache.set(key, out);
-  return out;
-}
-
 const wordCache = new Map<string, Drawn | null>();
 
 /**
@@ -390,17 +283,6 @@ export function drawWord(text: string, px: number): Drawn | null {
         },
       });
       x += bx + TH_SCALE * mb.width;
-    } else if ("ae" in part) {
-      const d = aeBlock(part.ae, px);
-      const at = x;
-      const t = part.ae;
-      if (d) {
-        pieces.push({ x: at, draw: (c, ox, base) => c.drawImage(d.canvas, ox + at, base - d.asc) });
-        x += d.adv;
-      } else {
-        pieces.push({ x: at, draw: (c, ox, base) => c.fillText(t, ox + at, base) });
-        x += m.measureText(t).width;
-      }
     } else {
       const d = doubleFinal(part.dj.lv, part.dj.letter, px);
       const at = x;

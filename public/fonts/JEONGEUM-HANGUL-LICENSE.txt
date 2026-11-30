@@ -1,0 +1,9 @@
+Jeongeum Gothic (jeongeum-hangul.woff2)
+
+A modified version of Noto Sans CJK KR Regular 2.004 (https://github.com/notofonts/noto-cjk),
+(c) 2014-2021 Adobe (http://www.adobe.com/). Noto is a trademark of Google Inc.; this modified
+version carries its own name.
+Modified 2026 by 진현수: cut down to the Hangul blocks; ㆍ+ㅐ composes into one block; the initials
+ᄛ ㅱ ㅸ ㅹ ㆄ are larger before the ㆍ vowels. How: tools/jeongeum-font/build.py.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (OFL.txt in this folder).
