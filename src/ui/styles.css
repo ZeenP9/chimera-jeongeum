@@ -32,7 +32,7 @@
      ㆍ+ㅐ composing into one block, larger ᄛ ㅱ ㅸ ㅹ ㆄ before the ㆍ vowels, and blocks for compound vowels and double finals
      Unicode has no letter for (베ㅡ 오ㅡ ᆜㅜ, ㅿㄴ ㄴㆆ ...): tools/jeongeum-font/ */
   font-family: "Jeongeum Hangul";
-  src: url("/fonts/jeongeum-hangul.woff2?v=371c8cd9") format("woff2");
+  src: url("/fonts/jeongeum-hangul.woff2?v=d9acaeae") format("woff2");
   font-weight: 100 900;
   font-display: swap;
   unicode-range: U+1100-11FF, U+302E-302F, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
@@ -603,7 +603,7 @@ input[type="range"]::-moz-range-thumb {
   transform-origin: left center;
 }
 
-/* thought: a th pair's second half drawn as an image with its ㅌ lowered: a mask over the text colour,
+/* a th pair still drawn, closed by ㅌ: a th pair's second half drawn as an image with its ㅌ lowered: a mask over the text colour,
    so it follows the chip's state */
 .th-pair > .th-drawn {
   background: currentColor;

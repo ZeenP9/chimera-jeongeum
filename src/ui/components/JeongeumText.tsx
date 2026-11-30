@@ -30,7 +30,7 @@ async function fitTh(el: HTMLSpanElement) {
   // b's ink starts TH_OVERLAP em before a's ink ends
   b.style.marginLeft = `${(TH_SCALE * ma.actualBoundingBoxRight + TH_SCALE * mb.actualBoundingBoxLeft - TH_SCALE * ma.width) * k - TH_OVERLAP * fs}px`;
   b.style.marginRight = `${(TH_SCALE - 1) * mb.width * k}px`;
-  // thought 트ᇫᅟᅩᇀ: the second half's final ㅌ sits TH_T_DROP em lower, so that half is drawn as an image
+  // a pair still drawn, closed by ㅌ: the second half's final ㅌ sits TH_T_DROP em lower, so that half is drawn as an image
   const text = b.dataset.text ?? b.textContent ?? "";
   if (dropsFinal(text)) {
     const low = lowerFinal(text, PROBE, TH_T_DROP);

@@ -4,13 +4,13 @@
  *
  * Since the 正音 font has the blocks itself (tools/jeongeum-font: ㅡ+ㅐ, ㅿ+ㄴ ㄷ ㄹ ㅁ ㅇ ㅌ), what used
  * to be pasted together as a picture is now plain text in that font (user, 2026-12-01):
- * - th before ㅐ or ㅣ: 드ᇫ + ᅟᅢᇀ (that) is shown as the one block ㄷ + ㅡㅐ + ㅿㅌ, 트ᇫ + ᅟᅵᆼ (think) as
- *   ㅌ + ㅢ + ㅿㅇ: the ㅡ joins the vowel, the ㅿ joins the final.
+ * - th before ㅐ, ㆍㅓ or ㅣ: 드ᇫ + ᅟᅢᇀ (that) is shown as the one block ㄷ + ㅡㅐ + ㅿㅌ, 트ᇫ + ᅟᆟᇀ (thought) as
+ *   ㅌ + ㅡㆍㅓ + ㅿㅌ, 트ᇫ + ᅟᅵᆼ (think) as ㅌ + ㅢ + ㅿㅇ: the ㅡ joins the vowel, the ㅿ joins the final.
  * - ㅿ + ㅌ ㄷ ㄴ ㄹ: a block closed by ㅿ (the r colour) and followed by a loose ㅌ ㄷ ㄴ ㄹ (earth 어ᇫㅌ스,
  *   turn 터ᇫㄴ, world 워ᇫㄹ드) is shown as one block with the font's double final.
  *
  * Still drawn, because the font has no block for it:
- * - th before any other vowel (the 드ᇫᅟᅥ, thought 트ᇫᅟᅩᇀ), or with a final the font has no ㅿ cluster
+ * - th before any other vowel, or with a final the font has no ㅿ cluster
  *   for: both halves at 85 % width, their ink overlapping by 0.20 em.
  *
  * The text itself is never changed: these only show it.
@@ -23,8 +23,8 @@ const FILL = "ᅟ";
 const PANSIOS = "ᇫ";
 /** the loose letter after a ㅿ final → the final it becomes beside the ㅿ (the font's ㅿㅌ ㅿㄷ ㅿㄴ ㅿㄹ) */
 const RIGHT: Record<string, string> = { "ㅌ": "\u11c0", "ㄷ": "\u11ae", "ㄴ": "\u11ab", "ㄹ": "\u11af" };
-/** th + this vowel → the vowel with the th's ㅡ in it: ㅡ+ㅐ (the font's own block), ㅢ */
-const TH_VOWEL: Record<string, string> = { "\u1162": "\u1173\u1162", "\u1175": "\u1174" };
+/** th + this vowel → the vowel with the th's ㅡ in it: ㅡ+ㅐ and ㅡ+ㆍㅓ (the font's own blocks), ㅢ */
+const TH_VOWEL: Record<string, string> = { "\u1162": "\u1173\u1162", "\u119f": "\u1173\u119f", "\u1175": "\u1174" };
 /** the final after that vowel → the final with the th's ㅿ in it; ㅿㅂ is Unicode's own (U+D7F3) */
 const TH_FINAL: Record<string, string> = {
   "": "\u11eb",
@@ -127,7 +127,7 @@ export interface Drawn {
   des: number;
 }
 
-/** th + a block closed by ㅌ that stays a drawn pair (thought 트ᇫᅟᅩᇀ): its ㅌ is drawn this much lower, in em (user, 2026-11-29) */
+/** th + a block closed by ㅌ that stays a drawn pair: its ㅌ is drawn this much lower, in em (user, 2026-11-29) */
 export const TH_T_DROP = 0.01;
 const T_FINAL = "\u11c0";
 

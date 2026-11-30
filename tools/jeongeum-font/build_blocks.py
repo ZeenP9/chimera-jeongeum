@@ -157,6 +157,20 @@ def eu_ae(model, form_key, off):              # ㅡㅔ with ㅐ for the ㅔ
     if bx[2] > room: bar = tr(bar, sx=(room - bx[0]) / (bx[2] - bx[0]), ox=bx[0])
     return [bar, a]
 
+def eu_araea_eo(model, key):
+    """ㅡ + ㆍㅓ (thought: ㅌ + ㅡㆍㅓ + ㅿㅌ; user, 2026-12-01: the block was two halves pasted together, to be made anew).
+    ㅡㅓ (U+D7BA) as the frame, read along the foot of the ㅓ as it is typed: the ㅡ, then the ㆍ, then the ㅓ's stem. The ㆍ is
+    ᆟ's own dot, at the bar's height, DOT_GAP from the stem; the bar is shortened from its right end to stop DOT_GAP short of the ㆍ
+    (it still runs under the whole initial)."""
+    DOT_GAP = 45
+    bar = [c for c in model if curved(c)][0]; eo = [c for c in model if not curved(c)][0]
+    dot = [c for c in contours(model_forms(0x119F)[key]) if curved(c)][0]
+    stem = stems_of(eo)[0]; db = box([dot]); bb = box([bar])
+    dot = tr(dot, stem - DOT_GAP - db[2], (bb[1] + bb[3]) / 2 - (db[1] + db[3]) / 2)
+    end = box([dot])[0] - DOT_GAP
+    bar = tr(bar, sx=(end - bb[0]) / (bb[2] - bb[0]), ox=bb[0])
+    return [bar, dot, eo]
+
 def model_forms(u):
     b = cm[u]; return {'base': b, 'jj': vform['jj'][b], 'vn': vform['vn'][b]}
 def lead_limit(model_base, final, off):       # where an ordinary initial ends in this class, in the vowel glyph's coordinates
@@ -165,6 +179,7 @@ def lead_limit(model_base, final, off):       # where an ordinary initial ends i
     return edges[len(edges) // 2] + 30 - CELL + off
 VOWELS = {}     # name -> (typed sequences, model, builder(form key, model contours, x offset))
 VOWELS['eu_ae'] = ([[0x1173, 0x1162]], 0xD7BB, lambda k, m, off: eu_ae(m, k, off))
+VOWELS['eu_araea_eo'] = ([[0x1173, 0x119F], [0x1173, 0x119E, 0x1165]], 0xD7BA, lambda k, m, off: eu_araea_eo(m, k))
 VOWELS['e_eu'] = ([[0x1166, 0x1173]], 0x117C, lambda k, m, off: [min(m, key=len)] + upright_pair('e', m, off, lead_limit(cm[0x117C], k != 'vn', off)))
 VOWELS['ae_eu'] = ([[0x1162, 0x1173]], 0x117C, lambda k, m, off: [min(m, key=len)] + upright_pair('ae', m, off, 0))
 VOWELS['o_eu'] = ([[0x1169, 0x1173]], 0x1182, lambda k, m, off: o_eu(m))
