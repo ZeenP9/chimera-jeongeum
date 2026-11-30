@@ -8,7 +8,7 @@ Vowels (conjoining vowels typed one after the other):
   ᆜ+ㅜ ퟃ+ㅜ ᆜ+ㅛ  the second vowel under the first, as in ퟃ (ㅣㅠ) and ퟂ (ㅣㅛ)
 Typed after a modern syllable too (그+ㅐ, 베+ㅡ, 갛+ㄱ, 간+ㆆ): HarfBuzz has by then made the syllable one glyph, so closing
 lookups under ccmp take it apart again. Shapes and why: the comments below, each marked with the user's decision it follows.
-usage: build_blocks.py in.otf out.otf [FINAL_SHIFT [NARROW]]        (in.otf: build.py's output; the shipped font: 90 0.5)"""
+usage: build_blocks.py in.otf out.otf [FINAL_SHIFT [NARROW]]        (in.otf: build.py's output; the shipped font: 100 0.8)"""
 import sys, copy
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
@@ -363,7 +363,7 @@ if FINAL_SHIFT:
     st.InputCoverage = [cov_of(moved)]; st.InputGlyphCount = 1; st.LookAheadCoverage = []; st.LookAheadGlyphCount = 0
     r = ot.SubstLookupRecord(); r.SequenceIndex = 0; r.LookupListIndex = ss; st.SubstLookupRecord = [r]; st.SubstCount = 1
     extra.append(add_lookup(6, st))
-# 5. ᄋᆞ and ㅐ further apart (user, 2026-12-01: about 0.2 em more than the 97 units between ㅇ and ㅐ). There is no room in the cell
+# 5. ᄋᆞ and ㅐ further apart (user, 2026-12-01: first about 0.2 em more than the 97 units between ㅇ and ㅐ, NARROW 0.5; the initial then looked elongated, so a gap of about 0.09 em on the 12 px chips, NARROW 0.8). There is no room in the cell
 #    but the initial's: before ㆍㅐ without a final the initial is NARROW of its width, from its left edge, and its uprights are
 #    brought back to weight by laying the outline over itself shifted left and right (a horizontal smear; plain letters only:
 #    doubled letters and clusters would close up). The ㆍ follows to under the narrowed initial.
