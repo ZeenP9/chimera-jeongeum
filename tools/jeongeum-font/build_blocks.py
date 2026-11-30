@@ -8,7 +8,7 @@ Vowels (conjoining vowels typed one after the other):
   ᆜ+ㅜ ퟃ+ㅜ ᆜ+ㅛ  the second vowel under the first, as in ퟃ (ㅣㅠ) and ퟂ (ㅣㅛ)
 Typed after a modern syllable too (그+ㅐ, 베+ㅡ, 갛+ㄱ, 간+ㆆ): HarfBuzz has by then made the syllable one glyph, so closing
 lookups under ccmp take it apart again. Shapes and why: the comments below, each marked with the user's decision it follows.
-usage: build_blocks.py in.otf out.otf [FINAL_SHIFT [NARROW]]        (in.otf: build.py's output; the shipped font: 100 0.8)"""
+usage: build_blocks.py in.otf out.otf [FINAL_SHIFT [NARROW]]        (in.otf: build.py's output; the shipped font: 130 0.8)"""
 import sys, copy
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
