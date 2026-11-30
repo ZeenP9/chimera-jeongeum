@@ -16,7 +16,11 @@ To rebuild (needs fonttools, brotli, uharfbuzz):
   pyftsubset noto.otf --unicodes="U+1100-11FF,U+302E-302F,U+3130-318F,U+A960-A97F,U+AC00-D7A3,U+D7B0-D7FF,U+25CC" \
       --layout-features='*' --output-file=base.otf
   python3 build.py base.otf out.otf 0 -25 big         # ㅐ in ㆍㅐ: Noto's width without a final, its left stem 25 units right with one
-  python3 build_blocks.py out.otf final.otf            # compound vowels and double finals: see that file
+  python3 build_blocks.py out.otf final.otf 90 0.5     # compound vowels and double finals; under ㆍㅐ the final 90 units left,
+                                                       # before ㆍㅐ without a final the initial at half width: see that file
+Check a change on the real screen before judging it: paste panel.js into the deployed page's console (it draws the chips'
+12 px text at fixed places), capture it there and in the working environment, and compare pixel for pixel. Windows draws
+strokes about one device pixel fatter than headless Linux Chrome, so gaps come out a pixel narrower there (2026-12-01).
   then save final.otf as woff2 (fontTools: f.flavor = "woff2").
 """
 import sys, copy

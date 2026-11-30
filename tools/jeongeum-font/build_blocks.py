@@ -8,13 +8,16 @@ Vowels (conjoining vowels typed one after the other):
   ᆜ+ㅜ ퟃ+ㅜ ᆜ+ㅛ  the second vowel under the first, as in ퟃ (ㅣㅠ) and ퟂ (ㅣㅛ)
 Typed after a modern syllable too (그+ㅐ, 베+ㅡ, 갛+ㄱ, 간+ㆆ): HarfBuzz has by then made the syllable one glyph, so closing
 lookups under ccmp take it apart again. Shapes and why: the comments below, each marked with the user's decision it follows.
-usage: build_blocks.py in.otf out.otf        (in.otf: build.py's output)"""
+usage: build_blocks.py in.otf out.otf [FINAL_SHIFT [NARROW]]        (in.otf: build.py's output; the shipped font: 90 0.5)"""
 import sys, copy
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 src, dst = sys.argv[1], sys.argv[2]
+FINAL_SHIFT = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+AE_RIGHT = 30
+NARROW = float(sys.argv[4]) if len(sys.argv) > 4 else 0     # the initial before ㆍㅐ without a final: this fraction of its width
 f = TTFont(src); gs = f.getGlyphSet(); cm = f.getBestCmap(); g = f['GSUB'].table; L = g.LookupList.Lookup
 feat = lambda tag: [fr for fr in g.FeatureList.FeatureRecord if fr.FeatureTag == tag][0].Feature
 CELL = f['hmtx'][cm[0x1100]][0]
@@ -342,6 +345,66 @@ for name in ('ㅎㄱ', 'ㄴㆆ'):
 # 3. a final left without a form (HarfBuzz gives tjmo only to the final of a plain <L, V, T>): the tjmo rules once more
 for i in feat('tjmo').LookupListIndex:
     L.append(copy.deepcopy(L[i])); g.LookupList.LookupCount = len(L); extra.append(len(L) - 1)
+# 4. the final under ㆍㅐ, moved left (trial, 2026-12-01). Noto sets one final for every jamo-built block of a class, flush with the
+#    vowel's right edge and well inside the initial's left edge: under ᄒᆞᅢ its centre is 66 units right of the centre of what is above.
+#    Copies of that class's finals, FINAL_SHIFT units to the left, after ㆍㅐ only.
+if FINAL_SHIFT:
+    ae_base = [x.LigGlyph for x in lig_st.ligatures[cm[0x119E]] if x.Component == [cm[0x1162]]][0]; ae_jj = vform['jj'][ae_base]
+    (k,) = [k for k, st in enumerate(tj_chain) if ae_jj in st.BacktrackCoverage[0].glyphs]
+    moved = {}
+    for v in sorted(set(tvar[k].values()), key=gid.__getitem__):
+        cs_ = contours(v) if v in gs else None
+        if not cs_: continue
+        moved[v] = add([tr(c, -FINAL_SHIFT) for c in cs_], v)
+    f.setGlyphOrder(order); gid = {n: i for i, n in enumerate(order)}
+    ss = single(moved)
+    st = ot.ChainContextSubst(); st.Format = 3
+    st.BacktrackCoverage = [cov_of([ae_jj])]; st.BacktrackGlyphCount = 1
+    st.InputCoverage = [cov_of(moved)]; st.InputGlyphCount = 1; st.LookAheadCoverage = []; st.LookAheadGlyphCount = 0
+    r = ot.SubstLookupRecord(); r.SequenceIndex = 0; r.LookupListIndex = ss; st.SubstLookupRecord = [r]; st.SubstCount = 1
+    extra.append(add_lookup(6, st))
+# 5. ᄋᆞ and ㅐ further apart (user, 2026-12-01: about 0.2 em more than the 97 units between ㅇ and ㅐ). There is no room in the cell
+#    but the initial's: before ㆍㅐ without a final the initial is NARROW of its width, from its left edge, and its uprights are
+#    brought back to weight by laying the outline over itself shifted left and right (a horizontal smear; plain letters only:
+#    doubled letters and clusters would close up). The ㆍ follows to under the narrowed initial.
+if NARROW:
+    import unicodedata
+    ae_base = [x.LigGlyph for x in lig_st.ligatures[cm[0x119E]] if x.Component == [cm[0x1162]]][0]; ae_vn = vform['vn'][ae_base]
+    forms = {}                                                            # initial's form before ㆍㅐ -> its letter
+    rev = {v: k for k, v in cm.items()}
+    for base, form in lead_form(ae_base, False).items():
+        if base in rev: forms[form] = rev[base]
+    for l in L:                                                           # the enlarged ᄛ ㅱ ㅸ ㅹ ㆄ of build.py
+        for st in l.SubTable:
+            if type(st).__name__ == 'ChainContextSubst' and st.LookAheadCoverage and ae_vn in st.LookAheadCoverage[0].glyphs and not st.BacktrackCoverage:
+                for small, big in L[st.SubstLookupRecord[0].LookupListIndex].SubTable[0].mapping.items():
+                    if small in forms: forms[big] = forms[small]
+    plain = lambda u: 'SSANG' not in unicodedata.name(chr(u)) and '-' not in unicodedata.name(chr(u)) and u != 0x112C
+    narrow = {}
+    for form, u in sorted(forms.items(), key=lambda kv: gid[kv[0]]):
+        cs_ = contours(form)
+        if not cs_: continue
+        b = box(cs_); d = round((1 - NARROW) * 68 / 2) if plain(u) else 4
+        thin = [tr(c, sx=NARROW, ox=b[0]) for c in cs_]
+        narrow[form] = add([tr(c, dx) for dx in (0, d, 2 * d) for c in thin], form)
+    f.setGlyphOrder(order); gid = {n: i for i, n in enumerate(order)}
+    ieung = narrow[lead_form(ae_base, False)[cm[0x110B]]]; gs2 = f.getGlyphSet()
+    r_ = RecordingPen(); gs2[ieung].draw(r_); xs_ = [p[0] for op, a in r_.value for p in a]; centre = (min(xs_) + max(xs_)) / 2
+    parts = contours(ae_vn); dot = [c for c in parts if curved(c)][0]; db = box([dot])
+    shift = round(centre - CELL - (db[0] + db[2]) / 2)
+    newp = [tr(c, shift) if c is dot else tr(c, AE_RIGHT) for c in parts]        # and the ㅐ a little to the right, to the cell's edge
+    fd = top.FDSelect[f.getGlyphID(ae_vn)]; priv = top.FDArray[fd].Private; adv = f['hmtx'][ae_vn][0]
+    pen = T2CharStringPen(None if adv == priv.defaultWidthX else adv - priv.nominalWidthX, None)
+    for c in newp:
+        for op, a in c: getattr(pen, op)(*a)
+    cs.charStringsIndex[cs.charStrings[ae_vn]] = pen.getCharString(priv, top.GlobalSubrs); f['hmtx'][ae_vn] = (adv, int(box(newp)[0]))
+    ss = single(narrow)
+    st = ot.ChainContextSubst(); st.Format = 3
+    st.BacktrackCoverage = []; st.BacktrackGlyphCount = 0
+    st.InputCoverage = [cov_of(narrow)]; st.InputGlyphCount = 1; st.LookAheadCoverage = [cov_of([ae_vn])]; st.LookAheadGlyphCount = 1
+    r = ot.SubstLookupRecord(); r.SequenceIndex = 0; r.LookupListIndex = ss; st.SubstLookupRecord = [r]; st.SubstCount = 1
+    extra.append(add_lookup(6, st))
+    print('narrowed initials before ㆍㅐ:', len(narrow), '; ㆍ moved', shift)
 cc = feat('ccmp'); cc.LookupListIndex += extra; cc.LookupCount = len(cc.LookupListIndex)
 for l in L:
     for st in l.SubTable:
