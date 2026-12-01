@@ -44,6 +44,13 @@
 //! 0.002, larynx 0.006 toward 0, tongue body 0.006 toward where it was) and the narrowest section
 //! no narrower than before: their larynx and root had sat at the limits (ɨ -0.94, œ +0.91, ʊ +0.75,
 //! ɐ's root +0.85, ɒ's -0.70), which makes every transition through them long. ɔ̞ ɞ ɜ ɘ ø̞ recomputed.
+//! The same day (user), the female body: ʉ u ɯ ɤ ɨ ɪ ɒ ɶ refitted to the sound they had (F1/F2 as
+//! measured, F3 left out) with every table and rule of `calibrate vowels female` off, only those
+//! soft pulls and the narrowest section 0.20 cm² at least; ʉ u ɯ ɪ also with upstream's jaw pull
+//! (0.004) and lip class rule (0.05). Their larynx had sat at -1.30 (ɨ ʉ), -1.07 (u), -0.73 (ɯ),
+//! +0.86 (ɶ), the root at +0.7 to +0.9 or -0.9. u now sounds 386/1064 and ɯ 370/1371 (the user's
+//! choice). ɵ ɘ recomputed. a and ɝ keep their postures: a needs its raised larynx for F1 835, ɝ
+//! its lowered one for F3. These eight entries are NOT reproduced by `calibrate vowels female`.
 
 use serde::Serialize;
 
@@ -130,8 +137,8 @@ pub static VOWELS: &[VowelRef] = &[
     // fork (正音): symbols upstream lacked, from J. Beck's cardinal vowels (see the module note)
     vref("ʉ", "385/1580 set by the user 2026-11-28 (tongue held at (2.6, 7.52), lips 2.7-2.95 cm wide, root within ±0.7, calibrate.rs HELD_FREE; it sounds 407/1560; 385/1659 earlier that day); close central rounded, J. Beck 400/1745", [430.0, 1357.0, 1857.0], Some([385.0, 1580.0, 2135.0]), Some([444.6, 1944.46, 2280.36]), true, 0.0, 0.5),
     vref("ʏ", "F1 F2 set by the user 2026-11-25 (was the y–ø midpoint computed from J. Beck, 315/2275)", [370.0, 1750.0, 2374.0], Some([350.0, 2150.0, 2730.0]), Some([468.0, 2171.89, 2749.08]), true, 0.15, 0.1),
-    vref("ɘ", "ɨ–ə midpoint (computed; the central four stand around ə, user 2026-11-24), of their fitted formants since 2026-11-26 (recomputed 2026-11-28 for ɨ 359/1870, ə 525/1603; 439/1801 before, for ɨ 353/1999)", [466.0, 1496.0, 2214.0], Some([442.0, 1737.0, 2520.0]), Some([608.4, 2221.1, 3186.8]), false, 0.33, 0.5),
-    vref("ɵ", "ʉ–ə midpoint (computed), of their fitted formants since 2026-11-26 (recomputed 2026-11-28 for ʉ 407/1560, ə 525/1603; 465/1620.5 for ʉ 405/1638 earlier that day, 455/1693.5 before, for ʉ 385/1784)", [476.0, 1373.0, 2100.0], Some([466.0, 1581.5, 2415.0]), Some([577.2, 1635.9, 2920.2]), true, 0.33, 0.5),
+    vref("ɘ", "ɨ–ə midpoint (computed; the central four stand around ə, user 2026-11-24), of their fitted formants since 2026-11-26 (recomputed 2026-12-01 for ɨ 362/1869, ə 525/1603; 442/1737 on 2026-11-28 for ɨ 359/1870; 439/1801 before, for ɨ 353/1999)", [466.0, 1496.0, 2214.0], Some([443.5, 1736.0, 2520.0]), Some([608.4, 2221.1, 3186.8]), false, 0.33, 0.5),
+    vref("ɵ", "ʉ–ə midpoint (computed), of their fitted formants since 2026-11-26 (recomputed 2026-12-01 for ʉ 407/1555, ə 525/1603; 466/1581.5 on 2026-11-28 for ʉ 407/1560; 465/1620.5 for ʉ 405/1638 earlier that day, 455/1693.5 before, for ʉ 385/1784)", [476.0, 1373.0, 2100.0], Some([466.0, 1579.0, 2415.0]), Some([577.2, 1635.9, 2920.2]), true, 0.33, 0.5),
     vref("ɜ", "ə–ɐ midpoint (computed), of their fitted formants since 2026-11-26 (ə 525/1603, ɐ 689/1581)", [583.0, 1401.0, 2474.0], Some([607.0, 1592.0, 2850.0]), Some([782.6, 1995.0, 3196.72]), false, 0.66, 0.5),
     vref("ɞ", "a quarter of the way from ə to the ɶ–ɒ midpoint, as ɜ is to ä (computed), of their fitted formants since 2026-11-26 (ə 525/1603, ɶ 791/1476, ɒ 739/1029)", [558.0, 1309.0, 2388.0], Some([585.0, 1515.0, 2740.0]), Some([761.8, 1627.92, 3030.56]), true, 0.66, 0.5),
     vref("ɶ", "cardinal 12: F1 F2 set by the user 2026-11-26 to where ɐ̞ sounds (791/1476), told from it by its lips (calibrate.rs, the ɶ branch of the cost); was 780/1450", [693.0, 1257.0, 2396.0], Some([791.0, 1476.0, 2755.0]), Some([760.5, 1713.04, 2980.96]), true, 1.0, 0.05),
