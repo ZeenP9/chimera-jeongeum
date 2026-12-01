@@ -387,3 +387,24 @@ fn british_dictionary_first_under_the_top_slice() {
     );
     assert_eq!(us, pairs(&[("\u{d5e4}", "ɛ"), ("\u{111b}\u{119e}\u{11f9}", "ə"), ("\u{1105}\u{d7ba}\u{c9c0}", "ə")])); // 헤 ᄛᆞᇹ ᄅힺ지 (the American tap)
 }
+
+#[test]
+fn the_before_a_vowel_is_thee() {
+    // fork (正音), user 2026-12-01: "the" is [ði] before a word that begins with a vowel sound (the earth, the
+    // hour), [ðə] otherwise (the sun, the university: j), and a comma between them keeps it [ðə]
+    let path = format!("{}/../../public/data/cmudict.txt.gz", env!("CARGO_MANIFEST_DIR"));
+    let mut dict = String::new();
+    std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&std::fs::read(&path).unwrap()[..]), &mut dict).unwrap();
+    let mut g2p = chimera::phonetics::english::EnglishG2P::new();
+    g2p.load_dict(&dict);
+    let the = |text: &str| -> (String, String) {
+        let s = lyrics_to_syllables(text, &g2p);
+        (s[0].nucleus.ipa.clone(), s[0].jeongeum.clone().unwrap_or_default())
+    };
+    assert_eq!(the("the earth"), ("i".to_string(), "\u{1103}\u{1174}\u{11eb}".to_string())); // 듸ᇫ
+    assert_eq!(the("the hour").0, "i");
+    assert_eq!(the("The apple").0, "i");
+    assert_eq!(the("the sun"), ("ə".to_string(), "\u{1103}\u{d7ba}\u{11eb}".to_string())); // ᄃힺᇫ
+    assert_eq!(the("the university").0, "ə");
+    assert_eq!(the("the, earth").0, "ə");
+}

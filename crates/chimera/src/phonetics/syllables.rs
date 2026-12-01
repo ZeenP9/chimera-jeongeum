@@ -268,6 +268,10 @@ pub trait FrontEnd {
     fn word_after(&self, word: &str, _prev: Option<&str>) -> Vec<Syllable> {
         self.word(word)
     }
+    /// fork (正音): a word's last syllable may change for the word that follows it in the phrase
+    /// (English "the" before a vowel). `prev` is that earlier word, `last` its last syllable,
+    /// `next` the following word's syllables.
+    fn leans_on(&self, _prev: &str, _last: &mut Syllable, _next: &[Syllable]) {}
 }
 
 /// English, through a [`WordSource`] (the pronouncing dictionary, or letter-to-sound rules).
@@ -314,6 +318,19 @@ impl<W: WordSource> FrontEnd for English<'_, W> {
             }
         }
         syls
+    }
+    /// "the" before a word that begins with a vowel is [ði], not the dictionary's [ðə] (the earth,
+    /// the hour; not the university, which begins with j). Sound and 正音 both (user 2026-12-01).
+    fn leans_on(&self, prev: &str, last: &mut Syllable, next: &[Syllable]) {
+        let vowel_next = next.first().is_some_and(|s| s.onset.is_empty() && s.melisma.is_none());
+        if !prev.eq_ignore_ascii_case("the") || !vowel_next || last.melisma.is_some() || last.nucleus.ipa != "ə" || !last.coda.is_empty() {
+            return;
+        }
+        last.nucleus.ipa = "i".into();
+        if last.jeongeum.is_some() {
+            let parts = SyllableParts { onset: last.onset.clone(), nucleus: last.nucleus.clone(), coda: Vec::new() };
+            last.jeongeum = super::jeongeum_en::spell_word(&[parts], &[], prev).into_iter().next();
+        }
     }
 }
 
@@ -405,6 +422,9 @@ fn read_lyrics_inner(text: &str, front_ends: &[&dyn FrontEnd]) -> Vec<Syllable> 
                 }
                 if let Some(last) = syls.last_mut() {
                     last.word_end = true;
+                }
+                if let (Some(p), Some(last)) = (before, out.last_mut()) {
+                    front_ends[k].leans_on(p, last, &syls);
                 }
                 out.append(&mut syls);
                 prev = Some((k, w));
