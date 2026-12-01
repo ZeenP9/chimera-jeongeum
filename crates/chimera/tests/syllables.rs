@@ -323,3 +323,27 @@ fn the_jeongeum_layer_rides_beside_the_spelling_and_only_to_the_page() {
     // Hangul is typed in 正音 already: no second layer
     assert_eq!(lyrics_to_syllables("강", &g2p)[0].jeongeum, None);
 }
+
+#[test]
+fn english_tton_holds_the_t_in_the_throat() {
+    // fork (正音), user 2026-12-01: a vowel + tton is [ˈbʌʔn̩]: ᇹ under the vowel's block, then ㅌ + ㆍ + ㄴ
+    // (button 버ᇹᄐᆞᆫ, cotton ᄏᆟᇹᄐᆞᆫ the British way, ᄏퟅᇹᄐᆞᆫ the American); told by the spelling, so
+    // kitten and certain stay as they were
+    use chimera::phonetics::jeongeum::{MARK_ARAE, set_marks};
+    let path = format!("{}/../../public/data/cmudict.txt.gz", env!("CARGO_MANIFEST_DIR"));
+    let mut dict = String::new();
+    std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&std::fs::read(&path).unwrap()[..]), &mut dict).unwrap();
+    let mut g2p = chimera::phonetics::english::EnglishG2P::new();
+    g2p.load_dict(&dict);
+    let spell = |text: &str| -> Vec<String> { lyrics_to_syllables(text, &g2p).into_iter().map(|s| s.jeongeum.unwrap_or(s.text)).collect() };
+    let us = spell("button cotton mutton buttons kitten certain");
+    set_marks(MARK_ARAE);
+    let uk = spell("button cotton");
+    set_marks(0);
+    let tn = "\u{1110}\u{119e}\u{11ab}"; // ᄐᆞᆫ
+    assert_eq!(
+        us,
+        ["\u{1107}\u{1165}\u{11f9}", tn, "\u{110f}\u{d7c5}\u{11f9}", tn, "\u{1106}\u{1165}\u{11f9}", tn, "\u{1107}\u{1165}\u{11f9}", "\u{1110}\u{119e}\u{11ab}\u{1140}\u{1173}", "\u{110f}\u{1175}\u{11f9}", "\u{b978}", "\u{110a}\u{1165}\u{11eb}", "\u{b978}"]
+    );
+    assert_eq!(uk, ["\u{1107}\u{1165}\u{11f9}", tn, "\u{110f}\u{119f}\u{11f9}", tn]);
+}

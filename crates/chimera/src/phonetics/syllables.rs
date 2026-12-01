@@ -271,7 +271,7 @@ impl<W: WordSource> FrontEnd for English<'_, W> {
             };
             // fork (正音): beside the spelling, each syllable carries its sound written in 正音
             // (jeongeum_en.rs), which the page shows instead; `text` and the sound are upstream's
-            let sound: Vec<String> = super::jeongeum_en::spell_word(&sy, &er);
+            let sound: Vec<String> = super::jeongeum_en::spell_word(&sy, &er, part);
             for (i, s) in sy.into_iter().enumerate() {
                 syls.push(Syllable { text: spell.get(i).cloned().unwrap_or_else(|| "~".into()), jeongeum: sound.get(i).cloned(), onset: s.onset, nucleus: s.nucleus, coda: s.coda, melisma: None, word_end: false, phrase_end: false, ..Default::default() });
             }

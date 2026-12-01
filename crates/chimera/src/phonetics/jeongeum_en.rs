@@ -18,6 +18,8 @@
 //! - ə: 낱말 첫머리 ᅙᆞ; 가획자(ㄱ ㄷ ㅂ ㅈ ㅋ ㅌ ㅍ ㅊ ㅎ) 뒤 열린 음절은 ㆍ; 받침이 있거나 ㅅ ㆄ ㅸ 뒤면 ᅟힺ (ɘ);
 //!   자음 + əl / ən 은 ㅡ (블, 슨); sonorant(ㄴ ㄹ ㅁ ㆁ ㅿ ᄛ) 뒤는 ᅟᆞᇹ, 받침이 있으면 그 자음을 앞 덩이의
 //!   받침으로 보내고 ᅙᆞ.
+//! - 모음 + tton (button, cotton): [ˈbʌʔn̩] 은 버ᇹᄐᆞᆫ, ᄏᆟᇹᄐᆞᆫ. 앞 덩이에 받침 ᇹ, 뒤는 ㅌ + ㆍ + ㄴ (user 2026-12-01).
+//!   철자가 tton 인 낱말만: kitten, written, certain 은 같은 소리지만 그대로 둔다.
 //! - r 음색: ɝ ɚ 는 ᅟᅥᇫ; ɑ ɔ 뒤의 r 은 받침 ㅿ; i ɪ ʊ ɛ 뒤의 r 은 어ᇫ 한 덩이 (year 이ᅙᅵ어ᇫ, where 웨어ᇫ).
 
 use super::syllables::SyllableParts;
@@ -216,9 +218,14 @@ pub fn british(sy: &mut [SyllableParts], word: &str) -> Vec<bool> {
 }
 
 /// A word's syllables → their 正音 spelling, one string per syllable. `er`: from [`british`], or
-/// empty.
-pub fn spell_word(sy: &[SyllableParts], er: &[bool]) -> Vec<String> {
+/// empty. `word`: its spelling (the -tton words are told by it).
+pub fn spell_word(sy: &[SyllableParts], er: &[bool], word: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::with_capacity(sy.len());
+    // button, cotton: a vowel + tton is [ˈbʌʔn̩], the t held in the throat and the n its own syllable.
+    // Written 버ᇹᄐᆞᆫ, ᄏᆟᇹᄐᆞᆫ: ᇹ under the vowel's block, then ㅌ + ㆍ + ㄴ; no tap ㄹ, no ㄸ, no 튼
+    // (user 2026-12-01). Told by the spelling, as the user gave it; kitten, written, certain have
+    // the same sound and are left as they were. Display only.
+    let tton = word.to_lowercase().contains("tton");
     for (k, s) in sy.iter().enumerate() {
         let first = k == 0;
         let last_syl = k + 1 == sy.len();
@@ -233,6 +240,15 @@ pub fn spell_word(sy: &[SyllableParts], er: &[bool]) -> Vec<String> {
         let was_er = er.get(k).copied().unwrap_or(false);
         let centring = matches!(nu, "ɪə" | "ɛə" | "ʊə");
         let (mut v, off) = if was_er { ("eo", None) } else { nucleus(nu) };
+        let glottal_n = tton
+            && !first
+            && nu == "ə"
+            && !was_er
+            && on.len() == 1
+            && on[0] == "t"
+            && co.first() == Some(&"n")
+            && sy[k - 1].coda.is_empty()
+            && sy[k - 1].nucleus.stress.is_some_and(|x| x > 0);
         let glide = match on.last() {
             Some(&g) if g == "w" || g == "j" => {
                 on.pop();
@@ -240,7 +256,7 @@ pub fn spell_word(sy: &[SyllableParts], er: &[bool]) -> Vec<String> {
             }
             _ => None,
         };
-        if nu == "ə" && glide.is_none() && !was_er {
+        if nu == "ə" && glide.is_none() && !was_er && !glottal_n {
             if let Some(&c) = on.last() {
                 if co.first().is_some_and(|x| matches!(*x, "l" | "ɫ" | "n")) && !is_sonorant(c) {
                     v = "eu"; // syllabic l n: 블 플 슨
@@ -298,6 +314,11 @@ pub fn spell_word(sy: &[SyllableParts], er: &[bool]) -> Vec<String> {
         }
         if let (Some(j), Some(prev)) = (lead, out.last_mut()) {
             add_jong(prev, j);
+        }
+        if glottal_n {
+            if let Some(prev) = out.last_mut() {
+                add_jong(prev, J_YEORIN);
+            }
         }
 
         // what sits under the block, and what follows it
@@ -390,7 +411,9 @@ pub fn spell_word(sy: &[SyllableParts], er: &[bool]) -> Vec<String> {
             // water 워러ᇫ, little 리ᇹ를, middle 미ᇹ를); British keeps 티 터 (user 2026-11-29)
             let british = super::jeongeum::mark(super::jeongeum::MARK_ARAE);
             let after_vowel = k > 0 && sy[k - 1].coda.iter().all(|c| c.ipa == "ɹ");
-            if matches!(last, "t" | "d") && !first && !stressed && n_on == 1 && after_vowel {
+            if glottal_n {
+                // ᄐᆞᆫ: the t stays ㅌ
+            } else if matches!(last, "t" | "d") && !first && !stressed && n_on == 1 && after_vowel {
                 if !british {
                     c = 'ᄅ';
                 }
