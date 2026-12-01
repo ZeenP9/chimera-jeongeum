@@ -382,12 +382,12 @@ if FINAL_SHIFT:
     ae_base = [x.LigGlyph for x in lig_st.ligatures[cm[0x119E]] if x.Component == [cm[0x1162]]][0]
     shift_finals(vform['jj'][ae_base], FINAL_SHIFT)
 # 4b. the final under ㅡㅐ (that: ㄷ + ㅡㅐ + ㅿㅌ), EU_AE_FINAL_SHIFT units left (user, 2026-12-01: 70, 60 and none were tried on the real
-#     screen, then 0.05 em; 0.03 em chosen on the font test page, then 0.44 em as the user ordered (2026-12-01; 0.044 had been put in its place unasked, which was wrong), the same as under ㅡㆍㅓ)
-EU_AE_FINAL_SHIFT = int(os.environ.get('JG_EU_AE_FINAL', 440))                 # the env override: make_fonttest.py's variants
+#     screen, then 0.05 em; 0.03 em chosen on the font test page, then 0.44 em as the user ordered (2026-12-01; 0.044 had been put in its place unasked, which was wrong); 0.44 showed on the real screen and was too much, so 0.25 em, the same as under ㅡㆍㅓ)
+EU_AE_FINAL_SHIFT = int(os.environ.get('JG_EU_AE_FINAL', 250))                 # the env override: make_fonttest.py's variants
 if EU_AE_FINAL_SHIFT: shift_finals(new_v['eu_ae']['jj'], EU_AE_FINAL_SHIFT)
 # 4c. the final under ㅡㆍㅓ (thought: ㅌ + ㅡㆍㅓ + ㅿㅌ), EU_ARAEA_EO_FINAL_SHIFT units left (user, 2026-12-01, on the real chips: the final stood
-#     to the right, its centre 62 units right of the centre of what is above; 60 first, then 0.05 em; 0.03 em chosen on the font test page, then 0.44 em as the user ordered, for this and ㅡㅐ alike)
-EU_ARAEA_EO_FINAL_SHIFT = int(os.environ.get('JG_EU_ARAEA_EO_FINAL', 440))
+#     to the right, its centre 62 units right of the centre of what is above; 60 first, then 0.05 em; 0.03 em chosen on the font test page, then 0.44 em as the user ordered, then 0.25 em, for this and ㅡㅐ alike)
+EU_ARAEA_EO_FINAL_SHIFT = int(os.environ.get('JG_EU_ARAEA_EO_FINAL', 250))
 if EU_ARAEA_EO_FINAL_SHIFT: shift_finals(new_v['eu_araea_eo']['jj'], EU_ARAEA_EO_FINAL_SHIFT)
 # 5. ᄋᆞ and ㅐ further apart (user, 2026-12-01: first about 0.2 em more than the 97 units between ㅇ and ㅐ, NARROW 0.5; the initial then looked elongated, so a gap of about 0.09 em on the 12 px chips, NARROW 0.8). There is no room in the cell
 #    but the initial's: before ㆍㅐ without a final the initial is NARROW of its width, from its left edge, and its uprights are

@@ -14,9 +14,9 @@ here = os.path.dirname(os.path.abspath(__file__))
 base, out = sys.argv[1], sys.argv[2]
 SHIPPED = ['130', '0.8']                                  # build_blocks.py's FINAL_SHIFT and NARROW as shipped
 TITLE = 'ㅡㅐ (that) · ㅡㆍㅓ (thought) 아래 받침을 왼쪽으로 옮기는 양'
-NOW = '0.44'                                             # the value in the shipped font
+NOW = '0.25'                                             # the value in the shipped font
 VARIANTS = [(v, {'JG_EU_AE_FINAL': str(round(float(v) * 1000)), 'JG_EU_ARAEA_EO_FINAL': str(round(float(v) * 1000))})
-            for v in ('0', '0.044', '0.09', '0.22', '0.44')]
+            for v in ('0.15', '0.20', '0.25', '0.30', '0.44')]
 WORDS = [('that', '드ᅢᇫᇀ'), ('thought', '트ᆟᇫᇀ'),
          ('ㅡㅐ + ㅌ', '드ᅢᇀ'), ('ㅡㆍㅓ + ㅌ', '트ᆟᇀ'),
          ('think (그대로)', '틔ᇫᆼ'), ('hat (그대로)', 'ᄒᆞᅢᇀ')]
