@@ -83,7 +83,13 @@ impl MandarinLexicon {
     /// (the lexicon's own tone for it), and then the tone sandhi. A region without a table reads
     /// as `read` does.
     pub fn read_in(&self, run: &str, region: u8) -> Vec<String> {
-        self.read_with_source(run, self.regions.get(&region)).into_iter().map(|(p, _)| p).collect()
+        self.read_with_source(run, self.regions.get(&region), true).into_iter().map(|(p, _)| p).collect()
+    }
+
+    /// 正音: [`read_in`](Self::read_in) without 北京's tone sandhi, for a region that doesn't have it
+    /// (成都: two 上 in a row stay 上, and 一 不 are 陽平 wherever they stand).
+    pub fn read_in_unchanged(&self, run: &str, region: u8) -> Vec<String> {
+        self.read_with_source(run, self.regions.get(&region), false).into_iter().map(|(p, _)| p).collect()
     }
 
     pub fn is_loaded(&self) -> bool {
@@ -93,12 +99,12 @@ impl MandarinLexicon {
     /// A run of Han characters → one numbered pinyin syllable per character ("" where unknown),
     /// by longest phrase match, then tone sandhi.
     pub fn read(&self, run: &str) -> Vec<String> {
-        self.read_with_source(run, None).into_iter().map(|(p, _)| p).collect()
+        self.read_with_source(run, None, true).into_iter().map(|(p, _)| p).collect()
     }
 
     /// [`read`](Self::read), with whether each reading came from a phrase (rather than the
     /// character's own most common reading).
-    fn read_with_source(&self, run: &str, region: Option<&HashMap<char, (u8, u8)>>) -> Vec<(String, bool)> {
+    fn read_with_source(&self, run: &str, region: Option<&HashMap<char, (u8, u8)>>, with_sandhi: bool) -> Vec<(String, bool)> {
         let cs: Vec<char> = run.chars().collect();
         let mut out: Vec<String> = Vec::with_capacity(cs.len());
         let mut from_phrase: Vec<bool> = Vec::with_capacity(cs.len());
@@ -139,7 +145,9 @@ impl MandarinLexicon {
                 }
             }
         }
-        sandhi(&cs, &mut out);
+        if with_sandhi {
+            sandhi(&cs, &mut out);
+        }
         out.into_iter().zip(from_phrase).collect()
     }
 }
@@ -476,7 +484,7 @@ impl FrontEnd for Mandarin<'_> {
     fn word(&self, run: &str) -> Vec<Syllable> {
         let cs: Vec<char> = run.chars().collect();
         let mut out: Vec<Syllable> = Vec::new();
-        for (i, ((py, phrase), c)) in self.0.read_with_source(run, None).iter().zip(&cs).enumerate() {
+        for (i, ((py, phrase), c)) in self.0.read_with_source(run, None, true).iter().zip(&cs).enumerate() {
             // erhua: 儿 after another syllable is its rhotic ending (一会儿 er5, 块儿, 哪儿), unless it's
             // a word's own syllable (女儿, 婴儿, or a phrase reading it with a tone): lyrics' 儿 is
             // mostly erhua. The data marks 哪儿/这儿/那儿 toned and lacks 婴儿-type words, hence the lists.

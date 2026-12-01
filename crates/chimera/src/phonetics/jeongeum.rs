@@ -63,13 +63,14 @@ pub fn mark(bit: u8) -> bool {
 
 /// 한자 독음의 성조 (사용자 지정 2026-11-29): Tone 페이지의 Select 노브가 고른다. 0 = tone-mute (원본 키메라처럼
 /// 성조 없이 중국어 소리만), 1 = 北京(官), 2 西南(官), 3 中原(官), 4 東北(官), 5 越 Cantonese, 6 閩 Min-Nan,
-/// 7 客家 Hakka, 8 吳 Shanghai. 北京 과 東北(`DONGBEI_TONES`) 만 성조가 있고, 나머지는 제 독음·성조가 들어올
+/// 7 客家 Hakka, 8 吳 Shanghai. 北京, 東北(`DONGBEI_TONES`), 西南(`XINAN_TONES`) 에 성조가 있고, 나머지는 제 독음·성조가 들어올
 /// 때까지 tone-mute 와 같이 성조 없이 읽는다 (사용자 지정 2026-11-30; 그 전에는 북경어 성조로 읽었다).
 /// 越 Cantonese 는 광동어 사전이 실려 있으면 광동어 독음과 제 성조로 읽는다 (jeongeum_yue.rs).
 /// 客家 Hakka 는 객가어 사전이 실려 있으면 梅縣 독음과 제 성조로 읽는다 (jeongeum_hak.rs).
 /// 閩 Min-Nan 은 민남어 사전이 실려 있으면 臺北 문독과 제 성조로 읽는다 (jeongeum_min.rs).
 pub const HAN_TONES_MUTE: u8 = 0;
 pub const HAN_TONES_BEIJING: u8 = 1;
+pub const HAN_TONES_XINAN: u8 = 2;
 pub const HAN_TONES_DONGBEI: u8 = 4;
 pub const HAN_TONES_CANTONESE: u8 = 5;
 pub const HAN_TONES_MINNAN: u8 = 6;
@@ -108,9 +109,9 @@ pub fn han_region() -> u8 {
         r => r,
     }
 }
-/// 고른 지역에 성조가 있는가: 北京 과 東北 뿐이다. 없으면 tone-mute 처럼 읽는다.
+/// 고른 지역에 (북경어 소리에 얹는) 성조가 있는가: 北京, 西南, 東北. 없으면 tone-mute 처럼 읽는다.
 pub fn han_tones_sung() -> bool {
-    matches!(han_tones(), HAN_TONES_BEIJING | HAN_TONES_DONGBEI)
+    matches!(han_tones(), HAN_TONES_BEIJING | HAN_TONES_XINAN | HAN_TONES_DONGBEI)
 }
 
 const BASE: u32 = 0xAC00;
@@ -1273,7 +1274,7 @@ fn qta_target(tone: u8) -> super::ToneTarget {
     super::ToneTarget { slope, height, strength }
 }
 
-/// 성조를 음높이로 싣는다. 北京: qTA 목표 (`qta_target`). 東北: 제 조치의 굽이 (`DONGBEI_TONES`; 3성은 구 끝
+/// 성조를 음높이로 싣는다. 北京: qTA 목표 (`qta_target`). 西南: 제 조치의 굽이 (`XINAN_TONES`). 東北: 제 조치의 굽이 (`DONGBEI_TONES`; 3성은 구 끝
 /// (`last`)에서만 213 을 다 낸다). 3성+3성 → 2성은 사전이 이미 바꿔 온다.
 /// 소리(자음·모음)는 손대지 않는다 (사용자 지정 2026-11-27): 한자의 소리는 중국어 처리기의 것 그대로이고 正音 은
 /// 화면 표기일 뿐이다.
@@ -1281,6 +1282,14 @@ fn apply_tone(s: &mut Syllable, tone: u8, last: bool) {
     if han_tones() == HAN_TONES_DONGBEI {
         s.pitch = match tone {
             1..=4 => chao_bends(DONGBEI_TONES[tone as usize - 1], last),
+            _ => vec![],
+        };
+        return;
+    }
+    if han_tones() == HAN_TONES_XINAN {
+        // 去 213 은 어디서나 다 낸다: 구 안에서 앞의 둘(21)만 내면 陽平 21 과 같아진다
+        s.pitch = match tone {
+            1..=4 => chao_bends(XINAN_TONES[tone as usize - 1], true),
             _ => vec![],
         };
         return;
@@ -1294,6 +1303,12 @@ fn apply_tone(s: &mut Syllable, tone: u8, last: bool) {
 /// 성조 갈래를 따른다 (사용자 지정 2026-11-30: `MandarinLexicon::read_in`, public/data/han-dongbei.txt.gz;
 /// 북경어 사전과 갈래가 다른 글자만 실려 있다). 漢字音典의 哈爾濱 은 양평을 24, 瀋陽 은 음평을 33 으로 적는다.
 const DONGBEI_TONES: [&str; 4] = ["44", "35", "213", "53"];
+
+/// 西南官話(成都)의 1~4성 조치 (사용자 지정 2026-12-01; 漢字音典의 成都 표: 《四川成都话音系词汇调查研究》):
+/// 음평 45 · 양평 21 · 상성 42 · 거성 213. 東北 과 같은 방식이다: 자음·모음은 북경어 사전 그대로이고, 어느
+/// 글자가 몇 성인가는 成都 의 성조 갈래를 따른다 (public/data/han-xinan.txt.gz; 옛 입성자가 모두 양평이다:
+/// 一 六 日 月). 북경어의 변조(3성+3성 → 2성, 一·不 의 변조)는 하지 않는다 (`read_in_unchanged`).
+const XINAN_TONES: [&str; 4] = ["45", "21", "42", "213"];
 
 /// 조치(趙元任 5단 음높이 숫자)의 한 단이 몇 반음인가. 읽는 음이 가운데 3단이다.
 const CHAO_STEP: f64 = 2.0;
@@ -1374,9 +1389,9 @@ impl FrontEnd for JeongeumHan<'_> {
             return out;
         }
         let cs: Vec<char> = run.chars().collect();
-        // 지역(Select 노브)의 성조 갈래로 읽는다: 표가 있는 지역(東北)에서는 그 지역에서 갈래가 다른 글자의 성조가
+        // 지역(Select 노브)의 성조 갈래로 읽는다: 표가 있는 지역(東北, 西南)에서는 그 지역에서 갈래가 다른 글자의 성조가
         // 바뀐다 (国 guo2 → 東北 3성). 소리는 북경어 그대로다
-        let pys = self.0.read_in(run, han_region());
+        let pys = if han_region() == HAN_TONES_XINAN { self.0.read_in_unchanged(run, han_region()) } else { self.0.read_in(run, han_region()) };
         let mut syls = Mandarin(self.0).word(run);
         // 음절 ↔ 글자 맞추기: 음절 글자는 한 글자(儿화는 두 글자), 읽지 못한 글자는 음절이 없다
         let mut i = 0;

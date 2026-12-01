@@ -177,8 +177,11 @@ export class MandarinLexicon {
   private loadMandarin(url: string): Promise<void> {
     if (this.isLoaded) return Promise.resolve();
     if (this.loading) return this.loading;
-    // 正音: with it, the regions' tone classes (tools/build-han-regions.py; 4 = 東北 on the Tone page's Select knob)
-    const regions = [{ region: 4, file: "han-dongbei.txt.gz" }];
+    // 正音: with it, the regions' tone classes (tools/build-han-regions.py; 4 = 東北, 2 = 西南 on the Tone page's Select knob)
+    const regions = [
+      { region: 4, file: "han-dongbei.txt.gz" },
+      { region: 2, file: "han-xinan.txt.gz" },
+    ];
     this.loading = Promise.all([fetchGzText(url), ...regions.map((r) => fetchGzText(`${import.meta.env.BASE_URL}data/${r.file}`))]).then(
       ([text, ...tables]) => {
         call("zhLoad", { text });

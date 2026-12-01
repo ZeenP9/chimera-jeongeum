@@ -33,7 +33,7 @@ export function readingBits(m: Marks): number {
 /**
  * The Tone page's Select knob (사용자 지정 2026-11-29): whose tones Han characters are read with. Chinese
  * speakers share the characters but read them with their own sounds and tones. The ids are the engine's
- * (jeongeum.rs `HAN_TONES_*`); 北京 and 東北 have their tones and 越 Cantonese, 閩 Min-Nan and 客家 Hakka their own sounds and tones; the others read
+ * (jeongeum.rs `HAN_TONES_*`); 北京, 西南 and 東北 have their tones and 越 Cantonese, 閩 Min-Nan and 客家 Hakka their own sounds and tones; the others read
  * without tones, as tone-mute does, until theirs come (사용자 지정 2026-11-30).
  * `name` is what the knob's window shows.
  */

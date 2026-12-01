@@ -58,8 +58,9 @@ pub fn zh() -> Result<MandarinLexicon, String> {
     flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut text).map_err(|e| format!("{path}: {e}"))?;
     let mut l = MandarinLexicon::new();
     l.load(&text);
-    // 正音: the regions' tone classes (tools/build-han-regions.py); 4 = jeongeum::HAN_TONES_DONGBEI
-    for (region, file) in [(chimera::phonetics::jeongeum::HAN_TONES_DONGBEI, "public/data/han-dongbei.txt.gz")] {
+    // 正音: the regions' tone classes (tools/build-han-regions.py): 東北 and 西南
+    use chimera::phonetics::jeongeum::{HAN_TONES_DONGBEI, HAN_TONES_XINAN};
+    for (region, file) in [(HAN_TONES_DONGBEI, "public/data/han-dongbei.txt.gz"), (HAN_TONES_XINAN, "public/data/han-xinan.txt.gz")] {
         let path = repo_path(file);
         let gz = std::fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
         let mut text = String::new();

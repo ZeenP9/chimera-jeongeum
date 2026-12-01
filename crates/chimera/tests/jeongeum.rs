@@ -523,6 +523,19 @@ fn dongbei_reads_a_character_with_harbins_tone_class() {
     assert_eq!(l.read_in("国家", HAN_TONES_DONGBEI), ["guo3", "jia1"]);
     assert_eq!(l.read_in("国好", HAN_TONES_DONGBEI), ["guo2", "hao3"], "third + third: the first is sung second");
     assert_eq!(l.read_in("很长", HAN_TONES_DONGBEI), ["hen3", "chang2"], "the table is about zhang3, not this reading");
+    // 西南 (成都): its own classes, its own values, and none of 北京's sandhi
+    use chimera::phonetics::jeongeum::HAN_TONES_XINAN;
+    l.load("一\tyi1\n个\tge4\n");
+    l.load_region(HAN_TONES_XINAN, "一\t12\n");
+    assert_eq!(l.read_in_unchanged("好好", HAN_TONES_XINAN), ["hao3", "hao3"], "two 上 stay 上");
+    assert_eq!(l.read_in_unchanged("一个", HAN_TONES_XINAN), ["yi2", "ge4"], "一 is 陽平 there, and not changed by what follows");
+    set_han_tones(HAN_TONES_XINAN);
+    let x = read_lyrics("好一个家", &[&JeongeumHan(&l)]);
+    set_han_tones(HAN_TONES_BEIJING);
+    let st = |s: &chimera::phonetics::Syllable| s.pitch.iter().map(|b| b.st).collect::<Vec<_>>();
+    // 上 42, 陽平 21, 去 213 (whole, inside the phrase too), 陰平 45
+    assert_eq!([st(&x[0]), st(&x[1]), st(&x[2]), st(&x[3])], [vec![2.0, -2.0], vec![-2.0, -4.0], vec![-2.0, -4.0, 0.0], vec![2.0, 4.0]]);
+    assert!(x.iter().all(|s| s.tone.is_none()), "bends, not 北京's targets");
     set_han_tones(HAN_TONES_DONGBEI);
     let s = read_lyrics("国家", &[&JeongeumHan(&l)]);
     set_han_tones(HAN_TONES_BEIJING);
@@ -550,9 +563,11 @@ fn regions_without_tones_yet_sing_as_tone_mute() {
     };
     let mute = sung(HAN_TONES_MUTE);
     assert!(mute.iter().all(|s| s.2.is_empty() && s.3.is_none()));
-    for region in [2, 3, 5, 6, 7, 8] {
+    // (西南 2 has its tones since 2026-12-01; 越 閩 客家 read their own lexicons, not loaded here)
+    for region in [3, 5, 6, 7, 8] {
         assert_eq!(sung(region), mute, "region {region}");
     }
+    assert_ne!(sung(chimera::phonetics::jeongeum::HAN_TONES_XINAN), mute, "西南 has its own");
     assert_ne!(sung(HAN_TONES_BEIJING), mute, "北京 has its tones");
     assert_ne!(sung(HAN_TONES_DONGBEI), mute, "東北 has its own");
 }
