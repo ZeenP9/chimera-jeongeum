@@ -35,16 +35,17 @@ export function readingBits(m: Marks): number {
  * speakers share the characters but read them with their own sounds and tones. The ids are the engine's
  * (jeongeum.rs `HAN_TONES_*`); 北京 has its tones and 西南, 中原, 東北, 越 Cantonese, 閩 Min-Nan and 客家 Hakka their own sounds and tones; 吳 reads
  * without tones, as tone-mute does, until its own come (사용자 지정 2026-11-30).
- * `name` is what the knob's window shows: a Mandarin region that reads its own sounds names the city
- * whose table it reads (사용자 지정 2026-12-01).
+ * `name` is what the knob's window shows: a region that reads one city's table names the city (사용자 지정
+ * 2026-12-01; 越 is 香港 and 閩 is 臺北, 2026-12-02). 客家 reads 梅縣's and stays bare: the name is not one a
+ * Korean reader knows, and 客家 already says whose speech it is.
  */
 export const HAN_REGIONS = [
   { id: 1, name: "北京", label: "北京(官)" },
   { id: 2, name: "西南(成都)", label: "西南(官)" },
   { id: 3, name: "中原(西安)", label: "中原(官)" },
   { id: 4, name: "東北(哈爾濱)", label: "東北(官)" },
-  { id: 5, name: "越", label: "Cantonese-越" },
-  { id: 6, name: "閩", label: "Min-Nan-閩" },
+  { id: 5, name: "越(香港)", label: "Cantonese-越" },
+  { id: 6, name: "閩(臺北)", label: "Min-Nan-閩" },
   { id: 7, name: "客家", label: "Hakka-客家" },
   { id: 8, name: "吳", label: "Shanghai-吳" },
 ] as const;
