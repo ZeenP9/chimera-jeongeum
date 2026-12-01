@@ -85,8 +85,14 @@ export class EnglishG2P {
   load(url = `${import.meta.env.BASE_URL}data/cmudict.txt.gz`): Promise<void> {
     if (this.isLoaded) return Promise.resolve();
     if (this.loading) return this.loading;
-    this.loading = fetchGzText(url).then(
-      (text) => this.setDictionaryText(text),
+    // 正音: the British dictionary (Britfone) beside it, read first when the top slice (⊙) is on.
+    // Without it the American one is read the British way, as before, so its failure is not an error.
+    const british = fetchGzText(`${import.meta.env.BASE_URL}data/britfone.txt.gz`).then(
+      (text) => void call("g2pLoadBritish", { text }),
+      () => {},
+    );
+    this.loading = Promise.all([fetchGzText(url), british]).then(
+      ([text]) => this.setDictionaryText(text),
       (e) => {
         this.loading = null; // allow a retry
         throw e;

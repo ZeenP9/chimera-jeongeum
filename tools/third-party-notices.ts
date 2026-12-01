@@ -140,6 +140,7 @@ for (const name of [...js].sort()) {
 
 // ---- data
 section("CMU Pronouncing Dictionary", [], [{ name: "licence", text: readFileSync("public/data/CMUDICT-LICENSE.txt", "utf8") }]);
+section("Britfone (British English pronunciations)", ["Licence: MIT"], [{ name: "licence", text: readFileSync("public/data/BRITFONE-LICENSE.txt", "utf8") }]);
 
 if (missing.length) console.error(`no licence found for: ${missing.join(", ")}`);
 if (copyleft.length) console.error(`GPL only, which can't ship in an MIT plugin: ${copyleft.join(", ")}`);

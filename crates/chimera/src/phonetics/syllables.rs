@@ -162,6 +162,33 @@ pub fn split_spelling(word: &str, n: usize) -> Vec<String> {
 /// Where lyrics get their pronunciations: `EnglishG2P`, or any `Fn(&str, bool) -> Vec<Segment>`.
 pub trait WordSource {
     fn word(&self, w: &str, reduce: bool) -> Vec<Segment>;
+    /// fork (正音): the word as a British dictionary has it, when the source keeps one (Britfone).
+    fn british(&self, _w: &str) -> Option<Vec<Segment>> {
+        None
+    }
+}
+
+/// fork (正音): a British dictionary word's syllables. The vowels only British has (ɪə ɛə ʊə ɜ ɒ) stand as
+/// their plain neighbours while the consonants are dealt out, then take their places back.
+fn syllabify_british(segs: &[Segment]) -> Vec<SyllableParts> {
+    let plain = |ipa: &str| -> String {
+        match ipa {
+            "ɪə" => "ɪ",
+            "ɛə" => "ɛ",
+            "ʊə" => "ʊ",
+            "ɜ" => "ɝ",
+            "ɒ" => "ɑ",
+            x => x,
+        }
+        .to_string()
+    };
+    let stand_in: Vec<Segment> = segs.iter().map(|s| Segment { ipa: plain(&s.ipa), ..s.clone() }).collect();
+    let mut sy = syllabify_segments(&stand_in);
+    let vowels: Vec<&Segment> = segs.iter().zip(&stand_in).filter(|(_, p)| is_vowel(&p.ipa, BodyMix::MALE)).map(|(s, _)| s).collect();
+    for (s, v) in sy.iter_mut().zip(vowels) {
+        s.nucleus.ipa = v.ipa.clone();
+    }
+    sy
 }
 
 impl<F: Fn(&str, bool) -> Vec<Segment>> WordSource for F {
@@ -258,10 +285,20 @@ impl<W: WordSource> FrontEnd for English<'_, W> {
         let parts: Vec<&str> = tok.split('-').filter(|p| !p.is_empty()).collect();
         let mut syls: Vec<Syllable> = Vec::new();
         for part in &parts {
-            let sy = syllabify_segments(&self.0.word(&part.to_lowercase(), false));
+            let lower = part.to_lowercase();
+            let sy = syllabify_segments(&self.0.word(&lower, false));
             let mut sy = sy;
             // fork (正音) ⊙ on: the word is read the British way, and that is what sounds
-            let er = if super::jeongeum::mark(super::jeongeum::MARK_ARAE) { super::jeongeum_en::british(&mut sy, part) } else { Vec::new() };
+            let arae = super::jeongeum::mark(super::jeongeum::MARK_ARAE);
+            let mut er = if arae { super::jeongeum_en::british(&mut sy, part) } else { Vec::new() };
+            // a British dictionary (Britfone) first, where it has the word; the American dictionary
+            // read the British way (just above) for the rest (user 2026-12-01: heritage is [ˈherɪtɪdʒ],
+            // which the American dictionary flattens to ə). Whether a ə was an "er" (water, which
+            // keeps its written ᇫ) is still told by the American one, syllable for syllable
+            if arae && let Some(b) = self.0.british(&lower).map(|segs| syllabify_british(&segs)).filter(|b| !b.is_empty()) {
+                er = if b.len() == sy.len() { er.iter().zip(&b).map(|(e, s)| *e && s.nucleus.ipa == "ə").collect() } else { vec![false; b.len()] };
+                sy = b;
+            }
             let spell: Vec<String> = if parts.len() > 1 {
                 let mut v = vec![part.to_string()];
                 v.extend(std::iter::repeat_n("~".to_string(), sy.len().saturating_sub(1)));

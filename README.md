@@ -147,5 +147,6 @@ Contributing: see [CONTRIBUTING.md](CONTRIBUTING.md). Agents: see [AGENTS.md](AG
 ## License
 
 [MIT](LICENSE). Bundled third-party files keep their own licenses: the CMU Pronouncing
-Dictionary ([public/data/CMUDICT-LICENSE.txt](public/data/CMUDICT-LICENSE.txt)) and the fonts
+Dictionary ([public/data/CMUDICT-LICENSE.txt](public/data/CMUDICT-LICENSE.txt)), Britfone
+([public/data/BRITFONE-LICENSE.txt](public/data/BRITFONE-LICENSE.txt)) and the fonts
 ([public/fonts/](public/fonts/)).

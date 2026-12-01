@@ -347,3 +347,43 @@ fn english_tton_holds_the_t_in_the_throat() {
     );
     assert_eq!(uk, ["\u{1107}\u{1165}\u{11f9}", tn, "\u{110f}\u{119f}\u{11f9}", tn]);
 }
+
+#[test]
+fn british_dictionary_first_under_the_top_slice() {
+    // fork (正音), user 2026-12-01: ⊙ on, a word is looked up in Britfone first (heritage [ˈherɪtɪdʒ], which the
+    // American dictionary flattens to hɛɹətədʒ; tune and new keep their j), and a word it lacks is the American
+    // dictionary's read the British way, as before (ontology). ⊙ off, nothing changes. Water keeps its ᇫ.
+    use chimera::phonetics::jeongeum::{MARK_ARAE, set_marks};
+    let gz = |name: &str| {
+        let path = format!("{}/../../public/data/{}", env!("CARGO_MANIFEST_DIR"), name);
+        let mut s = String::new();
+        std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&std::fs::read(&path).unwrap()[..]), &mut s).unwrap();
+        s
+    };
+    let mut g2p = chimera::phonetics::english::EnglishG2P::new();
+    g2p.load_dict(&gz("cmudict.txt.gz"));
+    g2p.load_british(&gz("britfone.txt.gz"));
+    let read = |text: &str| -> Vec<(String, String)> { lyrics_to_syllables(text, &g2p).into_iter().map(|s| (s.jeongeum.unwrap_or(s.text), s.nucleus.ipa)).collect() };
+    let pairs = |want: &[(&str, &str)]| -> Vec<(String, String)> { want.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect() };
+    set_marks(MARK_ARAE);
+    let uk = read("heritage tune water ontology the");
+    set_marks(0);
+    let us = read("heritage");
+    assert_eq!(
+        uk,
+        pairs(&[
+            ("\u{d5e4}", "ɛ"),
+            ("\u{111b}\u{1175}", "ɪ"),
+            ("\u{d2f0}\u{c9c0}", "ɪ"), // 헤 ᄛᅵ 티지
+            ("\u{d2a0}", "u"),         // 튠
+            ("\u{c6cc}", "ɔ"),
+            ("\u{1110}\u{1165}\u{11eb}", "ə"), // 워 터ᇫ
+            ("\u{110b}\u{119f}\u{11ab}", "ɒ"),
+            ("\u{1110}\u{119f}\u{11af}", "ɒ"),
+            ("\u{1105}\u{119e}\u{11f9}", "ə"),
+            ("\u{c9c0}", "i"),                 // ᄋᆟᆫ ᄐᆟᆯ ᄅᆞᇹ 지
+            ("\u{1103}\u{d7ba}\u{11eb}", "ə"), // ᄃힺᇫ
+        ])
+    );
+    assert_eq!(us, pairs(&[("\u{d5e4}", "ɛ"), ("\u{111b}\u{119e}\u{11f9}", "ə"), ("\u{1105}\u{d7ba}\u{c9c0}", "ə")])); // 헤 ᄛᆞᇹ ᄅힺ지 (the American tap)
+}

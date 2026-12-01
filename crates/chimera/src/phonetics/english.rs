@@ -95,6 +95,8 @@ pub struct Phrase {
 #[derive(Clone, Debug, Default)]
 pub struct EnglishG2P {
     dict: Option<HashMap<String, String>>,
+    /// fork (正音): Britfone, read first when the top slice (⊙) is on ([`EnglishG2P::load_british`])
+    british: Option<HashMap<String, String>>,
 }
 
 /// JS `\s` (and what `String.prototype.trim` removes).
@@ -126,6 +128,35 @@ impl EnglishG2P {
             }
         }
         self.dict = Some(m);
+    }
+
+    /// fork (正音): the British dictionary as text ("word\tphones" lines, `public/data/britfone.txt.gz`
+    /// gunzipped; tools/britfone/convert.py): the engine's symbols, a vowel followed by its stress digit.
+    pub fn load_british(&mut self, text: &str) {
+        let mut m = HashMap::new();
+        for line in text.split('\n') {
+            if let Some(tab) = line.find('\t')
+                && tab > 0
+            {
+                m.insert(line[..tab].to_string(), line[tab + 1..].to_string());
+            }
+        }
+        self.british = Some(m);
+    }
+
+    /// fork (正音): a word as the British dictionary has it, or None (not loaded, or not in it).
+    pub fn british_word(&self, w: &str) -> Option<Vec<Segment>> {
+        let lower = w.to_lowercase();
+        let entry = self.british.as_ref()?.get(lower.trim_matches('\''))?;
+        let segs: Vec<Segment> = entry
+            .split(' ')
+            .filter(|p| !p.is_empty())
+            .map(|ph| match ph.as_bytes().last() {
+                Some(d @ (b'0' | b'1' | b'2')) => Segment { ipa: ph[..ph.len() - 1].to_string(), stress: Some(*d - b'0'), ..Default::default() },
+                _ => Segment { ipa: ph.to_string(), stress: Some(0), ..Default::default() },
+            })
+            .collect();
+        (!segs.is_empty()).then_some(segs)
     }
 
     /// Text → phrases of segments.
@@ -209,6 +240,9 @@ impl EnglishG2P {
 impl WordSource for EnglishG2P {
     fn word(&self, w: &str, reduce: bool) -> Vec<Segment> {
         EnglishG2P::word(self, w, reduce)
+    }
+    fn british(&self, w: &str) -> Option<Vec<Segment>> {
+        self.british_word(w)
     }
 }
 
