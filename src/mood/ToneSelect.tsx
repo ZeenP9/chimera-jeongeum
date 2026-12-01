@@ -4,8 +4,8 @@ import { moodHost } from "./host.ts";
 import { HAN_REGIONS, useMood } from "./store.ts";
 
 /**
- * The Tone page's Select knob (사용자 지정 2026-11-29), after McIntosh's input selectors: a silver knob with
- * eight dots 45° apart, a lit red dot on the region chosen, and leader lines to the region names. Han
+ * The Tone page's Select knob (사용자 지정 2026-11-29), after McIntosh's input selectors: a gold dial with a spun
+ * face (사용자 지정 2026-12-02; it was a silver knob with a dark face), eight dots 45° apart, a lit red dot on the region chosen, and leader lines to the region names. Han
  * characters in the lyrics are read with that region's tones; pushing the knob's centre is tone-mute (the
  * sounds without their tones, as the original CHIMERA reads them).
  *
@@ -21,6 +21,21 @@ import { HAN_REGIONS, useMood } from "./store.ts";
 const RK = 22;
 const RD = 28;
 const RL = 38;
+// the dial's spun face, of its radius (the rest is the bevel), how many rings are cut in it, and the light
+// across it: wedges WEDGE° wide from dark gold to pale, brightest along two lines through the centre
+const FACE = 0.93;
+// (사용자 지정 2026-12-02: 39, a ring a pixel at 150 %; 78 was finer than a pixel and showed as plain gold,
+// 26 was coarse)
+const RINGS = 39;
+const WEDGE = 3;
+const SHEEN = Array.from({ length: 360 / WEDGE }, (_, i) => {
+  // brightest toward 10 and 4 o'clock
+  const a = (((i + 0.5) * WEDGE - 120) * Math.PI) / 180;
+  // two bright streaks and two dark ones a turn, the bright ones narrower
+  const b = Math.abs(Math.cos(a)) ** 2.4;
+  const mix = (lo: number, hi: number) => Math.round(lo + (hi - lo) * b);
+  return `rgb(${mix(120, 253)},${mix(90, 240)},${mix(28, 182)})`;
+});
 // the middle two rows (西南 中原, Min-Nan Hakka) are level with their dots, and their leaders run straight
 // across; the top and bottom rows are as far again, and their leaders bend up and down to them
 // (사용자 지정 2026-11-29)
@@ -231,8 +246,9 @@ export function ToneSelect() {
 
   const chosen = region(hanRegion);
   const lit = mute ? null : nearest(angle);
-  const [p1x, p1y] = pt(angle, RK * 0.85);
-  const [p2x, p2y] = pt(angle, RK);
+  // the mark that points: a short dash on the face, just inside its edge
+  const [p1x, p1y] = pt(angle, RK * 0.66);
+  const [p2x, p2y] = pt(angle, RK * 0.86);
 
   return (
     <div ref={root} className="encoder jt-select">
@@ -297,63 +313,42 @@ export function ToneSelect() {
                 <stop offset=".35" stopColor="#ff4a3d" stopOpacity=".18" />
                 <stop offset="1" stopColor="#ff4a3d" stopOpacity="0" />
               </radialGradient>
-              <radialGradient id="jt-rim" cx="40%" cy="30%" r="80%">
-                <stop offset="0" stopColor="#ffffff" />
-                <stop offset=".35" stopColor="#d9dde0" />
-                <stop offset=".6" stopColor="#8b9196" />
-                <stop offset=".8" stopColor="#e9ecee" />
-                <stop offset="1" stopColor="#5d6266" />
-              </radialGradient>
-              <linearGradient id="jt-rim2" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#fff" />
-                <stop offset=".5" stopColor="#9aa0a5" />
-                <stop offset="1" stopColor="#f4f6f7" />
+              {/* the bevel round the dial's edge, lit from the upper left */}
+              <linearGradient id="jt-rim" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#fff6d6" />
+                <stop offset=".35" stopColor="#e2c06a" />
+                <stop offset=".7" stopColor="#9a7626" />
+                <stop offset="1" stopColor="#6b4f14" />
               </linearGradient>
-              <radialGradient id="jt-face" cx="50%" cy="50%" r="50%">
-                <stop offset="0" stopColor="#2a2d30" />
-                <stop offset=".7" stopColor="#121416" />
-                <stop offset="1" stopColor="#050506" />
-              </radialGradient>
             </defs>
-            {/* the knob: a silver rim, a knurled edge, a dark face brushed from the centre */}
+            {/* the dial (사용자 지정 2026-12-02; it was a silver knob with a dark face): polished gold, flat,
+                spun: fine rings round the centre, and the light lying across them in streaks that meet there */}
             <circle cx={1.2} cy={1.8} r={RK + 0.5} fill="#000" opacity={0.8} />
             <circle r={RK} fill="url(#jt-rim)" />
-            <circle
-              r={RK}
-              fill="none"
-              stroke="#c9ced2"
-              strokeWidth={0.6}
-              strokeDasharray=".5 .6"
-              opacity={0.8}
-            />
-            <circle r={RK * 0.85} fill="url(#jt-rim2)" />
-            <circle r={RK * 0.77} fill="url(#jt-face)" />
-            {Array.from({ length: 60 }, (_, i) => {
-              const [ax, ay] = pt(i * 6, 2),
-                [bx, by] = pt(i * 6, RK * 0.77);
-              return (
-                <line
-                  key={i}
-                  x1={ax}
-                  y1={ay}
-                  x2={bx}
-                  y2={by}
-                  stroke="#fff"
-                  strokeOpacity={
-                    0.03 + 0.05 * Math.abs(Math.cos((i * 12 * Math.PI) / 180))
-                  }
-                  strokeWidth={0.7}
-                />
-              );
+            {SHEEN.map((fill, i) => {
+              const [ax, ay] = pt(i * WEDGE - 0.2, RK * FACE),
+                [bx, by] = pt((i + 1) * WEDGE + 0.2, RK * FACE);
+              return <path key={i} d={`M 0 0 L ${ax} ${ay} A ${RK * FACE} ${RK * FACE} 0 0 1 ${bx} ${by} Z`} fill={fill} />;
             })}
+            {Array.from({ length: RINGS }, (_, i) => (
+              <circle
+                key={i}
+                r={((i + 1) / RINGS) * RK * FACE}
+                fill="none"
+                stroke={i % 2 ? "#fff8dc" : "#4a3406"}
+                strokeOpacity={i % 2 ? 0.16 : 0.2}
+                strokeWidth={(0.28 * RK * FACE) / RINGS}
+              />
+            ))}
+            <circle r={RK * FACE} fill="none" stroke="#5a4210" strokeWidth={0.3} opacity={0.7} />
             {
               <line
                 x1={p1x}
                 y1={p1y}
                 x2={p2x}
                 y2={p2y}
-                stroke="#1a1c1e"
-                strokeWidth={1.4}
+                stroke="#5c4108"
+                strokeWidth={1.2}
                 strokeLinecap="round"
               />
             }
