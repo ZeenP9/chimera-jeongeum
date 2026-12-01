@@ -134,8 +134,11 @@ export const hasHan = (text: string): boolean => /[\u3400-\u4dbf\u4e00-\u9fff\uf
 
 /** 正音: the Select knob's region as last sent (`setHanTones`, without its tone-mute bit). */
 let hanRegion = 1;
-/** 正音: the regions that read Han characters from a lexicon of their own (5 越 Cantonese, 6 閩 Min-Nan, 7 客家 Hakka), each fetched once, when the knob is on it. */
-const REGION_LEXICONS: Record<number, { file: string; call: string; loaded: boolean; loading: Promise<void> | null }> = {
+/** 正音: the regions that read Han characters from a lexicon of their own (2 西南, 3 中原, 4 東北: the Mandarin regions' readings; 5 越 Cantonese, 6 閩 Min-Nan, 7 客家 Hakka), each fetched once, when the knob is on it. */
+const REGION_LEXICONS: Record<number, { file: string; call: string; args?: object; loaded: boolean; loading: Promise<void> | null }> = {
+  2: { file: "guan-xinan.txt.gz", call: "guanLoad", args: { region: 2 }, loaded: false, loading: null },
+  3: { file: "guan-zhongyuan.txt.gz", call: "guanLoad", args: { region: 3 }, loaded: false, loading: null },
+  4: { file: "guan-dongbei.txt.gz", call: "guanLoad", args: { region: 4 }, loaded: false, loading: null },
   5: { file: "cantonese.txt.gz", call: "yueLoad", loaded: false, loading: null },
   6: { file: "minnan.txt.gz", call: "minLoad", loaded: false, loading: null },
   7: { file: "hakka.txt.gz", call: "hakLoad", loaded: false, loading: null },
@@ -148,7 +151,7 @@ function loadRegion(): Promise<void> {
   if (!r || r.loaded) return Promise.resolve();
   r.loading ??= fetchGzText(`${import.meta.env.BASE_URL}data/${r.file}`).then(
     (text) => {
-      call(r.call, { text });
+      call(r.call, { ...r.args, text });
       r.loaded = true;
     },
     (e) => {
@@ -177,10 +180,11 @@ export class MandarinLexicon {
   private loadMandarin(url: string): Promise<void> {
     if (this.isLoaded) return Promise.resolve();
     if (this.loading) return this.loading;
-    // 正音: with it, the regions' tone classes (tools/build-han-regions.py; 4 = 東北, 2 = 西南 on the Tone page's Select knob)
+    // 正音: with it, the regions' tone classes (tools/build-han-regions.py; 4 = 東北, 2 = 西南, 3 = 中原 on the Tone page's Select knob)
     const regions = [
       { region: 4, file: "han-dongbei.txt.gz" },
       { region: 2, file: "han-xinan.txt.gz" },
+      { region: 3, file: "han-zhongyuan.txt.gz" },
     ];
     this.loading = Promise.all([fetchGzText(url), ...regions.map((r) => fetchGzText(`${import.meta.env.BASE_URL}data/${r.file}`))]).then(
       ([text, ...tables]) => {

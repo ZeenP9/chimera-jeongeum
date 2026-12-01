@@ -43,6 +43,9 @@ pub struct MandarinLexicon {
     /// 正音: Southern Min readings (literary), for the Select knob's 閩 Min-Nan (jeongeum_min.rs; the same
     /// kind of table, characters only; empty until public/data/minnan.txt.gz is loaded into it)
     pub minnan: super::jeongeum_yue::CantoneseLexicon,
+    /// 正音: a Mandarin region's own readings (jeongeum_guan.rs; public/data/guan-*.txt.gz), by the Select
+    /// knob's number for the region (2 西南, 3 中原, 4 東北)
+    pub guan: HashMap<u8, super::jeongeum_yue::CantoneseLexicon>,
 }
 
 impl MandarinLexicon {

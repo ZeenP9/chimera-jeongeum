@@ -58,10 +58,19 @@ pub fn zh() -> Result<MandarinLexicon, String> {
     flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut text).map_err(|e| format!("{path}: {e}"))?;
     let mut l = MandarinLexicon::new();
     l.load(&text);
-    // 正音: the regions' tone classes (tools/build-han-regions.py): 東北 and 西南
-    use chimera::phonetics::jeongeum::{HAN_TONES_DONGBEI, HAN_TONES_XINAN};
-    for (region, file) in [(HAN_TONES_DONGBEI, "public/data/han-dongbei.txt.gz"), (HAN_TONES_XINAN, "public/data/han-xinan.txt.gz")] {
-        let path = repo_path(file);
+    // 正音: the regions' tone classes (tools/build-han-regions.py): 東北, 西南 and 中原
+    use chimera::phonetics::jeongeum::{HAN_TONES_DONGBEI, HAN_TONES_XINAN, HAN_TONES_ZHONGYUAN};
+    let regions = [(HAN_TONES_DONGBEI, "dongbei"), (HAN_TONES_XINAN, "xinan"), (HAN_TONES_ZHONGYUAN, "zhongyuan")];
+    // and the regions' own readings (tools/build-guanhua.py), only the one the run reads
+    if let Some((region, name)) = regions.iter().find(|(r, _)| *r == chimera::phonetics::jeongeum::han_region()) {
+        let path = repo_path(&format!("public/data/guan-{name}.txt.gz"));
+        let gz = std::fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
+        let mut text = String::new();
+        flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut text).map_err(|e| e.to_string())?;
+        l.guan.entry(*region).or_default().load(&text);
+    }
+    for (region, file) in regions.map(|(r, n)| (r, format!("public/data/han-{n}.txt.gz"))) {
+        let path = repo_path(&file);
         let gz = std::fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
         let mut text = String::new();
         flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut text).map_err(|e| format!("{path}: {e}"))?;

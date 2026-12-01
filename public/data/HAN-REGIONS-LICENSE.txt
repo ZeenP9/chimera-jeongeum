@@ -1,8 +1,12 @@
-public/data/han-dongbei.txt.gz and han-xinan.txt.gz are built by tools/build-han-regions.py from
+public/data/han-dongbei.txt.gz, han-xinan.txt.gz and han-zhongyuan.txt.gz are built by
+tools/build-han-regions.py, and guan-dongbei.txt.gz, guan-xinan.txt.gz and guan-zhongyuan.txt.gz
+(the same regions' readings) by tools/build-guanhua.py, from
 - https://raw.githubusercontent.com/osfans/MCPDict/d3698e53483fbd92fa56cf77125913d3f398efe4/tools/tables/output/哈爾濱.tsv
   (漢字音典 MCPDict's 哈爾濱 table, entered from 《哈尔滨市志》)
 - https://raw.githubusercontent.com/osfans/MCPDict/d3698e53483fbd92fa56cf77125913d3f398efe4/tools/tables/output/成都.tsv
   (its 成都 table, from 《四川成都话音系词汇调查研究》)
+- https://raw.githubusercontent.com/osfans/MCPDict/d3698e53483fbd92fa56cf77125913d3f398efe4/tools/tables/output/西安.tsv
+  (its 西安 table)
 under MCPDict's MIT license:
 
 MIT License

@@ -14,6 +14,7 @@ pub mod jeongeum;
 pub mod jeongeum_deva;
 pub mod jeongeum_en;
 pub mod jeongeum_kana;
+pub mod jeongeum_guan;
 pub mod jeongeum_hak;
 pub mod jeongeum_min;
 pub mod jeongeum_pl;

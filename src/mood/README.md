@@ -59,7 +59,7 @@ Sing·Play 노브 묶음의 **AYRE** 페이지다(2026-11-30에 Mood에서 이�
 - 왼쪽: 北京(官) · 西南(官) · 中原(官) · 東北(官), 오른쪽: Cantonese-越 · Min-Nan-閩 · Hakka-客家 · Shanghai-吳. 점은 45° 간격, 12시와 6시는 비워 둔다.
 - 가운데를 누르면(PUSH - MUTE) **tone-mute**: 원본 키메라처럼 성조 없이 중국어 소리만 낸다. 원본이 성조를 넣지 않은 까닭은 성조가 Sing 탭의 멜로디와 섞이면 어색하다는 지적이었다.
 - 돌리는 법은 원본 노브와 같다: 위나 오른쪽으로 끌면 시계방향, 160 px에 270°. 볼륨 노브처럼 부드럽게 돌고, 점에서 ±12° 안에 들면 그 점에 붉은 불이 켜지며 그 지역이 골라진다(점 사이에서는 마지막 지역이 그대로, 불은 꺼짐). 점에 닿을 때 나무 노브의 '도각', 가운데를 누를 때 베이클라이트 스위치의 '달깍', 풀 때는 '깍'이 4반음 높은 '달깍'이 난다(모두 목소리보다 20 dB 작게). 터치는 가로로만, 키보드는 방향키(점에서 점으로)와 Enter·Space(누르기).
-- 지금은 北京(디폴트), 西南(成都), 東北(哈爾濱) 성조, 越 Cantonese의 제 독음과 성조(광동어 사전 `public/data/cantonese.txt.gz`, `jeongeum_yue.rs`), 客家 Hakka의 제 독음과 성조(梅縣, `public/data/hakka.txt.gz`, `jeongeum_hak.rs`), 閩 Min-Nan의 제 독음과 성조(臺北 문독, 한자 묶음의 마지막 글자만 본래 성조이고 앞 글자는 연독변조, `public/data/minnan.txt.gz`, `jeongeum_min.rs`)가 있다. 나머지 두 지역(中原, 吳)은 각 방언의 독음 사전과 성조 곡선이 들어올 때까지 tone-mute처럼 성조 없이 읽는다.
+- 지금은 北京(디폴트) 성조, 西南(成都)·中原(西安)·東北(哈爾濱)의 제 성조와 제 독음(북경어 사전이 구 안에서 고른 독음에 가장 가까운 그 지역 독음, `public/data/guan-*.txt.gz`, `jeongeum_guan.rs`; 소리가 북경어와 같은 글자는 북경어 그대로), 越 Cantonese의 제 독음과 성조(광동어 사전 `public/data/cantonese.txt.gz`, `jeongeum_yue.rs`), 客家 Hakka의 제 독음과 성조(梅縣, `public/data/hakka.txt.gz`, `jeongeum_hak.rs`), 閩 Min-Nan의 제 독음과 성조(臺北 문독, 한자 묶음의 마지막 글자만 본래 성조이고 앞 글자는 연독변조, `public/data/minnan.txt.gz`, `jeongeum_min.rs`)가 있다. 吳 Shanghai는 독음 사전과 성조 곡선이 들어올 때까지 tone-mute처럼 성조 없이 읽는다.
 - 엔진에는 지역 번호를 보내고, tone-mute면 16을 더해 보낸다(그 지역의 소리에 성조만 뺀다).
 
 ## 위 조각: 두 가지 경로

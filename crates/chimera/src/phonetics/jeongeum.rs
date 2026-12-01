@@ -63,7 +63,7 @@ pub fn mark(bit: u8) -> bool {
 
 /// 한자 독음의 성조 (사용자 지정 2026-11-29): Tone 페이지의 Select 노브가 고른다. 0 = tone-mute (원본 키메라처럼
 /// 성조 없이 중국어 소리만), 1 = 北京(官), 2 西南(官), 3 中原(官), 4 東北(官), 5 越 Cantonese, 6 閩 Min-Nan,
-/// 7 客家 Hakka, 8 吳 Shanghai. 北京, 東北(`DONGBEI_TONES`), 西南(`XINAN_TONES`) 에 성조가 있고, 나머지는 제 독음·성조가 들어올
+/// 7 客家 Hakka, 8 吳 Shanghai. 北京, 東北(`DONGBEI_TONES`), 西南(`XINAN_TONES`), 中原(`ZHONGYUAN_TONES`) 에 성조가 있고, 나머지는 제 독음·성조가 들어올
 /// 때까지 tone-mute 와 같이 성조 없이 읽는다 (사용자 지정 2026-11-30; 그 전에는 북경어 성조로 읽었다).
 /// 越 Cantonese 는 광동어 사전이 실려 있으면 광동어 독음과 제 성조로 읽는다 (jeongeum_yue.rs).
 /// 客家 Hakka 는 객가어 사전이 실려 있으면 梅縣 독음과 제 성조로 읽는다 (jeongeum_hak.rs).
@@ -71,6 +71,7 @@ pub fn mark(bit: u8) -> bool {
 pub const HAN_TONES_MUTE: u8 = 0;
 pub const HAN_TONES_BEIJING: u8 = 1;
 pub const HAN_TONES_XINAN: u8 = 2;
+pub const HAN_TONES_ZHONGYUAN: u8 = 3;
 pub const HAN_TONES_DONGBEI: u8 = 4;
 pub const HAN_TONES_CANTONESE: u8 = 5;
 pub const HAN_TONES_MINNAN: u8 = 6;
@@ -109,9 +110,9 @@ pub fn han_region() -> u8 {
         r => r,
     }
 }
-/// 고른 지역에 (북경어 소리에 얹는) 성조가 있는가: 北京, 西南, 東北. 없으면 tone-mute 처럼 읽는다.
+/// 고른 지역이 북경어 사전으로 읽고 성조를 얹는 관화인가: 北京, 西南, 中原, 東北. 아니면 tone-mute 처럼 읽는다.
 pub fn han_tones_sung() -> bool {
-    matches!(han_tones(), HAN_TONES_BEIJING | HAN_TONES_XINAN | HAN_TONES_DONGBEI)
+    matches!(han_tones(), HAN_TONES_BEIJING | HAN_TONES_XINAN | HAN_TONES_ZHONGYUAN | HAN_TONES_DONGBEI)
 }
 
 const BASE: u32 = 0xAC00;
@@ -1286,10 +1287,11 @@ fn apply_tone(s: &mut Syllable, tone: u8, last: bool) {
         };
         return;
     }
-    if han_tones() == HAN_TONES_XINAN {
-        // 去 213 은 어디서나 다 낸다: 구 안에서 앞의 둘(21)만 내면 陽平 21 과 같아진다
+    if matches!(han_tones(), HAN_TONES_XINAN | HAN_TONES_ZHONGYUAN) {
+        // 西南의 去 213 은 어디서나 다 낸다: 구 안에서 앞의 둘(21)만 내면 陽平 21 과 같아진다
+        let values = if han_tones() == HAN_TONES_XINAN { XINAN_TONES } else { ZHONGYUAN_TONES };
         s.pitch = match tone {
-            1..=4 => chao_bends(XINAN_TONES[tone as usize - 1], true),
+            1..=4 => chao_bends(values[tone as usize - 1], true),
             _ => vec![],
         };
         return;
@@ -1309,6 +1311,11 @@ const DONGBEI_TONES: [&str; 4] = ["44", "35", "213", "53"];
 /// 글자가 몇 성인가는 成都 의 성조 갈래를 따른다 (public/data/han-xinan.txt.gz; 옛 입성자가 모두 양평이다:
 /// 一 六 日 月). 북경어의 변조(3성+3성 → 2성, 一·不 의 변조)는 하지 않는다 (`read_in_unchanged`).
 const XINAN_TONES: [&str; 4] = ["45", "21", "42", "213"];
+
+/// 中原官話(西安)의 1~4성 조치 (사용자 지정 2026-12-01; 漢字音典의 西安 표): 음평 21 · 양평 24 · 상성 53 ·
+/// 거성 44. 성조 갈래는 西安 표를 따르고 (public/data/han-zhongyuan.txt.gz; 옛 입성자가 대개 음평이다:
+/// 一 六 日 月), 북경어의 변조는 하지 않는다 (西安 제 변조는 넣지 않았다).
+const ZHONGYUAN_TONES: [&str; 4] = ["21", "24", "53", "44"];
 
 /// 조치(趙元任 5단 음높이 숫자)의 한 단이 몇 반음인가. 읽는 음이 가운데 3단이다.
 const CHAO_STEP: f64 = 2.0;
@@ -1389,9 +1396,13 @@ impl FrontEnd for JeongeumHan<'_> {
             return out;
         }
         let cs: Vec<char> = run.chars().collect();
-        // 지역(Select 노브)의 성조 갈래로 읽는다: 표가 있는 지역(東北, 西南)에서는 그 지역에서 갈래가 다른 글자의 성조가
+        // 지역(Select 노브)의 성조 갈래로 읽는다: 표가 있는 지역(東北, 西南, 中原)에서는 그 지역에서 갈래가 다른 글자의 성조가
         // 바뀐다 (国 guo2 → 東北 3성). 소리는 북경어 그대로다
-        let pys = if han_region() == HAN_TONES_XINAN { self.0.read_in_unchanged(run, han_region()) } else { self.0.read_in(run, han_region()) };
+        let region = han_region();
+        let own = self.0.read_in_unchanged(run, region);
+        let pys = if matches!(region, HAN_TONES_XINAN | HAN_TONES_ZHONGYUAN) { own.clone() } else { self.0.read_in(run, region) };
+        // 그 지역의 독음 사전 (사용자 지정 2026-12-01: 西南·中原·東北 은 성조뿐 아니라 독음도 제 것으로 읽는다)
+        let guan = self.0.guan.get(&region).filter(|g| g.is_loaded());
         let mut syls = Mandarin(self.0).word(run);
         // 음절 ↔ 글자 맞추기: 음절 글자는 한 글자(儿화는 두 글자), 읽지 못한 글자는 음절이 없다
         let mut i = 0;
@@ -1423,6 +1434,17 @@ impl FrontEnd for JeongeumHan<'_> {
             if n == 1 && cs.get(i) == Some(&'儿') {
                 // 제 음절로 읽는 儿 (儿子, 女儿) 도 같은 글자다; 표의 er2 와도 같다 (er2 ᅌᅥᇫ · er3 ᄋힺᅌᅥᇫ · er4 ᅌᅥᇹ; er1 · er5 는 그렇게 읽는 글자가 없어 표기를 두지 않는다)
                 s.text = ER.to_string();
+            }
+            // 지역의 독음: 북경어 사전이 구 안에서 고른 독음에 가장 가까운 그 지역 독음으로 소리를 바꾼다
+            // (`jeongeum_guan::nearest`). 소리가 북경어와 같으면 그대로 두고 (正音 표기도), 다르면 글자로 보인다.
+            // 경성 음절과 儿화는 북경어 그대로다
+            let class = own.get(i).and_then(|p| p.chars().last()).and_then(|c| c.to_digit(10)).unwrap_or(5) as u8;
+            if let (Some(g), 1, 1..=4) = (guan, n, class) {
+                let regional = g.reading(cs[i]).and_then(|r| super::jeongeum_guan::nearest(r, s, class));
+                if let Some(mut r) = regional.filter(|r| !super::jeongeum_guan::same_sounds(r, s)) {
+                    r.text = cs[i].to_string();
+                    *s = r;
+                }
             }
             if han_tones_sung() {
                 apply_tone(s, tone, i + n >= cs.len());

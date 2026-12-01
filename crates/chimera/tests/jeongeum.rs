@@ -563,11 +563,12 @@ fn regions_without_tones_yet_sing_as_tone_mute() {
     };
     let mute = sung(HAN_TONES_MUTE);
     assert!(mute.iter().all(|s| s.2.is_empty() && s.3.is_none()));
-    // (西南 2 has its tones since 2026-12-01; 越 閩 客家 read their own lexicons, not loaded here)
-    for region in [3, 5, 6, 7, 8] {
+    // (西南 2 and 中原 3 have their tones since 2026-12-01; 越 閩 客家 read their own lexicons, not loaded here)
+    for region in [5, 6, 7, 8] {
         assert_eq!(sung(region), mute, "region {region}");
     }
     assert_ne!(sung(chimera::phonetics::jeongeum::HAN_TONES_XINAN), mute, "西南 has its own");
+    assert_ne!(sung(chimera::phonetics::jeongeum::HAN_TONES_ZHONGYUAN), mute, "中原 has its own");
     assert_ne!(sung(HAN_TONES_BEIJING), mute, "北京 has its tones");
     assert_ne!(sung(HAN_TONES_DONGBEI), mute, "東北 has its own");
 }
