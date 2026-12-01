@@ -2,7 +2,7 @@
 use chimera::anatomy::human::BodyMix;
 use chimera::phonetics::Syllable;
 use chimera::phonetics::jeongeum::{HAN_TONES_BEIJING, HAN_TONES_MINNAN, HAN_TONES_MUTED, JeongeumHan, set_han_tones};
-use chimera::phonetics::jeongeum_min::min_syllable;
+use chimera::phonetics::jeongeum_min::{min_syllable, sandhi};
 use chimera::phonetics::mandarin::MandarinLexicon;
 use chimera::phonetics::planner::is_vowel;
 use chimera::phonetics::syllables::read_lyrics;
@@ -47,6 +47,7 @@ fn the_knob_on_min_nan_reads_the_tables_characters_in_min_nan_and_the_others_as_
     let read = || read_lyrics("国人学天", &[&JeongeumHan(&l)]);
     set_han_tones(HAN_TONES_MINNAN);
     let min = read();
+    let cut = read_lyrics("国 学天", &[&JeongeumHan(&l)]);
     set_han_tones(HAN_TONES_MINNAN + HAN_TONES_MUTED);
     let muted = read();
     set_han_tones(HAN_TONES_BEIJING);
@@ -55,10 +56,13 @@ fn the_knob_on_min_nan_reads_the_tables_characters_in_min_nan_and_the_others_as_
     assert_eq!([sounds(&min[0]), sounds(&min[2]), sounds(&min[3])], ["k.ɔ.k", "h.a.k", "tj.ɛ.n"]);
     assert_eq!(sounds(&min[1]), sounds(&beijing[1]), "人 isn't in the table: 北京's sounds");
     assert!(min[1].pitch.is_empty() && min[1].tone.is_none(), "and no tone");
-    // 陰入 32: from the note to two semitones under; 陽入 4: two over; 陰平 44: two over
-    assert_eq!(min[0].pitch.iter().map(|b| b.st).collect::<Vec<_>>(), [0.0, -2.0]);
-    assert_eq!(min[2].pitch.iter().map(|b| b.st).collect::<Vec<_>>(), [2.0]);
+    // only the run's last character has its own tone (天 陰平 44: two semitones over the note);
+    // before it 國 陰入 is sung as 陽入 4 (two over) and 學 陽入 as 陰入 32 (the note, then two under)
+    assert_eq!(min[0].pitch.iter().map(|b| b.st).collect::<Vec<_>>(), [2.0]);
+    assert_eq!(min[2].pitch.iter().map(|b| b.st).collect::<Vec<_>>(), [0.0, -2.0]);
     assert_eq!(min[3].pitch.iter().map(|b| b.st).collect::<Vec<_>>(), [2.0]);
+    // a space ends the run: 國 alone keeps 陰入 32
+    assert_eq!(cut[0].pitch.iter().map(|b| b.st).collect::<Vec<_>>(), [0.0, -2.0]);
     assert!(min.iter().all(|s| s.tone.is_none()), "bends, not 北京's targets");
     assert_eq!(muted.iter().map(sounds).collect::<Vec<_>>(), min.iter().map(sounds).collect::<Vec<_>>(), "tone-mute keeps Min-Nan's sounds");
     assert!(muted.iter().all(|s| s.pitch.is_empty()));
@@ -86,4 +90,14 @@ fn every_reading_in_the_min_nan_lexicon_is_a_syllable_with_a_vowel_the_bodies_ha
     }
     assert!(n > 8_000, "{n} characters");
     assert!(bad.is_empty(), "{} of {} readings aren't sung: {:?}", bad.len(), seen.len(), &bad[..bad.len().min(40)]);
+}
+
+#[test]
+fn before_another_syllable_a_reading_has_its_sandhi_tone() {
+    for (own, changed) in [("to1", "to6"), ("hoŋ2", "hoŋ5"), ("sui3", "sui1"), ("siau5", "siau3"), ("ti6", "ti5"), ("kok7", "kok8"), ("hak8", "hak7")] {
+        assert_eq!(sandhi(own), changed);
+    }
+    // an ending in the glottal stop loses it
+    assert_eq!([sandhi("hoʔ7"), sandhi("tsioʔ8")], ["ho3", "tsio5"]);
+    assert_eq!(sandhi("kok"), "kok", "no tone class: left as it is");
 }

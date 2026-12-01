@@ -1342,18 +1342,26 @@ impl FrontEnd for JeongeumHan<'_> {
         // 客家 · 閩: 제 사전에 있는 글자는 그 지역의 독음과 성조로, 없는 글자는 북경어 소리로 성조 없이 읽는다.
         // 客家 사전은 梅縣 표에 四縣 표에서 빌린 독음을 보탠 것 (사용자 지정 2026-12-01), 閩 사전은 臺北 표의
         // 문독에 漳州·泉州 표로 빈 글자를 채운 것 (사용자 지정 2026-12-01: 백독은 읽지 않는다)
-        type Reader = (fn(&str, &str) -> Option<Syllable>, fn(&str) -> Vec<Bend>);
+        // 閩 은 연독변조가 있다 (사용자 지정 2026-12-01): 한자 묶음의 마지막 글자만 본래 성조이고 그 앞 글자들은
+        // 변조된 성조로 읽는다 (`jeongeum_min::sandhi`; 띄어쓰기와 문장부호가 묶음을 끊는다). tone-mute 에서는
+        // 성조가 없으니 소리도 본래 독음 그대로다 (-ʔ 를 떼지 않는다)
+        type Reader = (fn(&str, &str) -> Option<Syllable>, fn(&str) -> Vec<Bend>, Option<fn(&str) -> String>);
         let southern: Option<(&super::jeongeum_yue::CantoneseLexicon, Reader)> = match han_region() {
-            HAN_TONES_HAKKA if self.0.hakka.is_loaded() => Some((&self.0.hakka, (super::jeongeum_hak::hakka_syllable, super::jeongeum_hak::tone_bends))),
-            HAN_TONES_MINNAN if self.0.minnan.is_loaded() => Some((&self.0.minnan, (super::jeongeum_min::min_syllable, super::jeongeum_min::tone_bends))),
+            HAN_TONES_HAKKA if self.0.hakka.is_loaded() => Some((&self.0.hakka, (super::jeongeum_hak::hakka_syllable, super::jeongeum_hak::tone_bends, None))),
+            HAN_TONES_MINNAN if self.0.minnan.is_loaded() => {
+                Some((&self.0.minnan, (super::jeongeum_min::min_syllable, super::jeongeum_min::tone_bends, Some(super::jeongeum_min::sandhi))))
+            }
             _ => None,
         };
-        if let Some((lexicon, (syllable, bends))) = southern {
+        if let Some((lexicon, (syllable, bends, sandhi))) = southern {
             let tones = han_tones() != HAN_TONES_MUTE;
             let mut out = Vec::new();
-            for c in run.chars() {
+            let n = run.chars().count();
+            for (k, c) in run.chars().enumerate() {
                 let text = c.to_string();
-                match lexicon.reading(c).and_then(|r| syllable(r, &text).map(|s| (s, r))) {
+                let changed = lexicon.reading(c).zip(sandhi).filter(|_| tones && k + 1 < n).map(|(r, f)| f(r));
+                let reading = changed.as_deref().or(lexicon.reading(c));
+                match reading.and_then(|r| syllable(r, &text).map(|s| (s, r))) {
                     Some((mut s, r)) => {
                         if tones {
                             s.pitch = bends(r);

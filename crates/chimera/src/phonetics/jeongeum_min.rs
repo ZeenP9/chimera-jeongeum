@@ -9,9 +9,11 @@
 //!   with the velum lowered; a syllabic nasal is a short [ə] closing into it. The sung timing is
 //!   that of the Cantonese front end (`jeongeum_yue::sung_syllable`).
 //! - The tones are sung as pitch bends, two semitones a level around the note: the table's values
-//!   for 臺北, 陰平 44 · 陽平 24 · 上 53 · 陰去 11 · 陽去 33 · 陰入 32 · 陽入 4. Every syllable has
-//!   its own (citation) tone: the tone sandhi of running speech is not applied (1차, 사용자 지정
-//!   2026-12-01). Tone-mute sings without them.
+//!   for 臺北, 陰平 44 · 陽平 24 · 上 53 · 陰去 11 · 陽去 33 · 陰入 32 · 陽入 4.
+//! - Tone sandhi (2차, 사용자 지정 2026-12-01): only the last character of a run of Han characters
+//!   keeps its own tone; each one before it is sung with its sandhi tone ([`sandhi`]). A space or a
+//!   punctuation mark ends the run, so that is how a line is cut into its tone groups (which in
+//!   speech follow the grammar: not worked out here). Tone-mute sings without tones.
 //! - The syllable is shown as its character: 正音 has no spelling for Southern Min.
 //! - A character the tables lack is not read here (the caller reads it as 北京 does).
 
@@ -36,6 +38,30 @@ fn tone_value(class: u32) -> Option<&'static str> {
 /// The tone bends of a reading ("kok7"); a fall is sung whole wherever the syllable stands.
 pub fn tone_bends(reading: &str) -> Vec<Bend> {
     reading.chars().last().and_then(|c| c.to_digit(10)).and_then(tone_value).map_or(vec![], |v| chao_bends(v, true))
+}
+
+/// A reading as it is said before another syllable of its tone group: its sandhi tone, as another
+/// class of the same table. 陰平 → 陽去 (44 → 33), 上 → 陰平 (53 → 44), 陰去 → 上 (11 → 53),
+/// 陽去 → 陰去 (33 → 11); 陽平 → 陰去 (24 → 11) as in the north of Taiwan, whose kind of Southern
+/// Min the 臺北 table is (人 lin, not dzin; the south says 陽去 33 there). The checked tones change
+/// places, 陰入 → 陽入 and 陽入 → 陰入 (kok7 → kok8), and one ending in the glottal stop loses it
+/// and is sung long: 陰入 → 上, 陽入 → 陰去 (hoʔ7 → ho3).
+pub fn sandhi(reading: &str) -> String {
+    let body = reading.trim_end_matches(|c: char| c.is_ascii_digit());
+    let glottal = body.ends_with('ʔ');
+    let class = match (&reading[body.len()..], glottal) {
+        ("1", _) => "6",
+        ("2", _) => "5",
+        ("3", _) => "1",
+        ("5", _) => "3",
+        ("6", _) => "5",
+        ("7", false) => "8",
+        ("7", true) => "3",
+        ("8", false) => "7",
+        ("8", true) => "5",
+        _ => return reading.to_string(),
+    };
+    format!("{}{class}", body.trim_end_matches('ʔ'))
 }
 
 /// The initials, longest first: its sound and, for a voiceless stop or affricate, the aspiration.
