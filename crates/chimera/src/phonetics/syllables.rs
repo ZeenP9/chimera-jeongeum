@@ -268,10 +268,10 @@ pub trait FrontEnd {
     fn word_after(&self, word: &str, _prev: Option<&str>) -> Vec<Syllable> {
         self.word(word)
     }
-    /// fork (正音): a word's last syllable may change for the word that follows it in the phrase
-    /// (English "the" before a vowel). `prev` is that earlier word, `last` its last syllable,
-    /// `next` the following word's syllables.
-    fn leans_on(&self, _prev: &str, _last: &mut Syllable, _next: &[Syllable]) {}
+    /// fork (正音): a word may be read differently for the word that follows it in the phrase
+    /// (English "the" before a vowel). `prev` is that earlier word, `word` its syllables, `next`
+    /// the following word's.
+    fn leans_on(&self, _prev: &str, _word: &mut [Syllable], _next: &[Syllable]) {}
 }
 
 /// English, through a [`WordSource`] (the pronouncing dictionary, or letter-to-sound rules).
@@ -319,17 +319,54 @@ impl<W: WordSource> FrontEnd for English<'_, W> {
         }
         syls
     }
-    /// "the" before a word that begins with a vowel is [ði], not the dictionary's [ðə] (the earth,
-    /// the hour; not the university, which begins with j). Sound and 正音 both (user 2026-12-01).
-    fn leans_on(&self, prev: &str, last: &mut Syllable, next: &[Syllable]) {
-        let vowel_next = next.first().is_some_and(|s| s.onset.is_empty() && s.melisma.is_none());
-        if !prev.eq_ignore_ascii_case("the") || !vowel_next || last.melisma.is_some() || last.nucleus.ipa != "ə" || !last.coda.is_empty() {
+    /// Five small words are read by the sound the next word begins with, as people say them (user
+    /// 2026-12-01). Before a consonant the weak form, before a vowel the form that links:
+    ///   the   ðə   | ði        to   tə | tu        into  ɪntə | ɪntu
+    ///   do    də   | du        for  fə | fəɹ (the r comes back)
+    /// The next word's sound decides, not its letter (the hour ði, the university ðə). The last word
+    /// of a phrase has no next word and keeps the dictionary's strong form (what to do. who is it
+    /// for?). The glide the table adds before the vowel (ði j-, tu w-) is not written in: it is the
+    /// passage from i or u to the vowel, which the tract makes by itself.
+    /// With the top slice (⊙) on only, sound and 正音 both: with it off the engine is upstream's,
+    /// which sings every word as the dictionary has it.
+    fn leans_on(&self, prev: &str, word: &mut [Syllable], next: &[Syllable]) {
+        if !super::jeongeum::mark(super::jeongeum::MARK_ARAE) {
             return;
         }
-        last.nucleus.ipa = "i".into();
-        if last.jeongeum.is_some() {
-            let parts = SyllableParts { onset: last.onset.clone(), nucleus: last.nucleus.clone(), coda: Vec::new() };
-            last.jeongeum = super::jeongeum_en::spell_word(&[parts], &[], prev).into_iter().next();
+        let Some(first) = next.first() else { return };
+        if first.melisma.is_some() || word.iter().any(|s| s.melisma.is_some()) {
+            return;
+        }
+        let vowel_next = first.onset.is_empty();
+        let n = word.len();
+        let Some(last) = word.last_mut() else { return };
+        let mut er = vec![false; n];
+        let now = last.nucleus.ipa.clone();
+        match prev.to_ascii_lowercase().as_str() {
+            "the" if vowel_next && now == "ə" && last.coda.is_empty() => last.nucleus.ipa = "i".into(),
+            "to" | "into" | "do" if last.coda.is_empty() && matches!(now.as_str(), "u" | "ə") => {
+                let want = if vowel_next { "u" } else { "ə" };
+                if now == want {
+                    return;
+                }
+                last.nucleus.ipa = want.into();
+                if !vowel_next {
+                    last.nucleus.stress = Some(0);
+                }
+            }
+            "for" if matches!(now.as_str(), "ɔ" | "ə") => {
+                last.nucleus.ipa = "ə".into();
+                last.nucleus.stress = Some(0);
+                last.coda = if vowel_next { vec![Segment { ipa: "ɹ".into(), stress: Some(0), ..Default::default() }] } else { Vec::new() };
+                er[n - 1] = true; // ə(r): written ᅟᅥᇫ, as water's
+            }
+            _ => return,
+        }
+        if word.iter().all(|s| s.jeongeum.is_some()) {
+            let parts: Vec<SyllableParts> = word.iter().map(|s| SyllableParts { onset: s.onset.clone(), nucleus: s.nucleus.clone(), coda: s.coda.clone() }).collect();
+            for (s, j) in word.iter_mut().zip(super::jeongeum_en::spell_word(&parts, &er, prev)) {
+                s.jeongeum = Some(j);
+            }
         }
     }
 }
@@ -399,7 +436,7 @@ pub fn read_lyrics(text: &str, front_ends: &[&dyn FrontEnd]) -> Vec<Syllable> {
 fn read_lyrics_inner(text: &str, front_ends: &[&dyn FrontEnd]) -> Vec<Syllable> {
     let mut out: Vec<Syllable> = Vec::new();
     // the word before this one and its front end, within a phrase
-    let mut prev: Option<(usize, String)> = None;
+    let mut prev: Option<(usize, String, usize)> = None; // … and where its syllables begin in `out`
     for tok in lyric_tokens(&text.replace('’', "'"), front_ends) {
         match tok {
             Token::Mark(c) if is_lyric_punct(c) => {
@@ -415,7 +452,7 @@ fn read_lyrics_inner(text: &str, front_ends: &[&dyn FrontEnd]) -> Vec<Syllable> 
                 }
             }
             Token::Word(k, w) => {
-                let before = prev.as_ref().filter(|(pk, _)| *pk == k).map(|(_, p)| p.as_str());
+                let before = prev.as_ref().filter(|(pk, _, _)| *pk == k).map(|(_, p, _)| p.as_str());
                 let mut syls = front_ends[k].word_after(&w, before);
                 if front_ends[k].writes_jeongeum() {
                     as_written(&w, &mut syls);
@@ -423,11 +460,12 @@ fn read_lyrics_inner(text: &str, front_ends: &[&dyn FrontEnd]) -> Vec<Syllable> 
                 if let Some(last) = syls.last_mut() {
                     last.word_end = true;
                 }
-                if let (Some(p), Some(last)) = (before, out.last_mut()) {
-                    front_ends[k].leans_on(p, last, &syls);
+                if let Some((_, p, at)) = prev.as_ref().filter(|(pk, _, _)| *pk == k) {
+                    front_ends[k].leans_on(p, &mut out[*at..], &syls);
                 }
+                let at = out.len();
                 out.append(&mut syls);
-                prev = Some((k, w));
+                prev = Some((k, w, at));
             }
         }
     }

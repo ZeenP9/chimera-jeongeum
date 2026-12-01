@@ -389,22 +389,51 @@ fn british_dictionary_first_under_the_top_slice() {
 }
 
 #[test]
-fn the_before_a_vowel_is_thee() {
-    // fork (正音), user 2026-12-01: "the" is [ði] before a word that begins with a vowel sound (the earth, the
-    // hour), [ðə] otherwise (the sun, the university: j), and a comma between them keeps it [ðə]
-    let path = format!("{}/../../public/data/cmudict.txt.gz", env!("CARGO_MANIFEST_DIR"));
-    let mut dict = String::new();
-    std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&std::fs::read(&path).unwrap()[..]), &mut dict).unwrap();
-    let mut g2p = chimera::phonetics::english::EnglishG2P::new();
-    g2p.load_dict(&dict);
-    let the = |text: &str| -> (String, String) {
-        let s = lyrics_to_syllables(text, &g2p);
-        (s[0].nucleus.ipa.clone(), s[0].jeongeum.clone().unwrap_or_default())
+fn small_words_lean_on_the_next_word() {
+    // fork (正音), user 2026-12-01: with the top slice (⊙) on, the / to / into / do / for are read by the sound the
+    // next word begins with: weak before a consonant (ðə tə ɪntə də fə), linking before a vowel (ði tu ɪntu du fəɹ).
+    // The sound decides, not the letter (the hour, the university); the last word of a phrase keeps the
+    // dictionary's form; ⊙ off, every word is the dictionary's, as upstream sings it
+    use chimera::phonetics::jeongeum::{MARK_ARAE, set_marks};
+    let gz = |name: &str| {
+        let path = format!("{}/../../public/data/{}", env!("CARGO_MANIFEST_DIR"), name);
+        let mut s = String::new();
+        std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&std::fs::read(&path).unwrap()[..]), &mut s).unwrap();
+        s
     };
-    assert_eq!(the("the earth"), ("i".to_string(), "\u{1103}\u{1174}\u{11eb}".to_string())); // 듸ᇫ
-    assert_eq!(the("the hour").0, "i");
-    assert_eq!(the("The apple").0, "i");
-    assert_eq!(the("the sun"), ("ə".to_string(), "\u{1103}\u{d7ba}\u{11eb}".to_string())); // ᄃힺᇫ
-    assert_eq!(the("the university").0, "ə");
-    assert_eq!(the("the, earth").0, "ə");
+    let mut g2p = chimera::phonetics::english::EnglishG2P::new();
+    g2p.load_dict(&gz("cmudict.txt.gz"));
+    g2p.load_british(&gz("britfone.txt.gz"));
+    let read = |marks: u8, text: &str| -> (String, String) {
+        set_marks(marks);
+        let s = lyrics_to_syllables(text, &g2p);
+        set_marks(0);
+        let ipa = |x: &chimera::phonetics::Syllable| format!("{}{}{}", x.onset.iter().map(|c| c.ipa.as_str()).collect::<String>(), x.nucleus.ipa, x.coda.iter().map(|c| c.ipa.as_str()).collect::<String>());
+        (s.iter().map(ipa).collect::<Vec<_>>().join(" "), s.iter().map(|x| x.jeongeum.clone().unwrap_or_default()).collect::<Vec<_>>().join("|"))
+    };
+    let on = |text: &str| read(MARK_ARAE, text);
+    for (text, ipa, jeongeum) in [
+        ("the earth", "ði ɜθ", "\u{1103}\u{1174}\u{11eb}\u{7c}\u{c5cd}\u{c2a4}"), // 듸ᇫ 엍스
+        ("the sun", "ðə sʌn", "\u{1103}\u{d7ba}\u{11eb}|\u{c36c}"),                           // ᄃힺᇫ 썬
+        ("to eat", "tu it", "\u{d22c}\u{7c}\u{c78d}"),                              // 투 잍
+        ("to go", "tə goʊ", "\u{1110}\u{119e}|\u{ace0}"),                                     // ᄐᆞ 고
+        ("do you", "də ju", "\u{1103}\u{119e}|\u{c720}"),                                     // ᄃᆞ 유
+        ("for a", "fəɹ ə", "\u{1157}\u{1165}\u{11eb}|\u{1159}\u{119e}"),                      // ᅗᅥᇫ ᅙᆞ
+        ("for me", "fə mi", "\u{1157}\u{1165}\u{11eb}|\u{bbf8}"),                            // ᅗᅥᇫ 미
+    ] {
+        let got = on(text);
+        assert_eq!((got.0.as_str(), got.1.as_str()), (ipa, jeongeum), "{text}: {}", got.1.escape_unicode());
+    }
+    assert_eq!(on("into a").0, "ɪn tu ə");
+    assert_eq!(on("into the").0, "ɪn tə ðə");
+    assert_eq!(on("do it").0, "du ɪt");
+    assert_eq!(on("the hour").0, "ði aʊ ə");
+    assert_eq!(on("the university").0.split(' ').next(), Some("ðə"));
+    assert_eq!(on("what to do").0, "wɒt tə du"); // the last word of the phrase: strong
+    assert_eq!(on("who is it for").0, "hu ɪz ɪt fɔ");
+    assert_eq!(on("to, eat").0, "tu it"); // a comma between them: each as the dictionary has it
+    assert_eq!(on("the, earth").0, "ðə ɜθ");
+    assert_eq!(read(0, "the earth").0, "ðə ɝθ"); // ⊙ off: upstream's
+    assert_eq!(read(0, "to go").0, "tu goʊ");
+    assert_eq!(read(0, "for me").0, "fɔɹ mi");
 }
