@@ -63,6 +63,9 @@ for c, rs in readings.items():
     top = max(w for _, w in rs)
     tied = [r for r, w in rs if w == top]
     chars[c] = customary[c] if customary.get(c) in tied else tied[0]
+# 正讀 where rime-cantonese weighs a colloquial reading higher (user, 2026-12-03: 媚 is mei6; every word with 媚 reads mei6)
+OVERRIDE = {"媚": "mei6"}
+chars.update(OVERRIDE)
 for c in list(chars):
     s = t2s.convert(c)
     if s != c and s not in readings:
