@@ -144,7 +144,7 @@ point of its vocal tract was widened and the vowel fitted again. The male and ch
 upstream's.
 
 The female body's vowels as they sound (F1/F2, measured from the fitted postures), each with the
-narrowest point of its vocal tract where that is 0.7 cm² or less (as of ea0ac16). That point makes the frication
+narrowest point of its vocal tract where that is 0.7 cm² or less (as of 4d6cdb1). That point makes the frication
 noise: for this body it fades in below 0.73 cm² and is at full strength below 0.28 cm².
 
 ![Female vowel chart with the narrowest point of the vocal tract](docs/female_vowels_narrowest.svg)
