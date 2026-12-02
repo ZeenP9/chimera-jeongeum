@@ -1,0 +1,97 @@
+"""Move the finals under one compound vowel to the left, on the shipped face itself (no Noto download needed).
+
+The same step as build_blocks.py's shift_finals (4b–4d): copies of the finals that follow the vowel's with-final form,
+AMOUNT units to the left, chosen by a ccmp lookup with that vowel form as backtrack. build_blocks.py does it when the
+face is rebuilt from Noto; this script does it on public/fonts/jeongeum-hangul.woff2 when Noto can't be fetched.
+
+usage: shift_final.py in.woff2 out.woff2 AMOUNT VOWEL_JAMO... [--only FINAL_JAMO...]
+  e.g. shift_final.py jeongeum-hangul.woff2 new.woff2 250 119C 116E --only 11BC
+       (ᆜ+ㅜ, the final ㅇ only, 0.25 em: user, 2026-12-03, ᄆᆜᅮᆼ "받침ㅇ이 너무 우측")
+"""
+import sys, io
+import uharfbuzz as hb
+from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables import otTables as ot
+from fontTools.pens.recordingPen import RecordingPen
+from fontTools.pens.t2CharStringPen import T2CharStringPen
+
+src, dst, amount = sys.argv[1], sys.argv[2], int(sys.argv[3])
+rest = sys.argv[4:]
+only = [int(x, 16) for x in rest[rest.index('--only') + 1:]] if '--only' in rest else None
+vowel = [int(x, 16) for x in (rest[:rest.index('--only')] if only else rest)]
+f = TTFont(src)
+order = list(f.getGlyphOrder())
+
+
+def font_bytes():
+    b = io.BytesIO(); flavor = f.flavor; f.flavor = None; f.save(b); f.flavor = flavor; return b.getvalue()
+
+
+def shaper():
+    face = hb.Face(font_bytes()); font = hb.Font(face)
+    names = TTFont(io.BytesIO(font_bytes())).getGlyphOrder()
+    def shape(cps):
+        buf = hb.Buffer(); buf.add_codepoints(cps); buf.guess_segment_properties(); hb.shape(font, buf, {})
+        return [names[i.codepoint] for i in buf.glyph_infos]
+    return shape
+
+
+FINALS = [c for c in range(0x11A8, 0x1200)] + [c for c in range(0xD7CB, 0xD7FC)]
+PAIRS = [(0x11EB, 0x11AB), (0x11EB, 0x11AF), (0x11EB, 0x11B7), (0x11EB, 0x11BC), (0x11EB, 0x11AE), (0x11EB, 0x11C0),
+         (0x11C2, 0x11A8), (0x11AB, 0x11F9), (0x11F9, 0x11AB), (0x11F9, 0x11AF)]       # build_blocks.py's ten double finals
+INITIALS = [0x1106, 0x1100, 0x110B, 0x1112, 0x110A]                                   # ㅁ ㄱ ㅇ ㅎ ㅆ: the final's form may differ by initial
+
+shape = shaper()
+vjj = None
+finals = set()
+for ini in INITIALS:
+    for t in ([[c] for c in only] if only else [[c] for c in FINALS] + [list(p) for p in PAIRS]):
+        out = shape([ini] + vowel + t)
+        if len(out) != 3: continue
+        if vjj is None: vjj = out[1]
+        if out[1] == vjj: finals.add(out[2])
+assert vjj, 'the vowel did not shape as one glyph over a final'
+print('vowel form', vjj, '; finals after it:', len(finals))
+
+# copies, AMOUNT units left
+gs = f.getGlyphSet(); top = f['CFF '].cff.topDictIndex[0]; cs = top.CharStrings
+for n in order: cs[n]
+top.FDSelect.gidArray = list(top.FDSelect.gidArray)
+free = (('cid%05d' % c) for c in range(60000, 65535) if 'cid%05d' % c not in gs)
+moved = {}
+for v in sorted(finals, key=order.index):
+    r = RecordingPen(); gs[v].draw(r)
+    if not r.value: continue
+    name = next(free); fd = top.FDSelect[f.getGlyphID(v)]; priv = top.FDArray[fd].Private; adv = f['hmtx'][v][0]
+    pen = T2CharStringPen(None if adv == priv.defaultWidthX else adv - priv.nominalWidthX, None)
+    xs = []
+    for op, a in r.value:
+        a = tuple((x - amount, y) for x, y in a); xs += [p[0] for p in a]
+        getattr(pen, op)(*a)
+    cs.charStringsIndex.append(pen.getCharString(priv, top.GlobalSubrs)); cs.charStrings[name] = len(cs.charStringsIndex) - 1
+    top.charset.append(name); top.FDSelect.gidArray.append(fd); order.append(name)
+    f['hmtx'][name] = (adv, int(min(xs))); f['vmtx'][name] = f['vmtx'][v]
+    moved[v] = name
+f.setGlyphOrder(order)
+gid = {n: i for i, n in enumerate(order)}
+
+g = f['GSUB'].table; L = g.LookupList.Lookup
+def cov(gl):
+    c = ot.Coverage(); c.glyphs = sorted(set(gl), key=gid.__getitem__); return c
+def add_lookup(kind, sub):
+    l = ot.Lookup(); l.LookupType = kind; l.LookupFlag = 0; l.SubTable = [sub]; l.SubTableCount = 1
+    L.append(l); g.LookupList.LookupCount = len(L); return len(L) - 1
+ss = ot.SingleSubst(); ss.mapping = dict(moved); k = add_lookup(1, ss)
+st = ot.ChainContextSubst(); st.Format = 3
+st.BacktrackCoverage = [cov([vjj])]; st.BacktrackGlyphCount = 1
+st.InputCoverage = [cov(moved)]; st.InputGlyphCount = 1; st.LookAheadCoverage = []; st.LookAheadGlyphCount = 0
+rec = ot.SubstLookupRecord(); rec.SequenceIndex = 0; rec.LookupListIndex = k; st.SubstLookupRecord = [rec]; st.SubstCount = 1
+cc = [fr for fr in g.FeatureList.FeatureRecord if fr.FeatureTag == 'ccmp'][0].Feature
+cc.LookupListIndex.append(add_lookup(6, st)); cc.LookupCount = len(cc.LookupListIndex)
+
+f.flavor = 'woff2'; f.save(dst)
+# check: the final under the vowel is a moved copy; other vowels' finals are not
+f = TTFont(dst); shape = shaper()
+after = shape([0x1106] + vowel + [0x11BC])
+assert after[2] in moved.values(), after
+print('ᄆ + vowel + ㅇ ->', after, '; ᄆ + vowel + ㄴ ->', shape([0x1106] + vowel + [0x11AB]), '; ᄆᆗᆼ ->', shape([0x1106, 0x1197, 0x11BC]), '; saved', dst)
