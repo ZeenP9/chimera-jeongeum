@@ -18,6 +18,28 @@ the examples on [hun-min.com](https://hun-min.com).
 |---|---|---|
 | ![さくら さくら shown in 正音](docs/jeongeum/jeongeum_ja_sakura.png) | ![送别 shown in 正音](docs/jeongeum/jeongeum_zh_songbie.png) | ![Daisy Bell shown in 正音](docs/jeongeum/jeongeum_en_daisy_bell.png) |
 
+### The ⊙ button: lyrics shown in 正音
+
+The top piece (⊙) of the four-piece switch on the AYRE page turns the 正音 display on and off.
+With ⊙ off, the lyric box works exactly as upstream's does. With ⊙ on, the chips show the lyric
+in 正音. Below, Turkish typed into the Turkish lyric box (TR), with ⊙ on:
+
+![Turkish lyrics shown in 正音 with ⊙ on](docs/jeongeum/jeongeum_tr_ayre_north.png)
+
+### Han characters: heard by region, shown in 正音
+
+The Tone page's Select knob has eight positions for Chinese. The voice reads the Han characters
+with the chosen region's readings and tones, and the chips show the pronunciation in 正音
+(Hunminjeongeum). Below, Cantonese (Hong Kong); the regions are listed under
+[the Tone selector](#han-characters-by-region-the-tone-selector-jeongeum-fork).
+
+![Han characters read in Cantonese and shown in 正音](docs/jeongeum/jeongeum_yue_tone_selector.png)
+
+### Planned
+
+As more language front ends are added, 正音 display is planned for Sanskrit, Vietnamese, Arabic,
+Swedish and others.
+
 ## Vision & scope
 
 1. **One instrument**: a physically modeled voice (lungs, vocal folds, throat, mouth). No
