@@ -1,0 +1,319 @@
+//! 터키어 → 正音 표기 (fork). 화면의 정간보에만 쓰인다: 소리는 원본 터키어 처리기(turkish.rs)가 내는
+//! 그대로이고, 이 파일은 그 소리(IPA)와 철자(ğ 의 자리)를 正音 글자로 옮겨 적는다.
+//!
+//! 근거: 사용자의 터키어 正音 표기 예 (tur.hwpx) 와 2026-12-01 ~ 02 의 결정.
+//! 일반 원칙은 사용자의 「튀르키예어」 글자표 (tur2.hwpx, 2026-12-02) 를 따른다.
+//! - 모음 a e i ı o u ö ü = ㅏ ㅔ ㅣ ㅡ ㅗ ㅜ ᆚ ᆛ. ö 가 받침 y 와 만나면 ㅚ 한 글자 (söyle 쐬레).
+//! - 같은 음절의 받침 m n l r 앞의 e 는 [ɛ~æ] 라 ㅐ (Özlem ᄋᆚᅀᅳᆯ램, ben 밴; y 계는 ㅒ).
+//! - 전설모음 앞의 k g ([c ɟ]) 는 따로 표시하지 않는다: ㅔ ㅣ ᆚ ᆛ 가 전설 ㅣ 를 이미 품고 있다 (gereken 게레캔,
+//!   gücün ᄀᆛᄌᆛᆫ). 후설모음 앞의 구개음 (â û) 만 y 줄 (kâr 캬ퟝ).
+//! - y = ㅇ + ㅑ ㅕ ㅛ ㅠ 줄 (yü 유, yı ᄋᆜ, yö ᄋᆈ).
+//! - c ç j (ᄌᆞ ᄎᆞ ᅀᆞ) 는 주/조 추/초 의 꼴: a ㅘ, e ㅞ, i ㅟ, ı ㅡ, o ㅗ, u ㅜ, ö ᆚ, ü ᆛ (taksici 탘씨쥐,
+//!   parça 파ퟝ촤, çok 촠); 낱말 끝 ㅟ (maç 마취), 자음 앞 ㅜ (müjde ᄆᆛᅀᅮ데).
+//! - ş (ᄉᆞ): şa 솨, şe 쉐, şi ᄉᆛ (s 의 씨 와 갈린다), şı ᄉᆜ, şo 쇼, şu 슈, şö 쇠, şü 쉬; 받침·낱말 끝 ᄉᆛ.
+//! - p t k = ㅍ ㅌ ㅋ (된소리로 적지 않는다), s = ㅆ, z = ㅿ (낱말 끝 스), v ㅸ, f ㆄ, ç ㅊ, c ㅈ, h ㅎ.
+//! - 받침 r = ퟝ (가벼운 ㄹ): 키메라는 노래가 기본이라 탄음 r 을 모음 뒤 받침으로 넣어 한 음절로 적는다
+//!   (bir 비ퟝ; 「빌」 은 bil 로 읽힌다). 외래어 표기법식의 「르」 는 쓰지 않는다. 음표가 길 때의 ᄛᅠ 꼴은 아직 없다 (표시 변환이 음표 길이를 보지 않는다).
+//! - 모음 앞의 l: 앞 블록에 ㄹ 받침을 넣고, 엔진의 [l] 은 ㄹ 초성 (kraliçe 크랄리체), [ɫ] 은 ㆆ 초성
+//!   (yalana 얄ᅙᅡ나). 앞 블록에 받침을 넣을 자리가 없으면 ㄹ 초성 하나 (parla 파ퟝ라, bizimle 비ᅀᅵᆷ레).
+//!   l 앞의 받침 p t k 는 ㅡ 를 붙인 제 블록으로 나와 ㄹ 받침을 받는다 (saklan 싸클ᅙᅡᆫ).
+//! - ğ: 모음 사이에서 끊어지면 초성 ㆆ (yüreğim 유레ᅙᅵᆷ, bağır 바ᅙᅳퟝ), 부드럽게 이어지면 초성 ㆁ
+//!   (büyüğüm ᄇᆛ유ᅌᆛᆷ); 뒤에 모음이 없으면 낱글자 ㆁ (dağ 다ㆁ).
+//!   이 ㆁ 은 받침이 아니고 [ŋ] 도 아니다.
+//! - 받침 h 는 낱글자 ㅎ (sahne 싸ㅎ네), 받침 y 는 제 블록 이 (haykır 하이크ퟝ; l 앞에서는 ㄹ 받침을 받아 söyle 쐬일레).
+//! - 받침 r 뒤에 받침 자음이 또 오면 r 은 ᄛᅳ 블록의 초성이 되고 뒤 자음이 그 받침이 된다 (korktum 코ᄛᅳᆿ툼).
+//!   그 밖에 받침 자리가 찬 뒤의 자음은 낱글자, 받침으로 못 적는 자음은 ㅡ 를 붙인 제 블록 (hiç 히츠).
+//! - 감탄사 oh 는 오 (엔진은 [oh]).
+//! 낱말 사이 이어 적기, 들리는 대로의 모음, 구절 끝 ㆆ 은 적지 않는다 (철자대로, 낱말 단위).
+
+use super::Syllable;
+
+const RIEUL: char = '\u{11af}';
+const LIGHT_RIEUL: char = '\u{d7dd}'; // ퟝ
+const YESIEUNG_LETTER: char = '\u{3181}'; // 낱글자 ㆁ
+
+/// 초성이 뒤 모음을 어느 줄로 받는가.
+#[derive(Clone, Copy, PartialEq)]
+enum Row {
+    /// 보통 모음
+    Plain,
+    /// y: ㅑ ㅕ ㅛ ㅠ 줄
+    Y,
+    /// 구개음 [c ɟ] (k g): 전설모음 ㅔ ㅣ ᆚ ᆛ 는 ㅣ 를 이미 품고 있어 그대로 적고, 후설모음 앞 (â û) 에서만 y 줄
+    Palatal,
+    /// c ç j (ᄌᆞ ᄎᆞ ᅀᆞ): 낱말 안에서는 주/조 추/초 의 꼴, 곧 ㅜ·ㅗ 를 품은 줄 (ci 쥐, ça 촤)
+    W,
+    /// ş (ᄉᆞ): 수/소 의 꼴 (şa 솨, şe 쉐). şi 는 ᄉᆛ (s 의 씨 와 갈린다)
+    Sh,
+}
+
+/// 초성 자모와 그 줄.
+fn lead(c: &str) -> (char, Row) {
+    match c {
+        "b" => ('ᄇ', Row::Plain),
+        "p" => ('ᄑ', Row::Plain),
+        "t" => ('ᄐ', Row::Plain),
+        "d" => ('ᄃ', Row::Plain),
+        "k" => ('ᄏ', Row::Plain),
+        "c" => ('ᄏ', Row::Palatal),
+        "g" => ('ᄀ', Row::Plain),
+        "ɟ" => ('ᄀ', Row::Palatal),
+        "f" => ('\u{1157}', Row::Plain), // ᅗ
+        "v" => ('\u{112b}', Row::Plain), // ᄫ
+        "s" => ('ᄊ', Row::Plain),
+        "z" => ('\u{1140}', Row::Plain), // ᅀ
+        "ʃ" => ('ᄉ', Row::Sh),
+        "ʒ" => ('\u{1140}', Row::W),
+        "tʃ" => ('ᄎ', Row::W),
+        "dʒ" => ('ᄌ', Row::W),
+        "h" => ('ᄒ', Row::Plain),
+        "m" => ('ᄆ', Row::Plain),
+        "n" => ('ᄂ', Row::Plain),
+        "ɾ" | "l" | "ɫ" => ('ᄅ', Row::Plain),
+        "j" => ('ᄋ', Row::Y),
+        _ => ('ᄋ', Row::Plain),
+    }
+}
+
+/// 중성 자모. `low` 는 받침 m n l r 앞의 e ([ɛ~æ]: ㅐ, y 줄은 ㅒ).
+fn vowel(ipa: &str, row: Row, low: bool) -> char {
+    let v = ipa.chars().next().unwrap_or('a');
+    let row = match row {
+        Row::Palatal if matches!(v, 'e' | 'i' | 'ø' | 'y') => Row::Plain,
+        Row::Palatal => Row::Y,
+        r => r,
+    };
+    match row {
+        Row::Y => match v {
+            'a' => 'ᅣ',
+            'e' if low => 'ᅤ',
+            'e' => 'ᅨ',
+            'i' => 'ᅵ',
+            'ɯ' => '\u{119c}', // ᆜ
+            'o' => 'ᅭ',
+            'u' | 'y' => 'ᅲ', // yu, yü 모두 ㅠ (글자표: Y = ㅑ ㅕ ㅛ ㅠ)
+            'ø' => '\u{1188}', // ᆈ
+            _ => 'ᅣ',
+        },
+        // ş (사용자 지정 2026-12-02): şa 솨, şe 쉐, şi ᄉᆛ, şı ᄉᆜ, şo 쇼, şu 슈, şö 쇠, şü 쉬
+        Row::Sh => match v {
+            'a' => 'ᅪ',
+            'e' => 'ᅰ',
+            'i' => '\u{119b}', // ᆛ
+            'ɯ' => '\u{119c}', // ᆜ
+            'o' => 'ᅭ',
+            'u' => 'ᅲ',
+            'ø' => 'ᅬ',
+            'y' => 'ᅱ',
+            _ => 'ᅪ',
+        },
+        // c ç j: ca 좌, ce 줴, ci 쥐, cı 즈, co 조, cu 주, cö ᄌᆚ, cü ᄌᆛ
+        Row::W => match v {
+            'a' => 'ᅪ',
+            'e' => 'ᅰ',
+            'i' => 'ᅱ',
+            'ɯ' => 'ᅳ',
+            'o' => 'ᅩ',
+            'u' => 'ᅮ',
+            'ø' => '\u{119a}', // ᆚ
+            'y' => '\u{119b}', // ᆛ
+            _ => 'ᅪ',
+        },
+        _ => match v {
+            'a' => 'ᅡ',
+            'e' if low => 'ᅢ',
+            'e' => 'ᅦ',
+            'i' => 'ᅵ',
+            'ɯ' => 'ᅳ',
+            'o' => 'ᅩ',
+            'u' => 'ᅮ',
+            'ø' => '\u{119a}', // ᆚ
+            'y' => '\u{119b}', // ᆛ
+            _ => 'ᅡ',
+        },
+    }
+}
+
+/// 모음 없이 적는 자음의 제 블록 (첫소리 겹자음의 앞 자음, 받침 자리에서 블록으로 나오는 자음).
+/// c ç j 는 낱말 끝에서 ㅟ (maç 마취), 자음 앞에서 ㅜ (müjde ᄆᆛᅀᅮ데); ş 는 어디서나 ᄉᆛ.
+fn bare(c: &str, word_final: bool) -> String {
+    match c {
+        "ʃ" => block('ᄉ', '\u{119b}', None),
+        "tʃ" | "dʒ" | "ʒ" => block(lead(c).0, if word_final { 'ᅱ' } else { 'ᅮ' }, None),
+        "j" => "이".to_string(),
+        _ => block(lead(c).0, 'ᅳ', None),
+    }
+}
+
+/// 한 블록: 현대 음절이면 완성형, 아니면 조합용 자모.
+fn block(c: char, v: char, j: Option<char>) -> String {
+    let (ci, vi) = (c as u32, v as u32);
+    let ji = j.map(|x| x as u32);
+    if (0x1100..=0x1112).contains(&ci) && (0x1161..=0x1175).contains(&vi) && ji.is_none_or(|x| (0x11a8..=0x11c2).contains(&x)) {
+        let t = ji.map_or(0, |x| x - 0x11a7);
+        if let Some(s) = char::from_u32(0xac00 + (ci - 0x1100) * 588 + (vi - 0x1161) * 28 + t) {
+            return s.to_string();
+        }
+    }
+    let mut s = String::new();
+    s.push(c);
+    s.push(v);
+    if let Some(j) = j {
+        s.push(j);
+    }
+    s
+}
+
+/// `s` 의 마지막 블록 밑에 받침을 넣는다. 이미 받침이 있거나 블록이 아니면 false.
+fn add_jong(s: &mut String, j: char) -> bool {
+    let Some(last) = s.chars().last() else { return false };
+    let li = last as u32;
+    if (0xac00..=0xd7a3).contains(&li) && (li - 0xac00) % 28 == 0 {
+        let ji = j as u32;
+        s.pop();
+        if (0x11a8..=0x11c2).contains(&ji) {
+            s.push(char::from_u32(li + ji - 0x11a7).unwrap_or(last));
+        } else {
+            // 옛 받침: 조합용 자모로 풀어 적는다
+            let (l, v) = ((li - 0xac00) / 588, ((li - 0xac00) % 588) / 28);
+            s.push(char::from_u32(0x1100 + l).unwrap_or(last));
+            s.push(char::from_u32(0x1161 + v).unwrap_or(last));
+            s.push(j);
+        }
+        return true;
+    }
+    if (0x1161..=0x11a7).contains(&li) || (0xd7b0..=0xd7c6).contains(&li) {
+        s.push(j);
+        return true;
+    }
+    false
+}
+
+fn is_l(c: &str) -> bool {
+    c == "l" || c == "ɫ"
+}
+
+/// 한 낱말의 음절들에 正音 표기를 붙인다 (`Syllable::jeongeum`). `text` 와 소리는 건드리지 않는다.
+pub fn spell(word: &mut [Syllable]) {
+    let n = word.len();
+    let mut out: Vec<String> = Vec::with_capacity(n);
+    // 앞 블록이 받침을 받지 않는 음절 (ㅚ = ö + y)
+    let mut sealed: Vec<bool> = Vec::with_capacity(n);
+    for k in 0..n {
+        let s = &word[k];
+        let typed = s.text.to_lowercase();
+        let g_first = typed.starts_with('ğ');
+        let g_last = !g_first && typed.contains('ğ');
+        let mut onset: Vec<&str> = s.onset.iter().map(|o| o.ipa.as_str()).collect();
+        if g_first && onset.first() == Some(&"j") {
+            onset.remove(0); // 엔진이 전설모음 사이의 ğ 를 [j] 로 낸 것: 글자는 ㆆ
+        }
+        let mut text = String::new();
+        let (last, rest) = match onset.split_last() {
+            Some((l, r)) => (Some(*l), r),
+            None => (None, &onset[..]),
+        };
+        for c in rest {
+            text.push_str(&bare(c, false));
+        }
+        // 초성과 모음
+        let (l, row) = match last {
+            Some(c) if is_l(c) => {
+                // 모음 앞의 l: 앞 블록에 ㄹ 받침. 넣었으면 [ɫ] 은 ㆆ 초성, [l] 은 ㄹ 초성
+                let doubled = if !text.is_empty() {
+                    add_jong(&mut text, RIEUL)
+                } else if sealed.last() == Some(&true) {
+                    false
+                } else {
+                    out.last_mut().is_some_and(|p| add_jong(p, RIEUL))
+                };
+                if doubled && c == "ɫ" { ('\u{1159}', Row::Plain) } else { ('ᄅ', Row::Plain) }
+            }
+            Some(c) => lead(c),
+            // 모음 사이의 ğ: 부드럽게 이어지면 초성 ㆁ, 끊어지면 초성 ㆆ. 기계의 기준 (2026-12-02, 예시에서 뽑음):
+            // 앞뒤 모음이 같거나 둘 다 원순이면 ㆁ (büyüğüm, istediğimi, yoğurt), 아니면 ㆆ (değil, bağır)
+            None if g_first => {
+                let first = |x: &Syllable| x.nucleus.ipa.chars().next().unwrap_or('a');
+                let round = |v: char| matches!(v, 'o' | 'u' | 'ø' | 'y');
+                let smooth = k > 0 && {
+                    let (a, b) = (first(&word[k - 1]), first(s));
+                    a == b || (round(a) && round(b))
+                };
+                (if smooth { '\u{114c}' } else { '\u{1159}' }, Row::Plain)
+            }
+            None => ('ᄋ', Row::Plain),
+        };
+        let sonorant = |c: &str| matches!(c, "m" | "n" | "l" | "ɫ" | "ɾ");
+        let low = s.coda.first().is_some_and(|c| sonorant(&c.ipa));
+        // ö + 받침 y = ㅚ 한 글자 (söyle 쐬레): y 를 따로 적지 않고, 뒤의 l 도 이 블록에 받침을 겹치지 않는다
+        let oy = matches!(row, Row::Plain | Row::Palatal) && s.nucleus.ipa.starts_with('ø') && s.coda.first().is_some_and(|c| c.ipa == "j");
+        let v = if oy { 'ᅬ' } else { vowel(&s.nucleus.ipa, row, low) };
+        text.push_str(&block(l, v, None));
+        // 받침
+        let next_l = word.get(k + 1).is_some_and(|x| x.onset.len() == 1 && is_l(&x.onset[0].ipa));
+        let m = s.coda.len();
+        let jongable = |c: &str| matches!(c, "m" | "n" | "l" | "ɫ" | "p" | "t" | "k" | "c");
+        // r + 받침 자음 (korktum 코ᄛᅳᆿ툼): r 은 ᄛᅳ 블록의 초성, 뒤 자음이 그 받침
+        let r_block = m >= 2 && s.coda[0].ipa == "ɾ" && jongable(&s.coda[1].ipa);
+        if r_block {
+            text.push_str("\u{111b}\u{1173}");
+        }
+        for (i, c) in s.coda.iter().enumerate() {
+            let c = c.ipa.as_str();
+            if (r_block || oy) && i == 0 {
+                continue;
+            }
+            let final_one = i + 1 == m;
+            let open = i == 0 || (r_block && i == 1);
+            let jong = match c {
+                "ɾ" => Some(LIGHT_RIEUL),
+                "m" => Some('ᆷ'),
+                "n" => Some('ᆫ'),
+                "l" | "ɫ" => Some(RIEUL),
+                "p" => Some('ᇁ'),
+                "t" => Some('ᇀ'),
+                "k" | "c" => Some('ᆿ'),
+                _ => None,
+            };
+            let stop = matches!(c, "p" | "t" | "k" | "c");
+            if stop && final_one && next_l {
+                text.push_str(&bare(c, false)); // saklan 싸클ᅙᅡᆫ: ㄹ 받침을 받을 블록
+                continue;
+            }
+            if let Some(j) = jong {
+                if open && add_jong(&mut text, j) {
+                    continue;
+                }
+                // 받침 자리가 찼다: 낱글자로
+                text.push_str(match c {
+                    "ɾ" => "\u{111b}\u{1160}", // ᄛᅠ
+                    "m" => "ㅁ",
+                    "n" => "ㄴ",
+                    "l" | "ɫ" => "ㄹ",
+                    "p" => "ㅍ",
+                    "t" => "ㅌ",
+                    _ => "ㅋ",
+                });
+                continue;
+            }
+            match c {
+                "h" => text.push('ㅎ'),
+                "f" => text.push('\u{3184}'), // ㆄ
+                "v" => text.push('\u{3178}'), // ㅸ
+                "z" if final_one && k + 1 == n => text.push('스'),
+                _ => text.push_str(&bare(c, final_one && k + 1 == n)),
+            }
+        }
+        if g_last {
+            text.push(YESIEUNG_LETTER);
+        }
+        if n == 1 && typed == "oh" {
+            text = "오".to_string();
+        }
+        sealed.push(oy && m == 1);
+        out.push(text);
+    }
+    for (s, j) in word.iter_mut().zip(out) {
+        s.jeongeum = Some(j);
+    }
+}

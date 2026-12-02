@@ -452,7 +452,11 @@ impl FrontEnd for Turkish {
         let mut initial = prev.is_none();
         let mut out = Vec::new();
         for part in tok.split('-').filter(|p| p.chars().any(is_letter)) {
-            out.append(&mut sung_syllables(part, initial));
+            let mut syls = sung_syllables(part, initial);
+            // 正音 (fork): each syllable also carries its 正音 spelling (jeongeum_tr.rs), which the page
+            // shows when a 正音 slice is on; `text` and the sound are upstream's
+            super::jeongeum_tr::spell(&mut syls);
+            out.append(&mut syls);
             initial = false;
         }
         out

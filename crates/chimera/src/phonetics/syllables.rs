@@ -511,7 +511,13 @@ pub fn lyrics_in(text: &str, g2p: &impl WordSource, zh: &MandarinLexicon, lang: 
     let pl = JeongeumPolish { whole: text.chars().any(is_polish_letter) };
     let mut out = match lang {
         Lang::En => read_lyrics(text, &[&Pinyin, &pl, &English(g2p), &Jeongeum, &JeongeumKana, &JeongeumDeva, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
-        Lang::Tr => read_lyrics(text, &[&Pinyin, &pl, &Turkish, &Jeongeum, &JeongeumKana, &JeongeumDeva, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
+        Lang::Tr => {
+            // 正音: TR 입력창의 正音 은 터키어를 적은 것으로 읽는다 (jeongeum::set_turkish)
+            let was = super::jeongeum::set_turkish(true);
+            let out = read_lyrics(text, &[&Pinyin, &pl, &Turkish, &Jeongeum, &JeongeumKana, &JeongeumDeva, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]);
+            super::jeongeum::set_turkish(was);
+            out
+        }
     };
     super::jeongeum::phrase_final_breath(&mut out);
     out

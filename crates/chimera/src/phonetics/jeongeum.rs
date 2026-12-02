@@ -48,9 +48,22 @@ pub const MARK_EU: u8 = 2;
 /// off, they sound as the English front end reads them (American) and 正音 only shows that
 pub const MARK_ARAE: u8 = 4;
 thread_local! {
+    /// 가사 입력창의 언어 버튼이 TR 인가 (사용자 지정 2026-12-02): 그때 직접 입력한 正音 은 터키어를 적은 것으로
+    /// 읽는다. 지금 다른 것은 둘: 블록 뒤의 낱글자 ㆁ 은 받침도 [ŋ] 도 아니고 소리 없는 ğ 의 자리 (dağ 다ㆁ = [ta]),
+    /// 모음 앞의 초성 ㆆ·ㆁ 은 [ʔ]·[ŋ] 이 아니라 모음 사이의 ğ (전설모음 사이 [j], 그 밖에는 소리 없음). 낱글자를 받침으로 읽는
+    /// 대체 입력 (간ㆆ = 간ᇹ) 도 TR 에서는 끈다.
+    static TURKISH: Cell<bool> = const { Cell::new(false) };
     static MARKS: Cell<u8> = const { Cell::new(0) };
 }
 /// 읽기 스위치를 정한다 (MARK_* 의 합). 이 스레드에서 다음에 읽는 글부터.
+/// 가사를 TR 로 읽는 동안 켠다 (`syllables::lyrics_in`). 돌려주는 값은 앞의 상태.
+pub fn set_turkish(on: bool) -> bool {
+    TURKISH.with(|t| t.replace(on))
+}
+fn turkish() -> bool {
+    TURKISH.with(|t| t.get())
+}
+
 pub fn set_marks(bits: u8) {
     MARKS.with(|m| m.set(bits));
 }
@@ -144,7 +157,7 @@ fn jamo(word: &str) -> Vec<char> {
             if i % 28 != 0 {
                 out.push(char::from_u32(0x11A7 + i % 28).unwrap());
             }
-        } else if let Some(t) = compat_tail(c).filter(|_| out.last().is_some_and(|&p| is_vowel_jamo(p) || is_tail(p))) {
+        } else if let Some(t) = compat_tail(c).filter(|_| !turkish() && out.last().is_some_and(|&p| is_vowel_jamo(p) || is_tail(p))) {
             // 입력기로 칠 수 없는 받침의 대체 입력: 음절 바로 뒤의 낱자 ㆆ ㅿ ㆁ ㅱ 은 받침으로 읽는다 (간ㆆ = 간ᇹ)
             out.push(t);
         } else if let Some(l) = compat_lead(c) {
@@ -988,6 +1001,25 @@ fn pharyngeal_mark(w: &Written) -> bool {
 
 pub fn word_syllables(word: &str) -> Vec<Syllable> {
     let mut ws = split(word);
+    // TR: 블록 뒤의 낱글자 ㆁ 은 소리도 음절도 없다 (dağ 다ㆁ). 글자는 앞 블록의 칸에 함께 남는다
+    if turkish() {
+        let mut i = 1;
+        while i < ws.len() {
+            if ws[i].lead == Some('\u{114C}') && ws[i].vowel.is_empty() && ws[i].tail.is_empty() && !ws[i - 1].vowel.is_empty() {
+                ws.remove(i);
+                ws[i - 1].text.push('ㆁ');
+            } else {
+                i += 1;
+            }
+        }
+        // TR: 모음 앞의 초성 ㆆ·ㆁ 은 ğ 의 자리다 (끊어지면 ㆆ, 부드럽게 이어지면 ㆁ): [ʔ] 도, ㆆ 이 모음에 주는 다른 뜻 (ᅙᅵᆷ 의 [ɪ] 등) 도 없이 초성 없는
+        // 음절로 읽는다. 전설모음 사이의 [j] 는 음절이 다 만들어진 뒤에 넣는다 (아래)
+        for w in ws.iter_mut() {
+            if matches!(w.lead, Some('\u{1159}' | '\u{114C}')) && !w.vowel.is_empty() {
+                w.lead = None;
+            }
+        }
+    }
     // 겹받침 + 초성 없는 음절: 뒤 자음이 다음 음절 첫소리로 옮겨 간다 (앉아 [안자], 넓어 [널버], 값이 [갑시],
     // 닭이 [달기]: 표준 발음법 제14항). 홀로 또는 자음 앞에서는 한 자음만 난다 (`coda`)
     for i in 0..ws.len().saturating_sub(1) {
@@ -1215,6 +1247,17 @@ pub fn word_syllables(word: &str) -> Vec<Syllable> {
     for s in &mut syls {
         if s.nucleus.ipa == "ɪ" && s.coda.first().is_none_or(|c| c.ipa != "ʔ") {
             s.coda.insert(0, Segment::new("ʔ"));
+        }
+    }
+    // TR: 초성 ㆆ 은 모음 사이의 ğ 를 적은 것이다. 원본 터키어 처리기처럼 전설모음 사이에서는 [j]
+    // (yüreğim 의 레ᅙᅵᆷ [ɾe.jim]), 그 밖에는 소리 없이 모음이 이어진다 (bağır 의 바ᅙᅳ [pa.ɤ])
+    if turkish() {
+        let front = |ipa: &str| ipa.chars().next().is_some_and(|c| matches!(c, 'i' | 'ɪ' | 'e' | 'ɛ' | 'ø' | 'œ' | 'y' | 'ʏ'));
+        for i in 0..syls.len() {
+            let g = syls[i].text.starts_with(['\u{1159}', '\u{114C}']) && syls[i].text.chars().nth(1).is_some_and(is_vowel_jamo);
+            if g && syls[i].onset.is_empty() && i > 0 && syls[i - 1].coda.is_empty() && front(&syls[i - 1].nucleus.ipa) && front(&syls[i].nucleus.ipa) {
+                syls[i].onset.push(Segment::new("j"));
+            }
         }
     }
     syls
