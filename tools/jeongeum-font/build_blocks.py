@@ -396,6 +396,10 @@ if EU_ARAEA_EO_FINAL_SHIFT: shift_finals(new_v['eu_araea_eo']['jj'], EU_ARAEA_EO
 #     any shift (Noto couldn't be fetched).
 IEU_U_NG_SHIFT = int(os.environ.get('JG_IEU_U_NG', 150))
 if IEU_U_NG_SHIFT: shift_finals(new_v['ieu_u']['jj'], IEU_U_NG_SHIFT, only=[0x11BC])
+# 4e. the finals under ㅐ+ㅡ (輕 heng6 해ᅳᆼ, Cantonese tone 6), 0.15 em left (user, 2026-12-03, on the real screen: "종성이 우측으로
+#     치우쳤어. 0.15em 만큼 왼쪽으로"): every final, as ordered; the final ㅇ's centre then on the initial's (310 under ㅎ's 313).
+AE_EU_FINAL_SHIFT = int(os.environ.get('JG_AE_EU_FINAL', 150))
+if AE_EU_FINAL_SHIFT: shift_finals(new_v['ae_eu']['jj'], AE_EU_FINAL_SHIFT)
 # 5. ᄋᆞ and ㅐ further apart (user, 2026-12-01: first about 0.2 em more than the 97 units between ㅇ and ㅐ, NARROW 0.5; the initial then looked elongated, so a gap of about 0.09 em on the 12 px chips, NARROW 0.8). There is no room in the cell
 #    but the initial's: before ㆍㅐ without a final the initial is NARROW of its width, from its left edge, and its uprights are
 #    brought back to weight by laying the outline over itself shifted left and right (a horizontal smear; plain letters only:
