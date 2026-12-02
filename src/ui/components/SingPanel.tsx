@@ -26,7 +26,7 @@ const RING = 0.85;
 /** the syllable being sung now: the tune's, or the one the held key is singing */
 function syllableNow(): string | null {
   const s = useSing.getState();
-  if (s.playing) return s.syllables[s.at] ? lyricOf(s.syllables[s.at]) : null;
+  if (s.playing) return s.syllables[s.at] ? lyricOf(s.syllables[s.at], s.quick[s.at]) : null;
   return soundingSyllable();
 }
 
@@ -50,6 +50,7 @@ function Lyrics() {
   const cursor = useSing((s) => s.cursor);
   const demo = useSing((s) => s.playing);
   const sungAt = useSing((s) => s.at);
+  const quick = useSing((s) => s.quick);
   const setLyrics = useSing((s) => s.setLyrics);
   const setCursor = useSing((s) => s.setCursor);
   const at = demo ? sungAt : -1;
@@ -73,9 +74,9 @@ function Lyrics() {
               className={`syl${!demo && i === cursor ? " next" : ""}${i === at ? " now" : ""}${i < done ? " sung" : ""}${s.melisma ? " held" : ""}`}
               onClick={() => setCursor(i)}
               aria-current={!demo && i === cursor ? "step" : undefined}
-              title={s.melisma ? "Held vowel: carries the previous syllable onto this note" : `Sing from “${lyricOf(s)}”`}
+              title={s.melisma ? "Held vowel: carries the previous syllable onto this note" : `Sing from “${lyricOf(s, quick[i])}”`}
             >
-              <JeongeumText text={lyricOf(s)} />
+              <JeongeumText text={lyricOf(s, quick[i])} />
             </button>
             {s.phraseEnd && (
               <span className="breath-mark" aria-label="breath">

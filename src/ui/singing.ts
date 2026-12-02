@@ -60,6 +60,8 @@ interface SingState {
   playing: string | null;
   /** index in `syllables` of the one the tune is singing (−1: none, or the tune sings "la") */
   at: number;
+  /** 正音: while a tune is sung, the syllables (by index) it sings on a short note; empty otherwise */
+  quick: readonly boolean[];
   setLyrics: (text: string) => void;
   setLang: (lang: Lang) => void;
   setCursor: (i: number) => void;
@@ -107,6 +109,7 @@ export const useSing = create<SingState>((set, get) => ({
   tempo: atLoad.tempo,
   key: atLoad.key,
   playing: null,
+  quick: [],
   at: -1,
   setLyrics: (text) => {
     if (inPlugin) {
@@ -218,10 +221,27 @@ let sounding: Sounding | null = null;
  * (English), otherwise its text. `text` itself stays upstream's piece of the spelling.
  */
 // 正音 AYRE box: the 正音 layer (정간보) while a slice of its switch is on, else upstream's text (원간보)
-export const lyricOf = (s: Syllable): string => (showsJeongeum(useMood.getState().marks) ? (s.jeongeum ?? s.text) : s.text);
+// `quick`: the syllable is sung on a short note (`QUICK_BEATS` or less), so its short-note spelling is drawn where it has one.
+// The keys have no length to go by, and draw the long spelling
+export const lyricOf = (s: Syllable, quick = false): string =>
+  showsJeongeum(useMood.getState().marks) ? ((quick ? s.jeongeumQuick : undefined) ?? s.jeongeum ?? s.text) : s.text;
+
+/** 正音: a syllable sung for this many beats or fewer (its held notes included) is written the short way */
+export const QUICK_BEATS = 1;
+
+/** For each note, whether its syllable (with the notes that hold it) lasts `QUICK_BEATS` or less. */
+export function quickNotes(notes: readonly { beats: number; syl: Syllable }[]): boolean[] {
+  const parent: number[] = [], total: number[] = [];
+  notes.forEach((n, i) => {
+    const p = n.syl.melisma && i > 0 ? parent[i - 1] : i;
+    parent.push(p);
+    total[p] = (total[p] ?? 0) + n.beats;
+  });
+  return parent.map((p) => total[p] <= QUICK_BEATS + 1e-9);
+}
 
 /** How a syllable is written at the mouth: a hyphen when its word goes on. */
-const written = (s: Syllable) => lyricOf(s) + (s.wordEnd ? "" : "-");
+const written = (s: Syllable, quick = false) => lyricOf(s, quick) + (s.wordEnd ? "" : "-");
 
 /**
  * The syllable being sung now, for the words at the mouth: the demo's note under the clock, or
@@ -413,7 +433,7 @@ let demoToken = 0;
 
 function endDemo(): void {
   demoRun = null;
-  useSing.setState({ playing: null, at: -1 });
+  useSing.setState({ playing: null, at: -1, quick: [] });
 }
 
 engine.onPlanned((m) => {
@@ -474,9 +494,13 @@ export async function playTune(id: string, body: BodyMix, ready?: () => Promise<
   const planId = engine.schedule({ gestures: plan.gestures, segments: plan.segments, end: plan.end });
   const parent: number[] = [];
   notes.forEach((n, i) => parent.push(n.syl.melisma && i > 0 ? parent[i - 1] : i));
-  const shown = parent.map((p) => written(notes[p].syl));
-  demoRun = { id: planId, times, midi: notes.map((n) => n.midi), text: notes.map((n) => lyricOf(n.syl)), shown, parent, from: own.length ? from : from.map(() => -1), end: plan.end, offset: null, hooks };
-  useSing.setState({ syllables: own, cursor: Math.min(st.cursor, Math.max(0, own.length - 1)), playing: tune.id, at: -1 });
+  // 正音: a syllable on a short note is written the short way (a final r or h under its block)
+  const quick = quickNotes(notes);
+  const shown = parent.map((p) => written(notes[p].syl, quick[p]));
+  const quickSyl: boolean[] = [];
+  if (own.length) from.forEach((f, k) => (quickSyl[f] = (quickSyl[f] ?? true) && quick[k]));
+  demoRun = { id: planId, times, midi: notes.map((n) => n.midi), text: notes.map((n, k) => lyricOf(n.syl, quick[k])), shown, parent, from: own.length ? from : from.map(() => -1), end: plan.end, offset: null, hooks };
+  useSing.setState({ syllables: own, cursor: Math.min(st.cursor, Math.max(0, own.length - 1)), playing: tune.id, at: -1, quick: quickSyl });
   return true;
 }
 

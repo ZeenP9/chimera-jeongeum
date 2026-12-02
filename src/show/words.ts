@@ -32,19 +32,27 @@ export interface SungWords {
 export function sungWords(m: Melody, syls: Syllable[], spell: Record<string, string> = {}): SungWords {
   const beat = 60 / m.bpm;
   const times: [number, number][] = [];
+  const lengths: number[] = [];
   let t = m.t0 ?? 0.3; // the CLI's default
   for (const [midi, beats] of m.notes) {
-    if (midi > 0) times.push([t, t + beats * beat]);
+    if (midi > 0) {
+      times.push([t, t + beats * beat]);
+      lengths.push(beats);
+    }
     t += beats * beat;
   }
   if (syls.length !== times.length) throw new Error(`${syls.length} syllables for ${times.length} notes`);
   const respell = new Map(Object.entries(spell).map(([k, v]) => [k.toLowerCase(), v]));
   const parent: number[] = [];
   syls.forEach((s, i) => parent.push(s.melisma && i > 0 ? parent[i - 1] : i));
+  // fork (正音): a syllable sung for a beat or less (its held notes included) is written the short way, as in Sing (QUICK_BEATS)
+  const total: number[] = [];
+  parent.forEach((p, i) => (total[p] = (total[p] ?? 0) + lengths[i]));
   const shown = parent.map((p) => {
     const s = syls[p];
     // fork (正音): a syllable's 正音 layer is what is drawn, as in Sing
-    return (s.jeongeum ?? respell.get(s.text.toLowerCase()) ?? s.text) + (s.wordEnd ? "" : "-");
+    const jeongeum = (total[p] <= 1 ? s.jeongeumQuick : undefined) ?? s.jeongeum;
+    return (jeongeum ?? respell.get(s.text.toLowerCase()) ?? s.text) + (s.wordEnd ? "" : "-");
   });
   return { times, shown, parent };
 }

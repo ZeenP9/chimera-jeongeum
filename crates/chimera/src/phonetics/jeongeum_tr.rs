@@ -6,19 +6,21 @@
 //! - 모음 a e i ı o u ö ü = ㅏ ㅔ ㅣ ㅡ ㅗ ㅜ ᆚ ᆛ. ö 가 받침 y 와 만나면 ㅚ 한 글자 (söyle 쐬레).
 //! - 같은 음절의 받침 m n l r 앞의 e 는 [ɛ~æ] 라 ㅐ (Özlem ᄋᆚᅀᅳᆯ램, ben 밴; y 계는 ㅒ).
 //! - 전설모음 앞의 k g ([c ɟ]) 는 따로 표시하지 않는다: ㅔ ㅣ ᆚ ᆛ 가 전설 ㅣ 를 이미 품고 있다 (gereken 게레캔,
-//!   gücün ᄀᆛᄌᆛᆫ). 후설모음 앞의 구개음 (â û) 만 y 줄 (kâr 캬ퟝ).
-//! - y = ㅇ + ㅑ ㅕ ㅛ ㅠ 줄 (yü 유, yı ᄋᆜ, yö ᄋᆈ).
+//!   gücünle ᄀᆛᄌᆛᆫ레). 후설모음 앞의 구개음 (â û) 만 y 줄 (kâr 캬ퟝ).
+//! - y = ㅇ + ㅑ ㅕ ㅛ ㅠ 줄 (yı ᄋᆜ, yö ᄋᆈ); yü 는 위 (j + ᆛ = ㅟ).
 //! - c ç j (ᄌᆞ ᄎᆞ ᅀᆞ) 는 주/조 추/초 의 꼴: a ㅘ, e ㅞ, i ㅟ, ı ㅡ, o ㅗ, u ㅜ, ö ᆚ, ü ᆛ (taksici 탘씨쥐,
 //!   parça 파ퟝ촤, çok 촠); 낱말 끝 ㅟ (maç 마취), 자음 앞 ㅜ (müjde ᄆᆛᅀᅮ데).
 //! - ş (ᄉᆞ): şa 솨, şe 쉐, şi ᄉᆛ (s 의 씨 와 갈린다), şı ᄉᆜ, şo 쇼, şu 슈, şö 쇠, şü 쉬; 받침·낱말 끝 ᄉᆛ.
 //! - p t k = ㅍ ㅌ ㅋ (된소리로 적지 않는다), s = ㅆ, z = ㅿ (낱말 끝 스), v ㅸ, f ㆄ, ç ㅊ, c ㅈ, h ㅎ.
 //! - 받침 r = ퟝ (가벼운 ㄹ): 키메라는 노래가 기본이라 탄음 r 을 모음 뒤 받침으로 넣어 한 음절로 적는다
-//!   (bir 비ퟝ; 「빌」 은 bil 로 읽힌다). 외래어 표기법식의 「르」 는 쓰지 않는다. 음표가 길 때의 ᄛᅠ 꼴은 아직 없다 (표시 변환이 음표 길이를 보지 않는다).
+//!   (bir 비ퟝ; 「빌」 은 bil 로 읽힌다). 외래어 표기법식의 「르」 는 쓰지 않는다. 느리게 부르는 자리에서는
+//!   같은 칸 안의 제 블록 ᄛᅠ 로 적는다 (şoför 쇼ᅗᆚᄛᅠ). 받침 h 도 같다: 빠르면 받침 (쌓네), 느리면 낱글자
+//!   (싸ㅎ네). 두 꼴을 함께 내고 (`spell`), 음표 길이 (1 박 이하면 빠른 꼴) 로 고르는 일은 화면이 한다. 음표가 길 때의 ᄛᅠ 꼴은 아직 없다 (표시 변환이 음표 길이를 보지 않는다).
 //! - 모음 앞의 l: 앞 블록에 ㄹ 받침을 넣고, 엔진의 [l] 은 ㄹ 초성 (kraliçe 크랄리체), [ɫ] 은 ㆆ 초성
 //!   (yalana 얄ᅙᅡ나). 앞 블록에 받침을 넣을 자리가 없으면 ㄹ 초성 하나 (parla 파ퟝ라, bizimle 비ᅀᅵᆷ레).
 //!   l 앞의 받침 p t k 는 ㅡ 를 붙인 제 블록으로 나와 ㄹ 받침을 받는다 (saklan 싸클ᅙᅡᆫ).
-//! - ğ: 모음 사이에서 끊어지면 초성 ㆆ (yüreğim 유레ᅙᅵᆷ, bağır 바ᅙᅳퟝ), 부드럽게 이어지면 초성 ㆁ
-//!   (büyüğüm ᄇᆛ유ᅌᆛᆷ); 뒤에 모음이 없으면 낱글자 ㆁ (dağ 다ㆁ).
+//! - ğ: 모음 사이에서 끊어지면 초성 ㆆ (yüreğim 위레ᅙᅵᆷ, bağır 바ᅙᅳퟝ), 부드럽게 이어지면 초성 ㆁ
+//!   (büyüğüm ᄇᆛ위ᅌᆛᆷ); 뒤에 모음이 없으면 낱글자 ㆁ (dağ 다ㆁ), e i 뒤에서는 ᅙᅵ 블록 (eğri 에ᅙᅵ리).
 //!   이 ㆁ 은 받침이 아니고 [ŋ] 도 아니다.
 //! - 받침 h 는 낱글자 ㅎ (sahne 싸ㅎ네), 받침 y 는 제 블록 이 (haykır 하이크ퟝ; l 앞에서는 ㄹ 받침을 받아 söyle 쐬일레).
 //! - 받침 r 뒤에 받침 자음이 또 오면 r 은 ᄛᅳ 블록의 초성이 되고 뒤 자음이 그 받침이 된다 (korktum 코ᄛᅳᆿ툼).
@@ -91,7 +93,8 @@ fn vowel(ipa: &str, row: Row, low: bool) -> char {
             'i' => 'ᅵ',
             'ɯ' => '\u{119c}', // ᆜ
             'o' => 'ᅭ',
-            'u' | 'y' => 'ᅲ', // yu, yü 모두 ㅠ (글자표: Y = ㅑ ㅕ ㅛ ㅠ)
+            'u' => 'ᅲ',
+            'y' => 'ᅱ', // yü 위: j + ᆛ = ㅟ (사용자 지정 2026-12-02). gü kü cü 는 ᄀᆛ ᄏᆛ ᄌᆛ
             'ø' => '\u{1188}', // ᆈ
             _ => 'ᅣ',
         },
@@ -116,7 +119,7 @@ fn vowel(ipa: &str, row: Row, low: bool) -> char {
             'o' => 'ᅩ',
             'u' => 'ᅮ',
             'ø' => '\u{119a}', // ᆚ
-            'y' => '\u{119b}', // ᆛ
+            'y' => '\u{119b}', // cü ᄌᆛ
             _ => 'ᅪ',
         },
         _ => match v {
@@ -193,8 +196,20 @@ fn is_l(c: &str) -> bool {
     c == "l" || c == "ɫ"
 }
 
-/// 한 낱말의 음절들에 正音 표기를 붙인다 (`Syllable::jeongeum`). `text` 와 소리는 건드리지 않는다.
+/// 한 낱말의 음절들에 正音 표기를 붙인다. `text` 와 소리는 건드리지 않는다.
+/// `Syllable::jeongeum` 은 느리게 부를 때의 꼴 (받침 r 은 제 블록 ᄛᅠ, 받침 h 는 낱글자 ㅎ: 비ᄛᅠ, 싸ㅎ네),
+/// `Syllable::jeongeum_quick` 은 빠르게 부를 때의 꼴 (둘 다 받침에 수납: 비ퟝ, 쌓네) 로 두 꼴이 다를 때만 채운다.
+/// 어느 쪽을 보일지는 그 음절의 음표 길이를 아는 화면이 고른다.
 pub fn spell(word: &mut [Syllable]) {
+    let slow = spell_as(word, false);
+    let quick = spell_as(word, true);
+    for ((s, a), b) in word.iter_mut().zip(slow).zip(quick) {
+        s.jeongeum_quick = (a != b).then_some(b);
+        s.jeongeum = Some(a);
+    }
+}
+
+fn spell_as(word: &[Syllable], quick: bool) -> Vec<String> {
     let n = word.len();
     let mut out: Vec<String> = Vec::with_capacity(n);
     // 앞 블록이 받침을 받지 않는 음절 (ㅚ = ö + y)
@@ -247,7 +262,11 @@ pub fn spell(word: &mut [Syllable]) {
         let low = s.coda.first().is_some_and(|c| sonorant(&c.ipa));
         // ö + 받침 y = ㅚ 한 글자 (söyle 쐬레): y 를 따로 적지 않고, 뒤의 l 도 이 블록에 받침을 겹치지 않는다
         let oy = matches!(row, Row::Plain | Row::Palatal) && s.nucleus.ipa.starts_with('ø') && s.coda.first().is_some_and(|c| c.ipa == "j");
-        let v = if oy { 'ᅬ' } else { vowel(&s.nucleus.ipa, row, low) };
+        let v = if oy {
+            'ᅬ'
+        } else {
+            vowel(&s.nucleus.ipa, row, low)
+        };
         text.push_str(&block(l, v, None));
         // 받침
         let next_l = word.get(k + 1).is_some_and(|x| x.onset.len() == 1 && is_l(&x.onset[0].ipa));
@@ -280,6 +299,11 @@ pub fn spell(word: &mut [Syllable]) {
                 text.push_str(&bare(c, false)); // saklan 싸클ᅙᅡᆫ: ㄹ 받침을 받을 블록
                 continue;
             }
+            // 느린 꼴: 음절의 하나뿐인 받침 r 은 받침이 아니라 같은 칸 안의 제 블록 ᄛᅠ (şoför 쇼ᅗᆚᄛᅠ)
+            if c == "ɾ" && m == 1 && !quick {
+                text.push_str("\u{111b}\u{1160}");
+                continue;
+            }
             if let Some(j) = jong {
                 if open && add_jong(&mut text, j) {
                     continue;
@@ -297,6 +321,8 @@ pub fn spell(word: &mut [Syllable]) {
                 continue;
             }
             match c {
+                // 받침 h: 빠른 꼴은 받침 ㅎ (쌓네), 느린 꼴은 낱글자 ㅎ (싸ㅎ네)
+                "h" if quick && m == 1 && add_jong(&mut text, 'ᇂ') => {}
                 "h" => text.push('ㅎ'),
                 "f" => text.push('\u{3184}'), // ㆄ
                 "v" => text.push('\u{3178}'), // ㅸ
@@ -305,7 +331,12 @@ pub fn spell(word: &mut [Syllable]) {
             }
         }
         if g_last {
-            text.push(YESIEUNG_LETTER);
+            // 뒤에 모음이 없는 ğ: e i 뒤에서는 짧게 끊기는 [j] 라 ᅙᅵ 블록 (eğri 에ᅙᅵ리), 그 밖에는 낱글자 ㆁ (dağ 다ㆁ)
+            if matches!(s.nucleus.ipa.chars().next(), Some('e' | 'i')) {
+                text.push_str("\u{1159}\u{1175}");
+            } else {
+                text.push(YESIEUNG_LETTER);
+            }
         }
         if n == 1 && typed == "oh" {
             text = "오".to_string();
@@ -313,7 +344,5 @@ pub fn spell(word: &mut [Syllable]) {
         sealed.push(oy && m == 1);
         out.push(text);
     }
-    for (s, j) in word.iter_mut().zip(out) {
-        s.jeongeum = Some(j);
-    }
+    out
 }

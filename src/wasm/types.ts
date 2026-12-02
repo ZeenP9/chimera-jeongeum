@@ -215,6 +215,8 @@ export interface Syllable {
   text: string;
   /** fork (正音): the syllable's sound written in 正音, drawn in place of `text` (see `lyricOf`); unset: `text` is drawn */
   jeongeum?: string;
+  /** fork (正音): `jeongeum` as written on a short note, where that differs (a final r or h tucked under the block) */
+  jeongeumQuick?: string;
   onset: Segment[];
   nucleus: Segment;
   coda: Segment[];

@@ -129,8 +129,10 @@ impl Serialize for ForPage<'_> {
             syllable: &'a Syllable,
             #[serde(skip_serializing_if = "Option::is_none")]
             jeongeum: Option<&'a str>,
+            #[serde(rename = "jeongeumQuick", skip_serializing_if = "Option::is_none")]
+            jeongeum_quick: Option<&'a str>,
         }
-        ser.collect_seq(self.0.iter().map(|s| One { syllable: s, jeongeum: s.jeongeum.as_deref() }))
+        ser.collect_seq(self.0.iter().map(|s| One { syllable: s, jeongeum: s.jeongeum.as_deref(), jeongeum_quick: s.jeongeum_quick.as_deref() }))
     }
 }
 
@@ -147,6 +149,12 @@ pub struct Syllable {
     /// (its golden text compares the JSON key for key): the page receives it through `ForPage`
     #[serde(default, skip_serializing)]
     pub jeongeum: Option<String>,
+    /// fork (正音): the same sound as `jeongeum` written for a short note, where the two differ: a
+    /// consonant the long spelling sets apart is tucked under the block as its final (Turkish
+    /// bir: 비ᄛᅠ on a long note, 비ퟝ on a short one). The page picks by the note's length
+    /// (src/ui/singing.ts `lyricOf`). None: `jeongeum` serves both
+    #[serde(default, skip_serializing)]
+    pub jeongeum_quick: Option<String>,
     pub onset: Vec<Segment>,
     /// vowel (a diphthong stays one nucleus: "aɪ")
     pub nucleus: Segment,

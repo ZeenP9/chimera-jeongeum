@@ -25,7 +25,12 @@ fn jamo(s: &str) -> String {
         .collect()
 }
 /// 터키어 입력창(TR)에서의 正音 표기.
+/// 빠르게 부를 때의 꼴 (1 박 이하의 음표): 받침 r·h 를 받침에 수납.
 fn spell(text: &str) -> String {
+    lyrics_to_syllables(text).into_iter().map(|s| s.jeongeum_quick.or(s.jeongeum).unwrap_or(s.text)).collect::<Vec<_>>().join("")
+}
+/// 느리게 부를 때의 꼴 (긴 음표, 건반 연주): 받침 r 은 ᄛᅠ, 받침 h 는 낱글자 ㅎ.
+fn slow(text: &str) -> String {
     lyrics_to_syllables(text).into_iter().map(|s| s.jeongeum.unwrap_or(s.text)).collect::<Vec<_>>().join("")
 }
 /// TR 입력창에서의 소리.
@@ -53,12 +58,14 @@ fn turkish_letters_are_spelled_in_jeongeum() {
         // 전설모음 앞의 k g 는 따로 표시하지 않는다; 후설모음 앞의 구개음만 y 줄
         ("gereken", "게레캔"),
         ("gücünle", "ᄀᆛᄌᆛᆫ레"),
+        ("günler", "ᄀᆛᆫ래ퟝ"),
+        ("teşekkürler", "테쉨ᄏᆛퟝ래ퟝ"),
         ("göklere", "ᄀᆚ클레레"),
         ("iki", "이키"),
         ("ekmek", "엨멬"),
         ("kâr", "캬ퟝ"),
-        // y = ㅑ ㅕ ㅛ ㅠ 줄
-        ("yüreğim", "유레ᅙᅵᆷ"),
+        // y = ㅑ ㅕ ㅛ ㅠ 줄; yü 는 위
+        ("yüreğim", "위레ᅙᅵᆷ"),
         ("uyuyor", "우유요ퟝ"),
         ("yıkıldı", "ᄋᆜ클드"),
         // c ç j: 주/조 추/초 의 꼴 (a ㅘ, e ㅞ, i ㅟ, ı ㅡ), 낱말 끝 ㅟ, 자음 앞 ㅜ
@@ -106,19 +113,42 @@ fn turkish_letters_are_spelled_in_jeongeum() {
         ("bağır", "바ᅙᅳퟝ"),
         ("değil", "데ᅙᅵᆯ"),
         ("istediğimi", "이쓰테디ᅌᅵ미"),
-        ("büyüğüm", "ᄇᆛ유ᅌᆛᆷ"),
+        ("büyüğüm", "ᄇᆛ위ᅌᆛᆷ"),
         ("ördüğüm", "ᄋᆚퟝᄃᆛᅌᆛᆷ"),
         ("dağ", "다ㆁ"),
         ("doğru", "도ㆁ루"),
+        ("eğri", "에ᅙᅵ리"),
         // 받침 h, 받침 y, oh
-        ("sahne", "싸ㅎ네"),
-        ("sabah", "싸바ㅎ"),
+        ("sahne", "쌓네"),
+        ("sabah", "싸밯"),
         ("haykırmak", "하이크ퟝ맠"),
         ("hadi", "하디"),
         ("oh", "오"),
     ] {
         assert_eq!(jamo(&spell(typed)), jamo(want), "{typed}");
     }
+}
+
+#[test]
+fn a_long_note_sets_a_final_r_or_h_apart() {
+    for (typed, want) in [
+        ("bir", "비ᄛᅠ"),
+        ("şoför", "쇼ᅗᆚᄛᅠ"),
+        ("parlamam", "파ᄛᅠ라맘"),
+        ("şarkını", "솨ᄛᅠ크느"),
+        ("sahne", "싸ㅎ네"),
+        ("sabah", "싸바ㅎ"),
+        // 받침이 둘이면 두 꼴이 같다
+        ("korktum", "코ᄛᅳᆿ툼"),
+        ("sörf", "ᄊᆚퟝㆄ"),
+        // r·h 받침이 없는 낱말도 같다
+        ("gereken", "게레캔"),
+    ] {
+        assert_eq!(jamo(&slow(typed)), jamo(want), "{typed}");
+    }
+    // 두 꼴이 같으면 빠른 꼴을 따로 싣지 않는다
+    assert!(lyrics_to_syllables("gereken").iter().all(|s| s.jeongeum_quick.is_none()));
+    assert!(lyrics_to_syllables("bir")[0].jeongeum_quick.is_some());
 }
 
 #[test]
