@@ -1,6 +1,6 @@
 //! 正音: Han characters read in Cantonese (the Select knob's 越 Cantonese, jeongeum_yue.rs).
 use chimera::phonetics::jeongeum::{HAN_TONES_BEIJING, HAN_TONES_CANTONESE, HAN_TONES_MUTED, JeongeumHan, set_han_tones};
-use chimera::phonetics::jeongeum_yue::jyutping_syllable;
+use chimera::phonetics::jeongeum_yue::{jyutping_syllable, spell};
 use chimera::phonetics::mandarin::MandarinLexicon;
 use chimera::phonetics::planner::is_vowel;
 use chimera::phonetics::syllables::read_lyrics;
@@ -49,7 +49,8 @@ fn the_knob_on_cantonese_reads_han_characters_in_cantonese_with_its_tones() {
     set_han_tones(HAN_TONES_BEIJING);
     let beijing = read();
     assert_eq!(yue.iter().map(sounds).collect::<Vec<_>>(), ["ŋ.ɐ.n", "h.ɔ.ŋ", "kw.ɔ.k"], "the word decides 行");
-    assert_eq!(yue.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["银", "行", "国"], "shown as the characters");
+    assert_eq!(yue.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["银", "行", "国"], "the characters stay the text");
+    assert_eq!(yue.iter().map(|s| s.jeongeum.as_deref().unwrap_or("")).collect::<Vec<_>>(), ["응ᅙᅡᆫ", "ᄒᆟᅙᅥᆼ", "궉"], "shown in 正音");
     // 11 is four semitones under the note, 33 on it
     assert_eq!(yue[0].pitch.iter().map(|b| b.st).collect::<Vec<_>>(), [-4.0]);
     assert_eq!(yue[2].pitch.iter().map(|b| b.st).collect::<Vec<_>>(), [0.0]);
@@ -82,4 +83,42 @@ fn every_reading_in_the_cantonese_lexicon_is_a_syllable_with_a_vowel_the_bodies_
     }
     assert!(n > 60_000, "{n} readings");
     assert!(bad.is_empty(), "{} of {} syllables aren't sung: {:?}", bad.len(), seen.len(), &bad[..bad.len().min(30)]);
+}
+
+/// 正音 spelling of Jyutping (사용자 지정 2026-12-02): the user's nine-tone rules (《正音으로 듣고쓰다》
+/// pp. 80–81) and the forms the user's Hong Kong song spellings agree on (hun-min.com ?p=261, ?p=272).
+#[test]
+fn jyutping_is_spelled_in_jeongeum_by_the_nine_tones() {
+    let say = |jp: &str| spell(jp).unwrap();
+    // 1 one block · 2 ㆁ · 3 ㅇ · 4 ㆆ · 5 ㅡ before the vowel, then ㆁ · 6 crossed by ㅡ
+    assert_eq!(["si1", "si2", "si3", "si4", "si5", "si6"].map(say), ["씨", "씨ᅌᅵ", "씨이", "씨ᅙᅵ", "씌ᅌᅵ", "ᄊᆜ"]);
+    // 7 ㅋ ㅌ ㅍ · 8 ㄱ ㄷ ㅂ · 9 crossed + ㄱ ㄷ ㅂ
+    assert_eq!(["jat1", "cit3", "mik6", "hak1", "jit6"].map(say), ["얕", "칟", "ᄆᆜᆨ", "핰", "ᄋᆜᆮ"]);
+    // the songs' own forms
+    assert_eq!(say("gei2"), "께ᅌᅵ"); // 幾
+    assert_eq!(say("siu3"), "씨우3"); // 笑: a diphthong in tone 1 or 3 carries its number
+    assert_eq!(say("hei1"), "헤이1"); // 稀
+    assert_eq!(say("wai4"), "와ᅙᅵ"); // 為
+    assert_eq!(say("can4"), "차ᅙᅡᆫ"); // 塵
+    assert_eq!(say("mei5"), "ᄆힻᅌᅵ"); // 美
+    assert_eq!(say("jau5"), "ᅙᅣᅌᅮ"); // 有
+    assert_eq!(say("wing5"), "ᅙᅱᅌᅵᆼ"); // 永
+    assert_eq!(say("lou6"), "ᄅᅼ우"); // 路
+    assert_eq!(say("min6"), "ᄆᆜᆫ"); // 面
+    assert_eq!(say("jan4"), "ᅙᅣᆫ"); // 人: no initial, tone 4's ㆆ is the initial
+    assert_eq!(say("gwong1"), "궝"); // 光: gw is ㄱ
+    assert_eq!(say("zyu3"), "쮸우"); // 注
+    assert_eq!(say("hoeng3"), "ᄒᆈ엉"); // 向
+    assert_eq!(say("fung1"), "ᅗᆗᆼ"); // 風: ung is ᅟᆗ
+    assert_eq!(say("tung4"), "틔ᅙᅮᆼ"); // 痛: ᆗ parted for tone 4
+    assert_eq!(say("mung6"), "ᄆᆜᅮᆼ"); // 夢: ung 6 is ᆜ+ㅜ (當年情's note)
+    assert_eq!(say("mei6"), "메ᅳ이"); // 未: ㅔ+ㅡ
+    assert_eq!(say("waan6"), "우ᄋᆣᆫ"); // 幻
+    assert_eq!(say("jat6"), "이ᄋᆣᆮ"); // 日: j as 이, as w is 우
+    assert_eq!(say("bun6"), "ᄇᆜᅮᆫ"); // 伴: u crossed as ung's ᆜ+ㅜ
+    assert_eq!(say("soeng5"), "쓰ᅌᆈᆼ"); // 上: no ㅡ-first œ, ㅡ stands before it
+    assert_eq!(say("ng6"), "응"); // 誤
+    assert_eq!(say("ngaan5"), "응ᅌᅡᆫ"); // 眼
+    assert_eq!(say("ngoi3"), "응ᄋᆟ이3"); // 愛
+    assert!(spell("xyz1").is_none() && spell("si").is_none());
 }

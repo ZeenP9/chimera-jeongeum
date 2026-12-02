@@ -12,7 +12,8 @@
 //! - The tones are sung as pitch bends, two semitones a level around the note: 漢字音典's values for
 //!   香港, 1 55 · 2 35 · 3 33 · 4 11 · 5 23 · 6 22 (the checked tones, on -p -t -k, are 1 3 6 at the
 //!   same heights). Tone-mute sings the same sounds without them.
-//! - The syllable is shown as its character: 正音 has no spelling table for Cantonese here yet.
+//! - The syllable is shown in 正音 ([`spell`]), the user's spelling of Cantonese (2026-12-02); the
+//!   character stays as the syllable's text beside it.
 
 use std::collections::HashMap;
 
@@ -74,12 +75,14 @@ impl CantoneseLexicon {
         self.chars.get(&c).map(String::as_str)
     }
 
-    /// A run of Han characters → sung syllables, each shown as its character; with `tones`, each
+    /// A run of Han characters → sung syllables, each spelled in 正音; with `tones`, each
     /// carries its tone's bends. A character without a reading is skipped.
     pub fn word(&self, run: &str, tones: bool) -> Vec<Syllable> {
         let mut out = Vec::new();
         for (c, jp) in run.chars().zip(self.read(run)) {
-            let Some(mut s) = jyutping_syllable(&jp, &c.to_string()) else { continue };
+            // shown in 正音 (`spell`); the page puts the character back beside it (`as_written`)
+            let shown = spell(&jp).unwrap_or_else(|| c.to_string());
+            let Some(mut s) = jyutping_syllable(&jp, &shown) else { continue };
             if tones {
                 s.pitch = tone_bends(&jp);
             }
@@ -242,4 +245,255 @@ pub(crate) fn sung_syllable(text: &str, initial: Option<(&[&str], Option<bool>)>
         onset_share: Some(ONSET_SHARE),
         ..Default::default()
     }
+}
+
+// ── 正音 spelling (사용자 지정 2026-12-02) ─────────────────────────────────────────────────────────
+//
+// A Jyutping syllable written in 正音, the way the user wrote four Hong Kong film songs (hun-min.com
+// ?p=261 路隨人茫茫, ?p=272 當年情; 《正音으로 듣고쓰다》 pp. 80–81, 86): Jyutping read as IPA by the
+// book's table (omniglot's), the IPA written in 正音, then the nine tones as the user's rules:
+//   1 one block, no mark (씨 si1) · 2 two blocks, the second's initial ㆁ (씨ᅌᅵ) · 3 two blocks, ㅇ
+//   (씨이) · 4 two blocks, ㆆ (씨ᅙᅵ; 忘記他's note: "원칙은 2음절, ㆆ이 초성에") · 5 a vowel with ㅡ
+//   before it, then ㆁ (ᄆힻᅌᅵ mei5) · 6 a vowel crossed by ㅡ (ᄆᆜᆫ min6, ᄅᅼ우 lou6) · 7 one block
+//   and a twice-stroked final ㅋ ㅌ ㅍ (얕 jat1) · 8 a once-stroked final ㄱ ㄷ ㅂ (칟 cit3) · 9 a
+//   crossed vowel and ㄱ ㄷ ㅂ (ᄆᆜᆨ mik6).
+// Where the user's songs agree on a form it is taken (a syllable with no initial carries tone 4's ㆆ
+// as its own initial: 人 ᅙᅣᆫ; gw is ㄱ: 光 궝; yu echoes as ㅜ: 注 쮸우); where they don't, the rules
+// decide and the song's form is the singer's (a short note's) variant. The ㅡ-joined vowels the old
+// fonts lacked (ㅔ+ㅡ, ㅐ+ㅡ, ㅡ+ㅐ, ᆜ+ㅜ) are in the 正音 font since 2026-12-01.
+
+/// A nucleus in 正音: (the vowel, its echo in a second block, crossed by ㅡ for tones 6 and 9, with
+/// ㅡ before it for tone 5). "" where 正音 has no such letter.
+fn spell_nucleus(n: &str) -> Option<(&'static str, &'static str, &'static str, &'static str)> {
+    Some(match n {
+        "aa" | "a" => ("ᅡ", "ᅡ", "ᆣ", "ힹ"),
+        "e" => ("ᅢ", "ᅢ", "ᅢᅳ", "ᅳᅢ"), // [ɛː]: 행 생 챙
+        "ei" => ("ᅦ", "ᅦ", "ᅦᅳ", "ힻ"), // [e]: 께이; mei6 ㅁ+ㅔ+ㅡ (p. 86's picture)
+        "i" => ("ᅵ", "ᅵ", "ᆜ", "ᅴ"),
+        "o" => ("ᆟ", "ᅥ", "ᅼ", "ힺ"), // ᅟᆟ = [ɔ]
+        "u" => ("ᅮ", "ᅮ", "ᆜᅮ", "ᆕ"), // tone 6 as ung's ᆜ+ㅜ (u never meets ng k, ʊ only does)
+        "U" => ("ᆗ", "ᅮ", "ᆜᅮ", "ᅴ"), // ung uk [ʊ]: ᅟᆗ; tone 6 ᆜ+ㅜ (當年情's note)
+        "oe" => ("ᆈ", "ᅥ", "ퟂ", ""), // 香 ᄒᆈ엉
+        "eo" => ("ᅥ", "ᅥ", "ᅼ", "ힺ"), // 去 허이
+        "yu" => ("ᅲ", "ᅮ", "ᆛ", ""),
+        "M" | "N" => ("ᅳ", "ᅳ", "ᅳ", ""), // 唔 m4, 五 ng5; tone 6 one block 응 (誤 ng6)
+        _ => return None,
+    })
+}
+
+/// j or w before a vowel: the glided vowel.
+fn spell_glide(ini: &str, v: &'static str) -> &'static str {
+    match ini {
+        "j" => match v {
+            "ᅡ" => "ᅣ",
+            "ᅢ" => "ᅤ",
+            "ᅦ" => "ᅨ",
+            "ᆟ" | "ᆗ" => "ᅭ",
+            "ᅮ" => "ᅲ",
+            "ᆈ" | "ᅥ" => "ᅧ",
+            "ᅳ" => "ᅵ",
+            v => v,
+        },
+        "w" | "gw" | "kw" => match v {
+            "ᅡ" => "ᅪ",
+            "ᅢ" => "ᅫ",
+            "ᅦ" => "ᅰ",
+            "ᅵ" | "ᅲ" => "ᅱ",
+            "ᆟ" | "ᅥ" | "ᆈ" => "ᅯ",
+            "ᆗ" | "ᅳ" => "ᅮ",
+            v => v,
+        },
+        _ => v,
+    }
+}
+
+fn spell_initial(i: &str) -> Option<&'static str> {
+    Some(match i {
+        "b" => "ᄇ",
+        "p" => "ᄑ",
+        "m" => "ᄆ",
+        "f" => "ᅗ",
+        "d" => "ᄄ",
+        "t" => "ᄐ",
+        "n" => "ᄂ",
+        "l" => "ᄅ",
+        "g" => "ᄁ",
+        "k" => "ᄏ",
+        "h" => "ᄒ",
+        "gw" => "ᄀ",
+        "kw" => "ᄏ",
+        "z" => "ᄍ",
+        "c" => "ᄎ",
+        "s" => "ᄊ",
+        "j" | "w" | "ng" | "" => "ᄋ",
+        _ => return None,
+    })
+}
+
+const O_NULL: &str = "ᄋ";
+const O_RISE: &str = "ᅌ";
+const O_FALL: &str = "ᅙ";
+
+/// A Jyutping syllable → (initial, nucleus, off-glide, coda, tone).
+fn spell_parts(jp: &str) -> Option<(&str, &'static str, &'static str, &str, u8)> {
+    let tone = jp.chars().last()?.to_digit(10).filter(|t| (1..=6).contains(t))? as u8;
+    let body = &jp[..jp.len() - 1];
+    match body {
+        "m" => return Some(("", "M", "", "m", tone)),
+        "ng" => return Some(("", "N", "", "ng", tone)),
+        _ => {}
+    }
+    let ini = ["ng", "gw", "kw", "b", "p", "m", "f", "d", "t", "n", "l", "g", "k", "h", "w", "z", "c", "s", "j"]
+        .into_iter()
+        .find(|i| body.starts_with(i) && body.len() > i.len())
+        .unwrap_or("");
+    let fin = &body[ini.len()..];
+    let (nuc, off, coda): (&'static str, &'static str, &str) = match fin {
+        "eoi" => ("eo", "y", ""),
+        "ei" => ("ei", "i", ""),
+        "ui" => ("u", "y", ""),
+        "oi" => ("o", "y", ""),
+        "ung" | "uk" => ("U", "", &fin[1..]),
+        "ing" | "ik" => ("i", "", &fin[1..]),
+        _ => {
+            let nuc = ["aa", "a", "eo", "oe", "e", "i", "o", "u", "yu"].into_iter().find(|n| fin.starts_with(n))?;
+            let rest = &fin[nuc.len()..];
+            let (off, coda) = match rest.chars().next() {
+                Some('i') => ("i", &rest[1..]),
+                Some('u') => ("u", &rest[1..]),
+                _ => ("", rest),
+            };
+            if !matches!(coda, "" | "m" | "n" | "ng" | "p" | "t" | "k") || (!off.is_empty() && !coda.is_empty()) {
+                return None;
+            }
+            (nuc, off, coda)
+        }
+    };
+    Some((ini, nuc, off, coda, tone))
+}
+
+/// Compose the modern initial + vowel (+ final) runs into syllable blocks, as NFC does (씨 not 씨),
+/// leaving old jamo as they are for the 正音 font.
+fn spell_compose(s: &str) -> String {
+    let cs: Vec<char> = s.chars().collect();
+    let l = |c: char| ('\u{1100}'..='\u{1112}').contains(&c);
+    let v = |c: char| ('\u{1161}'..='\u{1175}').contains(&c);
+    let t = |c: char| ('\u{11A8}'..='\u{11C2}').contains(&c);
+    let mut out = String::new();
+    let mut i = 0;
+    while i < cs.len() {
+        if l(cs[i]) && i + 1 < cs.len() && v(cs[i + 1]) {
+            let mut code = 0xAC00 + (cs[i] as u32 - 0x1100) * 588 + (cs[i + 1] as u32 - 0x1161) * 28;
+            i += 2;
+            if i < cs.len() && t(cs[i]) {
+                code += cs[i] as u32 - 0x11A7;
+                i += 1;
+            }
+            out.push(char::from_u32(code).unwrap_or('?'));
+        } else {
+            out.push(cs[i]);
+            i += 1;
+        }
+    }
+    out
+}
+
+/// One Jyutping syllable ("hoeng3") written in 正音 ("ᄒᆈ엉"); None when it isn't Jyutping.
+pub fn spell(jp: &str) -> Option<String> {
+    let (ini, nuc, off, cod, tone) = spell_parts(jp)?;
+    let (v, echo, crossed, eu_first) = spell_nucleus(nuc)?;
+    let c = spell_initial(ini)?;
+    let vg = spell_glide(ini, v);
+    let tail = match off {
+        "i" | "y" => "ᅵ",
+        "u" => "ᅮ",
+        _ => "",
+    };
+    let after = |t: &str| if t.is_empty() { String::new() } else { format!("{O_NULL}{t}") };
+    let coda = |high: bool| -> &'static str {
+        match (cod, high) {
+            ("m", _) => "ᆷ",
+            ("n", _) => "ᆫ",
+            ("ng", _) => "ᆼ",
+            ("p", true) => "ᇁ",
+            ("t", true) => "ᇀ",
+            ("k", true) => "ᆿ",
+            ("p", false) => "ᆸ",
+            ("t", false) => "ᆮ",
+            ("k", false) => "ᆨ",
+            _ => "",
+        }
+    };
+    let checked = matches!(cod, "p" | "t" | "k");
+    // ng: '응' first, the rest as a syllable with no initial (我 응ᅌᅩ, 眼 응ᅌᅡᆫ, 愛 ngoi3 응ᄋᆟ이)
+    if ini == "ng" {
+        let k = coda(false);
+        return Some(spell_compose(&match tone {
+            5 => format!("응{O_RISE}{vg}{k}{}", after(tail)),
+            4 if !checked => format!("응{O_FALL}{vg}{k}{}", after(tail)),
+            _ => format!("응{}", spell(&jp[2..])?),
+        }));
+    }
+    let null = matches!(ini, "" | "j" | "w");
+    // tones 6 and 9: the vowel crossed by ㅡ
+    let sixth = |k: &str| -> String {
+        if matches!(ini, "w" | "gw" | "kw") && !crossed.is_empty() && vg != v {
+            // 幻 waan6 우ᄋᆣᆫ: w as its own 우, then the crossed vowel
+            let head = if ini == "w" { "ᄋ" } else { c };
+            return format!("{head}ᅮ{O_NULL}{crossed}{k}{}", after(tail));
+        }
+        if ini == "j" && !crossed.is_empty() {
+            // 現 jin6 ᄋᆜᆫ, 如 jyu4.. 住 ᄋᆛ, 用 jung6 ᄋᆜᅮᆼ, 讓 joeng6 ᄋퟂᆼ: the crossed letter holds the y;
+            // else j as its own 이, as w is 우 (日 jat6 이ᄋᆣᆮ, 夜 je6, 潤 jeon6) — 正音 has no crossed y-vowel
+            return if matches!(nuc, "i" | "yu" | "U" | "oe") {
+                format!("{c}{crossed}{k}{}", after(tail))
+            } else {
+                format!("이{O_NULL}{crossed}{k}{}", after(tail))
+            };
+        }
+        if !crossed.is_empty() {
+            return format!("{c}{crossed}{k}{}", after(tail));
+        }
+        // no crossed letter (ㅜ, the syllabic nasals): the initial with ㅡ, then ㆆ and the vowel (伴 bun6 브ᅙᅮᆫ)
+        format!("{c}ᅳ{O_FALL}{vg}{k}{}", after(tail))
+    };
+    let s = if checked {
+        match tone {
+            1 => format!("{c}{vg}{}", coda(true)),
+            3 => format!("{c}{vg}{}", coda(false)),
+            6 => sixth(coda(false)),
+            _ => return None,
+        }
+    } else {
+        let k = coda(false);
+        match tone {
+            1 => format!("{c}{vg}{k}{}", after(tail)),
+            // a syllable with no initial carries tone 4's ㆆ as its initial (人 ᅙᅣᆫ, 陽 ᅙᅧᆼ, 和 ᅙᅯ; a diphthong keeps its second block: 為 wai4 와ᅙᅵ)
+            4 if null && tail.is_empty() => format!("{O_FALL}{vg}{k}"),
+            2..=4 => {
+                let mark = [O_RISE, O_NULL, O_FALL][tone as usize - 2];
+                // ung4 틔ᅙᅮᆼ: ᆗ (ㅢ+ㅜ) parted, ㅢ | ㅜ
+                let first = if nuc == "U" && tone == 4 && ini != "j" { "ᅴ" } else { vg };
+                if tail.is_empty() { format!("{c}{first}{mark}{echo}{k}") } else { format!("{c}{first}{mark}{tail}") }
+            }
+            5 if null => {
+                // 有 jau5 ᅙᅣᅌᅮ, 以 ji5 ᅙᅵᅌᅵ, 永 wing5 ᅙᅱᅌᅵᆼ
+                if tail.is_empty() { format!("{O_FALL}{vg}{O_RISE}{echo}{k}") } else { format!("{O_FALL}{vg}{O_RISE}{tail}") }
+            }
+            5 => {
+                if !eu_first.is_empty() && !matches!(ini, "gw" | "kw") {
+                    if tail.is_empty() { format!("{c}{eu_first}{O_RISE}{echo}{k}") } else { format!("{c}{eu_first}{O_RISE}{tail}") }
+                } else {
+                    // no ㅡ-first letter (oe, yu, a w-glide): ㅡ stands before the vowel as its own block,
+                    // the vowel rises after it (暖 nyun5 느ᅌᅲᆫ, 上 soeng5 쓰ᅌᆈᆼ)
+                    format!("{c}ᅳ{O_RISE}{vg}{k}{}", after(tail))
+                }
+            }
+            _ => sixth(k),
+        }
+    };
+    // a diphthong reads alike in tones 1 and 3 (싸이 sai1, saai3): the tone's number follows it
+    // (사용자 지정 2026-12-03: 구분할 방도가 없으니 숫자를 병기)
+    let number = if !tail.is_empty() && !checked && matches!(tone, 1 | 3) { tone.to_string() } else { String::new() };
+    Some(spell_compose(&s) + &number)
 }
