@@ -444,6 +444,11 @@ export class AudioEngine {
     if (!inPlugin) this.tick.play(this.ctx ?? null, kind);
   }
 
+  /** 正音 Mood box: a hand is on the Select knob, or has let go: the clicks' output is kept awake meanwhile. */
+  holdTick(on: boolean): void {
+    if (!inPlugin) this.tick.hold(this.ctx ?? null, on);
+  }
+
   /** 正音 Mood box: the room's size and how live it is (0 to 1 each). */
   setRoomShape(size: number, decay: number): void {
     this.room.setShape(size, decay);

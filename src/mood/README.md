@@ -18,11 +18,12 @@ Sing·Play 노브 묶음의 **AYRE** 페이지다(2026-11-30에 Mood에서 이�
 ## 새 fork에 옮길 때 할 일
 
 1. `src/mood/` 폴더를 통째로 복사한다.
-2. `chimera.ts`를 새 원본에 맞게 고친다. `MoodHost`의 여섯 가지만 채우면 된다.
+2. `chimera.ts`를 새 원본에 맞게 고친다. `MoodHost`의 일곱 가지만 채우면 된다.
    - `inPlugin`: 플러그인 안이면 Mood 페이지를 숨긴다(DAW가 잔향을 맡는다).
    - `setRoom`, `setRoomShape`: 잔향 값 전달. 새 원본에 잔향이 없으면 아래 3번처럼 `Room`을 끼운다.
    - `setReadingMarks`: 정음 리더의 읽기 비트 전달. 정음 리더를 아직 붙이지 않았다면 빈 함수로 둬도 상자는 돌아간다.
    - `tick`: Select 노브가 점에 닿을 때의 딸깍 소리. 이 fork는 `AudioEngine.playTick()`이 `tick.ts`의 버퍼를 스피커로 바로 보낸다(목소리·녹화·잔향과 섞이지 않음, 플러그인에서는 내지 않음).
+   - `holdTick`: 손이 노브에 닿아 있는 동안 출력을 깨워 둔다(−80 dB 직류, 들리지 않음). 안드로이드 Chrome은 조용해진 출력을 재웠다가 페이드인으로 깨우는데, 그때 30 ms 클릭이 통째로 묻힌다. 이 fork는 `AudioEngine.holdTick()` → `Tick.hold()`.
    - `setHanTones`: Select 노브의 값(0 tone-mute, 1–8 지역) 전달. 새 원본의 중국어 처리기가 성조를 내지 않으면 빈 함수로 둔다.
 3. 오디오 출력에 `Room`을 끼운다(`src/audio/AudioEngine.ts`, 이 fork에서 「正音 Mood box」 주석이 달린 네 곳).
    - `readonly room = new Room();`

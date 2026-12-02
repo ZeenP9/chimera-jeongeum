@@ -14,6 +14,7 @@ setMoodHost({
   setReadingMarks: (bits) => setJeongeumMarks(bits),
   setHanTones: (region) => setHanTones(region),
   tick: (kind) => engine.playTick(kind),
+  holdTick: (on) => engine.holdTick(on),
 });
 
 export { resendMood } from "./store.ts";

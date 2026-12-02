@@ -264,6 +264,7 @@ export function ToneSelect() {
             const cx = r.left - X0,
               cy = r.top - Y0;
             (e.currentTarget as Element).setPointerCapture(e.pointerId);
+            moodHost().holdTick(true);
             if (slide.current !== null) cancelAnimationFrame(slide.current);
             slide.current = null;
             drag.current = {
@@ -290,14 +291,17 @@ export function ToneSelect() {
           onPointerUp={(e) => {
             const d = drag.current;
             drag.current = null;
+            moodHost().holdTick(false);
             if (d && d.id === e.pointerId && !d.moved && d.centre) push();
             else if (d) settle();
           }}
           onPointerCancel={() => {
+            moodHost().holdTick(false);
             if (drag.current) settle();
             drag.current = null;
           }}
           onLostPointerCapture={() => {
+            moodHost().holdTick(false);
             if (drag.current) settle();
             drag.current = null;
           }}

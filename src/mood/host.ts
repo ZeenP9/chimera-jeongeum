@@ -17,6 +17,8 @@ export interface MoodHost {
   setHanTones(region: number): void;
   /** the Select knob's clicks (src/mood/tick.ts): quiet, beside the voice, never in it */
   tick(kind?: TickKind): void;
+  /** a hand is on the Select knob (true) or has let go: the clicks' output is kept awake meanwhile, so a phone doesn't swallow them */
+  holdTick(on: boolean): void;
 }
 
 const NONE: MoodHost = {
@@ -26,6 +28,7 @@ const NONE: MoodHost = {
   setReadingMarks() {},
   setHanTones() {},
   tick() {},
+  holdTick() {},
 };
 let host: MoodHost = NONE;
 
