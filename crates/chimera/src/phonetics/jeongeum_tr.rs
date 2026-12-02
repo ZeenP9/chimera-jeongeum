@@ -4,10 +4,10 @@
 //! 근거: 사용자의 터키어 正音 표기 예 (tur.hwpx) 와 2026-12-01 ~ 02 의 결정.
 //! 일반 원칙은 사용자의 「튀르키예어」 글자표 (tur2.hwpx, 2026-12-02) 를 따른다.
 //! 줄마다의 꼴은 사용자의 표 (tur.hwpx 의 고친 판, 2026-12-02) 그대로이고, 프로젝트 문서 tur.md 에 전체 표가 있다.
-//! - 모음 a e i ı o u ö ü = ㅏ ㅔ ㅣ ㅡ ㅗ ㅜ ᆚ ᆛ. ö 가 받침 y 와 만나면 ㅚ 한 글자 (söyle 쐬레, köy 쾨).
+//! - 모음 a e i ı o u ö ü = ㅏ ㅔ ㅣ ㅡ ㅗ ㅜ ᆚ ᆛ. ö 가 받침 y 와 만나면 ㅚ 한 글자 (söyle 쐬레, böyle 뵈레).
 //! - 같은 음절의 받침 m n l r 앞의 e 는 [ɛ~æ] 라 ㅐ (Özlem ᄋᆚᅀᅳᆯ램, ben 밴; y 계는 ㅒ).
-//! - 전설모음 앞의 k g ([c ɟ]) 는 따로 표시하지 않는다: ㅔ ㅣ ᆚ ᆛ 가 전설 ㅣ 를 이미 품고 있다 (gereken 게레캔,
-//!   gün ᄀᆛᆫ). 후설모음 앞의 구개음 (â û) 만 y 줄 (kâr 캬ퟝ).
+//! - 구개음 k g ([c ɟ]: 전설모음 앞, 그리고 â û 앞) 는 y 줄로 적는다: ge 계, ke 켸 (받침 m n l r 앞은 걔 컈),
+//!   gi 기, gü 귀, kü 퀴, kâr 캬ퟝ; ö 는 ㅚ (gö 괴, kö 쾨), öy 는 ᆈ (köy ᄏᆈ). 받침 자리의 k 는 그대로 ㅋ.
 //! - y = ㅇ + ㅑ ㅕ ㅛ ㅠ 줄 (yı ᄋᆜ, yö ᄋᆈ); yü 는 위 (j + ᆛ = ㅟ).
 //! - ş ç c j (ᄉᆞ ᄎᆞ ᄌᆞ ᅀᆞ) 는 자음이 품은 성분에 모음을 더한 꼴로 네 줄이 같다: a ㅘ, e ㅞ, ı ᆜㅜ (正音 의 [ʏ] 글자),
 //!   i ㅟ, o ㅛ, ö ㅚ, u ㅠ, ü ᆔ, öy ᆈ (şimdi 쉼디, çocuk 쵸즄, gücün ᄀᆛᄌᆔᆫ, şöyle ᄉᆈ레).
@@ -82,11 +82,12 @@ fn lead(c: &str) -> (char, Row) {
 /// 중성 자모. `low` 는 받침 m n l r 앞의 e ([ɛ~æ]: ㅐ, y 줄은 ㅒ).
 fn vowel(ipa: &str, row: Row, low: bool) -> char {
     let v = ipa.chars().next().unwrap_or('a');
-    let row = match row {
-        Row::Palatal if matches!(v, 'e' | 'i' | 'ø' | 'y') => Row::Plain,
-        Row::Palatal => Row::Y,
-        r => r,
-    };
+    // 구개음 [ɟ c] (g k) 는 y 줄 (사용자 지정 2026-12-02): ge 계, ke 켸 (받침 m n l r 앞은 걔 컈), gi 기, gü 귀, kü 퀴,
+    // gâ 갸. ö 만 ㅚ (gö 괴, kö 쾨); öy 는 `spell_as` 가 ᆈ 로 적는다 (köy ᄏᆈ)
+    if matches!(row, Row::Palatal) && v == 'ø' {
+        return 'ᅬ';
+    }
+    let row = if matches!(row, Row::Palatal) { Row::Y } else { row };
     match row {
         Row::Y => match v {
             'a' => 'ᅣ',
@@ -96,7 +97,7 @@ fn vowel(ipa: &str, row: Row, low: bool) -> char {
             'ɯ' => '\u{119c}', // ᆜ
             'o' => 'ᅭ',
             'u' => 'ᅲ',
-            'y' => 'ᅱ', // yü 위: j + ᆛ = ㅟ (사용자 지정 2026-12-02). gü kü cü 는 ᄀᆛ ᄏᆛ ᄌᆛ
+            'y' => 'ᅱ', // yü 위: j + ᆛ = ㅟ (사용자 지정 2026-12-02); gü 귀, kü 퀴 도 이 줄
             'ø' => '\u{1188}', // ᆈ
             _ => 'ᅣ',
         },
@@ -268,13 +269,13 @@ fn spell_as(word: &[Syllable], quick: bool) -> Vec<String> {
         // ö + 받침 y = ㅚ 한 글자 (söyle 쐬레): y 를 따로 적지 않고, 뒤의 l 도 이 블록에 받침을 겹치지 않는다
         // 아래 꼴은 사용자의 표 (2026-12-02, tur.hwpx 의 고친 판) 그대로다.
         // öy 는 한 글자로 합친다 (y 를 따로 적지 않고, 뒤의 l 도 이 블록에 받침을 겹치지 않는다): 보통 자음과 g k z 는 ㅚ
-        // (köy 쾨, söyle 쐬레), ş ç c j 와 y 는 ᆈ (şöyle ᄉᆈ레) — 이 줄들은 ö 가 ㅚ 라서 (şö 쇠) öy 가 ᆈ 로 갈린다
+        // (söyle 쐬레), ş ç c j g k 와 y 는 ᆈ (şöyle ᄉᆈ레, köy ᄏᆈ) — 이 줄들은 ö 가 ㅚ 라서 (şö 쇠, kö 쾨) öy 가 ᆈ 로 갈린다
         let hush = matches!(row, Row::Sh | Row::W);
         let first = s.nucleus.ipa.chars().next();
         let oy = first == Some('ø') && s.coda.first().is_some_and(|c| c.ipa == "j");
         // ç c j 의 o u 는 ş 와 같이 ㅛ ㅠ (쵸 츄, 죠 쥬, ᅀᅭ ᅀᅲ): j 가 z (ᅀᅩ ᅀᅮ) 와 갈린다
         let j = matches!(row, Row::W);
-        let v = if oy && (hush || matches!(row, Row::Y)) {
+        let v = if oy && (hush || matches!(row, Row::Y | Row::Palatal)) {
             '\u{1188}' // ᆈ
         } else if oy {
             'ᅬ'

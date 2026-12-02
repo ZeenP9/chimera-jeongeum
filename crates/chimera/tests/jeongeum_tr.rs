@@ -49,19 +49,19 @@ fn turkish_letters_are_spelled_in_jeongeum() {
         ("bütün", "ᄇᆛᄐᆛᆫ"),
         ("özlem", "ᄋᆚᅀᅳᆯ램"),
         ("söyle", "쐬레"),
-        ("köy", "쾨"),
-        ("göy", "괴"),
+        ("köy", "ᄏᆈ"),
+        ("göy", "ᄀᆈ"),
         // 받침 m n l r 앞의 e = ㅐ (y 줄은 ㅒ); 그 밖의 e 는 ㅔ
         ("ben", "밴"),
         ("yer", "얘ퟝ"),
         ("yerimi", "예리미"),
         ("istemek", "이스테멬"),
         // 전설모음 앞의 k g 는 따로 표시하지 않는다; 후설모음 앞의 구개음만 y 줄
-        ("gereken", "게레캔"),
-        ("gücünle", "ᄀᆛᄌᆔᆫ레"),
-        ("günler", "ᄀᆛᆫ래ퟝ"),
-        ("teşekkürler", "테쉨ᄏᆛퟝ래ퟝ"),
-        ("göklere", "ᄀᆚ클레레"),
+        ("gereken", "계레컌"),
+        ("gücünle", "귀ᄌᆔᆫ레"),
+        ("günler", "귄래ퟝ"),
+        ("teşekkürler", "테쉨퀴ퟝ래ퟝ"),
+        ("göklere", "괴클레레"),
         ("iki", "이키"),
         ("ekmek", "엨멬"),
         ("kâr", "캬ퟝ"),
@@ -76,7 +76,7 @@ fn turkish_letters_are_spelled_in_jeongeum() {
         ("çok", "춐"),
         ("çocuk", "쵸즄"),
         ("çıkalım", "ᄎᆜᅮ칼ᅙᅳᆷ"),
-        ("çünkü", "ᄎᆔᆫᄏᆛ"),
+        ("çünkü", "ᄎᆔᆫ퀴"),
         ("çiçek", "취췤"),
         ("maç", "마ᄎᆛ"),
         ("sac", "싸ᄌᆛ"),
@@ -109,7 +109,7 @@ fn turkish_letters_are_spelled_in_jeongeum() {
         ("şü", "ᄉᆔ"),
         ("kış", "크ᄉᆛ"),
         ("cız", "ᄌᆜᅮㅿ"),
-        ("gücün", "ᄀᆛᄌᆔᆫ"),
+        ("gücün", "귀ᄌᆔᆫ"),
         ("yorulmuştum", "요룰무ᄉᆛ툼"),
         // p k 는 ㅍ ㅋ, s ㅆ, z ㅿ (낱말 끝 스), v ㅸ, f ㆄ
         ("kapım", "카픔"),
@@ -164,7 +164,7 @@ fn a_long_note_sets_a_final_r_or_h_apart() {
         ("korktum", "코ᄛᅳᆿ툼"),
         ("sörf", "ᄊᆚퟝㆄ"),
         // r·h 받침이 없는 낱말도 같다
-        ("gereken", "게레캔"),
+        ("gereken", "계레컌"),
     ] {
         assert_eq!(jamo(&slow(typed)), jamo(want), "{typed}");
     }
