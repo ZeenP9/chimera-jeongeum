@@ -9,8 +9,9 @@
 //!   gücünle ᄀᆛᄌᆛᆫ레). 후설모음 앞의 구개음 (â û) 만 y 줄 (kâr 캬ퟝ).
 //! - y = ㅇ + ㅑ ㅕ ㅛ ㅠ 줄 (yı ᄋᆜ, yö ᄋᆈ); yü 는 위 (j + ᆛ = ㅟ).
 //! - c ç j (ᄌᆞ ᄎᆞ ᅀᆞ) 는 주/조 추/초 의 꼴: a ㅘ, e ㅞ, i ㅟ, ı ㅡ, o ㅗ, u ㅜ, ö ᆚ, ü ᆛ (taksici 탘씨쥐,
-//!   parça 파ퟝ촤, çok 촠); 낱말 끝 ㅟ (maç 마취), 자음 앞 ㅜ (müjde ᄆᆛᅀᅮ데).
-//! - ş (ᄉᆞ): şa 솨, şe 쉐, şi ᄉᆛ (s 의 씨 와 갈린다), şı ᄉᆜ, şo 쇼, şu 슈, şö 쇠, şü 쉬; 받침·낱말 끝 ᄉᆛ.
+//!   parça 파ퟝ촤, çok 촠); 모음 없는 자리 (낱말 끝·자음 앞) 는 ᆛ (maç 마ᄎᆛ, müjde ᄆᆛᅀᆛ데).
+//! - ş (ᄉᆞ): şa 솨, şe 쉐, şi 쉬, şı ᄉᆜㅜ, şo 쇼, şu 슈, şö 쇠, şü ᄉᆔ; 모음 없는 자리 (받침·낱말 끝) 는 ᄉᆛ.
+//!   ç 도 같다: çi 취, çı ᄎᆜㅜ, çü ᄎᆔ, 모음 없는 자리 ᄎᆛ. c j 에는 넓히지 않는다.
 //! - p t k = ㅍ ㅌ ㅋ (된소리로 적지 않는다), s = ㅆ, z = ㅿ (낱말 끝 스), v ㅸ, f ㆄ, ç ㅊ, c ㅈ, h ㅎ.
 //! - 받침 r = ퟝ (가벼운 ㄹ): 키메라는 노래가 기본이라 탄음 r 을 모음 뒤 받침으로 넣어 한 음절로 적는다
 //!   (bir 비ퟝ; 「빌」 은 bil 로 읽힌다). 외래어 표기법식의 「르」 는 쓰지 않는다. 느리게 부르는 자리에서는
@@ -98,19 +99,20 @@ fn vowel(ipa: &str, row: Row, low: bool) -> char {
             'ø' => '\u{1188}', // ᆈ
             _ => 'ᅣ',
         },
-        // ş (사용자 지정 2026-12-02): şa 솨, şe 쉐, şi ᄉᆛ, şı ᄉᆜ, şo 쇼, şu 슈, şö 쇠, şü 쉬
+        // ş (사용자 지정 2026-12-02): şa 솨, şe 쉐, şi 쉬, şı ᄉᆜㅜ, şo 쇼, şu 슈, şö 쇠, şü ᄉᆔ; 모음 없는 ş 는 ᄉᆛ.
+        // ş 가 품은 ᆛ 에 모음을 더한 꼴: + i = ㅟ, + ı = ᆜㅜ (正音 의 [ʏ] 글자; ㅜ 는 `spell_as` 가 잇는다), + ü = ᆔ
         Row::Sh => match v {
             'a' => 'ᅪ',
             'e' => 'ᅰ',
-            'i' => '\u{119b}', // ᆛ
-            'ɯ' => '\u{119c}', // ᆜ
+            'i' => 'ᅱ',
+            'ɯ' => '\u{119c}', // ᆜ (+ ㅜ)
             'o' => 'ᅭ',
             'u' => 'ᅲ',
             'ø' => 'ᅬ',
-            'y' => 'ᅱ',
+            'y' => '\u{1194}', // ᆔ
             _ => 'ᅪ',
         },
-        // c ç j: ca 좌, ce 줴, ci 쥐, cı 즈, co 조, cu 주, cö ᄌᆚ, cü ᄌᆛ
+        // c ç j: ca 좌, ce 줴, ci 쥐, cı 즈, co 조, cu 주, cö ᄌᆚ, cü ᄌᆛ (ç 의 çı çü 는 `spell_as` 가 따로 정한다)
         Row::W => match v {
             'a' => 'ᅪ',
             'e' => 'ᅰ',
@@ -138,11 +140,11 @@ fn vowel(ipa: &str, row: Row, low: bool) -> char {
 }
 
 /// 모음 없이 적는 자음의 제 블록 (첫소리 겹자음의 앞 자음, 받침 자리에서 블록으로 나오는 자음).
-/// c ç j 는 낱말 끝에서 ㅟ (maç 마취), 자음 앞에서 ㅜ (müjde ᄆᆛᅀᅮ데); ş 는 어디서나 ᄉᆛ.
-fn bare(c: &str, word_final: bool) -> String {
+/// 모음 없이 적는 자음의 블록.
+fn bare(c: &str) -> String {
     match c {
-        "ʃ" => block('ᄉ', '\u{119b}', None),
-        "tʃ" | "dʒ" | "ʒ" => block(lead(c).0, if word_final { 'ᅱ' } else { 'ᅮ' }, None),
+        // 모음 없는 ş ç c j: 모두 ᆛ 꼴 (baş 바ᄉᆛ, maç 마ᄎᆛ), EN 창과 같다. 초성 자리 (çay 촤이) 는 글자표대로
+        "ʃ" | "tʃ" | "dʒ" | "ʒ" => block(lead(c).0, '\u{119b}', None),
         "j" => "이".to_string(),
         _ => block(lead(c).0, 'ᅳ', None),
     }
@@ -229,7 +231,7 @@ fn spell_as(word: &[Syllable], quick: bool) -> Vec<String> {
             None => (None, &onset[..]),
         };
         for c in rest {
-            text.push_str(&bare(c, false));
+            text.push_str(&bare(c));
         }
         // 초성과 모음
         let (l, row) = match last {
@@ -262,12 +264,23 @@ fn spell_as(word: &[Syllable], quick: bool) -> Vec<String> {
         let low = s.coda.first().is_some_and(|c| sonorant(&c.ipa));
         // ö + 받침 y = ㅚ 한 글자 (söyle 쐬레): y 를 따로 적지 않고, 뒤의 l 도 이 블록에 받침을 겹치지 않는다
         let oy = matches!(row, Row::Plain | Row::Palatal) && s.nucleus.ipa.starts_with('ø') && s.coda.first().is_some_and(|c| c.ipa == "j");
+        // ç 도 ş 와 같다 (사용자 지정 2026-12-02): çı ᄎᆜㅜ, çü ᄎᆔ (모음 없는 ç 의 ᄎᆛ 와 갈린다).
+        // c j 에는 넓히지 않는다 (사용자 지정: ㅜ 성분이 없다): cı 즈, cü ᄌᆛ 그대로
+        let hush = matches!(row, Row::Sh) || (l == 'ᄎ' && matches!(row, Row::W));
+        let first = s.nucleus.ipa.chars().next();
         let v = if oy {
             'ᅬ'
+        } else if hush && first == Some('ɯ') {
+            '\u{119c}'
+        } else if hush && first == Some('y') {
+            '\u{1194}'
         } else {
             vowel(&s.nucleus.ipa, row, low)
         };
         text.push_str(&block(l, v, None));
+        if hush && first == Some('ɯ') {
+            text.push('ᅮ'); // ᆜ 아래의 ㅜ
+        }
         // 받침
         let next_l = word.get(k + 1).is_some_and(|x| x.onset.len() == 1 && is_l(&x.onset[0].ipa));
         let m = s.coda.len();
@@ -296,7 +309,7 @@ fn spell_as(word: &[Syllable], quick: bool) -> Vec<String> {
             };
             let stop = matches!(c, "p" | "t" | "k" | "c");
             if stop && final_one && next_l {
-                text.push_str(&bare(c, false)); // saklan 싸클ᅙᅡᆫ: ㄹ 받침을 받을 블록
+                text.push_str(&bare(c)); // saklan 싸클ᅙᅡᆫ: ㄹ 받침을 받을 블록
                 continue;
             }
             // 느린 꼴: 음절의 하나뿐인 받침 r 은 받침이 아니라 같은 칸 안의 제 블록 ᄛᅠ (şoför 쇼ᅗᆚᄛᅠ)
@@ -327,7 +340,7 @@ fn spell_as(word: &[Syllable], quick: bool) -> Vec<String> {
                 "f" => text.push('\u{3184}'), // ㆄ
                 "v" => text.push('\u{3178}'), // ㅸ
                 "z" if final_one && k + 1 == n => text.push('스'),
-                _ => text.push_str(&bare(c, final_one && k + 1 == n)),
+                _ => text.push_str(&bare(c)),
             }
         }
         if g_last {

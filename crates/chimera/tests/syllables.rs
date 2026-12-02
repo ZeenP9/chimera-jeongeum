@@ -374,7 +374,7 @@ fn british_dictionary_first_under_the_top_slice() {
         pairs(&[
             ("\u{d5e4}", "ɛ"),
             ("\u{111b}\u{1175}", "ɪ"),
-            ("\u{d2f0}\u{c9c0}", "ɪ"), // 헤 ᄛᅵ 티지
+            ("\u{d2f0}\u{110c}\u{119b}", "ɪ"), // 헤 ᄛᅵ 티ᄌᆛ (모음 없는 끝 dʒ 는 ᄌᆛ)
             ("\u{d2a0}", "u"),         // 튠
             ("\u{c6cc}", "ɔ"),
             ("\u{1110}\u{1165}\u{11eb}", "ə"), // 워 터ᇫ
@@ -385,7 +385,7 @@ fn british_dictionary_first_under_the_top_slice() {
             ("\u{1103}\u{d7ba}\u{11eb}", "ə"), // ᄃힺᇫ
         ])
     );
-    assert_eq!(us, pairs(&[("\u{d5e4}", "ɛ"), ("\u{111b}\u{119e}\u{11f9}", "ə"), ("\u{1105}\u{d7ba}\u{c9c0}", "ə")])); // 헤 ᄛᆞᇹ ᄅힺ지 (the American tap)
+    assert_eq!(us, pairs(&[("\u{d5e4}", "ɛ"), ("\u{111b}\u{119e}\u{11f9}", "ə"), ("\u{1105}\u{d7ba}\u{110c}\u{119b}", "ə")])); // 헤 ᄛᆞᇹ ᄅힺᄌᆛ (the American tap)
 }
 
 #[test]
