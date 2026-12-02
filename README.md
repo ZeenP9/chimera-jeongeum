@@ -125,6 +125,40 @@ noise: for this body it fades in below 0.73 cm² and is at full strength below 0
 
 ![Female vowel chart with the narrowest point of the vocal tract](docs/female_vowels_narrowest.svg)
 
+## Han characters by region: the Tone selector (Jeongeum fork)
+
+A lyric written only in Han characters is read in the region the Tone page's Select knob points to.
+The default is PUSH-MUTE: upstream's reading, Mandarin without tones. Choosing a region reads the
+characters with that region's own readings and tones (a lyric with kana in it is Japanese and keeps
+the default). The lyric chips show each syllable in 正音 where the region has a 正音 spelling.
+
+| Knob | Region (reference speech) | Tones, Chao numbers | Readings from | 正音 on the chips |
+|---|---|---|---|---|
+| PUSH-MUTE | upstream | none | `mandarin.txt.gz` | the characters |
+| 北京 | Beijing Mandarin | qTA pitch targets (Prom-on, Xu & Thipakorn) | `mandarin.txt.gz` | pinyin in 正音 |
+| 西南(成都) | Southwestern Mandarin, Chengdu | 45 · 21 · 42 · 213 | `han-xinan`, `guan-xinan` | as 北京; a character that sounds otherwise there is shown as 念(niã), the regional IPA |
+| 中原(西安) | Central Plains Mandarin, Xi'an | 21 · 24 · 53 · 44 | `han-zhongyuan`, `guan-zhongyuan` | as 西南 |
+| 東北(哈爾濱) | Northeastern Mandarin, Harbin | 44 · 35 · 213 · 53 | `han-dongbei`, `guan-dongbei` | as 西南 |
+| 越(香港) | Cantonese, Hong Kong | 55 · 35 · 33 · 11 · 23 · 22 (checked tones on 1 3 6) | `cantonese.txt.gz` | Jyutping in 正音, the nine tones (`jeongeum_yue::spell`) |
+| 閩(臺北) | Southern Min, Taipei, literary readings, with tone sandhi | 44 · 24 · 53 · 11 · 33 · 32 · 4 | `minnan.txt.gz` | the characters |
+| 客家 | Hakka, Meixian (Taiwanese Sixian for the characters Meixian lacks) | 44 · 11 · 31 · 53 · 1 · 5 | `hakka.txt.gz` | the characters |
+| 吳 | Shanghai | not yet: the knob does not stop there | none | none |
+
+The readings are files in `public/data/`, each built by a script in `tools/` from pinned sources.
+All of them may be redistributed: their licenses are permissive and ship beside them.
+
+| File | Built by | Source | License | Redistributable |
+|---|---|---|---|---|
+| `mandarin.txt.gz` | `build-mandarin.ts` | mozillazg's pinyin-data (from Unicode's Unihan readings) and phrase-pinyin-data (its base list, not `large_pinyin.txt`, which merges CC-CEDICT) | MIT | yes, with the notice: `MANDARIN-PINYIN-LICENSE.txt` |
+| `han-*.txt.gz` (tone classes), `guan-*.txt.gz` (readings) | `build-han-regions.py`, `build-guanhua.py` | 漢字音典 MCPDict: its 成都 table (《四川成都话音系词汇调查研究》), 西安 table and 哈爾濱 table (《哈尔滨市志》) | MIT | yes, with the notice: `HAN-REGIONS-LICENSE.txt` |
+| `cantonese.txt.gz` | `build-cantonese.py` | rime-cantonese (CanCLID) `jyut6ping3` characters and words; Unihan kCantonese for ties | CC BY 4.0; Unicode License v3 | yes, with attribution and the changes stated: `CANTONESE-LICENSE.txt` |
+| `minnan.txt.gz` | `build-minnan.py` | 漢字音典 MCPDict: its 臺北, 漳州 and 泉州 tables | MIT | yes, with the notice: `MINNAN-LICENSE.txt` |
+| `hakka.txt.gz` | `build-hakka.py` | 漢字音典 MCPDict: its 梅縣 table (《梅县话音档》, 《梅县方言词典》) and 臺灣四縣腔 table (《臺灣客語辭典》) | MIT | yes, with the notice: `HAKKA-LICENSE.txt` |
+
+Not used, because their licenses would bind this project's: CC-CEDICT (CC BY-SA), and with it
+phrase-pinyin-data's `large_pinyin.txt`. Corrections made by hand, where a source weighs a colloquial
+reading above the standard one (媚 mei6), are listed in the build script (`OVERRIDE`).
+
 ## Docs
 
 - [docs/architecture.md](docs/architecture.md): the acoustic model (FDTD airway, sources,
