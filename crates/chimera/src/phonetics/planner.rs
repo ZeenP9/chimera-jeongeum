@@ -78,8 +78,9 @@ pub fn jeongeum_vowel_table() -> &'static VowelTable {
     T.get_or_init(|| serde_json::from_str(include_str!("vowelTargets.generated.json")).expect("vowelTargets.generated.json"))
 }
 
-/// Upstream's vowel chart as it was at the fork (`vowelTargets.upstream.generated.json`: upstream commit
-/// 7c0f722's `vowelTargets.generated.json`, unchanged; parsed once). Not regenerated: it is upstream's.
+/// Upstream's vowel chart (`vowelTargets.upstream.generated.json`: upstream commit 0885014's
+/// `vowelTargets.generated.json`, unchanged: the fork's base 7c0f722 plus the ɿ that upstream refitted
+/// when it moved /s z/ forward, #135; parsed once). Not regenerated: it is upstream's.
 pub fn upstream_vowel_table() -> &'static VowelTable {
     static T: OnceLock<VowelTable> = OnceLock::new();
     T.get_or_init(|| serde_json::from_str(include_str!("vowelTargets.upstream.generated.json")).expect("vowelTargets.upstream.generated.json"))

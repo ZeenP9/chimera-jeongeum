@@ -186,8 +186,8 @@ fn base() -> Vec<PhonemeDef> {
         c("v", "voiced labiodental fricative", M::Fricative, Voiced, "labiodental", t(&[(Labiodental, 1.0), (LipAp, 0.06)]), &[Labiodental, LipAp], 0.08).cal(0.13, LipAp),
         c("θ", "voiceless dental fricative", M::Fricative, Voiceless, "dental", t(&[(TtX, 6.85), (TtY, 8.5)]), &TIP, 0.11).cal(0.15, TtY),
         c("ð", "voiced dental fricative", M::Fricative, Voiced, "dental", t(&[(TtX, 6.85), (TtY, 8.5)]), &TIP, 0.07).cal(0.17, TtY),
-        c("s", "voiceless alveolar fricative", M::Fricative, Voiceless, "alveolar", t(&[(TtX, 6.3), (TtY, 9.15), (Jaw, 0.3)]), &[TtX, TtY, Jaw], 0.12).cal(0.085, TtY),
-        c("z", "voiced alveolar fricative", M::Fricative, Voiced, "alveolar", t(&[(TtX, 6.3), (TtY, 9.15), (Jaw, 0.3)]), &[TtX, TtY, Jaw], 0.09).cal(0.1, TtY),
+        c("s", "voiceless alveolar fricative", M::Fricative, Voiceless, "alveolar", t(&[(TtX, 6.6), (TtY, 8.8), (Jaw, 0.3)]), &[TtX, TtY, Jaw], 0.12).cal(0.085, TtY),
+        c("z", "voiced alveolar fricative", M::Fricative, Voiced, "alveolar", t(&[(TtX, 6.6), (TtY, 8.8), (Jaw, 0.3)]), &[TtX, TtY, Jaw], 0.09).cal(0.1, TtY),
         c("ʃ", "voiceless postalveolar fricative", M::Fricative, Voiceless, "postalveolar", t(&[(TtX, 5.7), (TtY, 9.5), (Jaw, 0.35), (LipProt, 0.75), (LipWidth, 0.2)]), &[TtX, TtY, Jaw, LipProt, LipWidth], 0.12).cal(0.2, TtY),
         c("ʒ", "voiced postalveolar fricative", M::Fricative, Voiced, "postalveolar", t(&[(TtX, 5.7), (TtY, 9.5), (Jaw, 0.35), (LipProt, 0.75), (LipWidth, 0.2)]), &[TtX, TtY, Jaw, LipProt, LipWidth], 0.09).cal(0.22, TtY),
         c("ʂ", "voiceless retroflex fricative", M::Fricative, Voiceless, "retroflex", t(&[(TtX, 5.45), (TtY, 9.7), (TtCurl, 0.9)]), TIP_CURL, 0.12).cal(0.15, TtY),
@@ -244,8 +244,8 @@ type CalTable = BTreeMap<String, BTreeMap<String, ArticPatch>>;
 
 static BASE: LazyLock<Vec<PhonemeDef>> = LazyLock::new(base);
 static CAL: LazyLock<CalTable> = LazyLock::new(|| serde_json::from_str(include_str!("consonantTargets.generated.json")).expect("consonantTargets.generated.json"));
-/// 正音: upstream's consonant table as it was at the fork (upstream commit 7c0f722's
-/// `consonantTargets.generated.json`, unchanged). The table is calibrated in the male ɑ's context, so it
+/// 正音: upstream's consonant table (upstream commit 0885014's `consonantTargets.generated.json`,
+/// unchanged: the fork's base 7c0f722 plus upstream's /s z/ tongue tip 3 mm forward, #135). The table is calibrated in the male ɑ's context, so it
 /// goes with the vowel chart: north slice off, upstream's chart and this one (`planner::vowel_table`).
 static CAL_UPSTREAM: LazyLock<CalTable> = LazyLock::new(|| serde_json::from_str(include_str!("consonantTargets.upstream.generated.json")).expect("consonantTargets.upstream.generated.json"));
 
