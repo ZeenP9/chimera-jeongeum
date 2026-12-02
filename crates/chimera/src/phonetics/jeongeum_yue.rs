@@ -324,7 +324,7 @@ fn spell_initial(i: &str) -> Option<&'static str> {
         "kw" => "ᄏ",
         "z" => "ᄍ",
         "c" => "ᄎ",
-        "s" => "ᄊ",
+        "s" => "ᄉ", // ㅅ (사용자 지정 2026-12-03; 처음엔 ㅆ)
         "j" | "w" | "ng" | "" => "ᄋ",
         _ => return None,
     })

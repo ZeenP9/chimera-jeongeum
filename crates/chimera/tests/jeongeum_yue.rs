@@ -85,18 +85,18 @@ fn every_reading_in_the_cantonese_lexicon_is_a_syllable_with_a_vowel_the_bodies_
     assert!(bad.is_empty(), "{} of {} syllables aren't sung: {:?}", bad.len(), seen.len(), &bad[..bad.len().min(30)]);
 }
 
-/// 正音 spelling of Jyutping (사용자 지정 2026-12-02): the user's nine-tone rules (《正音으로 듣고쓰다》
+/// 正音 spelling of Jyutping (사용자 지정 2026-12-02): the user's nine-tone rules (《正音으로 듣고스다》
 /// pp. 80–81) and the forms the user's Hong Kong song spellings agree on (hun-min.com ?p=261, ?p=272).
 #[test]
 fn jyutping_is_spelled_in_jeongeum_by_the_nine_tones() {
     let say = |jp: &str| spell(jp).unwrap();
-    // 1 one block · 2 ㆁ · 3 ㅇ · 4 ㆆ · 5 ㅡ before the vowel, then ㆁ · 6 crossed by ㅡ
-    assert_eq!(["si1", "si2", "si3", "si4", "si5", "si6"].map(say), ["씨", "씨ᅌᅵ", "씨이", "씨ᅙᅵ", "씌ᅌᅵ", "ᄊᆜ"]);
+    // s is ㅅ (2026-12-03). 1 one block · 2 ㆁ · 3 ㅇ · 4 ㆆ · 5 ㅡ before the vowel, then ㆁ · 6 crossed by ㅡ
+    assert_eq!(["si1", "si2", "si3", "si4", "si5", "si6"].map(say), ["시", "시ᅌᅵ", "시이", "시ᅙᅵ", "싀ᅌᅵ", "ᄉᆜ"]);
     // 7 ㅋ ㅌ ㅍ · 8 ㄱ ㄷ ㅂ · 9 crossed + ㄱ ㄷ ㅂ
     assert_eq!(["jat1", "cit3", "mik6", "hak1", "jit6"].map(say), ["얕", "칟", "ᄆᆜᆨ", "핰", "ᄋᆜᆮ"]);
     // the songs' own forms
     assert_eq!(say("gei2"), "께ᅌᅵ"); // 幾
-    assert_eq!(say("siu3"), "씨우3"); // 笑: a diphthong in tone 1 or 3 carries its number
+    assert_eq!(say("siu3"), "시우3"); // 笑: a diphthong in tone 1 or 3 carries its number
     assert_eq!(say("hei1"), "헤이1"); // 稀
     assert_eq!(say("wai4"), "와ᅙᅵ"); // 為
     assert_eq!(say("can4"), "차ᅙᅡᆫ"); // 塵
@@ -116,7 +116,7 @@ fn jyutping_is_spelled_in_jeongeum_by_the_nine_tones() {
     assert_eq!(say("waan6"), "우ᄋᆣᆫ"); // 幻
     assert_eq!(say("jat6"), "이ᄋᆣᆮ"); // 日: j as 이, as w is 우
     assert_eq!(say("bun6"), "ᄇᆜᅮᆫ"); // 伴: u crossed as ung's ᆜ+ㅜ
-    assert_eq!(say("soeng5"), "쓰ᅌᆈᆼ"); // 上: no ㅡ-first œ, ㅡ stands before it
+    assert_eq!(say("soeng5"), "스ᅌᆈᆼ"); // 上: no ㅡ-first œ, ㅡ stands before it
     assert_eq!(say("ng6"), "응"); // 誤
     assert_eq!(say("ngaan5"), "응ᅌᅡᆫ"); // 眼
     assert_eq!(say("ngoi3"), "응ᄋᆟ이3"); // 愛
