@@ -42,13 +42,12 @@ fn english_and_ipa_text_still_sing_the_english_vowels() {
     let t = chimera::phonetics::planner::jeongeum_vowel_table();
     for body in ["male", "female", "child"] {
         if body == "female" {
-            // fork (正音): the female body's u is a back vowel set by the user (380/1040 since
-            // 2026-11-28, it sounded 379/1041; refitted 2026-12-01 with the larynx near rest it sounds
-            // 386/1064, hence 1080; 350/975 before). u̠ is the
-            // Mandarin contributor's again (user decision 2026-11-27; from 2026-11-24 it was u): further
-            // back still, but no longer 20 % under it
-            assert!(t[body]["u"].formants[1] < 1080.0, "female u is the cardinal back u: F2 {}", t[body]["u"].formants[1]);
-            assert!(t[body][BACK_U].formants[1] + 150.0 < t[body]["u"].formants[1], "female: u̠ F2 {} vs u {}", t[body][BACK_U].formants[1], t[body]["u"].formants[1]);
+            // fork (正音): the female body's u is the user's (400/1120 since 2026-12-03, the narrowest
+            // section on the tongue back and not at the lips; it sounds 418/1177). From 2026-12-01 to
+            // 2026-12-03 it was 386/1064 and this fork held it under 1080 Hz; it is above the Mandarin
+            // contributor's floor again, so the contributor's own two checks apply as written below.
+            assert!(t[body]["u"].formants[1] > 990.0 * 1.1, "{body} English u moved");
+            assert!(t[body][BACK_U].formants[1] < 0.8 * t[body]["u"].formants[1], "{body}: u̠ F2 {} vs u {}", t[body][BACK_U].formants[1], t[body]["u"].formants[1]);
             continue;
         }
         if body == "male" {
