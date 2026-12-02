@@ -5,8 +5,9 @@ AMOUNT units to the left, chosen by a ccmp lookup with that vowel form as backtr
 face is rebuilt from Noto; this script does it on public/fonts/jeongeum-hangul.woff2 when Noto can't be fetched.
 
 usage: shift_final.py in.woff2 out.woff2 AMOUNT VOWEL_JAMO... [--only FINAL_JAMO...]
-  e.g. shift_final.py jeongeum-hangul.woff2 new.woff2 250 119C 116E --only 11BC
-       (ᆜ+ㅜ, the final ㅇ only, 0.25 em: user, 2026-12-03, ᄆᆜᅮᆼ "받침ㅇ이 너무 우측")
+  e.g. shift_final.py jeongeum-hangul.woff2 new.woff2 150 119C 116E --only 11BC
+       (ᆜ+ㅜ, the final ㅇ only, 0.15 em: user, 2026-12-03, ᄆᆜᅮᆼ "받침ㅇ이 너무 우측"; 0.25 em went too far)
+  Run it on a face without the shift (the one before), or the moves add up.
 """
 import sys, io
 import uharfbuzz as hb
