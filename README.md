@@ -9,10 +9,12 @@ for tests and the `chimera` CLI.
 It adds a front end that reads Hunminjeongeum (正音) spelling. The original is
 [jamesondh/chimera-vocal-synth](https://github.com/jamesondh/chimera-vocal-synth).
 
-On the Sing screen, each note's chip shows the sound of its syllable in 正音, whatever script the
-lyrics were typed in: kana, Han characters (Mandarin) or English. The 正音 here only shows what is
-sung; the voice still takes its sounds from the language's own front end. The spellings follow
-the examples on [hun-min.com](https://hun-min.com).
+Early in development this fork changed upstream so that the lyric box showed 正音 whatever script
+was typed in. It no longer does: with the ⊙ button off, the Sing screen's lyric box and chips are
+the same as upstream's. With ⊙ on, each note's chip shows the sound of its syllable in 正音, as a
+help for people who can read Hangul or Hunminjeongeum: kana, Han characters (Mandarin) or English
+below. The 正音 here only shows what is sung; the voice still takes its sounds from the language's
+own front end. The spellings follow the examples on [hun-min.com](https://hun-min.com).
 
 | Japanese kana | Mandarin | English |
 |---|---|---|
