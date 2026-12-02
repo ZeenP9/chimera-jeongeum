@@ -12,7 +12,9 @@
 //!   學 ɕio, 白 pe), 西安's nasal vowels (山 sã: the vowel with the velum lowered and no -n).
 //! - The tone is the region's tone class and value, as before (jeongeum.rs `apply_tone`); a
 //!   syllable whose sounds are 北京's own is left as 北京's, 正音 spelling and all, and one whose
-//!   sounds differ is shown as its character: 正音 has no spelling for these.
+//!   sounds differ is shown as its character with the region's reading in IPA after it, 念(niã),
+//!   so that turning the knob shows where the regions really differ (사용자 지정 2026-12-02: 병음의
+//!   正音 으로도, 지역 소리의 正音 으로도 적지 않는다. IPA 가 이런 세밀한 차이에는 더 낫다).
 
 use super::jeongeum_yue::sung_syllable;
 use super::Syllable;
@@ -153,8 +155,9 @@ pub fn guan_syllable(reading: &str, text: &str) -> Option<Syllable> {
 /// Of a character's readings in the region ("tʂʰaŋ2/tʂaŋ3"), the one nearest to 北京's reading of it
 /// in this phrase (`beijing`, a syllable of the Mandarin front end, with the region's tone class
 /// for it, `class`): the same tone class counts most, then the same kind of initial, the same coda
-/// and the same first vowel. The first listed wins a tie.
-pub fn nearest(readings: &str, beijing: &Syllable, class: u8) -> Option<Syllable> {
+/// and the same first vowel. The first listed wins a tie. With the
+/// syllable comes the reading it was made from.
+pub fn nearest<'a>(readings: &'a str, beijing: &Syllable, class: u8) -> Option<(Syllable, &'a str)> {
     // an initial's kind: the regions say 北京's retroflexes as dentals and n as l
     let kind = |s: &Syllable| match s.onset.iter().map(|o| o.ipa.as_str()).find(|o| !matches!(*o, "ʔ" | "j" | "w" | "ɥ")) {
         Some("tʂ") => "ts",
@@ -166,7 +169,7 @@ pub fn nearest(readings: &str, beijing: &Syllable, class: u8) -> Option<Syllable
     };
     let coda = |s: &Syllable| s.coda.first().map(|c| c.ipa.clone());
     let vowel = |s: &Syllable| s.nucleus.ipa.chars().next();
-    let mut best: Option<(u32, Syllable)> = None;
+    let mut best: Option<(u32, Syllable, &str)> = None;
     for r in readings.split('/') {
         let Some(s) = guan_syllable(r, &beijing.text) else { continue };
         let asp = |s: &Syllable| s.onset.iter().find_map(|o| o.aspirated);
@@ -174,11 +177,11 @@ pub fn nearest(readings: &str, beijing: &Syllable, class: u8) -> Option<Syllable
             + 2 * u32::from(kind(&s) == kind(beijing) && asp(&s) == asp(beijing))
             + u32::from(coda(&s) == coda(beijing))
             + u32::from(vowel(&s) == vowel(beijing));
-        if best.as_ref().is_none_or(|(b, _)| score > *b) {
-            best = Some((score, s));
+        if best.as_ref().is_none_or(|(b, ..)| score > *b) {
+            best = Some((score, s, r));
         }
     }
-    best.map(|(_, s)| s)
+    best.map(|(_, s, r)| (s, r))
 }
 
 /// Whether two syllables are the same sounds (a glottal catch aside).

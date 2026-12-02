@@ -1479,13 +1479,15 @@ impl FrontEnd for JeongeumHan<'_> {
                 s.text = ER.to_string();
             }
             // 지역의 독음: 북경어 사전이 구 안에서 고른 독음에 가장 가까운 그 지역 독음으로 소리를 바꾼다
-            // (`jeongeum_guan::nearest`). 소리가 북경어와 같으면 그대로 두고 (正音 표기도), 다르면 글자로 보인다.
+            // (`jeongeum_guan::nearest`). 소리가 북경어와 같으면 그대로 두고 (正音 표기도), 다르면 글자 뒤에 그 지역의
+            // 독음을 표의 IPA 그대로 보인다: 念(niã) (사용자 지정 2026-12-02: 노브를 돌리며 같은 관화라도 지역마다
+            // 실제 소리가 어떻게 다른지 한눈에 보이게. 正音 으로 옮기지 않는다).
             // 경성 음절과 儿화는 북경어 그대로다
             let class = own.get(i).and_then(|p| p.chars().last()).and_then(|c| c.to_digit(10)).unwrap_or(5) as u8;
             if let (Some(g), 1, 1..=4) = (guan, n, class) {
                 let regional = g.reading(cs[i]).and_then(|r| super::jeongeum_guan::nearest(r, s, class));
-                if let Some(mut r) = regional.filter(|r| !super::jeongeum_guan::same_sounds(r, s)) {
-                    r.text = cs[i].to_string();
+                if let Some((mut r, reading)) = regional.filter(|(r, _)| !super::jeongeum_guan::same_sounds(r, s)) {
+                    r.text = format!("{}({})", cs[i], reading.trim_end_matches(|c: char| c.is_ascii_digit()));
                     *s = r;
                 }
             }

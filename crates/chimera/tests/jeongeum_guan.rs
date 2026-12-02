@@ -51,7 +51,9 @@ fn the_region_reads_its_own_sound_where_it_differs_and_beijings_reading_of_the_p
     let x = read("山国大猫的", HAN_TONES_XINAN);
     let b = read("山国大猫的", HAN_TONES_BEIJING);
     assert_eq!([sounds(&x[0]), sounds(&x[1])], ["s.a.n", "kw.e."]);
-    assert_eq!([x[0].text.as_str(), x[1].text.as_str()], ["山", "国"], "a syllable with the region's sound is shown as its character");
+    // shown (the 正音 layer; `text` stays the character) as its character and the region's reading in IPA
+    assert_eq!([x[0].jeongeum.as_deref(), x[1].jeongeum.as_deref()], [Some("山(saⁿ)"), Some("国(kue)")]);
+    assert_eq!([x[0].text.as_str(), x[1].text.as_str()], ["山", "国"]);
     // 大 ta is 北京's da: left as 北京's, 正音 spelling and all; 猫 isn't in the region's table
     assert_eq!((sounds(&x[2]), &x[2].text), (sounds(&b[2]), &b[2].text));
     assert_eq!((sounds(&x[3]), &x[3].text), (sounds(&b[3]), &b[3].text));

@@ -589,6 +589,24 @@ input[type="range"]::-moz-range-thumb {
   cursor: pointer;
 }
 
+/* 正音: a region's reading in IPA after its Han character, 念(niã) (JeongeumText): as written, not in the
+   chips' capitals, and in one face that has the IPA letters (Hershey and Archivo lack them, and a
+   face a letter would be patchy) */
+/* (the reading stands right against its character, 사용자 지정 2026-12-02: the chips' letter-spacing after
+   the character, and the bracket's own side bearing, are taken out) */
+.syl-han {
+  letter-spacing: 0;
+}
+
+.syl-ipa {
+  margin-left: -0.12em;
+  font-family: "Charis SIL", "Doulos SIL", "Gentium Plus", "Segoe UI", "Noto Sans", "DejaVu Sans", system-ui, sans-serif;
+  font-size: 0.82em;
+  letter-spacing: 0;
+  text-transform: none;
+  opacity: 0.85;
+}
+
 /* th in 正音 (트ᇫ 드ᇫ + a block with no consonant) where the font has no single block for it: both
    halves narrowed and overlapped (JeongeumText) */
 .th-pair {

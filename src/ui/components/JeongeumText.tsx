@@ -65,6 +65,17 @@ export function JeongeumText({ text }: { text: string }) {
       document.fonts?.removeEventListener("loadingdone", run);
     };
   }, [text, drawn]);
+  // 正音: a Han character with its reading in a Mandarin region after it in IPA, 念(niã) (jeongeum_guan.rs):
+  // the IPA is not capitals (x is not X, ɤ has no capital) and is set in a face that has its letters
+  const ipa = /^(\p{Script=Han})\((.+)\)$/u.exec(text);
+  if (ipa) {
+    return (
+      <span aria-label={text}>
+        <span className="syl-han">{ipa[1]}</span>
+        <span className="syl-ipa">({ipa[2]})</span>
+      </span>
+    );
+  }
   if (!drawn) {
     // all of it is text in the 正音 font; where blocks were joined (that, turn) the label keeps what was written
     const shown = p.join("");

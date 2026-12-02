@@ -64,7 +64,8 @@ export function mouthWords(now: () => MouthWord | null, color: string, side: 1 |
     for (const { word: wd, left } of trail) {
       const age = left === null ? 0 : clock - left;
       const u = Math.min(1, age / FADE);
-      const text = wd.text.toUpperCase();
+      // (a region's reading in IPA after its Han character, 念(niã), is not put in capitals: x is not X)
+      const text = /\p{Script=Han}\(/u.test(wd.text) ? wd.text : wd.text.toUpperCase();
       ctx.font = hfont(base, "m");
       // 正音 is drawn as the lyric chips draw it (jeongeumLabel)
       const wide = (hasHangul(text) ? jeongeumLabelWidth(ctx, text, { size: base, weight: "m", ls: 0 }) : ctx.measureText(text).width) * 1.08;
