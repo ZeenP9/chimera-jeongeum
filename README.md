@@ -139,7 +139,7 @@ bun tools/musicxml-to-notes.ts score.mxl P1 --out p1.json   # a score's part →
 ## Female vowels (Jeongeum fork)
 
 In this fork the female body has more IPA vowels than upstream (ʉ ʏ ɘ ɵ ɜ ɞ ɶ and the lowered
-e̞ ø̞ ɤ̞ o̞ ɔ̞ ɐ̞), and its vowels were re-placed one by one: where a vowel hissed, the narrowest
+e̞ ø̞ ɤ̞ o̞ ɐ̞; ɔ̞ removed 2026-12-03), and its vowels were re-placed one by one: where a vowel hissed, the narrowest
 point of its vocal tract was widened and the vowel fitted again. The male and child bodies are
 upstream's.
 

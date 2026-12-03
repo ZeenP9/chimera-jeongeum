@@ -268,7 +268,7 @@ fn tokenize(input: &str, gaps: &mut Gaps) -> Vec<Segment> {
             continue;
         }
         let is_v = is_vowel_token(&tok);
-        // 正音: a vowel written with the lowering mark that has its own calibrated vowel (ɤ̞ e̞ o̞ ø̞ ɔ̞) is
+        // 正音: a vowel written with the lowering mark that has its own calibrated vowel (ɤ̞ e̞ o̞ ø̞ ɐ̞) is
         // that vowel, not the bare letter with a mark to ignore. Only that mark: the retracted u̠ ʊ̠ stay
         // the Mandarin front end's own, as before (typed, the mark is dropped and u is the English u)
         let mut own: Vec<char> = Vec::new();

@@ -9,9 +9,9 @@
 //! LPC orders 11-15 at 11025 Hz on the middle half of the held vowel, median over frames and
 //! orders (her F0 208-216 Hz). ɪ ʊ have only MRI takes, scaled by the MRI→studio ratio of the
 //! vowels with both (front F1 0.94 F2 0.91 F3 0.92, back F1 0.94 F2 0.97). Without a recording, the
-//! lowered mids (e̞ ø̞ ɤ̞ o̞ ɔ̞ ɐ̞), æ ɐ ʏ ɘ ɵ ɜ ɞ are the midpoint of the two recorded vowels round
+//! lowered mids (e̞ ø̞ ɤ̞ o̞ ɐ̞), æ ɐ ʏ ɘ ɵ ɜ ɞ are the midpoint of the two recorded vowels round
 //! them (ä, open central, being a–ɑ's). Least sure: o's F3 (orders gave 2815-3830), a's F1 (850 or
-//! 970), and the F1 of the close vowels, near her F0. Symbols the male table lacked (ɐ̞ ɔ̞) take
+//! 970), and the F1 of the close vowels, near her F0. Symbols the male table lacked (ɐ̞; ɔ̞ too, until 2026-12-03) take
 //! her values × the mean men/women ratio of Hillenbrand's vowels. Known and accepted for now: on
 //! the male and child bodies a symbol can mean upstream's vowel (ʌ: American "hud"), and their o
 //! is opener than their o̞. English keeps upstream's symbols ("cup" is ʌ), so on the female body
@@ -38,6 +38,7 @@
 //! 347/2134, lips 1.98 high: wider than ɿ ʅ, see the apical test); œ 560/1575 (rounded, root
 //! within ±0.5); ʌ and ɔ's F2 +35; ɐ's F2 +100 (narrowest section 0.70 at least); ɔ̞'s lip-height
 //! floor lifted; ø̞ o̞ ɤ̞ ɔ̞ ɘ ɵ ɜ ɞ recomputed from the new fits.
+//! 2026-12-03 (user): ɔ̞ (the ɔ·ɒ midpoint) removed, from every body; ᆟ, the one 正音 vowel on it, is ɔ.
 //! 2026-12-01 (user): o 467/910/2450 with the larynx within ±0.5 and the narrowest section 0.40 cm²
 //! at least, otherwise free (it was 467/899 with the larynx 1.14 up); o̞ recomputed (o·ɔ).
 //! Then ɒ ɐ ɨ ʊ œ refitted to the sound they had, with upstream calibrate's soft pulls added (root
@@ -152,6 +153,5 @@ pub static VOWELS: &[VowelRef] = &[
     vref("e̞", "midpoint of e and ɛ as they are heard, their fitted formants (user 2026-11-26; recomputed 2026-12-01 for e 444/2401, ɛ 622/2065; 521/2244.5 before, for e 420/2424), not of their targets", [511.0, 1861.0, 2774.0], Some([533.0, 2233.0, 3190.0]), Some([547.3, 2550.94, 3366.6]), false, 0.5, 0.0),
     vref("ø̞", "midpoint of ø and œ as they are heard, their fitted formants (computed; recomputed 2026-12-01 for ø 437/2162, œ 595/1817; 501/1965 earlier that day for œ 565/1768; 488/1975 on 2026-11-27 for ø 411/2182; before it 478.5/2000.5 for ø 392/2233), not of their targets; lips 1.65 cm wide (calibrate.rs, OE_LOWERED_WIDTH)", [480.0, 1708.0, 2407.0], Some([516.0, 1989.5, 2810.0]), Some([522.6, 2263.66, 3024.36]), true, 0.5, 0.05),
     vref("o̞", "female 561.5/1097.5 recomputed 2026-12-03 for o 483/1095, ɔ 640/1100. female 561.8/1071.7 recomputed 2026-12-03 for o 483/1095, ɔ 640/1049. male 527.5/944.2 recomputed 2026-12-03 for o 467/934, ɔ 588/954. female 565.3/1047.3 recomputed 2026-12-03 for o 490/1046, ɔ 640/1049. male 527.5/932 recomputed 2026-12-03 for o 467/910, ɔ 588/954. midpoint of o and ɔ as they are heard, their fitted formants (computed; recomputed 2026-11-28 for o 490/1046, ɔ 640/994; 561/1004 before, for o 481/1014; 545/1002 before, for o 450/1010; 551/925 before that, for o 469/939, ɔ 633/911), not of their targets", [527.5, 944.2, 2478.0], Some([561.5, 1097.5, 2700.0]), Some([508.3, 888.44, 3003.28]), true, 0.5, 1.0),
-    vref("ɔ̞", "female 676.5/1133.5 recomputed 2026-12-03 for ɔ 640/1100, ɒ 713/1167. female 688.9/1079.2 recomputed 2026-12-03 for ɔ 640/1049, ɒ 738/1110. male 624.1/969.1 recomputed 2026-12-03 for ɔ 588/954, ɒ 660/984 (narrowest section 0.58 cm²). midpoint of ɔ and ɒ as they are heard, their fitted formants (user 2026-11-27; ɔ 640/994, ɒ 739/1029); 680/910 the day before", [624.1, 969.1, 2491.0], Some([676.5, 1133.5, 2742.0]), Some([591.5, 937.65, 3248.8]), true, 0.83, 1.0),
     vref("ɐ̞", "female 799.1/1510.5 recomputed 2026-12-03 for ɑ 763/1276 (a 835/1745). midpoint of a and ɑ as they are heard, their fitted formants (user 2026-11-25; a 835/1744, ɑ 748/1207). Was the ɐ–ä midpoint of targets, 775/1475, which a's unreached F1 put 70 Hz below the line from a to ɑ", [707.0, 1273.0, 2553.0], Some([799.1, 1510.5, 2868.0]), Some([825.5, 1602.65, 3453.4]), false, 0.92, 0.5),
 ];

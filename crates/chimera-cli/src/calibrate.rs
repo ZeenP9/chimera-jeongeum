@@ -73,7 +73,7 @@ const W_BECK: f64 = 0.15;
 const W_BECK_SOFT: f64 = 0.03;
 // ɤ̞ is not here: its entry was the midpoint of ɤ's and ʌ's postures, not a take of hers, and held
 // there it gave F1 560 for a target of 515 (root and larynx at their limits); free, 519.
-// ɑ ɔ ɒ ɔ̞ o̞ ɶ are not here either: the user set them 110-155 Hz opener than her recordings read (2026-11-25).
+// ɑ ɔ ɒ o̞ ɶ are not here either: the user set them 110-155 Hz opener than her recordings read (2026-11-25).
 // ɨ ə ɯ (and ɐ ɐ̞ ɘ ɵ ɜ ɞ, computed from them) are not here: the user set their formants away from her
 // recordings (2026-11-24), so her MRI positions no longer describe them.
 /// fork: how far J. Beck's lips part at the midline in her unrounded vowels, as `lipAp` (cm / 0.9).
@@ -93,7 +93,7 @@ const BECK_LIP_AP: &[(&str, f64)] = &[
 /// 468/852 (user). u keeps its target of 300/830, which it cannot reach, and opens to 0.27 cm at
 /// least like y ʏ ʉ ʊ (user, 2026-11-25; 0.38 cm before, 377/904). It needs a start of its own
 /// (STARTS): from the generic guess the lower floor fell into another basin (jaw 0.05), 383/928.
-/// o̞ and ɔ̞ are midpoints of these vowels and take the midpoints of their floors (not readings):
+/// o̞ is the midpoint of o and ɔ and takes the midpoint of their floors (not readings):
 /// left free, o̞ fitted with its lips 0.12 cm apart, less than o's.
 /// u̠ is u on this body (user, 2026-11-24) and opens with it. y ʏ ʉ ʊ open to 0.27 cm at least
 /// (user, 2026-11-25; they had fitted 0.11 to 0.13 cm apart, where hers read 0.4 to 0.8 cm) and
@@ -111,7 +111,7 @@ const LIP_FLOORS: &[(&str, f64, f64)] = &[("y", 0.5, 0.172), ("ɯ", 0.278, 0.0),
 const OE_LOWERED_WIDTH: f64 = 0.2222;
 /// and protruded 0.3 (user, 2026-11-26); its lip height is free
 const OE_LOWERED_PROT: f64 = 0.3;
-const BECK_LIP_AP_ROUND: &[(&str, f64)] = &[("y", 0.3), ("ʏ", 0.3), ("œ", 0.72), ("u", 0.3), ("u̠", 0.3), ("ɔ", 1.17), ("ɔ̞", 1.13), ("ɒ", 1.09)];
+const BECK_LIP_AP_ROUND: &[(&str, f64)] = &[("y", 0.3), ("ʏ", 0.3), ("œ", 0.72), ("u", 0.3), ("u̠", 0.3), ("ɔ", 1.17), ("ɒ", 1.09)];
 /// the prior's weight on the lips' distance from it: the tongue's (W_BECK)
 const W_BECK_LIP: f64 = 0.15;
 /// the share of her opening the model takes (user, 2026-11-25): she lay down and held each cardinal
