@@ -18,6 +18,7 @@ To rebuild (needs fonttools, brotli, uharfbuzz):
   python3 build.py base.otf out.otf 0 -25 big         # ㅐ in ㆍㅐ: Noto's width without a final, its left stem 25 units right with one
   python3 build_blocks.py out.otf final.otf 130 0.8    # compound vowels and double finals; under ㆍㅐ the final 130 units left,
                                                        # before ㆍㅐ without a final the initial at 80 % width: see that file
+  python3 z_letter.py final.otf final.otf             # the Turkish word-final z letter (ᅀ + filler as one glyph): see that file
 To choose a value by eye, put the candidates side by side on the font test page first (make_fonttest.py -> public/fonttest/, the
 site's /fonttest/): on the 12 px chips a pixel is about 0.044 em, so values closer than that cannot be told apart one push at a time.
 After replacing public/fonts/jeongeum-hangul.woff2, change the ?v= in src/ui/styles.css to the first 8 characters of the new
