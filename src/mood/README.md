@@ -1,6 +1,6 @@
 # 正音 AYRE box (옛 이름 Mood)
 
-Sing·Play 노브 묶음의 **AYRE** 페이지다(2026-11-30에 Mood에서 이름을 바꿨다. 화면의 탭 이름만 바뀌었고, 폴더·코드 이름은 `mood` 그대로다). 잔향 노브 세 개(Dry/Wet · Mass · Decay)와 정음 네 조각 스위치, 그리고 스위치 아래 표시 칸으로 이루어진다. Sing의 **Tone** 페이지에 놓이는 한자 성조 Select 노브도 이 상자에 들어 있다.
+Sing 노브 묶음의 **AYRE** 페이지다(Play 탭의 Voice 묶음에는 넣지 않는다. 2026-12-06 사용자 지정. 잔향은 최종 출력에 걸리므로 Sing에서 맞춘 값이 Play 소리에도 그대로 들어간다. 2026-11-30에 Mood에서 이름을 바꿨다. 화면의 탭 이름만 바뀌었고, 폴더·코드 이름은 `mood` 그대로다). 잔향 노브 세 개(Dry/Wet · Mass · Decay)와 정음 네 조각 스위치, 그리고 스위치 아래 표시 칸으로 이루어진다. Sing의 **Tone** 페이지에 놓이는 한자 성조 Select 노브도 이 상자에 들어 있다.
 
 정음키메라는 나중에 성숙한 원본 CHIMERA를 새로 fork한 뒤 이 상자만 옮겨 붙일 계획이다. 그래서 이 폴더는 원본 코드와 맞닿는 곳이 가장 적도록 짜여 있다.
 
@@ -33,7 +33,7 @@ Sing·Play 노브 묶음의 **AYRE** 페이지다(2026-11-30에 Mood에서 이�
 5. 노브 줄에 상자가 들어갈 자리를 만든다(`src/ui/components/Encoder.tsx`).
    - `EncoderSpec.slot`: 노브 색을 자리와 따로 정한다(Mood는 초록·빨강·흰색).
    - `EncoderPage.extra`: 노브가 아닌 것(스위치)을 줄의 빈자리에 넣는다.
-6. 노브 페이지 목록에 `...useMoodPage()`를 넣는다(이 fork: `SingPanel.tsx`의 `SongControls`, `VoiceControls.tsx`). Tone 페이지에는 `extra: <ToneSelect />`를 넣는다(이 fork: `SingPanel.tsx`). 노브는 지금 열린 페이지 탭(`.enc-tab.on`) 아래로 스스로 자리를 옮긴다.
+6. 노브 페이지 목록에 `...useMoodPage()`를 넣는다(이 fork: `SingPanel.tsx`의 `SongControls`. Play의 `VoiceControls.tsx`에는 넣지 않는다). Tone 페이지에는 `extra: <ToneSelect />`를 넣는다(이 fork: `SingPanel.tsx`). 노브는 지금 열린 페이지 탭(`.enc-tab.on`) 아래로 스스로 자리를 옮긴다.
 7. 정음 리더를 쓸 경우, 엔진 쪽 세 곳을 함께 옮긴다.
    - `crates/chimera/src/phonetics/jeongeum.rs`의 `set_marks`, `MARK_I`, `MARK_EU`. `store.ts`의 `READ_*`와 값이 같아야 한다.
    - `crates/chimera-wasm/src/api.rs`의 `"setJeongeumMarks"`

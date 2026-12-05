@@ -1,4 +1,3 @@
-import { useMoodPage } from "../../mood/MoodPage.tsx";
 import { useStore } from "../store.ts";
 import { EncoderPages, type EncoderPage } from "./Encoder.tsx";
 
@@ -21,7 +20,6 @@ export function VoiceControls() {
   const setSource = useStore((st) => st.setSource);
   const a = useStore((st) => st.artic);
   const setArtic = useStore((st) => st.setArtic);
-  const moodPage = useMoodPage();
   const pages: EncoderPage[] = [
     {
       name: "Voice",
@@ -70,7 +68,6 @@ export function VoiceControls() {
         { label: "False folds", value: a.ventricular, min: 0, max: 1, onChange: (v) => setArtic({ ventricular: v }), format: pct },
       ],
     },
-    ...moodPage,
   ];
   return <EncoderPages label="Voice" pages={pages} />;
 }

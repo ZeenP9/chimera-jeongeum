@@ -6,7 +6,7 @@ import { useMood } from "./store.ts";
 import { JeongeumSwitch } from "./JeongeumSwitch.tsx";
 
 /**
- * The Mood page of the Sing and Play encoders: a room after the voice, which the engine makes dry, on
+ * The Mood page of the Sing encoders (not on Play's: 사용자 지정 2026-12-06): a room after the voice, which the engine makes dry, on
  * the green, red and white slots, and 正音's four-way switch beside the white one.
  * Dry/Wet is how much of the room is mixed in; Size goes from a small room to a large hall (how far the
  * walls are); Decay is how live a room of that size is, shown as its decay time. None in the plugin:
