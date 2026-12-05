@@ -11,7 +11,7 @@ followed by a final does nothing (that block keeps its old shape), ᅀ + filler 
 end of the lookup list. All other lookup indices move up by one.
 
 Nothing else moves: of every L V (T) sequence (125 x 95 x 138 = 1,638,750, as in build.py) only ᅀ + filler with no final
-shapes differently (checked with HarfBuzz, 2026-12-06).
+shapes differently (checked with HarfBuzz, 2026-12-06, again after SCALE).
 
   python3 z_letter.py final.otf final_z.otf        # after build_blocks.py; then save as woff2 as build.py says
 The same script, run on the site's copy of this face (hun-min.com, plugin jeongeum-player), gives that copy the same letter.
@@ -22,8 +22,13 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
 from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.transformPen import TransformPen
 
 MODEL = 'cid63735'          # ᅀᅳ, one ready-made block in this face
+# The whole letter drawn as at a font size 2 px smaller than 16.5 px (user, 2026-12-06: the full-size letter looked too big
+# next to ㅿ; the aim is that it and ㅿ look alike in size). Scaled about the baseline (y = 0) and the middle of the advance,
+# which stays 920: the letter keeps its place in the line, only smaller.
+SCALE = 14.5 / 16.5
 
 
 def z_outline(gs):
@@ -76,12 +81,13 @@ def patch(src, dst):
     fd = top.FDSelect[order.index(MODEL)]; priv = top.FDArray[fd].Private
     name = 'cid%05d' % (max(int(n[3:]) for n in order if n.startswith('cid')) + 1)
     path = z_outline(gs)
-    pen = T2CharStringPen(920 - priv.nominalWidthX, None); path.draw(pen)
+    pen = T2CharStringPen(920 - priv.nominalWidthX, None)
+    path.draw(TransformPen(pen, (SCALE, 0, 0, SCALE, 460 * (1 - SCALE), 0)))
     cs.charStringsIndex.append(pen.getCharString(private=priv, globalSubrs=cff.GlobalSubrs))
     cs.charStrings[name] = len(cs.charStringsIndex) - 1
     top.charset.append(name); top.FDSelect.append(fd)
     order.append(name); f.setGlyphOrder(order)
-    bp = BoundsPen(None); path.draw(bp)
+    bp = BoundsPen(None); path.draw(TransformPen(bp, (SCALE, 0, 0, SCALE, 460 * (1 - SCALE), 0)))
     f['hmtx'].metrics[name] = (920, int(round(bp.bounds[0])))
     if 'vmtx' in f:
         f['vmtx'].metrics[name] = f['vmtx'].metrics[MODEL]
