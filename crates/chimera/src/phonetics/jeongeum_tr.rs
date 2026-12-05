@@ -7,10 +7,13 @@
 //! - 모음 a e i ı o u ö ü = ㅏ ㅔ ㅣ ㅡ ㅗ ㅜ ᆚ ᆛ. ö 가 받침 y 와 만나면 ㅚ 한 글자 (söyle 쐬레, böyle 뵈레).
 //! - 같은 음절의 받침 m n l r 앞의 e 는 [ɛ~æ] 라 ㅐ (Özlem ᄋᆚᅀᅳᆯ램, ben 밴; y 계는 ㅒ).
 //! - 구개음 k g ([c ɟ]: 전설모음 앞, 그리고 â û 앞) 는 y 줄로 적는다: ge 계, ke 켸 (받침 m n l r 앞은 걔 컈),
-//!   gi 기, gü 귀, kü 퀴, kâr 캬ퟝ; ö 는 ㅚ (gö 괴, kö 쾨), öy 는 ᆈ (köy ᄏᆈ). 받침 자리의 k 는 그대로 ㅋ.
-//! - y = ㅇ + ㅑ ㅕ ㅛ ㅠ 줄 (yı ᄋᆜ, yö ᄋᆈ); yü 는 위 (j + ᆛ = ㅟ).
+//!   gi 기, gü 귀, kü 퀴, kâr 캬ퟝ; ö 는 ㅚ (gö 괴, kö 쾨), öy 는 ퟂ (köy ᄏퟂ), üy 는 ᆔ. 받침 자리의 k 는 그대로 ㅋ.
+//! - y = ㅇ + ㅑ ㅕ ㅛ ㅠ 줄 (yı ᄋᆜ); yü 는 위 (j + ᆛ = ㅟ), yö 는 외 (j + ᆚ = ㅚ; 사용자 지정 2026-12-05).
+//!   yöy 는 낱말이 없어 표기를 정하지 않았다 (사용자의 표에서 빈칸; 기계는 ᄋᆈ 를 낸다).
 //! - ş ç c j (ᄉᆞ ᄎᆞ ᄌᆞ ᅀᆞ) 는 자음이 품은 성분에 모음을 더한 꼴로 네 줄이 같다: a ㅘ, e ㅞ, ı ᆜㅜ (正音 의 [ʏ] 글자),
-//!   i ㅟ, o ㅛ, ö ㅚ, u ㅠ, ü ᆔ, öy ᆈ (şimdi 쉼디, çocuk 쵸즄, gücün ᄀᆛᄌᆔᆫ, şöyle ᄉᆈ레).
+//!   i ㅟ, o ㅛ, ö ㅚ, u ㅠ, ü ퟃ (ㅣ+ㅠ), öy ퟂ (ㅣ+ㅛ), üy ᆔ (ㅠ+ㅣ) (şimdi 쉼디, çocuk 쵸즄, gücün 귀ᄌퟃᆫ, şöyle ᄉퟂ레).
+//!   ü öy üy 의 세 꼴은 사용자 지정 2026-12-05: 이전의 öy = ᆈ (ㆉ) 가 다른 언어의 ㆉ = œ 와 겹치던 것을 푼다.
+//!   이 줄 (ş ç c j, öy üy 는 g k 도) 에만 해당하고 다른 자음 줄로 넓히지 않는다.
 //!   모음 없는 자리 (낱말 끝·자음 앞) 는 ᆛ (baş 바ᄉᆛ, maç 마ᄎᆛ, sac 싸ᄌᆛ, garaj 가라ᅀᆛ). EN 창의 끝소리와 같은 꼴.
 //! - p t k = ㅍ ㅌ ㅋ (된소리로 적지 않는다), s = ㅆ (모음 없는 s 는 스: as 아스 / ası 아쓰),
 //!   z = ㅿ (낱말 끝은 낱글자 ㅿ: kız 크ㅿ / kızı 크ᅀᅳ; 자음 앞은 ᅀᅳ: özlem ᄋᆚᅀᅳᆯ램), v ㅸ, f ㆄ, h ㅎ.
@@ -24,7 +27,7 @@
 //! - ğ: 모음 사이에서 끊어지면 초성 ㆆ (yüreğim 위레ᅙᅵᆷ, bağır 바ᅙᅳퟝ), 부드럽게 이어지면 초성 ㆁ
 //!   (büyüğüm ᄇᆛ위ᅌᆛᆷ); 뒤에 모음이 없으면 낱글자 ㆁ (dağ 다ㆁ), e i 뒤에서는 ᅙᅵ 블록 (eğri 에ᅙᅵ리).
 //!   이 ㆁ 은 받침이 아니고 [ŋ] 도 아니다.
-//! - 받침 y 는 제 블록 이 (haykır 하이크ퟝ); ö 뒤에서만 모음과 합친다 (위의 öy).
+//! - 받침 y 는 제 블록 이 (haykır 하이크ퟝ); ö 뒤, 그리고 ş ç c j g k 줄의 ü 뒤에서만 모음과 합친다 (위의 öy üy).
 //! - 받침 r 뒤에 받침 자음이 또 오면 r 은 ᄛᅳ 블록의 초성이 되고 뒤 자음이 그 받침이 된다 (korktum 코ᄛᅳᆿ툼).
 //!   그 밖에 받침 자리가 찬 뒤의 자음은 낱글자, 받침으로 못 적는 자음은 ㅡ 를 붙인 제 블록 (grup 그뤂).
 //! - 감탄사 oh 는 오 (엔진은 [oh]).
@@ -83,7 +86,7 @@ fn lead(c: &str) -> (char, Row) {
 fn vowel(ipa: &str, row: Row, low: bool) -> char {
     let v = ipa.chars().next().unwrap_or('a');
     // 구개음 [ɟ c] (g k) 는 y 줄 (사용자 지정 2026-12-02): ge 계, ke 켸 (받침 m n l r 앞은 걔 컈), gi 기, gü 귀, kü 퀴,
-    // gâ 갸. ö 만 ㅚ (gö 괴, kö 쾨); öy 는 `spell_as` 가 ᆈ 로 적는다 (köy ᄏᆈ)
+    // gâ 갸. ö 만 ㅚ (gö 괴, kö 쾨); öy 는 `spell_as` 가 ퟂ 로 적는다 (köy ᄏퟂ)
     if matches!(row, Row::Palatal) && v == 'ø' {
         return 'ᅬ';
     }
@@ -98,11 +101,11 @@ fn vowel(ipa: &str, row: Row, low: bool) -> char {
             'o' => 'ᅭ',
             'u' => 'ᅲ',
             'y' => 'ᅱ', // yü 위: j + ᆛ = ㅟ (사용자 지정 2026-12-02); gü 귀, kü 퀴 도 이 줄
-            'ø' => '\u{1188}', // ᆈ
+            'ø' => 'ᅬ', // yö 외: j + ᆚ = ㅚ (사용자 지정 2026-12-05; yü 위 와 같은 원리)
             _ => 'ᅣ',
         },
-        // ş (사용자 지정 2026-12-02): şa 솨, şe 쉐, şi 쉬, şı ᄉᆜㅜ, şo 쇼, şu 슈, şö 쇠, şü ᄉᆔ; 모음 없는 ş 는 ᄉᆛ.
-        // ş 가 품은 ᆛ 에 모음을 더한 꼴: + i = ㅟ, + ı = ᆜㅜ (正音 의 [ʏ] 글자; ㅜ 는 `spell_as` 가 잇는다), + ü = ᆔ
+        // ş (사용자 지정 2026-12-02, ü 는 2026-12-05): şa 솨, şe 쉐, şi 쉬, şı ᄉᆜㅜ, şo 쇼, şu 슈, şö 쇠, şü ᄉퟃ; 모음 없는 ş 는 ᄉᆛ.
+        // ş 가 품은 ᆛ 에 모음을 더한 꼴: + i = ㅟ, + ı = ᆜㅜ (正音 의 [ʏ] 글자; ㅜ 는 `spell_as` 가 잇는다), + ü = ퟃ
         Row::Sh => match v {
             'a' => 'ᅪ',
             'e' => 'ᅰ',
@@ -111,7 +114,7 @@ fn vowel(ipa: &str, row: Row, low: bool) -> char {
             'o' => 'ᅭ',
             'u' => 'ᅲ',
             'ø' => 'ᅬ',
-            'y' => '\u{1194}', // ᆔ
+            'y' => '\u{d7c3}', // ퟃ
             _ => 'ᅪ',
         },
         // c ç j: ca 좌, ce 줴, ci 쥐, cı 즈, co 조, cu 주, cö ᄌᆚ, cü ᄌᆛ (ç 의 çı çü 는 `spell_as` 가 따로 정한다)
@@ -269,14 +272,22 @@ fn spell_as(word: &[Syllable], quick: bool) -> Vec<String> {
         // ö + 받침 y = ㅚ 한 글자 (söyle 쐬레): y 를 따로 적지 않고, 뒤의 l 도 이 블록에 받침을 겹치지 않는다
         // 아래 꼴은 사용자의 표 (2026-12-02, tur.hwpx 의 고친 판) 그대로다.
         // öy 는 한 글자로 합친다 (y 를 따로 적지 않고, 뒤의 l 도 이 블록에 받침을 겹치지 않는다): 보통 자음과 g k z 는 ㅚ
-        // (söyle 쐬레), ş ç c j g k 와 y 는 ᆈ (şöyle ᄉᆈ레, köy ᄏᆈ) — 이 줄들은 ö 가 ㅚ 라서 (şö 쇠, kö 쾨) öy 가 ᆈ 로 갈린다
+        // (söyle 쐬레), ş ç c j g k 는 ퟂ (şöyle ᄉퟂ레, köy ᄏퟂ; 사용자 지정 2026-12-05) — 이 줄들은 ö 가 ㅚ 라서 (şö 쇠, kö 쾨)
+        // öy 가 따로 갈린다. y 줄의 yöy 는 낱말이 없어 정하지 않았고 (표에서 빈칸) 기계는 이전대로 ᆈ 를 낸다.
+        // 같은 줄 (ş ç c j g k) 의 üy 도 한 글자 ᆔ 로 합친다 (사용자 지정 2026-12-05)
         let hush = matches!(row, Row::Sh | Row::W);
         let first = s.nucleus.ipa.chars().next();
-        let oy = first == Some('ø') && s.coda.first().is_some_and(|c| c.ipa == "j");
+        let y_coda = s.coda.first().is_some_and(|c| c.ipa == "j");
+        let oy = first == Some('ø') && y_coda;
+        let uy = first == Some('y') && y_coda && (hush || matches!(row, Row::Palatal));
         // ç c j 의 o u 는 ş 와 같이 ㅛ ㅠ (쵸 츄, 죠 쥬, ᅀᅭ ᅀᅲ): j 가 z (ᅀᅩ ᅀᅮ) 와 갈린다
         let j = matches!(row, Row::W);
-        let v = if oy && (hush || matches!(row, Row::Y | Row::Palatal)) {
-            '\u{1188}' // ᆈ
+        let v = if oy && (hush || matches!(row, Row::Palatal)) {
+            '\u{d7c2}' // ퟂ (ㅣ+ㅛ)
+        } else if oy && matches!(row, Row::Y) {
+            '\u{1188}' // ᆈ (yöy: 정해지지 않은 칸)
+        } else if uy {
+            '\u{1194}' // ᆔ (ㅠ+ㅣ)
         } else if oy {
             'ᅬ'
         } else if j && first == Some('o') {
@@ -288,7 +299,7 @@ fn spell_as(word: &[Syllable], quick: bool) -> Vec<String> {
         } else if hush && first == Some('ø') {
             'ᅬ' // şö 쇠, çö 최, cö 죄, jö ᅀᅬ
         } else if hush && first == Some('y') {
-            '\u{1194}' // şü ᄉᆔ, çü ᄎᆔ, cü ᄌᆔ, jü ᅀᆔ
+            '\u{d7c3}' // şü ᄉퟃ, çü ᄎퟃ, cü ᄌퟃ, jü ᅀퟃ (ㅣ+ㅠ)
         } else {
             vowel(&s.nucleus.ipa, row, low)
         };
@@ -307,7 +318,7 @@ fn spell_as(word: &[Syllable], quick: bool) -> Vec<String> {
         }
         for (i, c) in s.coda.iter().enumerate() {
             let c = c.ipa.as_str();
-            if (r_block || oy) && i == 0 {
+            if (r_block || oy || uy) && i == 0 {
                 continue;
             }
             let final_one = i + 1 == m;
@@ -370,7 +381,7 @@ fn spell_as(word: &[Syllable], quick: bool) -> Vec<String> {
         if n == 1 && typed == "oh" {
             text = "오".to_string();
         }
-        sealed.push(oy && m == 1);
+        sealed.push((oy || uy) && m == 1);
         out.push(text);
     }
     out
