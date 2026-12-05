@@ -51,9 +51,11 @@ fn english_and_ipa_text_still_sing_the_english_vowels() {
             continue;
         }
         if body == "male" {
-            // fork (正音): the male body's u is the user's since 2026-11-30 (「14살」: 380/930, the tract
-            // 0.24 cm² open at least), a back u as the female body's; u̠ stays the contributor's, further back
-            assert!(t[body]["u"].formants[1] < 960.0, "male u is the back u: F2 {}", t[body]["u"].formants[1]);
+            // fork (正音): the male body's u is the user's: 380/930 from 2026-11-30 (「14살」, the tract
+            // 0.24 cm² open at least), 389/987 since 2026-12-06 (target 380/960 with the tract 0.35 cm²
+            // open at least: the noise floor). A back u still, under the contributor's 1089 Hz floor for
+            // an English u; u̠ stays the contributor's, further back
+            assert!(t[body]["u"].formants[1] < 1000.0, "male u is the back u: F2 {}", t[body]["u"].formants[1]);
             assert!(t[body][BACK_U].formants[1] + 150.0 < t[body]["u"].formants[1], "male: u̠ F2 {} vs u {}", t[body][BACK_U].formants[1], t[body]["u"].formants[1]);
             continue;
         }

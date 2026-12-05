@@ -175,9 +175,8 @@ struct HeldFree {
 /// ɨ: held at (2.73, 7.66) with the tract kept 0.20 cm² open it fits 359/1870 for 353/1874 (F2 125 Hz
 /// below where it was, 353/1999 with the dorsum 0.17 cm² apart): lips 0.59 x 3.96 cm, unprotruded,
 /// jaw 0.13, root 0.86, larynx -1.30.
-/// ʉ: held at (2.6, 7.52), lips 2.7 to 2.95 cm wide, root within ±0.7, the tract kept 0.28 cm² open;
-/// it fits 407/1560 for 385/1580 (385/1784 before, rounded, the lips 0.32 cm² apart): dorsum 0.28,
-/// lips 0.29 x 2.95 cm unprotruded, jaw 0.19, root 0.70, larynx -1.30.
+/// ʉ was held here too (at (2.6, 7.52), lips 2.7 to 2.95 cm wide, root within ±0.7, the tract kept
+/// 0.28 cm² open) from 2026-11-28 until the user lifted it, 2026-12-06.
 /// u: held at (2.55, 7.54), its rounding lifted, root no lower than -0.85, the whole tract (lips
 /// included) kept 0.18 cm² open; for 380/1040 it fits 379/1041/2489 (351/975 before with the
 /// dorsum 0.13 cm² apart): dorsum 0.19, lips 0.36 x 0.99 cm protruded 1.4 (it rounds them itself),
@@ -197,7 +196,6 @@ struct HeldFree {
 const FREE_LEAST: &[(&str, f64, f64, (f64, f64))] = &[("ʊ", 0.20, 0.0, (-0.9, 0.9)), ("o", 0.32, 0.6, (-0.4, 0.4))];
 const HELD_FREE: &[HeldFree] = &[
     HeldFree { ipa: "ɨ", tongue: (2.73, 7.66), least: 0.20, lips: false, width: (0.0, 1.0), root: (-0.9, 0.9) },
-    HeldFree { ipa: "ʉ", tongue: (2.6, 7.52), least: 0.28, lips: false, width: (0.5758, 0.6599), root: (-0.7, 0.7) },
     HeldFree { ipa: "u", tongue: (2.55, 7.54), least: 0.18, lips: true, width: (0.0, 1.0), root: (-0.85, 0.9) },
 ];
 const BECK_TONGUE: &[(&str, f64, f64)] = &[
