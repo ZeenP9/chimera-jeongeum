@@ -9,7 +9,7 @@
 //! - 구개음 k g ([c ɟ]: 전설모음 앞, 그리고 â û 앞) 는 y 줄로 적는다: ge 계, ke 켸 (받침 m n l r 앞은 걔 컈),
 //!   gi 기, gü 귀, kü 퀴, kâr 캬ퟝ; ö 는 ㅚ (gö 괴, kö 쾨), öy 는 ퟂ (köy ᄏퟂ), üy 는 ᆔ. 받침 자리의 k 는 그대로 ㅋ.
 //! - y = ㅇ + ㅑ ㅕ ㅛ ㅠ 줄 (yı ᄋᆜ); yü 는 위 (j + ᆛ = ㅟ), yö 는 외 (j + ᆚ = ㅚ; 사용자 지정 2026-12-05).
-//!   yöy 는 낱말이 없어 표기를 정하지 않았다 (사용자의 표에서 빈칸; 기계는 ᄋᆈ 를 낸다).
+//!   yöy 는 낱말이 없어 표기를 정하지 않았다 (사용자의 표에서 빈칸). 전용 꼴 없이 일반 규칙대로 외이 가 나온다.
 //! - ş ç c j (ᄉᆞ ᄎᆞ ᄌᆞ ᅀᆞ) 는 자음이 품은 성분에 모음을 더한 꼴로 네 줄이 같다: a ㅘ, e ㅞ, ı ᆜㅜ (正音 의 [ʏ] 글자),
 //!   i ㅟ, o ㅛ, ö ㅚ, u ㅠ, ü ퟃ (ㅣ+ㅠ), öy ퟂ (ㅣ+ㅛ), üy ᆔ (ㅠ+ㅣ) (şimdi 쉼디, çocuk 쵸즄, gücün 귀ᄌퟃᆫ, şöyle ᄉퟂ레).
 //!   ü öy üy 의 세 꼴은 사용자 지정 2026-12-05: 이전의 öy = ᆈ (ㆉ) 가 다른 언어의 ㆉ = œ 와 겹치던 것을 푼다.
@@ -273,19 +273,18 @@ fn spell_as(word: &[Syllable], quick: bool) -> Vec<String> {
         // 아래 꼴은 사용자의 표 (2026-12-02, tur.hwpx 의 고친 판) 그대로다.
         // öy 는 한 글자로 합친다 (y 를 따로 적지 않고, 뒤의 l 도 이 블록에 받침을 겹치지 않는다): 보통 자음과 g k z 는 ㅚ
         // (söyle 쐬레), ş ç c j g k 는 ퟂ (şöyle ᄉퟂ레, köy ᄏퟂ; 사용자 지정 2026-12-05) — 이 줄들은 ö 가 ㅚ 라서 (şö 쇠, kö 쾨)
-        // öy 가 따로 갈린다. y 줄의 yöy 는 낱말이 없어 정하지 않았고 (표에서 빈칸) 기계는 이전대로 ᆈ 를 낸다.
+        // öy 가 따로 갈린다. y 줄의 yöy 는 낱말이 없어 정하지 않았다 (표에서 빈칸): 합치지 않고 일반 규칙대로
+        // yö 외 + 받침 y 의 제 블록 이 (사용자 지정 2026-12-05; 이전의 ᄋᆈ 를 없앴다. 터키어 표기에 ㆉ 는 더 없다)
         // 같은 줄 (ş ç c j g k) 의 üy 도 한 글자 ᆔ 로 합친다 (사용자 지정 2026-12-05)
         let hush = matches!(row, Row::Sh | Row::W);
         let first = s.nucleus.ipa.chars().next();
         let y_coda = s.coda.first().is_some_and(|c| c.ipa == "j");
-        let oy = first == Some('ø') && y_coda;
+        let oy = first == Some('ø') && y_coda && !matches!(row, Row::Y);
         let uy = first == Some('y') && y_coda && (hush || matches!(row, Row::Palatal));
         // ç c j 의 o u 는 ş 와 같이 ㅛ ㅠ (쵸 츄, 죠 쥬, ᅀᅭ ᅀᅲ): j 가 z (ᅀᅩ ᅀᅮ) 와 갈린다
         let j = matches!(row, Row::W);
         let v = if oy && (hush || matches!(row, Row::Palatal)) {
             '\u{d7c2}' // ퟂ (ㅣ+ㅛ)
-        } else if oy && matches!(row, Row::Y) {
-            '\u{1188}' // ᆈ (yöy: 정해지지 않은 칸)
         } else if uy {
             '\u{1194}' // ᆔ (ㅠ+ㅣ)
         } else if oy {
