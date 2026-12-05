@@ -45,10 +45,10 @@ fn en(text: &str) -> String {
 #[test]
 fn turkish_letters_are_spelled_in_jeongeum() {
     for (typed, want) in [
-        // 모음: ö = ᆚ, ü = ᆛ, ö + 받침 y = ㅚ
+        // 모음: ö = ᆚ, ü = ᆛ; ö + 받침 y 는 합치지 않는다 (ᆚ + 이). v z 줄만 ㅚ
         ("bütün", "ᄇᆛᄐᆛᆫ"),
         ("özlem", "ᄋᆚᅀᅳᆯ램"),
-        ("söyle", "쐬레"),
+        ("söyle", "ᄊᆚ일레"),
         ("köy", "쾨이"),
         ("göy", "괴이"),
         // 2026-12-05: ş ç c j + ü = ퟃ, ş ç c j g k + üy = ᆔ, + öy 는 합치지 않고 ㅚ + 이; yö = ᄋퟂ, yü = ᄋퟃ. 다른 줄은 그대로 (tüy 는 받침 y 가 제 블록)
@@ -59,8 +59,10 @@ fn turkish_letters_are_spelled_in_jeongeum() {
         ("yöy", "ᄋퟂ이"),
         ("şüy", "ᄉᆔ"),
         ("tüy", "ᄐᆛ이"),
-        // 겹치던 짝이 갈린다: öyle 외레 / yöre ᄋퟂ레
-        ("öyle", "외레"),
+        // öyle / yöre 는 갈린다
+        ("öyle", "ᄋᆚ일레"),
+        ("böyle", "ᄇᆚ일레"),
+        ("zöy", "ᅀᅬ"),
         ("gücün", "귀ᄌퟃᆫ"),
         ("gül", "귈"),
         // 받침 m n l r 앞의 e = ㅐ (y 줄은 ㅒ); 그 밖의 e 는 ㅔ
