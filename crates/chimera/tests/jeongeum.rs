@@ -158,7 +158,7 @@ fn read_pl(text: &str) -> (String, String) {
 fn polish_is_written_in_jeongeum_and_sounds_polish() {
     north(0);
     for (pl, text, ipa) in [
-        ("Szczebrzeszyn", "싀체ᇫ브ᅀᅦᇫ싀ᇈ", "ʂtʂɛ bʐɛ ʂɨn"),
+        ("Szczebrzeszyn", "싀췌브ᅀᅰ싀ᇈ", "ʂtʂɛ bʐɛ ʂɨn"),
         ("odpowiedź", "ᄋᆟ트ᄑᆟᄫᅵ에ᄎᆛ", "ɔ tpɔ vjɛtɕ"),
         ("Również", "ᄛᅮᄫᅳ녜싀", "ɾu vɲɛʂ"),
         ("imię", "이미애", "i mjɛ"),
@@ -168,7 +168,7 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
         ("błysk", "부ᅙᆜ스크", "bwɨsk"),
         ("światła", "ᄉᆛᅗᅵ아트와", "ɕfja twa"),
         ("Tajemny król się", "타옘ᄂᆜ크ᄛᅮᆯ섀", "ta jɛm nɨ kɾul ɕɛ"),
-        ("Że nie", "ᅀᅦᇫ녜", "ʐɛ ɲɛ"),
+        ("Że nie", "ᅀᅰ녜", "ʐɛ ɲɛ"),
     ] {
         let (t, i) = read_pl(pl);
         assert_eq!(jamo(&t), jamo(text), "{pl}");
@@ -193,8 +193,8 @@ fn polish_sounds_that_differ_are_written_apart() {
     for (pl, text) in [
         // 그 전에는 둘씩 같은 글자였다: syn = szyn = ᄉᆜᆫ, rzeka 와 złe 가 둘 다 ᅀᅰ, lak = rak = 라크
         ("syn", "ᄉᆜᆫ"), ("szyn", "싀ᇈ"), ("cyrk", "ᄎᆜᄛᅳ크"), ("czy", "츼ᇫ"),
-        ("zysk", "ᅀᆜ스크"), ("życie", "ᅀᅴᇫ쳬"), ("dżem", "제ᇟ"),
-        ("rzeka", "ᅀᅦᇫ카"), ("złe", "ᅀᅳ웨"), ("krzesło", "크ᅀᅦᇫ스워"), ("żaba", "ᅀᅡᇫ바"), ("zła", "ᅀᅳ와"),
+        ("zysk", "ᅀᆜ스크"), ("życie", "ᅀᅴᇫ쳬"), ("dżem", "쥄"),
+        ("rzeka", "ᅀᅰ카"), ("złe", "ᅀᅳ웨"), ("krzesło", "크ᅀᅰ스워"), ("żaba", "ᅀᅡᇫ바"), ("zła", "ᅀᅳ와"),
         ("lak", "라크"), ("rak", "ᄛᅡ크"), ("Ale", "알레"),
         // 낱말 끝 ź dź 는 ś ć 와 같은 ᄉᆛ ᄎᆛ (sz cz 의 싀 츼 와 갈린다)
         ("wieś", "ᄫᅵ에ᄉᆛ"), ("gałęź", "가왜ᇰᄉᆛ"), ("bicz", "비츼"), ("kosz", "ᄏᆟ싀"),
@@ -204,8 +204,8 @@ fn polish_sounds_that_differ_are_written_apart() {
         ("są", "소ᇰ"), ("mąż", "모ᇰ싀"), ("się", "섀"),
         // ć dź 앞 [ɲ] 는 ㄴㆆ, t 앞 [n] 은 ㄴ
         ("chęć", "ᅘᅢᆫᇹᄎᆛ"), ("chętny", "ᅘᅢᆫ트ᄂᆜ"),
-        // 받침이 더 선 권설 음절은 ᇫ 와 겹친 겹받침, trz drz 는 cz dż, 권설 + y 는 ㅢ + ᇫ, k g 앞 ę 는 비모음 아닌 ㅇ
-        ("szczęście", "싀채ᇲᄉᆛ쳬"), ("trzcinie", "츼치녜"), ("trzy", "츼ᇫ"), ("drzewo", "제ᇫᄫᆟ"), ("kosz", "ᄏᆟ싀"), ("koszy", "ᄏᆟ싀ᇫ"), ("ręka", "ᄛᅢᆼ카"), ("brzmi", "브ᅀᅴ미"),
+        // 받침이 더 선 권설 음절은 ᇫ 와 겹친 겹받침, trz drz 는 cz dż, 권설 + y 는 ㅢ + ᇫ, 권설 + e 는 ㅞ (ᇫ 없이), k g 앞 ę 는 비모음 아닌 ㅇ
+        ("szczęście", "싀채ᇲᄉᆛ쳬"), ("trzcinie", "츼치녜"), ("trzy", "츼ᇫ"), ("drzewo", "줴ᄫᆟ"), ("cześć", "췌ᄉᆛᄎᆛ"), ("Grzegorz", "그ᅀᅰᄀᆟ싀"), ("szef", "쉐ᅗᅳ"), ("żona", "ᅀᆟᇫ나"), ("kosz", "ᄏᆟ싀"), ("koszy", "ᄏᆟ싀ᇫ"), ("ręka", "ᄛᅢᆼ카"), ("brzmi", "브ᅀᅴ미"),
         ("przyjaciel", "프ᅀᅴᇫ야쳴"), ("dziękuję", "쟹쿠얘"),
     ] {
         assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
