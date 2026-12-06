@@ -16,7 +16,7 @@ use super::english::js_is_space;
 use super::jeongeum::{Jeongeum, JeongeumHan};
 use super::jeongeum_deva::JeongeumDeva;
 use super::jeongeum_kana::{JeongeumKana, is_kana};
-use super::jeongeum_pl::{JeongeumPolish, is_polish_letter};
+use super::jeongeum_pl::{JeongeumPolish, is_polish_signal};
 use super::korean::Korean;
 use super::mandarin::{Mandarin, MandarinLexicon, Pinyin};
 use super::russian::Russian;
@@ -507,8 +507,9 @@ pub fn lyrics_in(text: &str, g2p: &impl WordSource, zh: &MandarinLexicon, lang: 
     // 중국어로 잘못 읽지 않도록 건너뛴다 (빈 사전)
     let no_han = MandarinLexicon::new();
     let zh = if text.chars().any(is_kana) { &no_han } else { zh };
-    // 正音: 폴란드어 글자(ą ć ę ł ń ó ś ź ż)가 든 가사는 로마자 낱말을 모두 폴란드어로 읽는다
-    let pl = JeongeumPolish { whole: text.chars().any(is_polish_letter) };
+    // 正音: 폴란드어 글자(ą ć ę ł ń ś ź ż; ó 는 다른 언어에도 있어 빼고)가 든 가사는 로마자 낱말을 모두 폴란드어로 읽는다.
+    // 동쪽 조각(ɨ ㅣ)은 그 글자가 없는 가사도 폴란드어로 고정한다 (사용자 지정 2026-12-06)
+    let pl = JeongeumPolish { whole: text.chars().any(is_polish_signal) || super::jeongeum::mark(super::jeongeum::MARK_I) };
     let mut out = match lang {
         Lang::En => read_lyrics(text, &[&Pinyin, &pl, &English(g2p), &Jeongeum, &JeongeumKana, &JeongeumDeva, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
         Lang::Tr => {

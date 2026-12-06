@@ -158,17 +158,17 @@ fn read_pl(text: &str) -> (String, String) {
 fn polish_is_written_in_jeongeum_and_sounds_polish() {
     north(0);
     for (pl, text, ipa) in [
-        ("Szczebrzeszyn", "슈체ᇫ브ᅀᅰᄉᆜᆫ", "ʂtʂɛ bʐɛ ʂɨn"),
-        ("odpowiedź", "ᄋᆟ트ᄑᆟᄫᅵ에ᄎᆜ", "ɔ tpɔ vjɛtɕ"),
-        ("Również", "루ᄫᅳᄂᆛ에ᄉᆜ", "ɾu vɲɛʂ"),
+        ("Szczebrzeszyn", "싀체ᇫ브ᅀᅦᇫᄉᆜᇈ", "ʂtʂɛ bʐɛ ʂɨn"),
+        ("odpowiedź", "ᄋᆟ트ᄑᆟᄫᅵ에ᄎᆛ", "ɔ tpɔ vjɛtɕ"),
+        ("Również", "ᄛᅮᄫᅳ녜싀", "ɾu vɲɛʂ"),
         ("imię", "이미애", "i mjɛ"),
         ("zęby", "ᅀᅢᆷᄇᆜ", "zɛm bɨ"),
-        ("pięć", "피앤ᄎᆛ", "pjɛɲtɕ"),
+        ("pięć", "피앤ᇹᄎᆛ", "pjɛɲtɕ"),
         ("piękny", "피앵크ᄂᆜ", "pjɛŋ knɨ"),
         ("błysk", "부ᅙᆜ스크", "bwɨsk"),
-        ("światła", "ᄉᆛᅗᅵ아톼", "ɕfja twa"),
-        ("Tajemny król", "타옘ᄂᆜ크룰", "ta jɛm nɨ kɾul"),
-        ("Że nie", "ᅀᅰ녜", "ʐɛ ɲɛ"),
+        ("światła", "ᄉᆛᅗᅵ아트와", "ɕfja twa"),
+        ("Tajemny król się", "타옘ᄂᆜ크ᄛᅮᆯ섀", "ta jɛm nɨ kɾul ɕɛ"),
+        ("Że nie", "ᅀᅦᇫ녜", "ʐɛ ɲɛ"),
     ] {
         let (t, i) = read_pl(pl);
         assert_eq!(jamo(&t), jamo(text), "{pl}");
@@ -182,6 +182,54 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
     assert_eq!(read_pl("w każdym").1, "fka ʐdɨm");
     // 폴란드어 글자가 든 가사는 로마자 낱말을 모두 폴란드어로; 없으면 영어 그대로
     assert_eq!(read_pl("Pan się").1.split(' ').next(), Some("pan"));
+}
+
+/// 폴란드어 正音의 구분 표기 (사용자 지정 2026-12-06): 소리가 다르면 글자도 다르다. 치음 · 경구개음 · 권설음은
+/// 맨 글자 · y계 중성(ᆛ) · 종성 ㅿ(또는 ㅢ) 로 갈리고, rz 는 ᅀ+w중성이 아니라 ᅀ+ᇫ, ł 앞 자음은 제 블록, r 은 ᄛ.
+#[test]
+fn polish_sounds_that_differ_are_written_apart() {
+    // 폴란드어 글자가 없는 낱말도 있어 동쪽 조각으로 고정해 읽는다
+    north(chimera::phonetics::jeongeum::MARK_I);
+    for (pl, text) in [
+        // 그 전에는 둘씩 같은 글자였다: syn = szyn = ᄉᆜᆫ, rzeka 와 złe 가 둘 다 ᅀᅰ, lak = rak = 라크
+        ("syn", "ᄉᆜᆫ"), ("szyn", "ᄉᆜᇈ"), ("cyrk", "ᄎᆜᄛᅳ크"), ("czy", "ᄎᆜᇫ"),
+        ("zysk", "ᅀᆜ스크"), ("życie", "ᅀᆜᇫ쳬"), ("dżem", "제ᇟ"),
+        ("rzeka", "ᅀᅦᇫ카"), ("złe", "ᅀᅳ웨"), ("krzesło", "크ᅀᅦᇫ스워"), ("żaba", "ᅀᅡᇫ바"), ("zła", "ᅀᅳ와"),
+        ("lak", "라크"), ("rak", "ᄛᅡ크"), ("Ale", "알레"),
+        // 낱말 끝 ź dź 는 ś ć 와 같은 ᄉᆛ ᄎᆛ (sz cz 의 싀 츼 와 갈린다)
+        ("wieś", "ᄫᅵ에ᄉᆛ"), ("gałęź", "가왜ᇰᄉᆛ"), ("bicz", "비츼"), ("kosz", "ᄏᆟ싀"),
+        // 경구개 + 모음은 y계 중성 한 블록
+        ("niania", "냐냐"), ("ciasto", "챠스ᄐᆟ"), ("siano", "샤ᄂᆟ"), ("źle", "ᅀᆛᆯ레"),
+        // ą 의 비모음은 ㅗᇰ, 낱말 끝 ę 는 구강
+        ("są", "소ᇰ"), ("mąż", "모ᇰ싀"), ("się", "섀"),
+        // ć dź 앞 [ɲ] 는 ㄴㆆ, t 앞 [n] 은 ㄴ
+        ("chęć", "ᅘᅢᆫᇹᄎᆛ"), ("chętny", "ᅘᅢᆫ트ᄂᆜ"),
+        // 받침이 더 선 권설 음절은 ᇫ 와 겹친 겹받침, 무성음 뒤 rz 는 자음 앞에서도 ᅀ
+        ("szczęście", "싀채ᇲᄉᆛ쳬"), ("trzcinie", "트ᅀᅴ치녜"), ("brzmi", "브ᅀᅴ미"),
+    ] {
+        assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
+    }
+    north(0);
+}
+
+/// 폴란드어로 읽는 때 (사용자 지정 2026-12-06): 폴란드어 글자가 든 가사는 자동으로, 동쪽 조각(ɨ ㅣ)은 그런 글자가
+/// 없어도 폴란드어로 고정한다. ó 는 스페인어 corazón 에도 있어 신호로 보지 않는다.
+#[test]
+fn polish_is_found_by_its_letters_or_fixed_by_the_east_slice() {
+    use chimera::phonetics::jeongeum::MARK_I;
+    north(0);
+    let english = read_pl("syn").1;
+    assert_ne!(english, "sɨn", "no Polish letter, east off: not Polish");
+    assert_eq!(read_pl("syn ż").1.split(' ').next(), Some("sɨn"));
+    north(MARK_I);
+    assert_eq!(read_pl("syn").1, "sɨn");
+    north(0);
+    // 그 전에는 ó 하나로 폴란드어가 되어 [tsɔ ɾa zun] 으로 읽었다
+    assert_ne!(read_pl("corazón").1, "tsɔ ɾa zun", "ó alone is not Polish");
+    // ó 만 있는 폴란드어 (król) 는 다른 폴란드어 글자나 동쪽 조각이 있어야 폴란드어로 읽는다
+    north(MARK_I);
+    assert_eq!(jamo(&read_pl("Tajemny król").0), jamo("타옘ᄂᆜ크ᄛᅮᆯ"));
+    north(0);
 }
 
 /// 가로지른 ㅡ (ᅼ ᆣ ᆜ) 와 블록 + 낱글자 ㅡ 는 초성의 갈래로 읽는다 (사용자 지정 2026-11-27; 스위치가 모두 꺼진 중립):

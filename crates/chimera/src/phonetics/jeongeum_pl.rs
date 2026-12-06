@@ -1,28 +1,40 @@
-//! 폴란드어 → 正音 (《正音으로 듣고쓰다》 216–218쪽, hun-min.com/?p=384).
+//! 폴란드어 → 正音 (《正音으로 듣고쓰다》 216–218쪽, hun-min.com/?p=384; 구분 표기 재정리 사용자 지정 2026-12-06).
 //!
-//! 가나·데바나가리 처리기와 같은 방식: 음절 글자는 책의 正音 표기로 보이고, 소리는 폴란드어 음가로 낸다.
-//! 폴란드어 글자(ą ć ę ł ń ó ś ź ż)가 하나라도 든 가사는 로마자 낱말 전부를 폴란드어로 읽는다 (`whole`).
+//! 가나·데바나가리 처리기와 같은 방식: 음절 글자는 正音 표기로 보이고 (화면은 스위치가 하나라도 켜졌을 때 正音),
+//! 소리는 폴란드어 음가로 낸다. 폴란드어 글자(ą ć ę ł ń ś ź ż)가 하나라도 든 가사, 또는 동쪽 조각(ɨ ㅣ, MARK_I)이
+//! 켜진 가사는 로마자 낱말 전부를 폴란드어로 읽는다 (`whole`). ó 는 스페인어(corazón)·헝가리어 등에도 있어 신호로 쓰지 않는다.
 //!
-//! 표기 (217쪽 표, 218쪽 표와 예시):
+//! 표기:
 //! - 모음 a ㅏ · e ㅔ · i ㅣ · o ᆟ · u ó ㅜ · y ᆜ ([ɨ]; 자음 없이 ᅙᆜ) · ą ᆟ+비음 · ę ㅐ+비음.
-//!   ą ę 의 비음은 뒤 자음을 따른다: 마찰음 앞 ㆁ (비모음 [ɔ̃ ɛ̃]), b p 앞 ㅁ, c cz d dz dż t 앞 ㄴ, ć dź 앞 ㄴ([ɲ]),
-//!   g k 앞 ㅇ([ŋ]); 낱말 끝 ę 는 [ɛ] (imię 이미애), ą 는 [ɔ̃].
+//!   ą ę 의 비음은 뒤 자음을 따른다: b p 앞 ㅁ, c cz d dz dż t 앞 ㄴ, ć dź 앞 ㄴㆆ ([ɲ]: 앤ᇹ), g k 앞 ㅇ([ŋ]),
+//!   l ł 앞 구강모음; 마찰음 앞과 낱말 끝은 비모음 ą ㅗᇰ (프랑스어 on 과 같은 표기) · ę ㅐᇰ, 다만 낱말 끝 ę 는 [ɛ] (imię 이미애).
 //! - 자음 p ㅍ · b ㅂ · t ㅌ · d ㄷ · k ㅋ · g ㄱ · f ㆄ · w ㅸ(무성 ㆄ) · s ㅅ · z ㅿ · c ㅊ · dz ㅈ · m ㅁ · n ㄴ ·
-//!   h ch ㆅ · r 초성 ㄹ [ɾ] · l ㄹㄹ (Ale 알레) · ł [w] ㅜ (ㅘ ㅞ ㅝ) · j ㅑ ㅖ ㅛ ㅠ.
-//! - 경구개 ć ś ź dź ń (ci si zi dzi ni): ㅊ ㅅ ㅿ ㅈ ㄴ + ᆛ (ᄎᆛ ᄉᆛ ᅀᆛ ᄌᆛ ᄂᆛ); ń + 모음은 녜 냐 뇨 뉴.
-//! - 권설 cz sz rz(ż) dż: y 와 만나면 ᄎᆜ ᄉᆜ ᅀᆜ (ᄌᆜ); 그 밖의 모음 앞 cz 체ᇫ · dż 제ᇫ (받침 ㅿ) · sz 슈+모음 ·
-//!   rz(ż) ᅀ+ㅘ ㅞ ㅝ (Szczebrzeszyn 슈체ᇫ브ᅀᅰᄉᆜᆫ); 자음 앞 츠ᇫ · 슈 · ᅀᅴ · 즈ᇫ; 낱말 끝 ᄎᆜ · ᄉᆜ (Twarz …ᄉᆜ).
+//!   h ch ㆅ · r ᄛ · l ㄹㄹ (Ale 알레; 어두 ㄹ) · ł [w] ㅜ 계열 · j ㅑ ㅖ ㅛ ㅠ.
+//! - 치음 · 경구개음 · 권설음은 글자가 갈린다:
+//!   | 계열 | 모음 앞 | y 앞 | 자음 앞·낱말 끝 |
+//!   | 치음 s z c dz | 사 ᅀᅡ 차 자 | ᄉᆜ ᅀᆜ ᄎᆜ ᄌᆜ | 스 ᅀᅳ 츠 즈 |
+//!   | 경구개 ś ź ć dź ń (si zi ci dzi ni) | y계 중성 한 블록 샤 ᅀᅣ 챠 쟈 냐 (i 앞 시 ᅀᅵ 치 지 니) | | ᄉᆛ ᅀᆛ ᄎᆛ ᄌᆛ ᄂᆛ |
+//!   | 권설 sz ż·rz cz dż | 사ᇫ ᅀᅦᇫ 차ᇫ 자ᇫ (종성 ㅿ = 권설) | ᄉᆜᇫ ᅀᆜᇫ ᄎᆜᇫ ᄌᆜᇫ | 싀 ᅀᅴ 츼 즤 (북경어 shi zhi chi 처럼) |
+//!   권설 음절에 받침이 더 서면 겹받침 ᇈ ᇗ ᇟ ᇲ (szyn ᄉᆜᇈ): 正音은 음절 단위로 권설 성향을 더하므로 겹쳐도 된다.
+//!   ᇫ 와 겹칠 받침 글자가 없으면 (ㅇ, ㄴㆆ) 권설 자음을 제 블록으로 (츼 + 앵).
+//!   낱말 끝에서 무성음이 된 ź dź 는 ś ć 와 같은 ᄉᆛ ᄎᆛ.
+//! - 자음 + ł + 모음은 두 블록: 자음의 ㅡ 블록 + 워 웨 와 (krzesło 크ᅀᅦᇫ스워, złe ᅀᅳ웨); y·u 앞은 자음+ㅜ (błysk 부ᅙᆜ스크).
 //! - 자음 + i + 모음 (pie kie wie): 자음+ㅣ 블록, 이어 모음 (ᄫᅵ에, 피앤); 모음 없는 자음은 ㅡ 블록 (브 크 스).
+//! - rz 는 무성음 뒤에서 [ʂ] 가 되어도 글자는 ᅀ (krzesło) — 일부러 정한 규칙.
 //!
 //! 소리: a [a] · e [ɛ] · i [i] · o [ɔ] · u [u] · y [ɨ]; 낱말 끝과 무성음 앞의 유성 장애음은 무성음이 되고
 //! (역행 동화), w 와 rz 는 앞 무성음을 따른다 (twarz [tf], krzesło [kʂ]); 모음 없는 낱말(w z)은 뒤 낱말에 붙는다.
-//! 책과 다를 수 있는 곳: 책의 예시는 같은 철자를 여러 가지로 적는다 (o: ᆟ·ㅗ, nie: 녜·ᄂᆛ에); 여기서는 위 규칙 하나로 적는다.
 
 use super::syllables::FrontEnd;
 use super::{Segment, Syllable};
 
 pub fn is_polish_letter(c: char) -> bool {
     matches!(c, 'ą' | 'ć' | 'ę' | 'ł' | 'ń' | 'ó' | 'ś' | 'ź' | 'ż' | 'Ą' | 'Ć' | 'Ę' | 'Ł' | 'Ń' | 'Ó' | 'Ś' | 'Ź' | 'Ż')
+}
+
+/// 가사가 폴란드어라는 신호인 글자: 폴란드어 글자에서 ó 를 뺀 것 (스페인어 corazón, 헝가리어, 체코어에도 있다).
+pub fn is_polish_signal(c: char) -> bool {
+    is_polish_letter(c) && !matches!(c, 'ó' | 'Ó')
 }
 
 /// `whole`: 가사 어딘가에 폴란드어 글자가 있어, 로마자 낱말을 모두 폴란드어로 읽는다.
@@ -39,15 +51,13 @@ struct Ph {
     nasal: Option<char>,
     /// rz: 무성음 뒤에서 [ʂ] 가 되어도 글자는 ᅀ (krzesło ㅋᅀᅰ, przecież 프ᅀᅰ)
     rz: bool,
-    /// 낱말 끝에서 무성음이 된 ź dź: 글자는 ᄉᆜ ᄎᆜ (odpowiedź …ᄎᆜ)
-    dev: bool,
 }
 
 fn c(k: &'static str) -> Ph {
-    Ph { k, vowel: false, nasal: None, rz: false, dev: false }
+    Ph { k, vowel: false, nasal: None, rz: false }
 }
 fn v(k: &'static str) -> Ph {
-    Ph { k, vowel: true, nasal: None, rz: false, dev: false }
+    Ph { k, vowel: true, nasal: None, rz: false }
 }
 
 fn is_vowel_letter(ch: char) -> bool {
@@ -195,7 +205,6 @@ fn assimilate(ps: &mut [Ph]) {
                     p.k = x;
                 }
             } else if let Some(x) = voiceless(p.k) {
-                p.dev = at_end && matches!(p.k, "ʑ" | "dʑ");
                 p.k = x;
             }
         }
@@ -222,7 +231,7 @@ fn nasals(ps: Vec<Ph>) -> Vec<Ph> {
         };
         out.push(Ph { nasal: tail, ..*p });
         if let Some(k) = cons {
-            out.push(Ph { k, vowel: false, nasal: tail, rz: false, dev: false });
+            out.push(Ph { k, vowel: false, nasal: tail, rz: false });
         }
     }
     out
@@ -244,25 +253,46 @@ fn lead(k: &str) -> char {
         "dz" | "dʐ" | "dʑ" => 'ᄌ',
         "m" => 'ᄆ',
         "n" | "ɲ" => 'ᄂ',
-        "l" | "r" => 'ᄅ',
+        "l" => 'ᄅ',
+        // r 은 ᄛ: l 의 ㄹ 과 가른다 (사용자 지정 2026-12-06; 어두에서 lak 과 rak 이 둘 다 라크였다)
+        "r" => 'ᄛ',
         "x" => 'ᅘ',
         _ => 'ᄋ',
     }
 }
 
-/// 모음 없이 선 자음의 블록 (낱말 끝의 권설음은 ᄎᆜ ᄉᆜ).
-fn alone(k: &str, word_final: bool) -> String {
+/// 모음 없이 선 자음의 블록. 권설음은 북경어 shi zhi chi (싀 즤 츼) 처럼 ㅢ 로 (사용자 지정 2026-12-06),
+/// 경구개음은 ᆛ, 그 밖은 ㅡ.
+fn alone(k: &str) -> String {
     match k {
-        "ʂ" if word_final => "ᄉᆜ".into(),
-        "ʂ" => "슈".into(),
-        "tʂ" if word_final => "ᄎᆜ".into(),
-        "tʂ" => "츠ᇫ".into(),
+        "ʂ" => "싀".into(),
+        "tʂ" => "츼".into(),
         "ʐ" => "ᅀᅴ".into(),
-        "dʐ" => "즈ᇫ".into(),
+        "dʐ" => "즤".into(),
         "tɕ" | "dʑ" | "ɕ" | "ʑ" | "ɲ" => format!("{}ᆛ", lead(k)),
         "w" => "우".into(),
         "j" => "이".into(),
         _ => format!("{}ᅳ", lead(k)),
+    }
+}
+
+fn retroflex(k: &str) -> bool {
+    matches!(k, "ʂ" | "tʂ" | "ʐ" | "dʐ")
+}
+fn palatal(k: &str) -> bool {
+    matches!(k, "tɕ" | "dʑ" | "ɕ" | "ʑ" | "ɲ")
+}
+
+/// 권설 음절의 받침: 받침이 없으면 ᇫ, 있으면 ᇫ 와 겹친 겹받침 (사용자 지정 2026-12-06: szyn ᄉᆜᇈ). 겹받침 글자가
+/// 없는 받침 (ㅇ, ㄴㆆ) 이면 None: 권설 자음을 제 블록으로 쓴다.
+fn retroflex_tail(tail: Option<char>, palatal_n: bool) -> Option<char> {
+    match tail {
+        None => Some('ᇫ'),
+        Some('ᆫ') if !palatal_n => Some('ᇈ'),
+        Some('ᆯ') => Some('ᇗ'),
+        Some('ᆷ') => Some('ᇟ'),
+        Some('ᇰ') => Some('ᇲ'),
+        _ => None,
     }
 }
 
@@ -319,7 +349,7 @@ fn ipa(k: &'static str) -> Segment {
     }
 }
 
-fn syllables(ps: &[Ph], prefix: usize, nie: bool) -> Vec<Syllable> {
+fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
     let vi: Vec<usize> = (0..ps.len()).filter(|&i| ps[i].vowel).collect();
     let mut out: Vec<Syllable> = Vec::new();
     // 앞 음절의 마지막 블록이 받침 없이 열려 있나 (l 의 겹ㄹ 표기용)
@@ -342,20 +372,20 @@ fn syllables(ps: &[Ph], prefix: usize, nie: bool) -> Vec<Syllable> {
         let coda = &between[..coda_n];
         start = i + 1 + coda_n;
         let vk = ps[i].k;
-        let last = n + 1 == vi.len();
 
         // ---- 글자
         let mut blocks: Vec<String> = Vec::new();
         // 모음 없는 앞 낱말 (w z): 소리는 이 음절의 초성이지만 글자는 제 블록
         let pre = if n == 0 { prefix.min(onset.len()) } else { 0 };
         for p in &onset[..pre] {
-            blocks.push(alone(p.k, false));
+            blocks.push(alone(p.k));
         }
         let onset_w = &onset[pre..];
         let glide = onset_w.last().filter(|p| matches!(p.k, "j" | "w")).map(|p| p.k);
         let cons = &onset_w[..onset_w.len() - glide.is_some() as usize];
+        // rz 는 무성음 뒤에서도 글자는 ᅀ (trzcinie 트ᅀᅴ치녜, krzesło 크ᅀᅦᇫ스워)
         for p in cons.iter().take(cons.len().saturating_sub(1)) {
-            blocks.push(alone(p.k, false));
+            blocks.push(alone(if p.rz { "ʐ" } else { p.k }));
         }
         let main = cons.last().map(|p| if p.rz { "ʐ" } else { p.k });
         // 받침 글자: ą ę 의 비음, 아니면 첫 받침 자음이 l m n 일 때 그것
@@ -366,6 +396,15 @@ fn syllables(ps: &[Ph], prefix: usize, nie: bool) -> Vec<Syllable> {
             _ => None,
         });
         let tail_from_coda = ps[i].nasal.is_none() && tail.is_some();
+        // ć dź 앞 ą ę 의 [ɲ]: 받침 ㄴ 에 ㆆ 을 더한 겹받침 ㄴㆆ (사용자 지정 2026-12-06: 앤ᇹ; t 앞 [n] 은 앤)
+        let palatal_n = ps[i].nasal == Some('ᆫ') && coda.first().is_some_and(|p| p.nasal.is_some() && p.k == "ɲ");
+        let tails: String = match tail {
+            Some(t) if palatal_n => format!("{t}ᇹ"),
+            Some(t) => t.to_string(),
+            None => String::new(),
+        };
+        // 모음 글자: ą 의 비모음은 ㅗ (ㅗᇰ, 사용자 지정 2026-12-06; ᆟᇰ 은 프랑스어 un 의 자리)
+        let v = if vk == "ą" && ps[i].nasal == Some('ᇰ') { 'ᅩ' } else { plain(vk) };
         let bare = |v: char| format!("ᄋ{v}");
         // l 은 겹ㄹ: 앞 블록이 받침 없이 열려 있으면 거기에도 ㄹ (Ale 알레, blask 블라스크)
         if main == Some("l") {
@@ -375,79 +414,69 @@ fn syllables(ps: &[Ph], prefix: usize, nie: bool) -> Vec<Syllable> {
                 prev.text = regroup(&prev.text, 'ᆯ');
             }
         }
+        let mut tail_done = false;
         let mut block = match (main, glide) {
             (None, None) if vk == "y" => "ᅙᆜ".to_string(),
-            (None, None) => bare(plain(vk)),
+            (None, None) => bare(v),
             (None, Some("j")) => bare(with_j(vk)),
             (None, _) if matches!(vk, "y" | "u") => {
                 blocks.push("우".into());
-                if vk == "y" { "ᅙᆜ".to_string() } else { bare(plain(vk)) }
+                if vk == "y" { "ᅙᆜ".to_string() } else { bare(v) }
             }
             (None, _) => bare(with_w(vk)),
-            // 자음 + ł + y·u: 자음+ㅜ 블록, 이어 모음 (błysk 부ᅙᆜ슼)
-            (Some(k), Some("w")) if matches!(vk, "y" | "u") && !matches!(k, "ʂ" | "tʂ" | "ʐ" | "dʐ" | "tɕ" | "dʑ" | "ɕ" | "ʑ" | "ɲ") => {
+            // 자음 + ł + y·u: 자음+ㅜ 블록, 이어 모음 (błysk 부ᅙᆜ스크)
+            (Some(k), Some("w")) if matches!(vk, "y" | "u") && !retroflex(k) && !palatal(k) => {
                 blocks.push(format!("{}ᅮ", lead(k)));
-                if vk == "y" { "ᅙᆜ".to_string() } else { bare(plain(vk)) }
+                if vk == "y" { "ᅙᆜ".to_string() } else { bare(v) }
             }
-            // 경구개 ć ś ź dź ń: ㅣ 앞에서는 치 시 ᅀᅵ 지 니, 다른 모음 앞에서는 ᄎᆛ + 모음 (ᄎᆛ에, ᄂᆛ에); 낱말 nie 는 녜
-            (Some("ɲ"), None) if nie => "녜".to_string(),
-            (Some(k @ ("tɕ" | "dʑ" | "ɕ" | "ʑ" | "ɲ")), g) => {
-                if vk == "i" && g.is_none() {
-                    format!("{}ᅵ", lead(k))
+            // 자음 + ł + 모음: 두 블록, 자음의 블록과 워 웨 와 (사용자 지정 2026-12-06: krzesło 크ᅀᅦᇫ스워, złe ᅀᅳ웨)
+            (Some(k), Some("w")) => {
+                blocks.push(alone(k));
+                if matches!(vk, "y" | "u") {
+                    blocks.push("우".into());
+                    if vk == "y" { "ᅙᆜ".to_string() } else { bare(v) }
                 } else {
-                    blocks.push(alone(k, false));
-                    bare(match g {
-                        Some("w") => with_w(vk),
-                        Some(_) => with_j(vk),
-                        None => plain(vk),
-                    })
+                    bare(with_w(vk))
                 }
             }
-            // 권설 cz sz rz dż: y 와 만나면 ᄎᆜ ᄉᆜ ᅀᆜ ᄌᆜ
-            (Some(k @ ("ʂ" | "tʂ" | "ʐ" | "dʐ")), None) if vk == "y" => format!("{}ᆜ", lead(k)),
-            (Some("ʂ"), g) => {
-                blocks.push("슈".into());
-                bare(match g {
-                    Some("w") => with_w(vk),
-                    Some(_) => with_j(vk),
-                    None => plain(vk),
-                })
+            // 경구개 ć ś ź dź ń: ㅣ 앞에서는 치 시 ᅀᅵ 지 니, 다른 모음 앞에서는 y계 중성 한 블록 (챠 샤 ᅀᅣ 쟈 냐 녜)
+            (Some(k), _) if palatal(k) => {
+                if vk == "i" { format!("{}ᅵ", lead(k)) } else { format!("{}{}", lead(k), if vk == "ą" && v == 'ᅩ' { 'ᅭ' } else { with_j(vk) }) }
             }
-            (Some("ʐ"), None) => format!("ᅀ{}", with_w(vk)),
-            // cz dż + 모음: 체ᇫ 제ᇫ (받침 ㅿ 이 권설 표지); 받침 자리가 따로 쓰이면 ᄎᆜ + 모음 (często ᄎᆜ앵)
-            (Some(k @ ("tʂ" | "dʐ")), None) if tail.is_none() => format!("{}{}ᇫ", lead(k), plain(vk)),
-            (Some(k @ ("tʂ" | "dʐ" | "ʐ")), g) => {
-                blocks.push(format!("{}ᆜ", lead(k)));
-                bare(match g {
-                    Some("w") => with_w(vk),
-                    Some(_) => with_j(vk),
-                    None => plain(vk),
-                })
+            // 권설 sz ż rz cz dż + 모음: 종성 ㅿ 이 권설 표지 (사ᇫ ᅀᅦᇫ 체ᇫ 자ᇫ, y 와는 ᄉᆜᇫ);
+            // 받침이 더 서면 ᇫ 와 겹친 겹받침 (ᄉᆜᇈ), 겹받침이 없으면 권설 자음을 제 블록으로 (츼 + 앵)
+            (Some(k), None) if retroflex(k) => match retroflex_tail(tail, palatal_n) {
+                Some(t) => {
+                    tail_done = true;
+                    format!("{}{}{}", lead(k), v, t)
+                }
+                None => {
+                    blocks.push(alone(k));
+                    if vk == "y" { "ᅙᆜ".to_string() } else { bare(v) }
+                }
+            },
+            (Some(k), Some(_)) if retroflex(k) => {
+                blocks.push(alone(k));
+                bare(with_j(vk))
             }
             // 자음 + i + 모음: 자음+ㅣ 블록, 이어 모음 (키에, ᄫᅵ에, 피앵)
-            (Some(k), Some("j")) => {
+            (Some(k), Some(_)) => {
                 blocks.push(format!("{}ᅵ", lead(k)));
-                bare(plain(vk))
+                bare(v)
             }
-            (Some(k), Some(_)) => format!("{}{}", lead(k), with_w(vk)),
-            (Some(k), None) => format!("{}{}", lead(k), plain(vk)),
+            (Some(k), None) => format!("{}{}", lead(k), v),
         };
-        if let Some(t) = tail {
-            block.push(t);
+        if !tail_done {
+            block.push_str(&tails);
         }
         let mut after: Vec<String> = Vec::new();
         for (j, p) in coda.iter().enumerate() {
             if p.nasal.is_some() || (j == 0 && tail_from_coda) {
                 continue;
             }
-            let word_final = last && j + 1 == coda.len();
-            after.push(match p.k {
-                "ɕ" if p.dev => "ᄉᆜ".into(),
-                "tɕ" if p.dev => "ᄎᆜ".into(),
-                k => alone(k, word_final),
-            });
+            after.push(alone(p.k));
         }
-        open = tail.is_none() && after.is_empty() && !block.ends_with('ᇫ');
+        open = !tail_done && tails.is_empty() && after.is_empty();
         blocks.push(block);
         blocks.extend(after);
         let text: String = blocks.iter().map(|b| compose(b)).collect();
@@ -490,7 +519,7 @@ fn read(prefix: Option<&str>, word: &str) -> Vec<Syllable> {
     ps.extend(phonemes(word));
     assimilate(&mut ps);
     let ps = nasals(ps);
-    syllables(&ps, n, word.eq_ignore_ascii_case("nie"))
+    syllables(&ps, n)
 }
 
 fn vowelless(word: &str) -> bool {
@@ -507,7 +536,7 @@ impl FrontEnd for JeongeumPolish {
     fn claims(&self, word: &str) -> bool {
         // 폴란드어 글자가 없어도 sz cz rz 가 든 낱말은 폴란드어로 본다 (Twarz, Szczebrzeszyn)
         let w = word.to_lowercase();
-        self.whole || w.chars().any(is_polish_letter) || ["sz", "cz", "rz"].iter().any(|d| w.contains(d))
+        self.whole || w.chars().any(is_polish_signal) || ["sz", "cz", "rz"].iter().any(|d| w.contains(d))
     }
     fn word(&self, word: &str) -> Vec<Syllable> {
         read(None, word)
