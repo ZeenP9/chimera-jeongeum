@@ -14,8 +14,8 @@
 //!   | 계열 | 모음 앞 | y 앞 | 자음 앞·낱말 끝 |
 //!   | 치음 s z c dz | 사 ᅀᅡ 차 자 | ᄉᆜ ᅀᆜ ᄎᆜ ᄌᆜ | 스 ᅀᅳ 츠 즈 |
 //!   | 경구개 ś ź ć dź ń (si zi ci dzi ni) | y계 중성 한 블록 샤 ᅀᅣ 챠 쟈 냐 (i 앞 시 ᅀᅵ 치 지 니) | | ᄉᆛ ᅀᆛ ᄎᆛ ᄌᆛ ᄂᆛ |
-//!   | 권설 sz ż·rz cz dż | 사ᇫ ᅀᅦᇫ 차ᇫ 자ᇫ (종성 ㅿ = 권설) | ᄉᆜᇫ ᅀᆜᇫ ᄎᆜᇫ ᄌᆜᇫ | 싀 ᅀᅴ 츼 즤 (북경어 shi zhi chi 처럼) |
-//!   권설 음절에 받침이 더 서면 겹받침 ᇈ ᇗ ᇟ ᇲ (szyn ᄉᆜᇈ): 正音은 음절 단위로 권설 성향을 더하므로 겹쳐도 된다.
+//!   | 권설 sz ż·rz cz dż | 사ᇫ ᅀᅦᇫ 차ᇫ 자ᇫ (종성 ㅿ = 권설) | 싀ᇫ ᅀᅴᇫ 츼ᇫ 즤ᇫ | 싀 ᅀᅴ 츼 즤 (북경어 shi zhi chi 처럼) |
+//!   trz drz 는 한 자음 cz dż (trzy 츼ᇫ, drzewo 제ᇫᄫᆟ). 권설 음절에 받침이 더 서면 겹받침 ᇈ ᇗ ᇟ ᇲ (szyn 싀ᇈ): 正音은 음절 단위로 권설 성향을 더하므로 겹쳐도 된다.
 //!   ᇫ 와 겹칠 받침 글자가 없으면 (ㅇ, ㄴㆆ) 권설 자음을 제 블록으로 (츼 + 앵).
 //!   낱말 끝에서 무성음이 된 ź dź 는 ś ć 와 같은 ᄉᆛ ᄎᆛ.
 //! - 자음 + ł + 모음은 두 블록: 자음의 ㅡ 블록 + 워 웨 와 (krzesło 크ᅀᅦᇫ스워, złe ᅀᅳ웨); y·u 앞은 자음+ㅜ (błysk 부ᅙᆜ스크).
@@ -77,6 +77,13 @@ fn phonemes(word: &str) -> Vec<Ph> {
             let n = s.chars().count();
             let next_vowel = cs.get(i + n).is_some_and(|&x| is_vowel_letter(x) && x != 'i' && x != 'y');
             i += if next_vowel { n } else { n - 1 };
+            continue;
+        }
+        // trz drz 는 한 자음 cz dż (사용자 지정 2026-12-06: trzy ≈ czy, drzewo ≈ dżem)
+        let tri = [("trz", "tʂ"), ("drz", "dʐ")].into_iter().find(|(s, _)| at(i, s));
+        if let Some((_, k)) = tri {
+            out.push(c(k));
+            i += 3;
             continue;
         }
         let di = [("ch", "x"), ("cz", "tʂ"), ("dź", "dʑ"), ("dż", "dʐ"), ("dz", "dz"), ("rz", "ʐ"), ("sz", "ʂ")].into_iter().find(|(s, _)| at(i, s));
@@ -446,10 +453,13 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             // 권설 sz ż rz cz dż + 모음: 종성 ㅿ 이 권설 표지 (사ᇫ ᅀᅦᇫ 체ᇫ 자ᇫ, y 와는 ᄉᆜᇫ);
             // 받침이 더 서면 ᇫ 와 겹친 겹받침 (ᄉᆜᇈ), 겹받침이 없으면 권설 자음을 제 블록으로 (츼 + 앵)
             (Some(k), None) if retroflex(k) => match retroflex_tail(tail, palatal_n) {
+                // y 와는 ㅢ + ᇫ (사용자 지정 2026-12-06: 싀ᇫ ᅀᅴᇫ 츼ᇫ 즤ᇫ, szyn 싀ᇈ; życie 가 ᅀᅴ 처럼 들린다)
                 Some(t) => {
                     tail_done = true;
-                    format!("{}{}{}", lead(k), v, t)
+                    format!("{}{}{}", lead(k), if vk == "y" { 'ᅴ' } else { v }, t)
                 }
+                // ㅢ 만으로도 권설이다 (싀 츼): ᇫ 와 겹칠 글자가 없는 받침은 ㅢ 블록에 그대로 붙인다
+                None if vk == "y" => format!("{}ᅴ", lead(k)),
                 None => {
                     blocks.push(alone(k));
                     if vk == "y" { "ᅙᆜ".to_string() } else { bare(v) }
