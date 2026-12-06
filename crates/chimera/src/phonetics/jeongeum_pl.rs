@@ -14,11 +14,11 @@
 //!   | 계열 | 모음 앞 | y 앞 | 자음 앞·낱말 끝 |
 //!   | 치음 s z c dz | 사 ᅀᅡ 차 자 | ᄉᆜ ᅀᆜ ᄎᆜ ᄌᆜ | 스 ᅀᅳ 츠 즈 |
 //!   | 경구개 ś ź ć dź ń (si zi ci dzi ni) | y계 중성 한 블록 샤 ᅀᅣ 챠 쟈 냐 (i 앞 시 ᅀᅵ 치 지 니) | | ᄉᆛ ᅀᆛ ᄎᆛ ᄌᆛ ᄂᆛ |
-//!   | 권설 sz ż·rz cz dż | 사ᇫ ᅀᅡᇫ 차ᇫ 자ᇫ (종성 ㅿ = 권설); e 와는 쉐 ᅀᅰ 췌 줴 (ᇫ 없이) | 싀ᇫ ᅀᅴᇫ 츼ᇫ 즤ᇫ | 싀 ᅀᅴ 츼 즤 (북경어 shi zhi chi 처럼) |
-//!   trz drz 는 한 자음 cz dż (trzy 츼ᇫ, drzewo 줴ᄫᆟ). 권설 음절에 받침이 더 서면 겹받침 ᇈ ᇗ ᇟ ᇲ (szyn 싀ᇈ): 正音은 음절 단위로 권설 성향을 더하므로 겹쳐도 된다.
+//!   | 권설 sz ż·rz cz dż | 사ᇫ ᅀᅦᇫ 차ᇫ 자ᇫ (종성 ㅿ = 권설) | 싀ᇫ ᅀᅴᇫ 츼ᇫ 즤ᇫ | 싀 ᅀᅴ 츼 즤 (북경어 shi zhi chi 처럼) |
+//!   trz drz 는 한 자음 cz dż (trzy 츼ᇫ, drzewo 제ᇫᄫᆟ). 권설 음절에 받침이 더 서면 겹받침 ᇈ ᇗ ᇟ ᇲ (szyn 싀ᇈ): 正音은 음절 단위로 권설 성향을 더하므로 겹쳐도 된다.
 //!   ᇫ 와 겹칠 받침 글자가 없으면 (ㅇ, ㄴㆆ) 권설 자음을 제 블록으로 (츼 + 앵).
 //!   낱말 끝에서 무성음이 된 ź dź 는 ś ć 와 같은 ᄉᆛ ᄎᆛ.
-//! - 자음 + ł + 모음은 두 블록: 자음의 ㅡ 블록 + 워 웨 와 (krzesło 크ᅀᅰ스워, złe ᅀᅳ웨); y·u 앞은 자음+ㅜ (błysk 부ᅙᆜ스크).
+//! - 자음 + ł + 모음은 두 블록: 자음의 ㅡ 블록 + 워 웨 와 (krzesło 크ᅀᅦᇫ스워, złe ᅀᅳ웨); y·u 앞은 자음+ㅜ (błysk 부ᅙᆜ스크).
 //! - 자음 + i + 모음 (pie kie wie): 자음+ㅣ 블록, 이어 모음 (ᄫᅵ에, 피앤); 모음 없는 자음은 ㅡ 블록 (브 크 스).
 //! - rz 는 무성음 뒤에서 [ʂ] 가 되어도 글자는 ᅀ (krzesło) — 일부러 정한 규칙.
 //!
@@ -290,7 +290,7 @@ fn palatal(k: &str) -> bool {
     matches!(k, "tɕ" | "dʑ" | "ɕ" | "ʑ" | "ɲ")
 }
 
-/// 권설 음절의 받침: 받침이 없으면 ᇫ, 있으면 ᇫ 와 겹친 겹받침 (사용자 지정 2026-12-06: szyn 싀ᇈ). 겹받침 글자가
+/// 권설 음절의 받침: 받침이 없으면 ᇫ, 있으면 ᇫ 와 겹친 겹받침 (사용자 지정 2026-12-06: szyn ᄉᆜᇈ). 겹받침 글자가
 /// 없는 받침 (ㅇ, ㄴㆆ) 이면 None: 권설 자음을 제 블록으로 쓴다.
 fn retroflex_tail(tail: Option<char>, palatal_n: bool) -> Option<char> {
     match tail {
@@ -390,7 +390,7 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
         let onset_w = &onset[pre..];
         let glide = onset_w.last().filter(|p| matches!(p.k, "j" | "w")).map(|p| p.k);
         let cons = &onset_w[..onset_w.len() - glide.is_some() as usize];
-        // rz 는 무성음 뒤에서도 글자는 ᅀ (trzcinie krzesło 크ᅀᅰ스워; trz drz 는 cz dż)
+        // rz 는 무성음 뒤에서도 글자는 ᅀ (trzcinie 트ᅀᅴ치녜, krzesło 크ᅀᅦᇫ스워)
         for p in cons.iter().take(cons.len().saturating_sub(1)) {
             blocks.push(alone(if p.rz { "ʐ" } else { p.k }));
         }
@@ -436,7 +436,7 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
                 blocks.push(format!("{}ᅮ", lead(k)));
                 if vk == "y" { "ᅙᆜ".to_string() } else { bare(v) }
             }
-            // 자음 + ł + 모음: 두 블록, 자음의 블록과 워 웨 와 (사용자 지정 2026-12-06: krzesło 크ᅀᅰ스워, złe ᅀᅳ웨)
+            // 자음 + ł + 모음: 두 블록, 자음의 블록과 워 웨 와 (사용자 지정 2026-12-06: krzesło 크ᅀᅦᇫ스워, złe ᅀᅳ웨)
             (Some(k), Some("w")) => {
                 blocks.push(alone(k));
                 if matches!(vk, "y" | "u") {
@@ -450,11 +450,8 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             (Some(k), _) if palatal(k) => {
                 if vk == "i" { format!("{}ᅵ", lead(k)) } else { format!("{}{}", lead(k), if vk == "ą" && v == 'ᅩ' { 'ᅭ' } else { with_j(vk) }) }
             }
-            // 권설 sz ż rz cz dż + 모음: 종성 ㅿ 이 권설 표지 (사ᇫ ᅀᅡᇫ 초ᇫ 자ᇫ, y 와는 ㅢ + ᇫ; e 는 위의 ㅞ);
+            // 권설 sz ż rz cz dż + 모음: 종성 ㅿ 이 권설 표지 (사ᇫ ᅀᅦᇫ 체ᇫ 자ᇫ, y 와는 ᄉᆜᇫ);
             // 받침이 더 서면 ᇫ 와 겹친 겹받침 (ᄉᆜᇈ), 겹받침이 없으면 권설 자음을 제 블록으로 (츼 + 앵)
-            // 권설 + e 는 w계 ㅞ, ᇫ 없이 (사용자 지정 2026-12-06: rze ᅀᅰ, cze 췌, sze 쉐, dże 줴 — 북경어 zhi chi shi 를
-            // 즤 츼 싀 로 적듯 중성이 권설을 싣는다). 받침은 그대로 붙는다 (cześć 췌ᄉᆛᄎᆛ)
-            (Some(k), None) if retroflex(k) && vk == "e" => format!("{}ᅰ", lead(k)),
             (Some(k), None) if retroflex(k) => match retroflex_tail(tail, palatal_n) {
                 // y 와는 ㅢ + ᇫ (사용자 지정 2026-12-06: 싀ᇫ ᅀᅴᇫ 츼ᇫ 즤ᇫ, szyn 싀ᇈ; życie 가 ᅀᅴ 처럼 들린다)
                 Some(t) => {
