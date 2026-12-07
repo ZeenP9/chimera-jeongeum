@@ -19,9 +19,9 @@
 //!   ᇫ 와 겹칠 받침 글자가 없으면 (ㅇ, ㄴㆆ) 권설 자음을 제 블록으로 (츼 + 앵).
 //!   낱말 끝에서 무성음이 된 ź dź 는 ś ć 와 같은 ᄉᆛ ᄎᆛ.
 //! - ł: 모음 앞이 아니면 앞 블록의 종성 ㅱ (grał 그ᄛᅡᇢ, jabłko 야브ᇢᄏᆟ; 받침 자리가 차 있으면 '우').
-//! - 자음 + ł + 모음은 두 블록: 자음의 ㅡ 블록 + 워 웨 와 (krzesło 크ᅀᅦᇫ스워, złe ᅀᅳ웨); y·u 앞은 자음+ㅜ (błysk 부ᅙᆜ스크).
+//! - 자음 + ł + 모음은 두 블록: 자음의 ㅡ 블록 + 워 웨 와 (krzesło 크세ᇫ스워, złe ᅀᅳ웨); y·u 앞은 자음+ㅜ (błysk 부ᅙᆜ스크).
 //! - 자음 + i + 모음 (pie kie wie): 자음+ㅣ 블록, 이어 모음 (ᄫᅵ에, 피앤); 모음 없는 자음은 ㅡ 블록 (브 크 스).
-//! - rz 는 무성음 뒤에서 [ʂ] 가 되어도 글자는 ᅀ (krzesło) — 일부러 정한 규칙.
+//! - rz 도 소리대로 적는다: 무성음 뒤 [ʂ] 는 ㅅ (krzesło 크세ᇫ스워, przy 프ᄉᆜᇫ; 사용자 지정 2026-12-07, 그 전에는 글자를 ᅀ 로 두었다).
 //!
 //! 소리: a [a] · e [ɛ] · i [i] · o [ɔ] · u [u] · y [ɨ]; 낱말 끝과 무성음 앞의 유성 장애음은 무성음이 되고
 //! (역행 동화), w 와 rz 는 앞 무성음을 따른다 (twarz [tf], krzesło [kʂ]); 모음 없는 낱말(w z)은 뒤 낱말에 붙는다.
@@ -50,7 +50,7 @@ struct Ph {
     vowel: bool,
     /// ą ę 의 비음 받침 글자 (모음), 또는 그 비음 자음 자체 (자음: 글자는 모음 블록에 이미 있다)
     nasal: Option<char>,
-    /// rz: 무성음 뒤에서 [ʂ] 가 되어도 글자는 ᅀ (krzesło ㅋᅀᅰ, przecież 프ᅀᅰ)
+    /// rz: 동화에서 따르기만 하고 이끌지 않는다 (krzesło [kʂ], brzmi [bʐ]); 글자는 소리대로
     rz: bool,
 }
 
@@ -198,7 +198,8 @@ fn assimilate(ps: &mut [Ph]) {
         let at_end = j == ps.len();
         let run = &mut ps[i..j];
         let single = run.len() == 1;
-        let leader = run.iter().rev().find(|p| !matches!(p.k, "v" | "ʐ") || single).map(|p| p.k);
+        // w 와 rz 는 따르기만 한다. ż 는 이끈다 (także [tagʐɛ]: 그 전에는 ż 도 빼서 [takʂɛ] 였다)
+        let leader = run.iter().rev().find(|p| !(p.k == "v" || p.rz) || single).map(|p| p.k);
         let make_voiced = if at_end {
             false
         } else {
@@ -416,16 +417,17 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
         let onset_w = &onset[pre..];
         let glide = onset_w.last().filter(|p| matches!(p.k, "j" | "w")).map(|p| p.k);
         let cons = &onset_w[..onset_w.len() - glide.is_some() as usize];
-        // rz 는 무성음 뒤에서도 글자는 ᅀ (trzcinie 트ᅀᅴ치녜, krzesło 크ᅀᅦᇫ스워)
+        // 무성음 뒤 rz 는 [ʂ] 소리대로 ㅅ 계열 (trzcinie 는 trz = cz)
         for p in cons.iter().take(cons.len().saturating_sub(1)) {
             // 모음 앞이 아닌 ł 은 앞 블록의 종성 ㅱ (사용자 지정 2026-12-07: jabłko 야브ᇢᄏᆟ)
             if p.k == "w" && let Some(b) = blocks.last().and_then(|b| add_tail(b, 'ᇢ')) {
                 *blocks.last_mut().unwrap() = b;
                 continue;
             }
-            blocks.push(alone(if p.rz { "ʐ" } else { p.k }));
+            blocks.push(alone(p.k));
         }
-        let main = cons.last().map(|p| if p.rz { "ʐ" } else { p.k });
+        // rz 도 소리대로: 무성음 뒤 [ʂ] 는 ㅅ (사용자 지정 2026-12-07: krzesło 크세ᇫ스워, przy 프ᄉᆜᇫ)
+        let main = cons.last().map(|p| p.k);
         // 받침 글자: ą ę 의 비음, 아니면 첫 받침 자음이 l m n 일 때 그것
         let tail: Option<char> = ps[i].nasal.or(match coda.first().map(|p| p.k) {
             Some("l") => Some('ᆯ'),
@@ -467,7 +469,7 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
                 blocks.push(format!("{}ᅮ", lead(k)));
                 if vk == "y" { "ᅙᆜ".to_string() } else { bare(v) }
             }
-            // 자음 + ł + 모음: 두 블록, 자음의 블록과 워 웨 와 (사용자 지정 2026-12-06: krzesło 크ᅀᅦᇫ스워, złe ᅀᅳ웨)
+            // 자음 + ł + 모음: 두 블록, 자음의 블록과 워 웨 와 (사용자 지정 2026-12-06: krzesło 크세ᇫ스워, złe ᅀᅳ웨)
             (Some(k), Some("w")) => {
                 blocks.push(alone(k));
                 if matches!(vk, "y" | "u") {
