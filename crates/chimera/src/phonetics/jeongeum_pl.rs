@@ -294,12 +294,22 @@ fn palatal(k: &str) -> bool {
 
 /// 권설 음절의 받침: 받침이 없으면 ᇫ, 있으면 ᇫ 와 겹친 겹받침 (사용자 지정 2026-12-06: szyn ᄉᆜᇈ). 겹받침 글자가
 /// 없는 받침 (ㅇ, ㄴㆆ) 이면 None: 권설 자음을 제 블록으로 쓴다.
-/// 경구개음·권설음 뒤 모음의 y계 중성 (사용자 지정 2026-12-07: cze 쳬ᇫ). o 와 구강 ą (ᆟ) 는 j+ᆟ 자모가 없어
-/// ㅕ (miesiąc 미에션츠, żona ᅀᅧᇫ나); ą 의 비모음 ㅗ 는 ㅛ (wciąż ㆄ쵸ᇰ싀).
+/// 경구개음 뒤 모음의 y계 중성 (사용자 지정 2026-12-07: cia 챠, nie 녜). 철자 i 로 경구개가 된 자음 + o 와 구강 ą (ᆟ)
+/// 는 ㅝ (사용자 지정 2026-12-08: miesiąc 미에숸츠, pociąg ᄑᆟ췅크, siostra 숴스트ᄛᅡ); ą 의 비모음 ㅗ 는 ㅛ (wciąż ㆄ쵸ᇰ싀).
+fn palatal_vowel(vk: &str, v: char) -> char {
+    match (vk, v) {
+        (_, 'ᅩ') => 'ᅭ',
+        ("o" | "ą", _) => 'ᅯ',
+        _ => with_j(vk),
+    }
+}
+
+/// 권설음 뒤 모음의 y계 중성 (사용자 지정 2026-12-07: cze 쳬ᇫ). 다만 o 와 구강 ą 는 y 없이 ᆟ 그대로, 종성 ㅿ 이
+/// 권설 표지 (사용자 지정 2026-12-08: żona ᅀᆟᇫ나, czoło ᄎᆟᇫ워, rząd ᅀᆟᇈ트); ą 의 비모음 ㅗ 는 ㅛ (chrząszcz).
 fn retroflex_vowel(vk: &str, v: char) -> char {
     match (vk, v) {
         (_, 'ᅩ') => 'ᅭ',
-        ("o" | "ą", _) => 'ᅧ',
+        ("o" | "ą", _) => 'ᆟ',
         _ => with_j(vk),
     }
 }
@@ -491,7 +501,7 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             }
             // 경구개 ć ś ź dź ń: ㅣ 앞에서는 치 시 ᅀᅵ 지 니, 다른 모음 앞에서는 y계 중성 한 블록 (챠 샤 ᅀᅣ 쟈 냐 녜)
             (Some(k), _) if palatal(k) => {
-                if vk == "i" { format!("{}ᅵ", lead(k)) } else { format!("{}{}", lead(k), retroflex_vowel(vk, v)) }
+                if vk == "i" { format!("{}ᅵ", lead(k)) } else { format!("{}{}", lead(k), palatal_vowel(vk, v)) }
             }
             // 권설 sz ż rz cz dż + 모음: 종성 ㅿ 이 권설 표지 (사ᇫ ᅀᅦᇫ 체ᇫ 자ᇫ, y 와는 ᄉᆜᇫ);
             // 받침이 더 서면 ᇫ 와 겹친 겹받침 (ᄉᆜᇈ), 겹받침이 없으면 권설 자음을 제 블록으로 (츼 + 앵)
