@@ -222,6 +222,16 @@ fn assimilate(ps: &mut [Ph]) {
 }
 
 /// ą ę 의 비음: 뒤 소리에 따라 비음 자음을 세우거나 비모음으로.
+/// k g 앞 n 은 [ŋ], 받침 ㅇ 으로 소리대로 (사용자 지정 2026-12-08: Szymankowszczyzna ᄉᆜᇫ망ᄏᆟ…, bank 방크).
+/// 표준 폴란드어에서 형태소 안은 규칙적이고, ę ą + k g 의 ᆼ 과 같은 소리다.
+fn velar_n(ps: &mut [Ph]) {
+    for i in 0..ps.len().saturating_sub(1) {
+        if !ps[i].vowel && ps[i].k == "n" && ps[i].nasal.is_none() && matches!(ps[i + 1].k, "k" | "g") {
+            ps[i].k = "ŋ";
+        }
+    }
+}
+
 fn nasals(ps: Vec<Ph>) -> Vec<Ph> {
     let mut out = Vec::with_capacity(ps.len() + 2);
     for (i, p) in ps.iter().enumerate() {
@@ -419,7 +429,7 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             let glued = between.first().is_some_and(|p| p.nasal.is_some()) as usize;
             // 공명음 + 자음은 받침과 초성으로 갈린다 (Ta-jem-ny, gar-dła); 자음 + j·w 는 한 초성 (i-mię)
             let rest = &between[glued..];
-            let son = rest.len() >= 2 && matches!(rest[0].k, "m" | "n" | "ɲ" | "l" | "r" | "w" | "j") && !(rest.len() == 2 && matches!(rest[1].k, "j" | "w"));
+            let son = rest.len() >= 2 && matches!(rest[0].k, "m" | "n" | "ŋ" | "ɲ" | "l" | "r" | "w" | "j") && !(rest.len() == 2 && matches!(rest[1].k, "j" | "w"));
             glued + son as usize
         };
         let onset = &ps[start..i];
@@ -453,6 +463,7 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             Some("l") => Some('ᆯ'),
             Some("m") => Some('ᆷ'),
             Some("n") => Some('ᆫ'),
+            Some("ŋ") => Some('ᆼ'),
             _ => None,
         });
         let tail_from_coda = ps[i].nasal.is_none() && tail.is_some();
@@ -593,7 +604,8 @@ fn read(prefix: Option<&str>, word: &str) -> Vec<Syllable> {
     let n = ps.len();
     ps.extend(phonemes(word));
     assimilate(&mut ps);
-    let ps = nasals(ps);
+    let mut ps = nasals(ps);
+    velar_n(&mut ps);
     syllables(&ps, n)
 }
 
