@@ -14,10 +14,11 @@
 //!   | 계열 | 모음 앞 | y 앞 | 자음 앞·낱말 끝 |
 //!   | 치음 s z c dz | 사 ᅀᅡ 차 자 | ᄉᆜ ᅀᆜ ᄎᆜ ᄌᆜ | 스 ᅀᅳ 츠 즈 |
 //!   | 경구개 ś ź ć dź ń (si zi ci dzi ni) | y계 중성 한 블록 샤 ᅀᅣ 챠 쟈 냐 (i 앞 시 ᅀᅵ 치 지 니) | | ᄉᆛ ᅀᆛ ᄎᆛ ᄌᆛ ᄂᆛ |
-//!   | 권설 sz ż·rz cz dż | 사ᇫ ᅀᅦᇫ 차ᇫ 자ᇫ (종성 ㅿ = 권설) | 싀ᇫ ᅀᅴᇫ 츼ᇫ 즤ᇫ | 싀 ᅀᅴ 츼 즤 (북경어 shi zhi chi 처럼) |
-//!   trz drz 는 한 자음 cz dż (trzy 츼ᇫ, drzewo 제ᇫᄫᆟ). 권설 음절에 받침이 더 서면 겹받침 ᇈ ᇗ ᇟ ᇲ (szyn 싀ᇈ): 正音은 음절 단위로 권설 성향을 더하므로 겹쳐도 된다.
+//!   | 권설 sz ż·rz cz dż | 사ᇫ ᅀᅦᇫ 차ᇫ 자ᇫ (종성 ㅿ = 권설) | ᄉᆜᇫ ᅀᅴᇫ ᄎᆜᇫ ᄌᆜᇫ (rz ż 만 ㅢ) | 싀 ᅀᅴ 츼 즤 (북경어 shi zhi chi 처럼) |
+//!   trz drz 는 한 자음 cz dż (trzy ᄎᆜᇫ, drzewo 제ᇫᄫᆟ). 권설 음절에 받침이 더 서면 겹받침 ᇈ ᇗ ᇟ ᇲ (szyn ᄉᆜᇈ): 正音은 음절 단위로 권설 성향을 더하므로 겹쳐도 된다.
 //!   ᇫ 와 겹칠 받침 글자가 없으면 (ㅇ, ㄴㆆ) 권설 자음을 제 블록으로 (츼 + 앵).
 //!   낱말 끝에서 무성음이 된 ź dź 는 ś ć 와 같은 ᄉᆛ ᄎᆛ.
+//! - ł: 모음 앞이 아니면 앞 블록의 종성 ㅱ (grał 그ᄛᅡᇢ, jabłko 야브ᇢᄏᆟ; 받침 자리가 차 있으면 '우').
 //! - 자음 + ł + 모음은 두 블록: 자음의 ㅡ 블록 + 워 웨 와 (krzesło 크ᅀᅦᇫ스워, złe ᅀᅳ웨); y·u 앞은 자음+ㅜ (błysk 부ᅙᆜ스크).
 //! - 자음 + i + 모음 (pie kie wie): 자음+ㅣ 블록, 이어 모음 (ᄫᅵ에, 피앤); 모음 없는 자음은 ㅡ 블록 (브 크 스).
 //! - rz 는 무성음 뒤에서 [ʂ] 가 되어도 글자는 ᅀ (krzesło) — 일부러 정한 규칙.
@@ -292,6 +293,31 @@ fn palatal(k: &str) -> bool {
 
 /// 권설 음절의 받침: 받침이 없으면 ᇫ, 있으면 ᇫ 와 겹친 겹받침 (사용자 지정 2026-12-06: szyn ᄉᆜᇈ). 겹받침 글자가
 /// 없는 받침 (ㅇ, ㄴㆆ) 이면 None: 권설 자음을 제 블록으로 쓴다.
+/// 권설음 뒤 y 의 중성: rz ż 는 ㅢ, sz cz dż 는 ᆜ (사용자 지정 2026-12-07)
+fn y_after_retroflex(k: &str) -> char {
+    if k == "ʐ" { 'ᅴ' } else { 'ᆜ' }
+}
+
+/// 블록 끝에 받침 하나를 더한다. 받침이 이미 있으면 None. 완성형은 풀어서 붙인다 (옛한글 받침 ᇢ 도 되게).
+fn add_tail(text: &str, tail: char) -> Option<String> {
+    let mut cs: Vec<char> = text.chars().collect();
+    let lastc = *cs.last()?;
+    let u = lastc as u32;
+    if (0xAC00..=0xD7A3).contains(&u) {
+        if (u - 0xAC00) % 28 != 0 {
+            return None;
+        }
+        let i = u - 0xAC00;
+        cs.pop();
+        cs.push(char::from_u32(0x1100 + i / 588)?);
+        cs.push(char::from_u32(0x1161 + (i % 588) / 28)?);
+    } else if !(('\u{1161}'..='\u{11A7}').contains(&lastc) || ('\u{D7B0}'..='\u{D7C6}').contains(&lastc)) {
+        return None;
+    }
+    cs.push(tail);
+    Some(cs.into_iter().collect())
+}
+
 fn retroflex_tail(tail: Option<char>, palatal_n: bool) -> Option<char> {
     match tail {
         None => Some('ᇫ'),
@@ -392,6 +418,11 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
         let cons = &onset_w[..onset_w.len() - glide.is_some() as usize];
         // rz 는 무성음 뒤에서도 글자는 ᅀ (trzcinie 트ᅀᅴ치녜, krzesło 크ᅀᅦᇫ스워)
         for p in cons.iter().take(cons.len().saturating_sub(1)) {
+            // 모음 앞이 아닌 ł 은 앞 블록의 종성 ㅱ (사용자 지정 2026-12-07: jabłko 야브ᇢᄏᆟ)
+            if p.k == "w" && let Some(b) = blocks.last().and_then(|b| add_tail(b, 'ᇢ')) {
+                *blocks.last_mut().unwrap() = b;
+                continue;
+            }
             blocks.push(alone(if p.rz { "ʐ" } else { p.k }));
         }
         let main = cons.last().map(|p| if p.rz { "ʐ" } else { p.k });
@@ -453,13 +484,14 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             // 권설 sz ż rz cz dż + 모음: 종성 ㅿ 이 권설 표지 (사ᇫ ᅀᅦᇫ 체ᇫ 자ᇫ, y 와는 ᄉᆜᇫ);
             // 받침이 더 서면 ᇫ 와 겹친 겹받침 (ᄉᆜᇈ), 겹받침이 없으면 권설 자음을 제 블록으로 (츼 + 앵)
             (Some(k), None) if retroflex(k) => match retroflex_tail(tail, palatal_n) {
-                // y 와는 ㅢ + ᇫ (사용자 지정 2026-12-06: 싀ᇫ ᅀᅴᇫ 츼ᇫ 즤ᇫ, szyn 싀ᇈ; życie 가 ᅀᅴ 처럼 들린다)
+                // y 와는 ᆜ + ᇫ (ᄉᆜᇫ ᄎᆜᇫ ᄌᆜᇫ), rz ż 만 ㅢ + ᇫ (ᅀᅴᇫ) — 사용자 지정 2026-12-07
+                // (życie 가 ᅀᅴ 처럼 들린다). 받침이 더 서면 겹받침 (szyn ᄉᆜᇈ)
                 Some(t) => {
                     tail_done = true;
-                    format!("{}{}{}", lead(k), if vk == "y" { 'ᅴ' } else { v }, t)
+                    format!("{}{}{}", lead(k), if vk == "y" { y_after_retroflex(k) } else { v }, t)
                 }
-                // ㅢ 만으로도 권설이다 (싀 츼): ᇫ 와 겹칠 글자가 없는 받침은 ㅢ 블록에 그대로 붙인다
-                None if vk == "y" => format!("{}ᅴ", lead(k)),
+                // ㅢ 만으로도 권설이다: ᇫ 와 겹칠 글자가 없는 받침은 ᅀᅴ 블록에 그대로 붙인다
+                None if vk == "y" && k == "ʐ" => "ᅀᅴ".to_string(),
                 None => {
                     blocks.push(alone(k));
                     if vk == "y" { "ᅙᆜ".to_string() } else { bare(v) }
@@ -480,13 +512,23 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             block.push_str(&tails);
         }
         let mut after: Vec<String> = Vec::new();
+        let mut w_tail = false;
         for (j, p) in coda.iter().enumerate() {
             if p.nasal.is_some() || (j == 0 && tail_from_coda) {
                 continue;
             }
+            // 모음 뒤 ł 은 종성 ㅱ (사용자 지정 2026-12-07: grał 그ᄛᅡᇢ, był ᄇᆜᇢ); 받침 자리가 차 있으면 앞 ㅡ 블록이나 '우'
+            if p.k == "w" {
+                let host = if after.is_empty() { &mut block } else { after.last_mut().unwrap() };
+                if let Some(b) = add_tail(host, 'ᇢ') {
+                    *host = b;
+                    w_tail = true;
+                    continue;
+                }
+            }
             after.push(alone(p.k));
         }
-        open = !tail_done && tails.is_empty() && after.is_empty();
+        open = !tail_done && !w_tail && tails.is_empty() && after.is_empty();
         blocks.push(block);
         blocks.extend(after);
         let text: String = blocks.iter().map(|b| compose(b)).collect();

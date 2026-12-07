@@ -158,7 +158,7 @@ fn read_pl(text: &str) -> (String, String) {
 fn polish_is_written_in_jeongeum_and_sounds_polish() {
     north(0);
     for (pl, text, ipa) in [
-        ("Szczebrzeszyn", "싀체ᇫ브ᅀᅦᇫ싀ᇈ", "ʂtʂɛ bʐɛ ʂɨn"),
+        ("Szczebrzeszyn", "싀체ᇫ브ᅀᅦᇫᄉᆜᇈ", "ʂtʂɛ bʐɛ ʂɨn"),
         ("odpowiedź", "ᄋᆟ트ᄑᆟᄫᅵ에ᄎᆛ", "ɔ tpɔ vjɛtɕ"),
         ("Również", "ᄛᅮᄫᅳ녜싀", "ɾu vɲɛʂ"),
         ("imię", "이미애", "i mjɛ"),
@@ -192,7 +192,7 @@ fn polish_sounds_that_differ_are_written_apart() {
     north(chimera::phonetics::jeongeum::MARK_I);
     for (pl, text) in [
         // 그 전에는 둘씩 같은 글자였다: syn = szyn = ᄉᆜᆫ, rzeka 와 złe 가 둘 다 ᅀᅰ, lak = rak = 라크
-        ("syn", "ᄉᆜᆫ"), ("szyn", "싀ᇈ"), ("cyrk", "ᄎᆜᄛᅳ크"), ("czy", "츼ᇫ"),
+        ("syn", "ᄉᆜᆫ"), ("szyn", "ᄉᆜᇈ"), ("cyrk", "ᄎᆜᄛᅳ크"), ("czy", "ᄎᆜᇫ"),
         ("zysk", "ᅀᆜ스크"), ("życie", "ᅀᅴᇫ쳬"), ("dżem", "제ᇟ"),
         ("rzeka", "ᅀᅦᇫ카"), ("złe", "ᅀᅳ웨"), ("krzesło", "크ᅀᅦᇫ스워"), ("żaba", "ᅀᅡᇫ바"), ("zła", "ᅀᅳ와"),
         ("lak", "라크"), ("rak", "ᄛᅡ크"), ("Ale", "알레"),
@@ -205,8 +205,12 @@ fn polish_sounds_that_differ_are_written_apart() {
         // ć dź 앞 [ɲ] 는 ㄴㆆ, t 앞 [n] 은 ㄴ
         ("chęć", "ᅘᅢᆫᇹᄎᆛ"), ("chętny", "ᅘᅢᆫ트ᄂᆜ"),
         // 받침이 더 선 권설 음절은 ᇫ 와 겹친 겹받침, trz drz 는 cz dż, 권설 + y 는 ㅢ + ᇫ, k g 앞 ę 는 비모음 아닌 ㅇ
-        ("szczęście", "싀채ᇲᄉᆛ쳬"), ("trzcinie", "츼치녜"), ("trzy", "츼ᇫ"), ("drzewo", "제ᇫᄫᆟ"), ("kosz", "ᄏᆟ싀"), ("koszy", "ᄏᆟ싀ᇫ"), ("ręka", "ᄛᅢᆼ카"), ("brzmi", "브ᅀᅴ미"),
-        ("przyjaciel", "프ᅀᅴᇫ야쳴"), ("dziękuję", "쟹쿠얘"),
+        ("szczęście", "싀채ᇲᄉᆛ쳬"), ("trzcinie", "츼치녜"), ("trzy", "ᄎᆜᇫ"), ("drzewo", "제ᇫᄫᆟ"), ("kosz", "ᄏᆟ싀"), ("koszy", "ᄏᆟᄉᆜᇫ"), ("ręka", "ᄛᅢᆼ카"), ("brzmi", "브ᅀᅴ미"),
+        ("przyjaciel", "프ᅀᅴᇫ야쳴"),
+        // 권설 + y 는 ᆜ + ᇫ, rz ż 만 ㅢ + ᇫ (사용자 지정 2026-12-07)
+        ("szyba", "ᄉᆜᇫ바"), ("dżyngiel", "ᄌᆜᇈ기엘"), ("życie", "ᅀᅴᇫ쳬"),
+        // 모음 앞이 아닌 ł 은 종성 ㅱ (사용자 지정 2026-12-07); 받침 자리가 차 있으면 '우'
+        ("grał", "그ᄛᅡᇢ"), ("był", "ᄇᆜᇢ"), ("brzmiał", "브ᅀᅴ미아ᇢ"), ("sił", "시ᇢ"), ("jabłko", "야브ᇢᄏᆟ"), ("cieszył", "쳬ᄉᆜᇫ우"), ("dziękuję", "쟹쿠얘"),
     ] {
         assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
     }
