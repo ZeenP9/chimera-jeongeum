@@ -158,7 +158,7 @@ fn read_pl(text: &str) -> (String, String) {
 fn polish_is_written_in_jeongeum_and_sounds_polish() {
     north(0);
     for (pl, text, ipa) in [
-        ("Szczebrzeszyn", "싀체ᇫ브ᅀᅦᇫᄉᆜᇈ", "ʂtʂɛ bʐɛ ʂɨn"),
+        ("Szczebrzeszyn", "싀쳬ᇫ브ᅀᅨᇫᄉᆜᇈ", "ʂtʂɛ bʐɛ ʂɨn"),
         ("odpowiedź", "ᄋᆟ트ᄑᆟᄫᅵ에ᄎᆛ", "ɔ tpɔ vjɛtɕ"),
         ("Również", "ᄛᅮᄫᅳ녜싀", "ɾu vɲɛʂ"),
         ("imię", "이미애", "i mjɛ"),
@@ -168,7 +168,7 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
         ("błysk", "부ᅙᆜ스크", "bwɨsk"),
         ("światła", "ᄉᆛᅗᅵ아트와", "ɕfja twa"),
         ("Tajemny król się", "타옘ᄂᆜ크ᄛᅮᆯ섀", "ta jɛm nɨ kɾul ɕɛ"),
-        ("Że nie", "ᅀᅦᇫ녜", "ʐɛ ɲɛ"),
+        ("Że nie", "ᅀᅨᇫ녜", "ʐɛ ɲɛ"),
     ] {
         let (t, i) = read_pl(pl);
         assert_eq!(jamo(&t), jamo(text), "{pl}");
@@ -193,8 +193,8 @@ fn polish_sounds_that_differ_are_written_apart() {
     for (pl, text) in [
         // 그 전에는 둘씩 같은 글자였다: syn = szyn = ᄉᆜᆫ, rzeka 와 złe 가 둘 다 ᅀᅰ, lak = rak = 라크
         ("syn", "ᄉᆜᆫ"), ("szyn", "ᄉᆜᇈ"), ("cyrk", "ᄎᆜᄛᅳ크"), ("czy", "ᄎᆜᇫ"),
-        ("zysk", "ᅀᆜ스크"), ("życie", "ᅀᆜᇫ쳬"), ("dżem", "제ᇟ"),
-        ("rzeka", "ᅀᅦᇫ카"), ("złe", "ᅀᅳ웨"), ("krzesło", "크세ᇫ스워"), ("także", "타그ᅀᅦᇫ"), ("przy", "프ᄉᆜᇫ"), ("żaba", "ᅀᅡᇫ바"), ("zła", "ᅀᅳ와"),
+        ("zysk", "ᅀᆜ스크"), ("życie", "ᅀᆜᇫ쳬"), ("dżem", "졔ᇟ"),
+        ("rzeka", "ᅀᅨᇫ카"), ("złe", "ᅀᅳ웨"), ("krzesło", "크셰ᇫ스워"), ("także", "타그ᅀᅨᇫ"), ("przy", "프ᄉᆜᇫ"), ("żaba", "ᅀᅣᇫ바"), ("zła", "ᅀᅳ와"),
         ("lak", "라크"), ("rak", "ᄛᅡ크"), ("Ale", "알레"),
         // 낱말 끝 ź dź 는 ś ć 와 같은 ᄉᆛ ᄎᆛ (sz cz 의 싀 츼 와 갈린다)
         ("wieś", "ᄫᅵ에ᄉᆛ"), ("gałęź", "가왜ᇰᄉᆛ"), ("bicz", "비츼"), ("kosz", "ᄏᆟ싀"),
@@ -205,7 +205,7 @@ fn polish_sounds_that_differ_are_written_apart() {
         // ć dź 앞 [ɲ] 는 ㄴㆆ, t 앞 [n] 은 ㄴ
         ("chęć", "ᅘᅢᆫᇹᄎᆛ"), ("chętny", "ᅘᅢᆫ트ᄂᆜ"),
         // 받침이 더 선 권설 음절은 ᇫ 와 겹친 겹받침, trz drz 는 cz dż, 권설 + y 는 ㅢ + ᇫ, k g 앞 ę 는 비모음 아닌 ㅇ
-        ("szczęście", "싀채ᇲᄉᆛ쳬"), ("trzcinie", "츼치녜"), ("trzy", "ᄎᆜᇫ"), ("drzewo", "제ᇫᄫᆟ"), ("kosz", "ᄏᆟ싀"), ("koszy", "ᄏᆟᄉᆜᇫ"), ("ręka", "ᄛᅢᆼ카"), ("brzmi", "브ᅀᅴ미"),
+        ("szczęście", "싀챼ᇲᄉᆛ쳬"), ("trzcinie", "츼치녜"), ("trzy", "ᄎᆜᇫ"), ("drzewo", "졔ᇫᄫᆟ"), ("kosz", "ᄏᆟ싀"), ("koszy", "ᄏᆟᄉᆜᇫ"), ("ręka", "ᄛᅢᆼ카"), ("brzmi", "브ᅀᅴ미"),
         ("przyjaciel", "프ᄉᆜᇫ야쳴"),
         // 권설 + y 는 ᆜ + ᇫ (사용자 지정 2026-12-07; rzy ży 도 ᅀᆜᇫ)
         ("szyba", "ᄉᆜᇫ바"), ("czuje", "ᄎᆗ예"), ("zarzucasz", "ᅀᅡᅀᆗ차싀"), ("szukać", "ᄉᆗ카ᄎᆛ"), ("żółw", "ᅀᆗᇢᅗᅳ"), ("dżyngiel", "ᄌᆜᇈ기엘"), ("życie", "ᅀᆜᇫ쳬"),

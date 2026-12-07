@@ -14,7 +14,7 @@
 //!   | 계열 | 모음 앞 | y 앞 | 자음 앞·낱말 끝 |
 //!   | 치음 s z c dz | 사 ᅀᅡ 차 자 | ᄉᆜ ᅀᆜ ᄎᆜ ᄌᆜ | 스 ᅀᅳ 츠 즈 |
 //!   | 경구개 ś ź ć dź ń (si zi ci dzi ni) | y계 중성 한 블록 샤 ᅀᅣ 챠 쟈 냐 (i 앞 시 ᅀᅵ 치 지 니) | | ᄉᆛ ᅀᆛ ᄎᆛ ᄌᆛ ᄂᆛ |
-//!   | 권설 sz ż·rz cz dż | 사ᇫ ᅀᅦᇫ 차ᇫ 자ᇫ (종성 ㅿ = 권설); u·ó 앞은 ᄉᆗ ᅀᆗ ᄎᆗ ᄌᆗ | ᄉᆜᇫ ᅀᆜᇫ ᄎᆜᇫ ᄌᆜᇫ | 싀 ᅀᅴ 츼 즤 (북경어 shi zhi chi 처럼) |
+//!   | 권설 sz ż·rz cz dż | y계 중성 + 종성 ㅿ: 샤ᇫ ᅀᅨᇫ 챠ᇫ 쟈ᇫ (치ᇫ 꼴); u·ó 앞은 ᄉᆗ ᅀᆗ ᄎᆗ ᄌᆗ | ᄉᆜᇫ ᅀᆜᇫ ᄎᆜᇫ ᄌᆜᇫ | 싀 ᅀᅴ 츼 즤 (북경어 shi zhi chi 처럼) |
 //!   trz drz 는 한 자음 cz dż (trzy ᄎᆜᇫ, drzewo 제ᇫᄫᆟ). 권설 음절에 받침이 더 서면 겹받침 ᇈ ᇗ ᇟ ᇲ (szyn ᄉᆜᇈ): 正音은 음절 단위로 권설 성향을 더하므로 겹쳐도 된다.
 //!   ᇫ 와 겹칠 받침 글자가 없으면 (ㅇ, ㄴㆆ) 권설 자음을 제 블록으로 (츼 + 앵).
 //!   낱말 끝에서 무성음이 된 ź dź 는 ś ć 와 같은 ᄉᆛ ᄎᆛ.
@@ -294,6 +294,11 @@ fn palatal(k: &str) -> bool {
 
 /// 권설 음절의 받침: 받침이 없으면 ᇫ, 있으면 ᇫ 와 겹친 겹받침 (사용자 지정 2026-12-06: szyn ᄉᆜᇈ). 겹받침 글자가
 /// 없는 받침 (ㅇ, ㄴㆆ) 이면 None: 권설 자음을 제 블록으로 쓴다.
+/// 권설음 뒤 (y u 밖의) 모음의 중성: y계 (사용자 지정 2026-12-07: 치ᇫ 꼴, cze 쳬ᇫ). ą 의 비모음 ㅗ 는 ㅛ.
+fn retroflex_vowel(vk: &str, v: char) -> char {
+    if v == 'ᅩ' { 'ᅭ' } else { with_j(vk) }
+}
+
 /// 권설음 뒤 y 의 중성: 모두 ᆜ (사용자 지정 2026-12-07: rzy ży 도 ᅀᆜᇫ — 잠시 ᅀᅴᇫ 였던 것은 사용자 오기)
 fn y_after_retroflex(_k: &str) -> char {
     'ᆜ'
@@ -489,14 +494,15 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             // (사용자 지정 2026-12-07: czuje ᄎᆗ예, zarzucasz ᅀᅡᅀᆗ차싀). 받침은 그대로 붙는다
             (Some(k), None) if retroflex(k) && vk == "u" => format!("{}ᆗ", lead(k)),
             (Some(k), None) if retroflex(k) => match retroflex_tail(tail, palatal_n) {
-                // y 와는 ᆜ + ᇫ (ᄉᆜᇫ ᅀᆜᇫ ᄎᆜᇫ ᄌᆜᇫ) — 사용자 지정 2026-12-07. 받침이 더 서면 겹받침 (szyn ᄉᆜᇈ)
+                // 모음은 y계 중성 + ᇫ: ᄎᆞᇫ 꼴에서 치ᇫ 꼴로 (사용자 지정 2026-12-07: cze 쳬ᇫ, sza 샤ᇫ, rzo ᅀᅭᇫ);
+                // y 와는 ᆜ + ᇫ (ᄉᆜᇫ ᅀᆜᇫ ᄎᆜᇫ ᄌᆜᇫ). 받침이 더 서면 겹받침 (szyn ᄉᆜᇈ)
                 Some(t) => {
                     tail_done = true;
-                    format!("{}{}{}", lead(k), if vk == "y" { y_after_retroflex(k) } else { v }, t)
+                    format!("{}{}{}", lead(k), if vk == "y" { y_after_retroflex(k) } else { retroflex_vowel(vk, v) }, t)
                 }
                 None => {
                     blocks.push(alone(k));
-                    if vk == "y" { "ᅙᆜ".to_string() } else { bare(v) }
+                    if vk == "y" { "ᅙᆜ".to_string() } else { bare(retroflex_vowel(vk, v)) }
                 }
             },
             (Some(k), Some(_)) if retroflex(k) => {
