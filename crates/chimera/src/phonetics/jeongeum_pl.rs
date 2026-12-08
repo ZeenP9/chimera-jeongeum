@@ -303,7 +303,7 @@ fn palatal(k: &str) -> bool {
 }
 
 /// 권설 음절의 받침: 받침이 없으면 ᇫ, 있으면 ᇫ 와 겹친 겹받침 (사용자 지정 2026-12-06: szyn ᄉᆜᇈ). 겹받침 글자가
-/// 없는 받침 (ㅇ, ㄴㆆ) 이면 None: 권설 자음을 제 블록으로 쓴다.
+/// 없는 받침 (ㄴㆆ) 이면 None: 권설 자음을 제 블록으로 쓴다.
 /// 경구개음 뒤 모음의 y계 중성 (사용자 지정 2026-12-07: cia 챠, nie 녜). 철자 i 로 경구개가 된 자음 + o 와 구강 ą (ᆟ)
 /// 는 ㅝ (사용자 지정 2026-12-08: miesiąc 미에숸츠, pociąg ᄑᆟ췅크, siostra 숴스트ᄛᅡ); ą 의 비모음 ㅗ 는 ㅛ (wciąż ㆄ쵸ᇰ싀).
 fn palatal_vowel(vk: &str, v: char) -> char {
@@ -349,13 +349,16 @@ fn add_tail(text: &str, tail: char) -> Option<String> {
     Some(cs.into_iter().collect())
 }
 
-fn retroflex_tail(tail: Option<char>, palatal_n: bool) -> Option<char> {
+/// ㅇ 받침은 한 글자 겹받침이 없어 ᇫ + ᆼ 두 자모로 적는다: 정키 글꼴(jeongeum-hangul)이 이 둘을 겹종성 ㅿㅇ
+/// 한 글리프로 합친다 (사용자 지정 2026-12-08: dżyngiel ᄌᆜᇫᆼ기엘).
+fn retroflex_tail(tail: Option<char>, palatal_n: bool) -> Option<&'static str> {
     match tail {
-        None => Some('ᇫ'),
-        Some('ᆫ') if !palatal_n => Some('ᇈ'),
-        Some('ᆯ') => Some('ᇗ'),
-        Some('ᆷ') => Some('ᇟ'),
-        Some('ᇰ') => Some('ᇲ'),
+        None => Some("ᇫ"),
+        Some('ᆫ') if !palatal_n => Some("ᇈ"),
+        Some('ᆯ') => Some("ᇗ"),
+        Some('ᆷ') => Some("ᇟ"),
+        Some('ᇰ') => Some("ᇲ"),
+        Some('ᆼ') => Some("ᇫᆼ"),
         _ => None,
     }
 }
