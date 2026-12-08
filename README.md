@@ -136,18 +136,29 @@ bun tools/spectrogram.ts in.wav out.png
 bun tools/musicxml-to-notes.ts score.mxl P1 --out p1.json   # a score's part → `render notes` melody
 ```
 
-## Female vowels (Jeongeum fork)
+## Vowels (Jeongeum fork)
 
-In this fork the female body has more IPA vowels than upstream (ʉ ʏ ɘ ɵ ɜ ɞ ɶ and the lowered
-e̞ ø̞ ɤ̞ o̞ ɐ̞; ɔ̞ removed 2026-12-03), and its vowels were re-placed one by one: where a vowel hissed, the narrowest
-point of its vocal tract was widened and the vowel fitted again. The male and child bodies are
-upstream's.
+In this fork the female and male bodies have more IPA vowels than upstream (ʉ ʏ ɘ ɵ ɜ ɞ ɶ and the
+lowered e̞ ø̞ ɤ̞ o̞ ɐ̞; ɔ̞ removed 2026-12-03), and their vowels were re-placed one by one: where a
+vowel hissed, the narrowest point of its vocal tract was widened and the vowel fitted again. The
+child body is upstream's.
 
-The female body's vowels as they sound (F1/F2, measured from the fitted postures), each with the
-narrowest point of its vocal tract where that is 0.7 cm² or less (as of f810399). That point makes the frication
-noise: for this body it fades in below 0.73 cm² and is at full strength below 0.28 cm².
+Each body's vowels as they sound (F1/F2, measured from the fitted postures), with the narrowest
+point of the vocal tract under each vowel (as of 2026-12-08). That point makes the frication noise.
+
+### Female
+
+Narrowest point shown where it is 0.7 cm² or less. For this body the noise fades in below 0.73 cm²
+and is at full strength below 0.28 cm².
 
 ![Female vowel chart with the narrowest point of the vocal tract](docs/female_vowels_narrowest.svg)
+
+### Male
+
+Narrowest point shown where it is 0.9 cm² or less. For this body the noise fades in below 0.90 cm²
+and is at full strength below 0.35 cm².
+
+![Male vowel chart with the narrowest point of the vocal tract](docs/male_vowels_narrowest.svg)
 
 ## Han characters by region: the Tone selector (Jeongeum fork)
 
