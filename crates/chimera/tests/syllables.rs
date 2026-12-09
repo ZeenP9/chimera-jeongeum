@@ -437,3 +437,36 @@ fn small_words_lean_on_the_next_word() {
     assert_eq!(read(0, "to go").0, "tu goʊ");
     assert_eq!(read(0, "for me").0, "fɔɹ mi");
 }
+
+#[test]
+fn a_sonorant_stays_when_the_block_before_is_full() {
+    // fork (正音), user 2026-12-09: a sonorant before ə + coda goes under the block before it (moment 모ᄋᆗᆷ ᄋᆞᆫㅌ),
+    // but after ɚ that block already holds ᇫ. The m was taken off its own block and then dropped (measurement
+    // 메 ᅀᅧᇫ ᄋᆞᆫㅌ); it stays as the onset, as after a closed syllable (pavement 페이ㅸ ᄆᆞᆫㅌ). ⊙ on, the same.
+    use chimera::phonetics::jeongeum::{MARK_ARAE, set_marks};
+    let gz = |name: &str| {
+        let path = format!("{}/../../public/data/{}", env!("CARGO_MANIFEST_DIR"), name);
+        let mut s = String::new();
+        std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&std::fs::read(&path).unwrap()[..]), &mut s).unwrap();
+        s
+    };
+    let mut g2p = chimera::phonetics::english::EnglishG2P::new();
+    g2p.load_dict(&gz("cmudict.txt.gz"));
+    g2p.load_british(&gz("britfone.txt.gz"));
+    let read = |marks: u8, text: &str| -> String {
+        set_marks(marks);
+        let s = lyrics_to_syllables(text, &g2p);
+        set_marks(0);
+        s.iter().map(|x| x.jeongeum.clone().unwrap_or_default()).collect::<Vec<_>>().join("|")
+    };
+    for (word, want) in [
+        ("measurement", "\u{ba54}|\u{1140}\u{1167}\u{11eb}|\u{1106}\u{119e}\u{11ab}\u{314c}"), // 메 ᅀᅧᇫ ᄆᆞᆫㅌ
+        ("government", "\u{ac70}|\u{112b}\u{1165}\u{11eb}|\u{1106}\u{119e}\u{11ab}\u{314c}"),  // 거 ᄫᅥᇫ ᄆᆞᆫㅌ
+        ("moment", "\u{baa8}\u{110b}\u{1197}\u{11b7}|\u{110b}\u{119e}\u{11ab}\u{314c}"),        // 모ᄋᆗᆷ ᄋᆞᆫㅌ (as before)
+        ("pavement", "\u{d398}\u{c774}\u{3178}|\u{1106}\u{119e}\u{11ab}\u{314c}"),               // 페이ㅸ ᄆᆞᆫㅌ (as before)
+    ] {
+        assert_eq!(read(0, word), want, "{word}");
+        assert_eq!(read(MARK_ARAE, word), want, "{word} (British)");
+    }
+    assert_eq!(read(0, "determine"), "\u{1103}\u{119e}|\u{1110}\u{1165}\u{11eb}|\u{1106}\u{119e}\u{11ab}"); // ᄃᆞ 터ᇫ ᄆᆞᆫ
+}

@@ -17,7 +17,8 @@
 //! - ɪ = ᅙᅵ = ᅟᅵᇹ: 초성에 자음이 없으면 ᅙᅵ, 강세가 있고 뒤가 무성 자음이며 받침이 비면 ᇹ. 한 음절에 ㆆ 은 하나.
 //! - ə: 낱말 첫머리 ᅙᆞ; 가획자(ㄱ ㄷ ㅂ ㅈ ㅋ ㅌ ㅍ ㅊ ㅎ) 뒤 열린 음절은 ㆍ; 받침이 있거나 ㅅ ㆄ ㅸ 뒤면 ᅟힺ (ɘ);
 //!   자음 + əl / ən 은 ㅡ (블, 슨); sonorant(ㄴ ㄹ ㅁ ㆁ ㅿ ᄛ) 뒤는 ᅟᆞᇹ, 받침이 있으면 그 자음을 앞 덩이의
-//!   받침으로 보내고 ᅙᆞ.
+//!   받침으로 보내고 ᅙᆞ. 앞 덩이의 받침 자리가 이미 찼으면 (ɚ 의 ᇫ) 보내지 않고 제 초성에
+//!   둔다 (measurement 메 ᅀᅧᇫ ᄆᆞᆫㅌ, user 2026-12-09).
 //! - 모음 + tton (button, cotton): [ˈbʌʔn̩] 은 버ᇹᄐᆞᆫ, ᄏᆟᇹᄐᆞᆫ. 앞 덩이에 받침 ᇹ, 뒤는 ㅌ + ㆍ + ㄴ (user 2026-12-01).
 //!   철자가 tton 인 낱말만: kitten, written, certain 은 같은 소리지만 그대로 둔다.
 //! - r 음색: ɝ ɚ 는 ᅟᅥᇫ; ɑ ɔ 뒤의 r 은 받침 ㅿ; i ɪ ʊ ɛ 뒤의 r 은 어ᇫ 한 덩이 (year 이ᅙᅵ어ᇫ, where 웨어ᇫ).
@@ -304,8 +305,14 @@ pub fn spell_word(sy: &[SyllableParts], er: &[bool], word: &str) -> Vec<String> 
         let mut lead: Option<char> = None;
         if nu == "ə" && !was_er && is_sonorant(last) && glide.is_none() && n_on == 1 {
             if prev_open && !first && !co.is_empty() {
-                lead = Some(jong(last).unwrap_or(if last == "z" { J_BANSIOS } else { 'ᆯ' }));
-                last = "";
+                // only when the block before has room for it. After ɚ that block already holds ᇫ though
+                // its syllable has no coda: the consonant then stays here as the onset, as it does after
+                // a closed syllable (pavement 페이ㅸ ᄆᆞᆫㅌ): measurement 메 ᅀᅧᇫ ᄆᆞᆫㅌ, government 거 ᄫᅥᇫ ᄆᆞᆫㅌ.
+                // It used to be taken off this block and then dropped (메 ᅀᅧᇫ ᄋᆞᆫㅌ). User 2026-12-09
+                let j = jong(last).unwrap_or(if last == "z" { J_BANSIOS } else { 'ᆯ' });
+                if out.last_mut().is_some_and(|prev| add_jong(prev, j)) {
+                    last = "";
+                }
             } else if co.is_empty() {
                 schwa_final = true;
             }
