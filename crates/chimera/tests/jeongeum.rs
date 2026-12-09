@@ -195,16 +195,23 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
         assert_eq!(jamo(&t), jamo(text), "{pl}");
         assert_eq!(i, ipa, "{pl}");
     }
-    // 접두사 od- pod- nad- 의 d 는 뒤 z ż rz 와 한 소리가 아니다: 사전 IPA 의 음절 경계 '.' (ɔd.ʐɨ.vʲitɕ) 를 따라
+    // 접두사 od- pod- nad- 의 d 는 뒤 z ż rz 와 한 소리가 아니다: 사전 IPA 의 음절 경계 '.' (ɔd.zna.ka) 를 따라
     // '드' 한 블록 (사용자 지정 2026-12-10: ɔd. = ᄋᆟ드, pɔd. = ᄑᆟ드). 경계가 d 앞인 podzielić nadzieja 는 그대로
     for (pl, text) in [
-        ("odżywić", "ᄋᆟ드ᅀᆜᇫᄫᅵᄎᆛ"), ("podzwrotnik", "ᄑᆟ드ᅀᅳㅸᄛᆟ트니크"), ("odznaka", "ᄋᆟ드ᅀᅳ나카"),
+        ("podzwrotnik", "ᄑᆟ드ᅀᅳㅸᄛᆟ트니크"), ("odznaka", "ᄋᆟ드ᅀᅳ나카"),
         ("odrzucić", "ᄋᆟ드ᅀᆗ치ᄎᆛ"), ("nadzór", "나드ᅀᅮᄛᅳ"), ("podżegać", "ᄑᆟ드ᅀᅨᇫ가ᄎᆛ"),
         ("podzielić", "ᄑᆟ졜리ᄎᆛ"), ("nadzieja", "나졔야"),
     ] {
         assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
     }
-    assert_eq!(read_pl("odżywić").1, "ɔd ʒɨ vʲitɕ");
+    assert_eq!(read_pl("podżegać").1, "pɔd ʒɛ gatɕ");
+    // dży 는 떼지 않는다 (사용자 지정 2026-12-10, 청음 뒤): odżywić 는 dżyn brydżysta 와 같은 한 소리 ᄌᆜᇫ.
+    // 같은 날 앞서 ᄋᆟ드ᅀᆜᇫᄫᅵᄎᆛ [ɔd ʒɨ] 로 정했다가 되돌린 것
+    let (t, i) = read_pl("odżywić");
+    assert_eq!((jamo(&t), i.as_str()), (jamo("ᄋᆟᄌᆜᇫᄫᅵᄎᆛ"), "ɔ dʒɨ vʲitɕ"));
+    for (pl, ipa) in [("odżyć", "ɔ dʒɨtɕ"), ("odżył", "ɔ dʒɨw"), ("podżyrować", "pɔ dʒɨ ɾɔ vatɕ"), ("brydżysta", "bɾɨ dʒɨ sta"), ("dżyn", "dʒɨn")] {
+        assert_eq!(read_pl(pl).1, ipa, "{pl}");
+    }
     north(0);
     // 폴란드어 글자가 없어도 sz cz rz 가 든 낱말이 있으면 그 앞의 모음 없는 W 도 폴란드어 전치사로 (영어 글자 이름
     // 'double u' 가 아니다; 사용자 지정 2026-12-09)

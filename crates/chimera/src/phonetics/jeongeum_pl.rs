@@ -104,11 +104,13 @@ fn v(k: &'static str) -> Ph {
 const RZ_SPLIT: &[&str] = &["marzn", "marzł", "zamarza", "tarzan"];
 
 /// 접두사 od- pod- nad- przed- 의 d 가 뒤 z ż rz ź 와 한 소리(dz dż dź)가 되지 않는 낱말.
-/// 사전 IPA 가 그 자리에 음절 경계 '.' 를 찍는다 (odżywić [ɔd.ʐɨ.vʲitɕ]): 그 d 는 '드' 한 블록
+/// 사전 IPA 가 그 자리에 음절 경계 '.' 를 찍는다 (odznaka [ɔd.zna.ka]): 그 d 는 '드' 한 블록
 /// (사용자 지정 2026-12-10: ɔd. = ᄋᆟ드, pɔd. = ᄑᆟ드). '|' 가 경계 자리.
 /// podzielić (po+dzielić), nadzieja, odzież 처럼 경계가 d 앞에 있는 낱말은 넣지 않는다.
+/// dży 는 넣지 않는다: odżywić 는 사전이 [ɔd.ʐɨ] 로 적어도 귀로는 한 소리라 ᄋᆟᄌᆜᇫᄫᅵᄎᆛ
+/// (사용자 지정 2026-12-10, 청음 뒤: 같은 날 앞서 정한 ᄋᆟ드ᅀᆜᇫᄫᅵᄎᆛ 를 되돌림).
 const D_SPLIT: &[&str] = &[
-    "od|żyw", "od|żył", "od|żegn", "od|rzuc", "od|rzut", "od|rzec", "od|zew", "od|zysk", "od|zyska",
+    "od|żegn", "od|rzuc", "od|rzut", "od|rzec", "od|zew", "od|zysk", "od|zyska",
     "od|znak", "od|znacz", "od|zwycza", "od|zwierciedl", "od|zwier",
     "pod|żeg", "pod|rzuc", "pod|rzęd", "pod|zwrotnik", "pod|ziem", "pod|zesp",
     "nad|zór", "nad|zor", "nad|zwycza", "nad|ziem", "nad|rzęd", "nad|żer",
@@ -135,7 +137,7 @@ fn phonemes(word: &str) -> Vec<Ph> {
             }
         }
     }
-    // od|żywić: 접두사 d 의 자리 (D_SPLIT)
+    // od|znaka: 접두사 d 의 자리 (D_SPLIT)
     let mut d_split = Vec::new();
     for stem in D_SPLIT {
         let cut = stem.chars().position(|x| x == '|').unwrap_or(0);
