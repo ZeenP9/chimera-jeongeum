@@ -214,7 +214,9 @@ fn polish_sounds_that_differ_are_written_apart() {
         // k g 앞 n 은 [ŋ] 받침 ㅇ (사용자 지정 2026-12-08)
         ("Szymankowszczyzna", "ᄉᆜᇫ망ᄏᆟㆄ싀ᄎᆜᇫᅀᅳ나"), ("bank", "방크"), ("ojczyzna", "ᄋᆟ이ᄎᆜᇫᅀᅳ나"), ("wciąż", "ㆄ쵸ᇰ싀"), ("zarzucasz", "ᅀᅡᅀᆗ차싀"), ("szukać", "ᄉᆗ카ᄎᆛ"), ("żółw", "ᅀᆗᇢㆄ"), ("dżyngiel", "ᄌᆜᇫᆼ기엘"),
         // 권설 + ą ę + [ɲ]: 종성 ㅿ ㄴ ㆆ 대신 ㆆ 을 중성 j 로 (사용자 지정 2026-12-09)
-        ("żąć", "ᅀᅧᇈᄎᆛ"), ("żęcie", "ᅀᅤᇈ쳬"), ("rządzić", "ᅀᅧᇈ지ᄎᆛ"), ("rzędzie", "ᅀᅤᇈ졔"), ("zarządzić", "ᅀᅡᅀᅧᇈ지ᄎᆛ"), ("szczędzić", "싀챼ᇈ지ᄎᆛ"), ("życie", "ᅀᆜᇫ쳬"),
+        ("żąć", "ᅀᅧᇈᄎᆛ"), ("żęcie", "ᅀᅤᇈ쳬"), ("rządzić", "ᅀᅧᇈ지ᄎᆛ"), ("rzędzie", "ᅀᅤᇈ졔"), ("zarządzić", "ᅀᅡᅀᅧᇈ지ᄎᆛ"), ("szczędzić", "싀챼ᇈ지ᄎᆛ"),
+        // tsz 도 cz 한 자음 (사용자 지정 2026-12-09)
+        ("najświętszy", "나이ᄉᆛᅗᅵ앤ᄎᆜᇫ"), ("życie", "ᅀᆜᇫ쳬"),
         // 모음 앞이 아닌 ł 은 종성 ㅱ (사용자 지정 2026-12-07); 받침 자리가 차 있으면 '우'
         ("grał", "그ᄛᅡᇢ"), ("był", "ᄇᆜᇢ"), ("brzmiał", "브ᅀᅴ미아ᇢ"), ("sił", "시ᇢ"), ("jabłko", "야브ᇢᄏᆟ"), ("cieszył", "쳬ᄉᆜᇫ우"), ("dziękuję", "쟹쿠얘"),
     ] {
@@ -707,3 +709,4 @@ fn the_fork_readers_keep_the_written_word_and_put_jeongeum_beside_it() {
     let small = written("きょう");
     assert_eq!(small[0].0, "きょ", "a small kana stays with its kana");
 }
+

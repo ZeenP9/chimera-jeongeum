@@ -80,8 +80,9 @@ fn phonemes(word: &str) -> Vec<Ph> {
             i += if next_vowel { n } else { n - 1 };
             continue;
         }
-        // trz drz 는 한 자음 cz dż (사용자 지정 2026-12-06: trzy ≈ czy, drzewo ≈ dżem)
-        let tri = [("trz", "tʂ"), ("drz", "dʐ")].into_iter().find(|(s, _)| at(i, s));
+        // trz drz 는 한 자음 cz dż (사용자 지정 2026-12-06: trzy ≈ czy, drzewo ≈ dżem);
+        // tsz 도 cz (사용자 지정 2026-12-09: najświętsze …얜쳬ᇫ)
+        let tri = [("trz", "tʂ"), ("drz", "dʐ"), ("tsz", "tʂ")].into_iter().find(|(s, _)| at(i, s));
         if let Some((_, k)) = tri {
             out.push(c(k));
             i += 3;
