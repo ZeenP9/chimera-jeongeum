@@ -195,6 +195,16 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
         assert_eq!(jamo(&t), jamo(text), "{pl}");
         assert_eq!(i, ipa, "{pl}");
     }
+    // 접두사 od- pod- nad- 의 d 는 뒤 z ż rz 와 한 소리가 아니다: 사전 IPA 의 음절 경계 '.' (ɔd.ʐɨ.vʲitɕ) 를 따라
+    // '드' 한 블록 (사용자 지정 2026-12-10: ɔd. = ᄋᆟ드, pɔd. = ᄑᆟ드). 경계가 d 앞인 podzielić nadzieja 는 그대로
+    for (pl, text) in [
+        ("odżywić", "ᄋᆟ드ᅀᆜᇫᄫᅵᄎᆛ"), ("podzwrotnik", "ᄑᆟ드ᅀᅳㅸᄛᆟ트니크"), ("odznaka", "ᄋᆟ드ᅀᅳ나카"),
+        ("odrzucić", "ᄋᆟ드ᅀᆗ치ᄎᆛ"), ("nadzór", "나드ᅀᅮᄛᅳ"), ("podżegać", "ᄑᆟ드ᅀᅨᇫ가ᄎᆛ"),
+        ("podzielić", "ᄑᆟ졜리ᄎᆛ"), ("nadzieja", "나졔야"),
+    ] {
+        assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
+    }
+    assert_eq!(read_pl("odżywić").1, "ɔd ʒɨ vʲitɕ");
     north(0);
     // 폴란드어 글자가 없어도 sz cz rz 가 든 낱말이 있으면 그 앞의 모음 없는 W 도 폴란드어 전치사로 (영어 글자 이름
     // 'double u' 가 아니다; 사용자 지정 2026-12-09)
@@ -266,7 +276,7 @@ fn polish_is_found_by_its_letters_or_fixed_by_the_east_slice() {
     assert_eq!(jamo(&read_pl("Tajemny król").0), jamo("타옘ᄂᆜ크ᄛᅮᆯ"));
     north(0);
     // dz 도 폴란드어 낱말의 신호 (사용자 지정 2026-12-09): odznaka 는 동쪽 조각 없이도 폴란드어
-    assert_eq!(read_pl("odznaka").1, "ɔ dzna ka");
+    assert_eq!(read_pl("odznaka").1, "ɔd zna ka");
     // 폴란드어가 쓰지 않는 라틴 글자가 있으면 자동 인식은 폴란드어가 아니다 (사용자 지정 2026-12-09):
     // 헝가리어 sz [s] 를 [ʃ] 로, 독일어 rz 를 [ʒ] 로 읽지 않는다
     assert!(!read_pl("szép szia").1.contains('ʃ'), "Hungarian é: not Polish");

@@ -80,6 +80,8 @@ fn has_digraph(word: &str) -> bool {
 
 #[derive(Clone, Copy, PartialEq)]
 struct Ph {
+    /// 접두사 끝 d (D_SPLIT): 사전 IPA 의 '.' 처럼 앞 음절에서 끝난다 (ɔd.ʐɨ)
+    brk: bool,
     /// 자음의 IPA, 모음은 철자 (a e i o u y ą ę)
     k: &'static str,
     vowel: bool,
@@ -92,14 +94,26 @@ struct Ph {
 }
 
 fn c(k: &'static str) -> Ph {
-    Ph { k, vowel: false, nasal: None, rz: false, soft: false }
+    Ph { k, vowel: false, nasal: None, rz: false, soft: false, brk: false }
 }
 fn v(k: &'static str) -> Ph {
-    Ph { k, vowel: true, nasal: None, rz: false, soft: false }
+    Ph { k, vowel: true, nasal: None, rz: false, soft: false, brk: false }
 }
 
 /// rz 가 한 소리가 아니라 r 와 z 인 낱말 (marznąć, zamarzać): 원본 저장소 PR #139 (alpatrykos) 의 목록
 const RZ_SPLIT: &[&str] = &["marzn", "marzł", "zamarza", "tarzan"];
+
+/// 접두사 od- pod- nad- przed- 의 d 가 뒤 z ż rz ź 와 한 소리(dz dż dź)가 되지 않는 낱말.
+/// 사전 IPA 가 그 자리에 음절 경계 '.' 를 찍는다 (odżywić [ɔd.ʐɨ.vʲitɕ]): 그 d 는 '드' 한 블록
+/// (사용자 지정 2026-12-10: ɔd. = ᄋᆟ드, pɔd. = ᄑᆟ드). '|' 가 경계 자리.
+/// podzielić (po+dzielić), nadzieja, odzież 처럼 경계가 d 앞에 있는 낱말은 넣지 않는다.
+const D_SPLIT: &[&str] = &[
+    "od|żyw", "od|żył", "od|żegn", "od|rzuc", "od|rzut", "od|rzec", "od|zew", "od|zysk", "od|zyska",
+    "od|znak", "od|znacz", "od|zwycza", "od|zwierciedl", "od|zwier",
+    "pod|żeg", "pod|rzuc", "pod|rzęd", "pod|zwrotnik", "pod|ziem", "pod|zesp",
+    "nad|zór", "nad|zor", "nad|zwycza", "nad|ziem", "nad|rzęd", "nad|żer",
+    "przed|zim",
+];
 
 fn is_vowel_letter(ch: char) -> bool {
     matches!(ch, 'a' | 'ą' | 'e' | 'ę' | 'o' | 'ó' | 'u' | 'y' | 'i')
@@ -121,7 +135,23 @@ fn phonemes(word: &str) -> Vec<Ph> {
             }
         }
     }
+    // od|żywić: 접두사 d 의 자리 (D_SPLIT)
+    let mut d_split = Vec::new();
+    for stem in D_SPLIT {
+        let cut = stem.chars().position(|x| x == '|').unwrap_or(0);
+        let st: Vec<char> = stem.chars().filter(|&x| x != '|').collect();
+        for (k, win) in cs.windows(st.len()).enumerate() {
+            if win == st.as_slice() {
+                d_split.push(k + cut - 1);
+            }
+        }
+    }
     while i < cs.len() {
+        if d_split.contains(&i) {
+            out.push(Ph { brk: true, ..c("d") });
+            i += 1;
+            continue;
+        }
         // ci si zi ni dzi: 모음 앞에서는 i 가 구개음 표지일 뿐, 자음 앞·끝에서는 모음 i 도 된다
         let soft = [("dzi", "dʑ"), ("ci", "tɕ"), ("si", "ɕ"), ("zi", "ʑ"), ("ni", "ɲ")].into_iter().find(|(s, _)| at(i, s));
         if let Some((s, k)) = soft {
@@ -304,7 +334,7 @@ fn nasals(ps: Vec<Ph>) -> Vec<Ph> {
         };
         out.push(Ph { nasal: tail, ..*p });
         if let Some(k) = cons {
-            out.push(Ph { k, vowel: false, nasal: tail, rz: false, soft: false });
+            out.push(Ph { k, vowel: false, nasal: tail, rz: false, soft: false, brk: false });
         }
     }
     out
@@ -528,7 +558,8 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             // 공명음 + 자음은 받침과 초성으로 갈린다 (Ta-jem-ny, gar-dła); 자음 + j·w 는 한 초성 (i-mię)
             let rest = &between[glued..];
             let son = rest.len() >= 2 && matches!(rest[0].k, "m" | "n" | "ŋ" | "ɲ" | "l" | "r" | "w" | "j") && !(rest.len() == 2 && matches!(rest[1].k, "j" | "w"));
-            glued + son as usize
+            let brk = rest.first().is_some_and(|p| p.brk);
+            glued + (son || brk) as usize
         };
         let onset = &ps[start..i];
         let coda = &between[..coda_n];
