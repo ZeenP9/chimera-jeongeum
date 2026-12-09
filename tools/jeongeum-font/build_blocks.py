@@ -396,14 +396,15 @@ if EU_ARAEA_EO_FINAL_SHIFT: shift_finals(new_v['eu_araea_eo']['jj'], EU_ARAEA_EO
 #     any shift (Noto couldn't be fetched).
 IEU_U_NG_SHIFT = int(os.environ.get('JG_IEU_U_NG', 150))
 if IEU_U_NG_SHIFT: shift_finals(new_v['ieu_u']['jj'], IEU_U_NG_SHIFT, only=[0x11BC])
-# 4d'. the finals ㅁ ㄴ ㄹ ㅋ under ᆜ+ㅜ (Turkish Dalmışım ᄉᆜᅮᆷ, Dalmışın ᄉᆜᅮᆫ, çık ᄎᆜᅮᆿ), 0.15 em left, as the final ㅇ above
-#     (user, 2026-12-09, on the real screen: "종성ㅁ이 우측으로 쏠려있다"; 0.25 em was ordered first and pushed, where the ㅁ's left end
-#     stood 0.09 em outside the cell, −92–513; then "내 기억이 부정확한거니 0.15em", and "ㄴ ㄹ ㅋ도 동일하게 0.15em"). These four only, as
-#     ordered: ㅍ ㅌ and the light ㄹ (ퟝ, Turkish r) stay where Noto has them, on the centre of the whole block above (460; the
-#     initial ㅅ's centre is 314). Moved: ㅁ 8–613 (centre 310), ㄴ 8–630, ㄹ 6–615, ㅋ −6–612. The shipped face got it by
-#     shift_final.py (--only 11B7 11AB 11AF 11BF) on the face before any of these.
-IEU_U_MNLK_SHIFT = int(os.environ.get('JG_IEU_U_MNLK', 150))
-if IEU_U_MNLK_SHIFT: shift_finals(new_v['ieu_u']['jj'], IEU_U_MNLK_SHIFT, only=[0x11B7, 0x11AB, 0x11AF, 0x11BF])
+# 4d'. the finals ㅁ ㄴ ㄹ ㅋ ㅍ ㅌ and the light ㄹ (ퟝ, Turkish r) under ᆜ+ㅜ (Turkish Dalmışım ᄉᆜᅮᆷ, Dalmışın ᄉᆜᅮᆫ, çık ᄎᆜᅮᆿ),
+#     0.15 em left, as the final ㅇ above (user, 2026-12-09, on the real screen: "종성ㅁ이 우측으로 쏠려있다"; 0.25 em was ordered first
+#     and pushed, where the ㅁ's left end stood 0.09 em outside the cell, −92–513; then "내 기억이 부정확한거니 0.15em", "ㄴ ㄹ ㅋ도
+#     동일하게 0.15em", and, having seen ᄉᆜᅮᆫ ᄎᆜᅮᆿ right on the real screen, "ㅍ ㅌ과 가벼운 ㄹ … 도 좌측으로 0.15em"). These seven and
+#     ㅇ, as ordered; any other final stays where Noto has it, on the centre of the whole block above (460; the initial ㅅ's centre
+#     is 314). Moved: ㅁ 8–613 (centre 310), ㄴ 8–630, ㄹ 6–615, ㅋ −6–612, ㅍ 13–619, ㅌ 8–613, ퟝ −1–615. The shipped face got it
+#     by shift_final.py in two runs (--only 11B7 11AB 11AF 11BF, then --only 11C1 11C0 D7DD on that face).
+IEU_U_FINALS_SHIFT = int(os.environ.get('JG_IEU_U_FINALS', 150))
+if IEU_U_FINALS_SHIFT: shift_finals(new_v['ieu_u']['jj'], IEU_U_FINALS_SHIFT, only=[0x11B7, 0x11AB, 0x11AF, 0x11BF, 0x11C1, 0x11C0, 0xD7DD])
 # 4e. the finals under ㅐ+ㅡ (輕 heng6 해ᅳᆼ, Cantonese tone 6), 0.15 em left (user, 2026-12-03, on the real screen: "종성이 우측으로
 #     치우쳤어. 0.15em 만큼 왼쪽으로"): every final, as ordered; the final ㅇ's centre then on the initial's (310 under ㅎ's 313).
 AE_EU_FINAL_SHIFT = int(os.environ.get('JG_AE_EU_FINAL', 150))

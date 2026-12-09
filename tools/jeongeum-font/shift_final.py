@@ -9,6 +9,8 @@ usage: shift_final.py in.woff2 out.woff2 AMOUNT VOWEL_JAMO... [--only FINAL_JAMO
        (ᆜ+ㅜ, the final ㅇ only, 0.15 em: user, 2026-12-03, ᄆᆜᅮᆼ "받침ㅇ이 너무 우측"; 0.25 em went too far)
        shift_final.py jeongeum-hangul.woff2 new.woff2 150 119C 116E --only 11B7 11AB 11AF 11BF
        (ᆜ+ㅜ, the finals ㅁ ㄴ ㄹ ㅋ, 0.15 em: user, 2026-12-09, Turkish Dalmışım ᄉᆜᅮᆷ "종성ㅁ이 우측으로 쏠려있다"; 0.25 em went too far)
+       shift_final.py jeongeum-hangul.woff2 new.woff2 150 119C 116E --only 11C1 11C0 D7DD
+       (the same for ㅍ ㅌ and the light ㄹ ퟝ, on the face the run above made: user, later that day)
   Run it on a face without the shift (the one before), or the moves add up. Another final under the same vowel
   (--only) is a separate run on the face as it is: each run moves only the finals it names.
 """
