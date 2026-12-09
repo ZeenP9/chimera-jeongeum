@@ -616,11 +616,13 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             Some("m") => Some('ᆷ'),
             Some("n") => Some('ᆫ'),
             Some("ŋ") => Some('ᆼ'),
+            // 받침 자리의 ń [ɲ] 도 겹받침 ㄴㆆ (사용자 지정 2026-12-10: koń ᄏᆟᆫᇹ; 그 전에는 제 블록 ᄂᆛ 이라 koni 와 같았다)
+            Some("ɲ") => Some('ᆫ'),
             _ => None,
         });
         let tail_from_coda = ps[i].nasal.is_none() && tail.is_some();
         // ć dź 앞 ą ę 의 [ɲ]: 받침 ㄴ 에 ㆆ 을 더한 겹받침 ㄴㆆ (사용자 지정 2026-12-06: 앤ᇹ; t 앞 [n] 은 앤)
-        let palatal_n = ps[i].nasal == Some('ᆫ') && coda.first().is_some_and(|p| p.nasal.is_some() && p.k == "ɲ");
+        let palatal_n = coda.first().is_some_and(|p| p.k == "ɲ") && (ps[i].nasal.is_none() || (ps[i].nasal == Some('ᆫ') && coda[0].nasal.is_some()));
         let tails: String = match tail {
             Some(t) if palatal_n => format!("{t}ᇹ"),
             Some(t) => t.to_string(),

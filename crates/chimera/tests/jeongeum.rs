@@ -200,7 +200,7 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
     // 그 블록의 받침 (most ᄆᆟ슽). 유성음·마찰음과 낱말 첫머리는 그대로 ㅡ 블록 (프탘 의 프, 크ᄐᆟ)
     for (pl, text) in [
         ("tak", "탘"), ("takt", "탘ㅌ"), ("nic", "ᄂᆛᆾ"), ("kot", "ᄏᆟᇀ"), ("chleb", "ᅘᅳᆯ렢"), ("dąb", "ᄃᆟᆷㅍ"),
-        ("bank", "방ㅋ"), ("pociąg", "ᄑᆟ췅ㅋ"), ("rząd", "ᅀᆟᇈㅌ"), ("most", "ᄆᆟ슽"), ("tekst", "텤슽"), ("Gdańsk", "그다ᄂᆛ슼"),
+        ("bank", "방ㅋ"), ("pociąg", "ᄑᆟ췅ㅋ"), ("rząd", "ᅀᆟᇈㅌ"), ("most", "ᄆᆟ슽"), ("tekst", "텤슽"), ("Gdańsk", "그단ᇹ슼"),
         ("krzyk", "크ᄉᆜᇫㅋ"), ("ptak", "프탘"), ("kto", "크ᄐᆟ"), ("miesiąc", "미에숸츠"), ("koc", "ᄏᆟᆾ"), ("wóz", "ᄫᅮ스"),
         ("brydż", "브ᄛᆜ츼"),
     ] {
@@ -213,6 +213,15 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
         ("wódka", "ᄫᅮᇀ카", "vut ka"), ("matka", "맡카", "mat ka"), ("chętny", "ᅘᅢᆫㅌᄂᆜ", "xɛnt nɨ"),
         ("wszystko", "ㆄᄉᆜᇫ슽ᄏᆟ", "fʃɨst kɔ"), ("światła", "ᄉᆛᅗᅵ아트와", "ɕfʲa twa"), ("także", "타그ᅀᅨᇫ", "ta gʒɛ"),
         ("siostra", "숴스트ᄛᅡ", "ɕɔ stɾa"),
+    ] {
+        let (t, i) = read_pl(pl);
+        assert_eq!((jamo(&t), i.as_str()), (jamo(text), ipa), "{pl}");
+    }
+    // 받침 자리의 ń [ɲ] 은 겹받침 ㄴㆆ, koni 의 ni 는 ᄂᆛ (사용자 지정 2026-12-10: koń ᄏᆟᆫᇹ, koni ᄏᆟᄂᆛ; 그 전에는
+    // ń 도 제 블록 ᄂᆛ 이라 둘이 같았다). 모음 블록이 앞에 없으면 ᄂᆛ 그대로 (pieśń)
+    for (pl, text, ipa) in [
+        ("koń", "ᄏᆟᆫᇹ", "kɔɲ"), ("koni", "ᄏᆟᄂᆛ", "kɔ ɲi"), ("dzień", "졘ᇹ", "dʑɛɲ"), ("tańczyć", "탄ᇹᄎᆜᇫᄎᆛ", "taɲ tʃɨtɕ"),
+        ("pieśń", "피에ᄉᆛᄂᆛ", "pʲɛɕɲ"),
     ] {
         let (t, i) = read_pl(pl);
         assert_eq!((jamo(&t), i.as_str()), (jamo(text), ipa), "{pl}");
