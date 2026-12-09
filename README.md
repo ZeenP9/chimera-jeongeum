@@ -208,6 +208,8 @@ reading above the standard one (媚 mei6), are listed in the build script (`OVER
   speakers, phone by phone (the TSP speech database).
 - [docs/russian.md](docs/russian.md): how Russian text is read, and what is approximate.
 - [docs/turkish.md](docs/turkish.md): how Turkish text is read: k, g and l, ğ, stress.
+- [docs/jeongeum/polish.md](docs/jeongeum/polish.md): the rules for writing Polish lyrics in 正音
+  (this fork; in Korean).
 - [docs/hill-climb/](docs/hill-climb/): the rules and log for tuning the voice one measured
   step at a time.
 
