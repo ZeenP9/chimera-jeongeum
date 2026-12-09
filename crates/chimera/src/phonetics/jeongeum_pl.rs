@@ -303,7 +303,7 @@ fn palatal(k: &str) -> bool {
 }
 
 /// 권설 음절의 받침: 받침이 없으면 ᇫ, 있으면 ᇫ 와 겹친 겹받침 (사용자 지정 2026-12-06: szyn ᄉᆜᇈ). 겹받침 글자가
-/// 없는 받침 (ㄴㆆ) 이면 None: 권설 자음을 제 블록으로 쓴다.
+/// 없는 받침이면 None: 권설 자음을 제 블록으로 쓴다.
 /// 경구개음 뒤 모음의 y계 중성 (사용자 지정 2026-12-07: cia 챠, nie 녜). 철자 i 로 경구개가 된 자음 + o 와 구강 ą (ᆟ)
 /// 는 ㅝ (사용자 지정 2026-12-08: miesiąc 미에숸츠, pociąg ᄑᆟ췅크, siostra 숴스트ᄛᅡ); ą 의 비모음 ㅗ 는 ㅛ (wciąż ㆄ쵸ᇰ싀).
 fn palatal_vowel(vk: &str, v: char) -> char {
@@ -351,10 +351,12 @@ fn add_tail(text: &str, tail: char) -> Option<String> {
 
 /// ㅇ 받침은 한 글자 겹받침이 없어 ᇫ + ᆼ 두 자모로 적는다: 정키 글꼴(jeongeum-hangul)이 이 둘을 겹종성 ㅿㅇ
 /// 한 글리프로 합친다 (사용자 지정 2026-12-08: dżyngiel ᄌᆜᇫᆼ기엘).
-fn retroflex_tail(tail: Option<char>, palatal_n: bool) -> Option<&'static str> {
+fn retroflex_tail(tail: Option<char>) -> Option<&'static str> {
     match tail {
         None => Some("ᇫ"),
-        Some('ᆫ') if !palatal_n => Some("ᇈ"),
+        // ć dź 앞 [ɲ] (받침 ㄴㆆ) 도 ᇈ: 종성 ㅿ ㄴ ㆆ 셋은 붐벼서 ㆆ 을 빼고 그 구개성을 중성의 j 로 옮긴다
+        // (사용자 지정 2026-12-09: żąć ᅀᅧᇈᄎᆛ, żęcie ᅀᅤᇈ쳬)
+        Some('ᆫ') => Some("ᇈ"),
         Some('ᆯ') => Some("ᇗ"),
         Some('ᆷ') => Some("ᇟ"),
         Some('ᇰ') => Some("ᇲ"),
@@ -522,12 +524,20 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             // 권설 + u·ó 는 ᆗ (ㅢ→ㅜ), ᇫ 없이: 낱자 권설 싀 츼 ᅀᅴ 즤 의 ㅢ 에 ㅜ 가 붙은 꼴
             // (사용자 지정 2026-12-07: czuje ᄎᆗ예, zarzucasz ᅀᅡᅀᆗ차싀). 받침은 그대로 붙는다
             (Some(k), None) if retroflex(k) && vk == "u" => format!("{}ᆗ", lead(k)),
-            (Some(k), None) if retroflex(k) => match retroflex_tail(tail, palatal_n) {
+            (Some(k), None) if retroflex(k) => match retroflex_tail(tail) {
                 // 모음은 y계 중성 + ᇫ: ᄎᆞᇫ 꼴에서 치ᇫ 꼴로 (사용자 지정 2026-12-07: cze 쳬ᇫ, sza 샤ᇫ, rzo ᅀᅭᇫ);
                 // y 와는 ᆜ + ᇫ (ᄉᆜᇫ ᅀᆜᇫ ᄎᆜᇫ ᄌᆜᇫ). 받침이 더 서면 겹받침 (szyn ᄉᆜᇈ)
                 Some(t) => {
                     tail_done = true;
-                    format!("{}{}{}", lead(k), if vk == "y" { y_after_retroflex(k) } else { retroflex_vowel(vk, v) }, t)
+                    let rv = if vk == "y" {
+                        y_after_retroflex(k)
+                    } else if palatal_n && retroflex_vowel(vk, v) == 'ᆟ' {
+                        // 받침 ㄴㆆ 의 ㆆ 이 j 로 옮겨 와 j+ᆟ ≈ ㅕ (ę 는 이미 ㅒ)
+                        'ᅧ'
+                    } else {
+                        retroflex_vowel(vk, v)
+                    };
+                    format!("{}{}{}", lead(k), rv, t)
                 }
                 None => {
                     blocks.push(alone(k));
