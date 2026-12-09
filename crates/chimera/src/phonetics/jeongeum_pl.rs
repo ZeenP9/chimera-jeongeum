@@ -309,10 +309,12 @@ fn palatal(k: &str) -> bool {
 /// 권설 음절의 받침: 받침이 없으면 ᇫ, 있으면 ᇫ 와 겹친 겹받침 (사용자 지정 2026-12-06: szyn ᄉᆜᇈ). 겹받침 글자가
 /// 없는 받침이면 None: 권설 자음을 제 블록으로 쓴다.
 /// 경구개음 뒤 모음의 y계 중성 (사용자 지정 2026-12-07: cia 챠, nie 녜). 철자 i 로 경구개가 된 자음 + o 와 구강 ą (ᆟ)
-/// 는 ㅝ (사용자 지정 2026-12-08: miesiąc 미에숸츠, pociąg ᄑᆟ췅크, siostra 숴스트ᄛᅡ); ą 의 비모음 ㅗ 는 ㅛ (wciąż ㆄ쵸ᇰ싀).
-fn palatal_vowel(vk: &str, v: char) -> char {
+/// 는 자음이 유성 (ź dź ń) 이면 ㅝ, 무성 (ś ć) 이면 ㅕ (사용자 지정 2026-12-09: wziąć ㅸᅀᅯᆫᇹᄎᆛ, anioł 아눠ᇢ /
+/// siostra 셔스트ᄛᅡ, miesiąc 미에션츠, pociąg ᄑᆟ쳥크); ą 의 비모음 ㅗ 는 ㅛ (wciąż ㆄ쵸ᇰ싀).
+fn palatal_vowel(k: &str, vk: &str, v: char) -> char {
     match (vk, v) {
         (_, 'ᅩ') => 'ᅭ',
+        ("o" | "ą", _) if matches!(k, "ɕ" | "tɕ") => 'ᅧ',
         ("o" | "ą", _) => 'ᅯ',
         _ => with_j(vk),
     }
@@ -522,7 +524,7 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             }
             // 경구개 ć ś ź dź ń: ㅣ 앞에서는 치 시 ᅀᅵ 지 니, 다른 모음 앞에서는 y계 중성 한 블록 (챠 샤 ᅀᅣ 쟈 냐 녜)
             (Some(k), _) if palatal(k) => {
-                if vk == "i" { format!("{}ᅵ", lead(k)) } else { format!("{}{}", lead(k), palatal_vowel(vk, v)) }
+                if vk == "i" { format!("{}ᅵ", lead(k)) } else { format!("{}{}", lead(k), palatal_vowel(k, vk, v)) }
             }
             // 권설 sz ż rz cz dż + 모음: 종성 ㅿ 이 권설 표지 (사ᇫ ᅀᅦᇫ 체ᇫ 자ᇫ, y 와는 ᄉᆜᇫ);
             // 받침이 더 서면 ᇫ 와 겹친 겹받침 (ᄉᆜᇈ), 겹받침이 없으면 권설 자음을 제 블록으로 (츼 + 앵)
