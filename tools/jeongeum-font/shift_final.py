@@ -7,7 +7,10 @@ face is rebuilt from Noto; this script does it on public/fonts/jeongeum-hangul.w
 usage: shift_final.py in.woff2 out.woff2 AMOUNT VOWEL_JAMO... [--only FINAL_JAMO...]
   e.g. shift_final.py jeongeum-hangul.woff2 new.woff2 150 119C 116E --only 11BC
        (ᆜ+ㅜ, the final ㅇ only, 0.15 em: user, 2026-12-03, ᄆᆜᅮᆼ "받침ㅇ이 너무 우측"; 0.25 em went too far)
-  Run it on a face without the shift (the one before), or the moves add up.
+       shift_final.py jeongeum-hangul.woff2 new.woff2 250 119C 116E --only 11B7
+       (ᆜ+ㅜ, the final ㅁ only, 0.25 em: user, 2026-12-09, Turkish Dalmışım ᄉᆜᅮᆷ "종성ㅁ이 우측으로 쏠려있다")
+  Run it on a face without the shift (the one before), or the moves add up. Another final under the same vowel
+  (--only) is a separate run on the face as it is: each run moves only the finals it names.
 """
 import sys, io
 import uharfbuzz as hb
@@ -93,6 +96,7 @@ cc.LookupListIndex.append(add_lookup(6, st)); cc.LookupCount = len(cc.LookupList
 f.flavor = 'woff2'; f.save(dst)
 # check: the final under the vowel is a moved copy; other vowels' finals are not
 f = TTFont(dst); shape = shaper()
-after = shape([0x1106] + vowel + [0x11BC])
+probe = only[0] if only else 0x11BC                    # a final this run moved
+after = shape([0x1106] + vowel + [probe])
 assert after[2] in moved.values(), after
-print('ᄆ + vowel + ㅇ ->', after, '; ᄆ + vowel + ㄴ ->', shape([0x1106] + vowel + [0x11AB]), '; ᄆᆗᆼ ->', shape([0x1106, 0x1197, 0x11BC]), '; saved', dst)
+print('ᄆ + vowel + %s ->' % chr(probe), after, '; ᄆ + vowel + ㄴ ->', shape([0x1106] + vowel + [0x11AB]), '; ᄆᆗᆼ ->', shape([0x1106, 0x1197, 0x11BC]), '; saved', dst)
