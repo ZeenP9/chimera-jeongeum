@@ -665,8 +665,9 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             }
             // 경구개 ć ś ź dź ń: ㅣ 앞에서는 치 시 ᅀᅵ 지 니, 다른 모음 앞에서는 y계 중성 한 블록 (챠 샤 ᅀᅣ 쟈 냐 녜)
             (Some(k), _) if palatal(k) => {
-                if vk == "i" && k == "ɲ" && !between.is_empty() {
-                    // 자음 앞 ni 는 ᄂᆛ (사용자 지정 2026-12-10: nic ᄂᆛᆾ, nikt ᄂᆛᆿㅌ); 모음 앞·낱말 끝은 그대로 (nie 녜, pani 파니)
+                if vk == "i" && k == "ɲ" {
+                    // ni 의 모음 i 는 ᆛ: ᄂᆛ (사용자 지정 2026-12-10: nic ᄂᆛᆾ, nikt ᄂᆛᆿㅌ, pani 파ᄂᆛ; 그 전에는 니).
+                    // 모음 앞의 ni 는 i 가 구개음 표지일 뿐이라 그대로 (nie 녜, niania 냐냐). 모음 없는 ń 과 같은 글자가 된다 (koń = koni)
                     format!("{}ᆛ", lead(k))
                 } else if vk == "i" {
                     format!("{}ᅵ", lead(k))

@@ -217,8 +217,8 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
         let (t, i) = read_pl(pl);
         assert_eq!((jamo(&t), i.as_str()), (jamo(text), ipa), "{pl}");
     }
-    // 자음 앞 ni 는 ᄂᆛ (사용자 지정 2026-12-10: nic ᄂᆛᆾ); 모음 앞과 낱말 끝은 그대로 (녜, 파니)
-    for (pl, text) in [("nikt", "ᄂᆛᆿㅌ"), ("nigdy", "ᄂᆛ그ᄃᆜ"), ("pani", "파니"), ("niania", "냐냐")] {
+    // ni 의 모음 i 는 ᆛ: ᄂᆛ (사용자 지정 2026-12-10: nic ᄂᆛᆾ, pani 파ᄂᆛ; 그 전에는 니). 모음 앞의 ni 는 그대로 (녜 냐)
+    for (pl, text) in [("nikt", "ᄂᆛᆿㅌ"), ("nigdy", "ᄂᆛ그ᄃᆜ"), ("pani", "파ᄂᆛ"), ("niania", "냐냐"), ("nie", "녜")] {
         assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
     }
     // 접두사 od- pod- nad- 의 d: 사전의 음절 경계가 판단한다 (사용자 지정 2026-12-10). 사전 IPA 가 d 뒤에서 끊으면
