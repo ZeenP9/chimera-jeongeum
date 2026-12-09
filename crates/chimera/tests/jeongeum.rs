@@ -148,7 +148,7 @@ fn read_pl(text: &str) -> (String, String) {
     let t: Vec<String> = syl.iter().map(|s| s.jeongeum.clone().unwrap_or(s.text.clone())).collect();
     let ipa: Vec<String> = syl
         .iter()
-        .map(|s| s.onset.iter().chain(std::iter::once(&s.nucleus)).chain(s.coda.iter()).map(|x| x.ipa.as_str()).collect::<String>())
+        .map(|s| s.onset.iter().chain(std::iter::once(&s.nucleus)).chain(s.coda.iter()).map(|x| if x.palatalized == Some(true) { format!("{}ʲ", x.ipa) } else { x.ipa.clone() }).collect::<String>())
         .collect();
     (t.concat(), ipa.join(" "))
 }
@@ -158,19 +158,19 @@ fn read_pl(text: &str) -> (String, String) {
 fn polish_is_written_in_jeongeum_and_sounds_polish() {
     north(0);
     for (pl, text, ipa) in [
-        ("Szczebrzeszyn", "싀쳬ᇫ브ᅀᅨᇫᄉᆜᇈ", "ʂtʂɛ bʐɛ ʂɨn"),
-        ("odpowiedź", "ᄋᆟ트ᄑᆟᄫᅵ에ᄎᆛ", "ɔ tpɔ vjɛtɕ"),
-        ("Również", "ᄛᅮㅸ녜싀", "ɾu vɲɛʂ"),
-        ("imię", "이미애", "i mjɛ"),
+        ("Szczebrzeszyn", "싀쳬ᇫ브ᅀᅨᇫᄉᆜᇈ", "ʃtʃɛ bʒɛ ʃɨn"),
+        ("odpowiedź", "ᄋᆟ트ᄑᆟᄫᅵ에ᄎᆛ", "ɔ tpɔ vʲɛtɕ"),
+        ("Również", "ᄛᅮㅸ녜싀", "ɾu vɲɛʃ"),
+        ("imię", "이미애", "i mʲɛ"),
         ("zęby", "ᅀᅢᆷᄇᆜ", "zɛm bɨ"),
-        ("pięć", "피앤ᇹᄎᆛ", "pjɛɲtɕ"),
+        ("pięć", "피앤ᇹᄎᆛ", "pʲɛɲtɕ"),
         // 모음 없는 w 는 낱자 ㅸ ㆄ (사용자 지정 2026-12-09)
         ("wziąć", "ㅸᅀᅧᆫᇹᄎᆛ", "vʑɔɲtɕ"),
-        ("piękny", "피앵크ᄂᆜ", "pjɛŋ knɨ"),
+        ("piękny", "피앵크ᄂᆜ", "pʲɛŋ knɨ"),
         ("błysk", "부ᅙᆜ스크", "bwɨsk"),
-        ("światła", "ᄉᆛᅗᅵ아트와", "ɕfja twa"),
+        ("światła", "ᄉᆛᅗᅵ아트와", "ɕfʲa twa"),
         ("Tajemny król się", "타옘ᄂᆜ크ᄛᅮᆯ섀", "ta jɛm nɨ kɾul ɕɛ"),
-        ("Że nie", "ᅀᅨᇫ녜", "ʐɛ ɲɛ"),
+        ("Że nie", "ᅀᅨᇫ녜", "ʒɛ ɲɛ"),
     ] {
         let (t, i) = read_pl(pl);
         assert_eq!(jamo(&t), jamo(text), "{pl}");
@@ -179,9 +179,23 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
     // ą ę 앞뒤: 마찰음 앞은 비모음, 낱말 끝과 무성음 앞의 유성음은 무성음
     let syl = lyrics_to_syllables("mąż", &EnglishG2P::new());
     assert_eq!(syl[0].nucleus.nasalized, Some(true));
-    assert_eq!(syl[0].coda[0].ipa, "ʂ");
+    assert_eq!(syl[0].coda[0].ipa, "ʃ");
     // 모음 없는 낱말 (w z)은 뒤 낱말의 첫소리에 붙는다
-    assert_eq!(read_pl("w każdym").1, "fka ʐdɨm");
+    assert_eq!(read_pl("w każdym").1, "fka ʒdɨm");
+    // 소리는 원본 PR #139 (alpatrykos) 를 따른다 (사용자 지정 2026-12-09): 권설 글자 (싀 쳬ᇫ) 는 그대로이되 소리는
+    // 엔진의 후치경음 [ʃ tʃ ʒ dʒ]; 모음 앞 i 는 순음·l·ch 를 구개음화하고 k g 를 [c ɟ] 로 (t d r 은 [j] 그대로);
+    // marznąć 의 rz 는 r + z (przemarznąć 의 prze- 는 그대로 [pʃ]). 폴란드어 글자가 없는 낱말도 있어 동쪽 조각으로
+    north(chimera::phonetics::jeongeum::MARK_I);
+    for (pl, text, ipa) in [
+        ("czy", "ᄎᆜᇫ", "tʃɨ"), ("żaba", "ᅀᅣᇫ바", "ʒa ba"), ("dżem", "졔ᇟ", "dʒɛm"), ("szkoła", "싀ᄏᆟ와", "ʃkɔ wa"),
+        ("pies", "피에스", "pʲɛs"), ("kiedy", "키에ᄃᆜ", "cɛ dɨ"), ("kino", "키ᄂᆟ", "ci nɔ"), ("gitara", "기타ᄛᅡ", "ɟi ta ɾa"),
+        ("radio", "ᄛᅡ디ᄋᆟ", "ɾa djɔ"), ("marznąć", "마ᄛᅳᅀᅳᄂᆟᆫᇹᄎᆛ", "maɾ znɔɲtɕ"), ("przemarznąć", "프셰ᇫ마ᄛᅳᅀᅳᄂᆟᆫᇹᄎᆛ", "pʃɛ maɾ znɔɲtɕ"),
+    ] {
+        let (t, i) = read_pl(pl);
+        assert_eq!(jamo(&t), jamo(text), "{pl}");
+        assert_eq!(i, ipa, "{pl}");
+    }
+    north(0);
     // 폴란드어 글자가 든 가사는 로마자 낱말을 모두 폴란드어로; 없으면 영어 그대로
     assert_eq!(read_pl("Pan się").1.split(' ').next(), Some("pan"));
 }
@@ -713,4 +727,5 @@ fn the_fork_readers_keep_the_written_word_and_put_jeongeum_beside_it() {
     let small = written("きょう");
     assert_eq!(small[0].0, "きょ", "a small kana stays with its kana");
 }
+
 

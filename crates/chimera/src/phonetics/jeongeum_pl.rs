@@ -52,14 +52,19 @@ struct Ph {
     nasal: Option<char>,
     /// rz: 동화에서 따르기만 하고 이끌지 않는다 (krzesło [kʂ], brzmi [bʐ]); 글자는 소리대로
     rz: bool,
+    /// 모음 앞 i 에서 온 [j]: 앞 자음을 구개음화한다 (소리만; PR #139 의 규칙: pies [pʲɛs], kiedy [cɛdɨ])
+    soft: bool,
 }
 
 fn c(k: &'static str) -> Ph {
-    Ph { k, vowel: false, nasal: None, rz: false }
+    Ph { k, vowel: false, nasal: None, rz: false, soft: false }
 }
 fn v(k: &'static str) -> Ph {
-    Ph { k, vowel: true, nasal: None, rz: false }
+    Ph { k, vowel: true, nasal: None, rz: false, soft: false }
 }
+
+/// rz 가 한 소리가 아니라 r 와 z 인 낱말 (marznąć, zamarzać): 원본 저장소 PR #139 (alpatrykos) 의 목록
+const RZ_SPLIT: &[&str] = &["marzn", "marzł", "zamarza", "tarzan"];
 
 fn is_vowel_letter(ch: char) -> bool {
     matches!(ch, 'a' | 'ą' | 'e' | 'ę' | 'o' | 'ó' | 'u' | 'y' | 'i')
@@ -70,6 +75,17 @@ fn phonemes(word: &str) -> Vec<Ph> {
     let mut out = Vec::new();
     let mut i = 0;
     let at = |i: usize, s: &str| s.chars().enumerate().all(|(j, x)| cs.get(i + j) == Some(&x));
+    // marznąć 의 rz 는 r + z (PR #139): 목록의 줄기 안에 있는 rz 의 r 자리
+    let mut rz_split = Vec::new();
+    for stem in RZ_SPLIT {
+        let st: Vec<char> = stem.chars().collect();
+        let r = st.windows(2).position(|x| x == ['r', 'z']).unwrap_or(0);
+        for (k, win) in cs.windows(st.len()).enumerate() {
+            if win == st.as_slice() {
+                rz_split.push(k + r);
+            }
+        }
+    }
     while i < cs.len() {
         // ci si zi ni dzi: 모음 앞에서는 i 가 구개음 표지일 뿐, 자음 앞·끝에서는 모음 i 도 된다
         let soft = [("dzi", "dʑ"), ("ci", "tɕ"), ("si", "ɕ"), ("zi", "ʑ"), ("ni", "ɲ")].into_iter().find(|(s, _)| at(i, s));
@@ -88,7 +104,9 @@ fn phonemes(word: &str) -> Vec<Ph> {
             i += 3;
             continue;
         }
-        let di = [("ch", "x"), ("cz", "tʂ"), ("dź", "dʑ"), ("dż", "dʐ"), ("dz", "dz"), ("rz", "ʐ"), ("sz", "ʂ")].into_iter().find(|(s, _)| at(i, s));
+        let di = [("ch", "x"), ("cz", "tʂ"), ("dź", "dʑ"), ("dż", "dʐ"), ("dz", "dz"), ("rz", "ʐ"), ("sz", "ʂ")]
+            .into_iter()
+            .find(|(s, _)| at(i, s) && !(*s == "rz" && rz_split.contains(&i)));
         if let Some((s, k)) = di {
             out.push(Ph { rz: s == "rz", ..c(k) });
             i += 2;
@@ -110,7 +128,7 @@ fn phonemes(word: &str) -> Vec<Ph> {
             'ą' => v("ą"),
             'ę' => v("ę"),
             // 모음 앞의 i 는 [j] (pie [pjɛ])
-            'i' if cs.get(i).is_some_and(|&x| is_vowel_letter(x) && x != 'i') => c("j"),
+            'i' if cs.get(i).is_some_and(|&x| is_vowel_letter(x) && x != 'i') => Ph { soft: true, ..c("j") },
             'i' => v("i"),
             'p' => c("p"),
             'b' => c("b"),
@@ -251,7 +269,7 @@ fn nasals(ps: Vec<Ph>) -> Vec<Ph> {
         };
         out.push(Ph { nasal: tail, ..*p });
         if let Some(k) = cons {
-            out.push(Ph { k, vowel: false, nasal: tail, rz: false });
+            out.push(Ph { k, vowel: false, nasal: tail, rz: false, soft: false });
         }
     }
     out
@@ -415,12 +433,46 @@ fn compose(s: &str) -> String {
     }
 }
 
+/// 소리: 권설 sz ż/rz cz dż 는 엔진의 후치경음 [ʃ ʒ tʃ dʒ] 로 낸다. 엔진의 권설음은 폴란드인의 것보다
+/// 6-8 dB 약해 뭉개지게 들려서다 (원본 저장소 PR #139, 폴란드어 화자가 듣고 정함; 사용자 지정 2026-12-09).
+/// 正音 글자는 그대로 권설 (싀 쳬ᇫ ᅀᆜᇫ): 글자는 `k` 의 ʂ ʐ tʂ dʐ 로 정해진다.
 fn ipa(k: &'static str) -> Segment {
+    let k = match k {
+        "ʂ" => "ʃ",
+        "ʐ" => "ʒ",
+        "tʂ" => "tʃ",
+        "dʐ" => "dʒ",
+        other => other,
+    };
     match k {
         "r" => Segment::new("ɾ"),
         // 폴란드어 무성 파열·파찰음은 기식이 없다
-        "p" | "t" | "k" | "ts" | "tʂ" | "tɕ" => Segment { aspirated: Some(false), ..Segment::new(k) },
+        "p" | "t" | "k" | "ts" | "tʃ" | "tɕ" => Segment { aspirated: Some(false), ..Segment::new(k) },
         _ => Segment::new(k),
+    }
+}
+
+/// 모음 앞 i 가 앞 자음에 주는 소리 (PR #139): 순음·l·ch 는 구개음화 (pies [pʲɛs]), k g 는 [c ɟ]
+/// (kiedy [cɛdɨ]); 이때 [j] 는 따로 나지 않는다. t d r 은 [j] 를 그대로 둔다 (radio [radjɔ]).
+/// 그 밖의 자음은 None.
+fn softened(k: &str) -> Option<Segment> {
+    match k {
+        "p" | "b" | "m" | "f" | "v" | "l" | "x" => Some(Segment { palatalized: Some(true), ..ipa_owned(k) }),
+        "k" => Some(Segment { aspirated: Some(false), ..Segment::new("c") }),
+        "g" => Some(Segment::new("ɟ")),
+        _ => None,
+    }
+}
+
+fn ipa_owned(k: &str) -> Segment {
+    match k {
+        "p" => ipa("p"),
+        "b" => ipa("b"),
+        "m" => ipa("m"),
+        "f" => ipa("f"),
+        "v" => ipa("v"),
+        "l" => ipa("l"),
+        _ => ipa("x"),
     }
 }
 
@@ -588,7 +640,21 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
         let text: String = blocks.iter().map(|b| compose(b)).collect();
 
         // ---- 소리
-        let onset_seg: Vec<Segment> = onset.iter().map(|p| ipa(p.k)).collect();
+        // 모음 앞 i 의 [j] 와 모음 i 앞에서 순음·k g 는 구개음화 (소리만, 글자는 그대로 키에 피앤ᇹ)
+        let mut onset_seg: Vec<Segment> = Vec::with_capacity(onset.len());
+        let mut j = 0;
+        while j < onset.len() {
+            let p = onset[j];
+            let next_soft = onset.get(j + 1).is_some_and(|n| n.soft);
+            let before_i = j + 1 == onset.len() && vk == "i";
+            if !p.vowel && (next_soft || before_i) && let Some(seg) = softened(p.k) {
+                onset_seg.push(seg);
+                j += 1 + next_soft as usize;
+                continue;
+            }
+            onset_seg.push(ipa(p.k));
+            j += 1;
+        }
         let nucleus = Segment {
             nasalized: (ps[i].nasal == Some('ᇰ')).then_some(true),
             ..Segment::new(match vk {
