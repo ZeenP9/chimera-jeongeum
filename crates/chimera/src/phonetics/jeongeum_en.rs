@@ -16,9 +16,9 @@
 //! - 모음: ɔ ᅟᆟ, ɑ ᅟퟅ, ʊ ᅟᆗ, æ ㆍㅐ (ᄋᆞᅢ: 글꼴이 조합하지 못해 화면이 그려 붙인다, src/ui/jeongeumDraw.ts; wæ jæ 는 ㅙ ㅒ, th 뒤 드ᇫᅟᅢ 는 그대로), ɛ ㅔ, ʌ ㅓ.
 //! - ɪ = ᅙᅵ = ᅟᅵᇹ: 초성에 자음이 없으면 ᅙᅵ, 강세가 있고 뒤가 무성 자음이며 받침이 비면 ᇹ. 한 음절에 ㆆ 은 하나.
 //! - ə: 낱말 첫머리 ᅙᆞ; 가획자(ㄱ ㄷ ㅂ ㅈ ㅋ ㅌ ㅍ ㅊ ㅎ) 뒤 열린 음절은 ㆍ; 받침이 있거나 ㅅ ㆄ ㅸ 뒤면 ᅟힺ (ɘ);
-//!   자음 + əl / ən 은 ㅡ (블, 슨); sonorant(ㄴ ㄹ ㅁ ㆁ ㅿ ᄛ) 뒤는 ᅟᆞᇹ, 받침이 있으면 그 자음을 앞 덩이의
-//!   받침으로 보내고 ᅙᆞ. 앞 덩이의 받침 자리가 이미 찼으면 (ɚ 의 ᇫ) 보내지 않고 제 초성에
-//!   둔다 (measurement 메 ᅀᅧᇫ ᄆᆞᆫㅌ, user 2026-12-09).
+//!   자음 + əl / ən 은 ㅡ (블, 슨); sonorant(ㄴ ㄹ ㅁ ㆁ ㅿ ᄛ) 뒤 열린 음절은 ᅟᆞᇹ (가획자가 아니라 ㆆ 을 품지 않는다: ᄂᆞᇹ ᄆᆞᇹ),
+//!   받침이 있으면 sonorant 는 제 초성에 두고 받침을 그 아래에 (moment 모ᄋᆗ ᄆᆞᆫㅌ; 앞 덩이의 받침으로 보내지 않는다,
+//!   user 2026-12-09).
 //! - 모음 + tton (button, cotton): [ˈbʌʔn̩] 은 버ᇹᄐᆞᆫ, ᄏᆟᇹᄐᆞᆫ. 앞 덩이에 받침 ᇹ, 뒤는 ㅌ + ㆍ + ㄴ (user 2026-12-01).
 //!   철자가 tton 인 낱말만: kitten, written, certain 은 같은 소리지만 그대로 둔다.
 //! - r 음색: ɝ ɚ 는 ᅟᅥᇫ; ɑ ɔ 뒤의 r 은 받침 ㅿ; i ɪ ʊ ɛ 뒤의 r 은 어ᇫ 한 덩이 (year 이ᅙᅵ어ᇫ, where 웨어ᇫ).
@@ -298,28 +298,15 @@ pub fn spell_word(sy: &[SyllableParts], er: &[bool], word: &str) -> Vec<String> 
                 c => text.push_str(&block(cho(c), jung("eu"), if matches!(on[i + 1], "l" | "ɫ") { Some('ᆯ') } else { None })),
             }
         }
-        let mut last: &str = on.last().copied().unwrap_or("");
+        let last: &str = on.last().copied().unwrap_or("");
 
-        // ə after a sonorant, which holds no ㆆ of its own
-        let mut schwa_final = false;
-        let mut lead: Option<char> = None;
-        if nu == "ə" && !was_er && is_sonorant(last) && glide.is_none() && n_on == 1 {
-            if prev_open && !first && !co.is_empty() {
-                // only when the block before has room for it. After ɚ that block already holds ᇫ though
-                // its syllable has no coda: the consonant then stays here as the onset, as it does after
-                // a closed syllable (pavement 페이ㅸ ᄆᆞᆫㅌ): measurement 메 ᅀᅧᇫ ᄆᆞᆫㅌ, government 거 ᄫᅥᇫ ᄆᆞᆫㅌ.
-                // It used to be taken off this block and then dropped (메 ᅀᅧᇫ ᄋᆞᆫㅌ). User 2026-12-09
-                let j = jong(last).unwrap_or(if last == "z" { J_BANSIOS } else { 'ᆯ' });
-                if out.last_mut().is_some_and(|prev| add_jong(prev, j)) {
-                    last = "";
-                }
-            } else if co.is_empty() {
-                schwa_final = true;
-            }
-        }
-        if lead.is_none() && matches!(last, "l" | "ɫ") && prev_open && !first {
-            lead = Some('ᆯ');
-        }
+        // ə after a sonorant (ㄴ ㄹ ㅁ ㆁ ㅿ ᄛ: not 가획자, so they hold no ㆆ of their own, where ㄱ ㄷ ㅂ ㅈ ㅋ ㅌ ㅍ ㅊ ㅎ do and
+        // ᄃᆞ ᄌᆞ are schwa as written): in an open syllable the ㆆ is written under it, ᄂᆞᇹ ᄆᆞᇹ (gonna ᄀퟅ ᄂᆞᇹ). With a
+        // coda the sonorant stays this block's onset and the coda sits under it: moment 모ᄋᆗ ᄆᆞᆫㅌ, woman ᄋᆗ ᄆᆞᆫ.
+        // It used to be sent under the block before (모ᄋᆗᆷ ᄋᆞᆫㅌ): a rule Claude added on 2026-11-29 that the user
+        // had not asked for, taken out on the user's order 2026-12-09.
+        let schwa_final = nu == "ə" && !was_er && is_sonorant(last) && glide.is_none() && n_on == 1 && co.is_empty();
+        let lead: Option<char> = if matches!(last, "l" | "ɫ") && prev_open && !first { Some('ᆯ') } else { None };
         if let (Some(j), Some(prev)) = (lead, out.last_mut()) {
             add_jong(prev, j);
         }

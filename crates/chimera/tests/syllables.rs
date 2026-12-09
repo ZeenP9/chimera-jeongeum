@@ -439,10 +439,11 @@ fn small_words_lean_on_the_next_word() {
 }
 
 #[test]
-fn a_sonorant_stays_when_the_block_before_is_full() {
-    // fork (正音), user 2026-12-09: a sonorant before ə + coda goes under the block before it (moment 모ᄋᆗᆷ ᄋᆞᆫㅌ),
-    // but after ɚ that block already holds ᇫ. The m was taken off its own block and then dropped (measurement
-    // 메 ᅀᅧᇫ ᄋᆞᆫㅌ); it stays as the onset, as after a closed syllable (pavement 페이ㅸ ᄆᆞᆫㅌ). ⊙ on, the same.
+fn a_sonorant_before_schwa_keeps_its_own_block() {
+    // fork (正音). A sonorant (ㄴ ㄹ ㅁ ㆁ ㅿ ᄛ) holds no ㆆ, so its ə is written with one only where there is room:
+    // an open syllable takes ᇹ (gonna ᄀퟅ ᄂᆞᇹ). With a coda the sonorant is the block's onset and the coda sits under
+    // it: moment 모ᄋᆗ ᄆᆞᆫㅌ. Until 2026-12-09 it was sent under the block before (모ᄋᆗᆷ ᄋᆞᆫㅌ), a rule the user had not
+    // asked for, and after ɚ, whose block is full, it was dropped (measurement 메 ᅀᅧᇫ ᄋᆞᆫㅌ). ⊙ on, the same.
     use chimera::phonetics::jeongeum::{MARK_ARAE, set_marks};
     let gz = |name: &str| {
         let path = format!("{}/../../public/data/{}", env!("CARGO_MANIFEST_DIR"), name);
@@ -462,11 +463,14 @@ fn a_sonorant_stays_when_the_block_before_is_full() {
     for (word, want) in [
         ("measurement", "\u{ba54}|\u{1140}\u{1167}\u{11eb}|\u{1106}\u{119e}\u{11ab}\u{314c}"), // 메 ᅀᅧᇫ ᄆᆞᆫㅌ
         ("government", "\u{ac70}|\u{112b}\u{1165}\u{11eb}|\u{1106}\u{119e}\u{11ab}\u{314c}"),  // 거 ᄫᅥᇫ ᄆᆞᆫㅌ
-        ("moment", "\u{baa8}\u{110b}\u{1197}\u{11b7}|\u{110b}\u{119e}\u{11ab}\u{314c}"),        // 모ᄋᆗᆷ ᄋᆞᆫㅌ (as before)
+        ("moment", "\u{baa8}\u{110b}\u{1197}|\u{1106}\u{119e}\u{11ab}\u{314c}"),                 // 모ᄋᆗ ᄆᆞᆫㅌ
+        ("woman", "\u{110b}\u{1197}|\u{1106}\u{119e}\u{11ab}"),                                    // ᄋᆗ ᄆᆞᆫ
+        ("lemon", "\u{b808}|\u{1106}\u{119e}\u{11ab}"),                                             // 레 ᄆᆞᆫ
         ("pavement", "\u{d398}\u{c774}\u{3178}|\u{1106}\u{119e}\u{11ab}\u{314c}"),               // 페이ㅸ ᄆᆞᆫㅌ (as before)
     ] {
         assert_eq!(read(0, word), want, "{word}");
         assert_eq!(read(MARK_ARAE, word), want, "{word} (British)");
     }
     assert_eq!(read(0, "determine"), "\u{1103}\u{119e}|\u{1110}\u{1165}\u{11eb}|\u{1106}\u{119e}\u{11ab}"); // ᄃᆞ 터ᇫ ᄆᆞᆫ
+    assert_eq!(read(0, "gonna"), "\u{1100}\u{d7c5}|\u{1102}\u{119e}\u{11f9}"); // ᄀퟅ ᄂᆞᇹ: the open syllable keeps its ᇹ
 }
