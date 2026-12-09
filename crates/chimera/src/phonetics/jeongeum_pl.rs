@@ -498,7 +498,8 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
         let mut block = match (main, glide) {
             (None, None) if vk == "y" => "ᅙᆜ".to_string(),
             (None, None) => bare(v),
-            (None, Some("j")) => bare(with_j(vk)),
+            // j + o 는 ㅛ 가 아니라 ㅕ (사용자 지정 2026-12-09: jodła 여드와)
+            (None, Some("j")) => bare(if vk == "o" { 'ᅧ' } else { with_j(vk) }),
             (None, _) if matches!(vk, "y" | "u") => {
                 blocks.push("우".into());
                 if vk == "y" { "ᅙᆜ".to_string() } else { bare(v) }
