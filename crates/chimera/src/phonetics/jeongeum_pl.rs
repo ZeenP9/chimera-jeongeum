@@ -44,19 +44,38 @@ pub struct JeongeumPolish {
     /// 가사에 sz cz rz 가 든 낱말 (그 낱말은 폴란드어로 읽는다) 이 있다: 그 앞의 모음 없는 w z 도 폴란드어의
     /// 전치사로 읽는다 (W Szczebrzeszynie 의 W 는 영어 글자 이름 '더블유' 가 아니다; 사용자 지정 2026-12-09)
     pub digraphs: bool,
+    /// 가사에 폴란드어가 쓰지 않는 라틴 글자 (č š ž đ ő ű ė ų ä ü ß á é …) 가 있어, 자동 인식으로는 폴란드어로
+    /// 읽지 않는다 (동쪽 조각이 켜져 있으면 예외)
+    pub off: bool,
 }
 
 impl JeongeumPolish {
-    /// 이 가사를 읽을 폴란드어 처리기
-    pub fn for_lyrics(text: &str, whole: bool) -> Self {
+    /// 이 가사를 읽을 폴란드어 처리기. `fixed`: 동쪽 조각(ɨ ㅣ)이 켜져 폴란드어로 고정됐다.
+    ///
+    /// 자동 인식 (사용자 지정 2026-12-09: 스위치 조각에 신경 쓰지 않아도 가사의 언어가 최대한 맞게):
+    /// 폴란드어 글자 (ą ć ę ł ń ś ź ż) 가 있거나, sz cz rz dz 가 든 낱말은 폴란드어다. 다만 폴란드어가 쓰지 않는
+    /// 라틴 글자가 하나라도 있으면 다른 언어로 본다: 헝가리어 (sz 가 [s]; ő ű á é), 크로아티아어·세르비아어
+    /// (ć 와 함께 č š ž đ), 리투아니아어 (ą ę 와 함께 ė į ų ū), 독일어 (rz; ä ö ü ß), 체코어·슬로바키아어 (y 가 [i];
+    /// č ř ě ů ý). 폴란드어 가사에는 이 글자들이 나오지 않는다.
+    pub fn for_lyrics(text: &str, fixed: bool) -> Self {
+        if !fixed && text.chars().any(is_foreign_latin) {
+            return JeongeumPolish { whole: false, digraphs: false, off: true };
+        }
         let digraphs = text.split(|c: char| !c.is_alphabetic()).any(|w| has_digraph(w));
-        JeongeumPolish { whole: whole || text.chars().any(is_polish_signal), digraphs }
+        JeongeumPolish { whole: fixed || text.chars().any(is_polish_signal), digraphs, off: false }
     }
 }
 
+/// 폴란드어가 쓰지 않는 라틴 글자: 발음 구별 부호가 붙은 라틴 글자 (라틴-1 보충, 확장 A·B) 가운데 폴란드어
+/// 글자 (ą ć ę ł ń ó ś ź ż) 가 아닌 것.
+fn is_foreign_latin(c: char) -> bool {
+    matches!(c, '\u{C0}'..='\u{24F}') && c.is_alphabetic() && !is_polish_letter(c)
+}
+
+/// sz cz rz dz: 폴란드어 낱말의 신호 (dz: odznaka nadzór, 영어에는 드물다; 사용자 지정 2026-12-09)
 fn has_digraph(word: &str) -> bool {
     let w = word.to_lowercase();
-    ["sz", "cz", "rz"].iter().any(|d| w.contains(d))
+    ["sz", "cz", "rz", "dz"].iter().any(|d| w.contains(d))
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -724,6 +743,9 @@ impl FrontEnd for JeongeumPolish {
     }
     fn claims(&self, word: &str) -> bool {
         // 폴란드어 글자가 없어도 sz cz rz 가 든 낱말은 폴란드어로 본다 (Twarz, Szczebrzeszyn)
+        if self.off {
+            return false;
+        }
         let w = word.to_lowercase();
         self.whole || w.chars().any(is_polish_signal) || has_digraph(&w) || (self.digraphs && matches!(w.as_str(), "w" | "z"))
     }

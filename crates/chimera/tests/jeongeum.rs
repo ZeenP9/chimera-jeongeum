@@ -265,6 +265,17 @@ fn polish_is_found_by_its_letters_or_fixed_by_the_east_slice() {
     north(MARK_I);
     assert_eq!(jamo(&read_pl("Tajemny król").0), jamo("타옘ᄂᆜ크ᄛᅮᆯ"));
     north(0);
+    // dz 도 폴란드어 낱말의 신호 (사용자 지정 2026-12-09): odznaka 는 동쪽 조각 없이도 폴란드어
+    assert_eq!(read_pl("odznaka").1, "ɔ dzna ka");
+    // 폴란드어가 쓰지 않는 라틴 글자가 있으면 자동 인식은 폴란드어가 아니다 (사용자 지정 2026-12-09):
+    // 헝가리어 sz [s] 를 [ʃ] 로, 독일어 rz 를 [ʒ] 로 읽지 않는다
+    assert!(!read_pl("szép szia").1.contains('ʃ'), "Hungarian é: not Polish");
+    assert!(!read_pl("größer Herz").1.contains('ʒ') && !read_pl("größer Herz").1.contains('ʃ'), "German ö ß: not Polish");
+    assert!(!read_pl("čaša kuća").1.contains("tɕa"), "Croatian č š: not Polish even with ć");
+    // 동쪽 조각은 그래도 폴란드어로 고정한다
+    north(MARK_I);
+    assert_eq!(read_pl("syn é").1.split(' ').next(), Some("sɨn"));
+    north(0);
 }
 
 /// 가로지른 ㅡ (ᅼ ᆣ ᆜ) 와 블록 + 낱글자 ㅡ 는 초성의 갈래로 읽는다 (사용자 지정 2026-11-27; 스위치가 모두 꺼진 중립):
