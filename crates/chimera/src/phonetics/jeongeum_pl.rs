@@ -103,18 +103,24 @@ fn v(k: &'static str) -> Ph {
 /// rz 가 한 소리가 아니라 r 와 z 인 낱말 (marznąć, zamarzać): 원본 저장소 PR #139 (alpatrykos) 의 목록
 const RZ_SPLIT: &[&str] = &["marzn", "marzł", "zamarza", "tarzan"];
 
-/// 접두사 od- pod- nad- przed- 의 d 가 뒤 z ż rz ź 와 한 소리(dz dż dź)가 되지 않는 낱말.
-/// 사전 IPA 가 그 자리에 음절 경계 '.' 를 찍는다 (odznaka [ɔd.zna.ka]): 그 d 는 '드' 한 블록
-/// (사용자 지정 2026-12-10: ɔd. = ᄋᆟ드, pɔd. = ᄑᆟ드). '|' 가 경계 자리.
-/// podzielić (po+dzielić), nadzieja, odzież 처럼 경계가 d 앞에 있는 낱말은 넣지 않는다.
-/// dży 는 넣지 않는다: odżywić 는 사전이 [ɔd.ʐɨ] 로 적어도 귀로는 한 소리라 ᄋᆟᄌᆜᇫᄫᅵᄎᆛ
-/// (사용자 지정 2026-12-10, 청음 뒤: 같은 날 앞서 정한 ᄋᆟ드ᅀᆜᇫᄫᅵᄎᆛ 를 되돌림).
+/// 접두사 od- pod- nad- 의 d 가 뒤 z ż rz ź 와 한 소리(dz dż dź)가 되지 않는 낱말.
+/// 판단은 사전의 음절 경계다 (사용자 지정 2026-12-10): 사전 IPA 가 d 뒤에 '.' 를 찍으면 (강세 음절 앞에서는
+/// '.' 자리에 강세표 ˈ 가 온다: odżywić /ɔdˈʐɨ.vit͡ɕ/ od‧ży‧wić, odżyć /ˈɔd.ʐɨt͡ɕ/) 그 d 는 '드' 한 블록
+/// (ɔd. = ᄋᆟ드, pɔd. = ᄑᆟ드); 경계가 d 앞이면 한 소리 (podzielić /pɔˈd͡ʑɛ.lit͡ɕ/ po‧dzie‧lić, nadzieja).
+/// 正音 은 한 음절을 한 글자로 적으므로 사전의 음절 경계가 곧 글자의 경계다.
+///
+/// ż 앞은 목록이 필요 없다: 낱말 첫머리의 접두사 + ż 는 언제나 경계다 (D_PREFIX; 맞춤법 사전
+/// dictionary-pl 에서 그렇게 시작하는 줄기 306개가 모두 접두사 + ż 였다: odżyć odżegnać podżegać
+/// nadżerka przedżołądek …). 한 소리 dż 는 낱말 안의 żdż (miażdżyć) 와 외래어 (dżem brydż Tadżyk) 에만 있다.
+const D_PREFIX: &[&str] = &["od", "pod", "nad", "przed", "spod", "znad", "sprzed", "ponad", "śród"];
+
+/// z rz 앞과 낱말 안 (współodżywianie) 은 철자로 알 수 없어 줄기 목록으로: '|' 가 경계 자리.
+/// 위키낱말사전의 음절 나눔으로 확인한 줄기만 넣는다 (2026-12-10; pod|zwrotnik 은 사용자가 준 IPA).
 const D_SPLIT: &[&str] = &[
-    "od|żegn", "od|rzuc", "od|rzut", "od|rzec", "od|zew", "od|zysk", "od|zyska",
-    "od|znak", "od|znacz", "od|zwycza", "od|zwierciedl", "od|zwier",
-    "pod|żeg", "pod|rzuc", "pod|rzęd", "pod|zwrotnik", "pod|ziem", "pod|zesp",
-    "nad|zór", "nad|zor", "nad|zwycza", "nad|ziem", "nad|rzęd", "nad|żer",
-    "przed|zim",
+    "od|ży", "od|rzuc", "od|rzut", "od|rzec", "od|zew", "od|zysk", "od|zyw",
+    "od|znak", "od|znacz", "od|zwycza", "od|zwierciedl",
+    "pod|rzuc", "pod|rzęd", "pod|zwrotnik", "pod|ziem", "pod|zesp",
+    "nad|zór", "nad|zor", "nad|zwycza", "nad|ziem", "nad|rzęd",
 ];
 
 fn is_vowel_letter(ch: char) -> bool {
@@ -146,6 +152,14 @@ fn phonemes(word: &str) -> Vec<Ph> {
             if win == st.as_slice() {
                 d_split.push(k + cut - 1);
             }
+        }
+    }
+    // 낱말 첫머리의 (nie-, współ-) 접두사 + ż: 언제나 경계 (D_PREFIX)
+    let lead = if at(0, "nie") { 3 } else if at(0, "współ") { 5 } else { 0 };
+    for pre in D_PREFIX {
+        let n = lead + pre.chars().count();
+        if at(lead, pre) && cs.get(n) == Some(&'ż') {
+            d_split.push(n - 1);
         }
     }
     while i < cs.len() {

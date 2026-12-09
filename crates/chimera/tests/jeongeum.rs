@@ -195,21 +195,23 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
         assert_eq!(jamo(&t), jamo(text), "{pl}");
         assert_eq!(i, ipa, "{pl}");
     }
-    // 접두사 od- pod- nad- 의 d 는 뒤 z ż rz 와 한 소리가 아니다: 사전 IPA 의 음절 경계 '.' (ɔd.zna.ka) 를 따라
-    // '드' 한 블록 (사용자 지정 2026-12-10: ɔd. = ᄋᆟ드, pɔd. = ᄑᆟ드). 경계가 d 앞인 podzielić nadzieja 는 그대로
+    // 접두사 od- pod- nad- 의 d: 사전의 음절 경계가 판단한다 (사용자 지정 2026-12-10). 사전 IPA 가 d 뒤에서 끊으면
+    // (odżywić /ɔdˈʐɨ.vit͡ɕ/ od‧ży‧wić, odznaka /ɔdˈzna.ka/) 그 d 는 '드' 한 블록 (ɔd. = ᄋᆟ드, pɔd. = ᄑᆟ드);
+    // d 앞에서 끊으면 한 소리 (podzielić po‧dzie‧lić, nadzieja na‧dzie‧ja)
     for (pl, text) in [
-        ("podzwrotnik", "ᄑᆟ드ᅀᅳㅸᄛᆟ트니크"), ("odznaka", "ᄋᆟ드ᅀᅳ나카"),
-        ("odrzucić", "ᄋᆟ드ᅀᆗ치ᄎᆛ"), ("nadzór", "나드ᅀᅮᄛᅳ"), ("podżegać", "ᄑᆟ드ᅀᅨᇫ가ᄎᆛ"),
+        ("odżywić", "ᄋᆟ드ᅀᆜᇫᄫᅵᄎᆛ"), ("podzwrotnik", "ᄑᆟ드ᅀᅳㅸᄛᆟ트니크"), ("odznaka", "ᄋᆟ드ᅀᅳ나카"),
+        ("odrzucić", "ᄋᆟ드ᅀᆗ치ᄎᆛ"), ("nadzór", "나드ᅀᅮᄛᅳ"), ("podżegać", "ᄑᆟ드ᅀᅨᇫ가ᄎᆛ"), ("odżyć", "ᄋᆟ드ᅀᆜᇫᄎᆛ"),
         ("podzielić", "ᄑᆟ졜리ᄎᆛ"), ("nadzieja", "나졔야"),
     ] {
         assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
     }
-    assert_eq!(read_pl("podżegać").1, "pɔd ʒɛ gatɕ");
-    // dży 는 떼지 않는다 (사용자 지정 2026-12-10, 청음 뒤): odżywić 는 dżyn brydżysta 와 같은 한 소리 ᄌᆜᇫ.
-    // 같은 날 앞서 ᄋᆟ드ᅀᆜᇫᄫᅵᄎᆛ [ɔd ʒɨ] 로 정했다가 되돌린 것
-    let (t, i) = read_pl("odżywić");
-    assert_eq!((jamo(&t), i.as_str()), (jamo("ᄋᆟᄌᆜᇫᄫᅵᄎᆛ"), "ɔ dʒɨ vʲitɕ"));
-    for (pl, ipa) in [("odżyć", "ɔ dʒɨtɕ"), ("odżył", "ɔ dʒɨw"), ("podżyrować", "pɔ dʒɨ ɾɔ vatɕ"), ("brydżysta", "bɾɨ dʒɨ sta"), ("dżyn", "dʒɨn")] {
+    // ż 앞은 목록 없이: 낱말 첫머리의 접두사 + ż 는 언제나 경계; 한 소리 dż 는 낱말 안의 żdż 와 외래어에만
+    for (pl, ipa) in [
+        ("odżywić", "ɔd ʒɨ vʲitɕ"), ("odżyć", "ɔd ʒɨtɕ"), ("odżegnać", "ɔd ʒɛ gnatɕ"), ("podżyrować", "pɔd ʒɨ ɾɔ vatɕ"),
+        ("nadżerka", "nad ʒɛɾ ka"), ("nieodżywiony", "ɲɛ ɔd ʒɨ vʲɔ nɨ"), ("współodżywianie", "fspu wɔd ʒɨ vʲa ɲɛ"),
+        ("odzywać", "ɔd zɨ vatɕ"), ("podziemie", "pɔd ʑɛ mʲɛ"), ("nadzorować", "nad zɔ ɾɔ vatɕ"),
+        ("miażdżyca", "mʲa ʒdʒɨ tsa"), ("brydżysta", "bɾɨ dʒɨ sta"), ("Tadżyk", "ta dʒɨk"), ("dżyn", "dʒɨn"),
+    ] {
         assert_eq!(read_pl(pl).1, ipa, "{pl}");
     }
     north(0);
