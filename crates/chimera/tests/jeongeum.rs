@@ -196,6 +196,10 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
         assert_eq!(i, ipa, "{pl}");
     }
     north(0);
+    // 폴란드어 글자가 없어도 sz cz rz 가 든 낱말이 있으면 그 앞의 모음 없는 W 도 폴란드어 전치사로 (영어 글자 이름
+    // 'double u' 가 아니다; 사용자 지정 2026-12-09)
+    let (t, i) = read_pl("W Szczebrzeszynie");
+    assert_eq!((jamo(&t), i.as_str()), (jamo("ㆄ싀쳬ᇫ브ᅀᅨᇫᄉᆜᇫ녜"), "fʃtʃɛ bʒɛ ʃɨ ɲɛ"));
     // 폴란드어 글자가 든 가사는 로마자 낱말을 모두 폴란드어로; 없으면 영어 그대로
     assert_eq!(read_pl("Pan się").1.split(' ').next(), Some("pan"));
 }

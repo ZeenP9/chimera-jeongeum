@@ -41,6 +41,22 @@ pub fn is_polish_signal(c: char) -> bool {
 /// `whole`: 가사 어딘가에 폴란드어 글자가 있어, 로마자 낱말을 모두 폴란드어로 읽는다.
 pub struct JeongeumPolish {
     pub whole: bool,
+    /// 가사에 sz cz rz 가 든 낱말 (그 낱말은 폴란드어로 읽는다) 이 있다: 그 앞의 모음 없는 w z 도 폴란드어의
+    /// 전치사로 읽는다 (W Szczebrzeszynie 의 W 는 영어 글자 이름 '더블유' 가 아니다; 사용자 지정 2026-12-09)
+    pub digraphs: bool,
+}
+
+impl JeongeumPolish {
+    /// 이 가사를 읽을 폴란드어 처리기
+    pub fn for_lyrics(text: &str, whole: bool) -> Self {
+        let digraphs = text.split(|c: char| !c.is_alphabetic()).any(|w| has_digraph(w));
+        JeongeumPolish { whole: whole || text.chars().any(is_polish_signal), digraphs }
+    }
+}
+
+fn has_digraph(word: &str) -> bool {
+    let w = word.to_lowercase();
+    ["sz", "cz", "rz"].iter().any(|d| w.contains(d))
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -709,7 +725,7 @@ impl FrontEnd for JeongeumPolish {
     fn claims(&self, word: &str) -> bool {
         // 폴란드어 글자가 없어도 sz cz rz 가 든 낱말은 폴란드어로 본다 (Twarz, Szczebrzeszyn)
         let w = word.to_lowercase();
-        self.whole || w.chars().any(is_polish_signal) || ["sz", "cz", "rz"].iter().any(|d| w.contains(d))
+        self.whole || w.chars().any(is_polish_signal) || has_digraph(&w) || (self.digraphs && matches!(w.as_str(), "w" | "z"))
     }
     fn word(&self, word: &str) -> Vec<Syllable> {
         read(None, word)
