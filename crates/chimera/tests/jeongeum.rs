@@ -159,15 +159,15 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
     north(0);
     for (pl, text, ipa) in [
         ("Szczebrzeszyn", "싀쳬ᇫ브ᅀᅨᇫᄉᆜᇈ", "ʃtʃɛ bʒɛ ʃɨn"),
-        ("odpowiedź", "ᄋᆟ트ᄑᆟᄫᅵ에ᄎᆛ", "ɔ tpɔ vʲɛtɕ"),
+        ("odpowiedź", "ᄋᆟᇀᄑᆟᄫᅵ에ᄎᆛ", "ɔt pɔ vʲɛtɕ"),
         ("Również", "ᄛᅮㅸ녜싀", "ɾu vɲɛʃ"),
         ("imię", "이미애", "i mʲɛ"),
         ("zęby", "ᅀᅢᆷᄇᆜ", "zɛm bɨ"),
         ("pięć", "피앤ᇹᄎᆛ", "pʲɛɲtɕ"),
         // 모음 없는 w 는 낱자 ㅸ ㆄ (사용자 지정 2026-12-09)
         ("wziąć", "ㅸᅀᅧᆫᇹᄎᆛ", "vʑɔɲtɕ"),
-        ("piękny", "피앵크ᄂᆜ", "pʲɛŋ knɨ"),
-        ("błysk", "부ᅙᆜ스크", "bwɨsk"),
+        ("piękny", "피앵ㅋᄂᆜ", "pʲɛŋk nɨ"),
+        ("błysk", "부ᅙᆜ슼", "bwɨsk"),
         ("światła", "ᄉᆛᅗᅵ아트와", "ɕfʲa twa"),
         ("Tajemny król się", "타옘ᄂᆜ크ᄛᅮᆯ섀", "ta jɛm nɨ kɾul ɕɛ"),
         ("Że nie", "ᅀᅨᇫ녜", "ʒɛ ɲɛ"),
@@ -195,11 +195,37 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
         assert_eq!(jamo(&t), jamo(text), "{pl}");
         assert_eq!(i, ipa, "{pl}");
     }
+    // 음절을 닫는 무성 파열음 p t k 와 c [ts] 는 ㅡ 블록이 아니라 받침이다 (사용자 지정 2026-12-10: tak 탘, takt 탘ㅌ,
+    // nic ᄂᆛᆾ; 그 전에는 타크 타크트 니츠). 받침 자리가 차 있으면 낱자 ㅍ ㅌ ㅋ (c 는 츠), 앞이 모음 없는 ㅡ 블록이면
+    // 그 블록의 받침 (most ᄆᆟ슽). 유성음·마찰음과 낱말 첫머리는 그대로 ㅡ 블록 (프탘 의 프, 크ᄐᆟ)
+    for (pl, text) in [
+        ("tak", "탘"), ("takt", "탘ㅌ"), ("nic", "ᄂᆛᆾ"), ("kot", "ᄏᆟᇀ"), ("chleb", "ᅘᅳᆯ렢"), ("dąb", "ᄃᆟᆷㅍ"),
+        ("bank", "방ㅋ"), ("pociąg", "ᄑᆟ췅ㅋ"), ("rząd", "ᅀᆟᇈㅌ"), ("most", "ᄆᆟ슽"), ("tekst", "텤슽"), ("Gdańsk", "그다ᄂᆛ슼"),
+        ("krzyk", "크ᄉᆜᇫㅋ"), ("ptak", "프탘"), ("kto", "크ᄐᆟ"), ("miesiąc", "미에숸츠"), ("koc", "ᄏᆟᆾ"), ("wóz", "ᄫᅮ스"),
+        ("brydż", "브ᄛᆜ츼"),
+    ] {
+        assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
+    }
+    // 낱말 안에서도 음절을 닫으면 받침이다: 무성 파열음 뒤에 파열음·파찰음·비음이 오면 사전이 그 사이에서 끊는다
+    // (wód‧ka /vut.ka/, mat‧ka, pięk‧ny, chęt‧ny, wszyst‧ko). 소리의 음절도 같이 옮긴다. 유음·반모음 앞은 뒤 음절의
+    // 초성 그대로 (świa‧tło), 유성음도 그대로 (także 타그ᅀᅨᇫ)
+    for (pl, text, ipa) in [
+        ("wódka", "ᄫᅮᇀ카", "vut ka"), ("matka", "맡카", "mat ka"), ("chętny", "ᅘᅢᆫㅌᄂᆜ", "xɛnt nɨ"),
+        ("wszystko", "ㆄᄉᆜᇫ슽ᄏᆟ", "fʃɨst kɔ"), ("światła", "ᄉᆛᅗᅵ아트와", "ɕfʲa twa"), ("także", "타그ᅀᅨᇫ", "ta gʒɛ"),
+        ("siostra", "숴스트ᄛᅡ", "ɕɔ stɾa"),
+    ] {
+        let (t, i) = read_pl(pl);
+        assert_eq!((jamo(&t), i.as_str()), (jamo(text), ipa), "{pl}");
+    }
+    // 자음 앞 ni 는 ᄂᆛ (사용자 지정 2026-12-10: nic ᄂᆛᆾ); 모음 앞과 낱말 끝은 그대로 (녜, 파니)
+    for (pl, text) in [("nikt", "ᄂᆛᆿㅌ"), ("nigdy", "ᄂᆛ그ᄃᆜ"), ("pani", "파니"), ("niania", "냐냐")] {
+        assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
+    }
     // 접두사 od- pod- nad- 의 d: 사전의 음절 경계가 판단한다 (사용자 지정 2026-12-10). 사전 IPA 가 d 뒤에서 끊으면
     // (odżywić /ɔdˈʐɨ.vit͡ɕ/ od‧ży‧wić, odznaka /ɔdˈzna.ka/) 그 d 는 '드' 한 블록 (ɔd. = ᄋᆟ드, pɔd. = ᄑᆟ드);
     // d 앞에서 끊으면 한 소리 (podzielić po‧dzie‧lić, nadzieja na‧dzie‧ja)
     for (pl, text) in [
-        ("odżywić", "ᄋᆟ드ᅀᆜᇫᄫᅵᄎᆛ"), ("podzwrotnik", "ᄑᆟ드ᅀᅳㅸᄛᆟ트니크"), ("odznaka", "ᄋᆟ드ᅀᅳ나카"),
+        ("odżywić", "ᄋᆟ드ᅀᆜᇫᄫᅵᄎᆛ"), ("podzwrotnik", "ᄑᆟ드ᅀᅳㅸᄛᆟᇀᄂᆛᆿ"), ("odznaka", "ᄋᆟ드ᅀᅳ나카"),
         ("odrzucić", "ᄋᆟ드ᅀᆗ치ᄎᆛ"), ("nadzór", "나드ᅀᅮᄛᅳ"), ("podżegać", "ᄑᆟ드ᅀᅨᇫ가ᄎᆛ"), ("odżyć", "ᄋᆟ드ᅀᆜᇫᄎᆛ"),
         ("podzielić", "ᄑᆟ졜리ᄎᆛ"), ("nadzieja", "나졔야"),
     ] {
@@ -231,10 +257,10 @@ fn polish_sounds_that_differ_are_written_apart() {
     north(chimera::phonetics::jeongeum::MARK_I);
     for (pl, text) in [
         // 그 전에는 둘씩 같은 글자였다: syn = szyn = ᄉᆜᆫ, rzeka 와 złe 가 둘 다 ᅀᅰ, lak = rak = 라크
-        ("syn", "ᄉᆜᆫ"), ("szyn", "ᄉᆜᇈ"), ("cyrk", "ᄎᆜᄛᅳ크"), ("czy", "ᄎᆜᇫ"),
-        ("zysk", "ᅀᆜ스크"), ("życie", "ᅀᆜᇫ쳬"), ("dżem", "졔ᇟ"),
+        ("syn", "ᄉᆜᆫ"), ("szyn", "ᄉᆜᇈ"), ("cyrk", "ᄎᆜᄛᅳᆿ"), ("czy", "ᄎᆜᇫ"),
+        ("zysk", "ᅀᆜ슼"), ("życie", "ᅀᆜᇫ쳬"), ("dżem", "졔ᇟ"),
         ("rzeka", "ᅀᅨᇫ카"), ("złe", "ᅀᅳ웨"), ("krzesło", "크셰ᇫ스워"), ("także", "타그ᅀᅨᇫ"), ("przy", "프ᄉᆜᇫ"), ("żaba", "ᅀᅣᇫ바"), ("zła", "ᅀᅳ와"),
-        ("lak", "라크"), ("rak", "ᄛᅡ크"), ("Ale", "알레"),
+        ("lak", "랔"), ("rak", "ᄛᅡᆿ"), ("Ale", "알레"),
         // 낱말 끝 ź dź 는 ś ć 와 같은 ᄉᆛ ᄎᆛ (sz cz 의 싀 츼 와 갈린다)
         ("wieś", "ᄫᅵ에ᄉᆛ"), ("gałęź", "가왜ᇰᄉᆛ"), ("bicz", "비츼"), ("kosz", "ᄏᆟ싀"),
         // 경구개 + 모음은 y계 중성 한 블록
@@ -242,14 +268,14 @@ fn polish_sounds_that_differ_are_written_apart() {
         // ą 의 비모음은 ㅗᇰ, 낱말 끝 ę 는 구강
         ("są", "소ᇰ"), ("mąż", "모ᇰ싀"), ("się", "섀"),
         // ć dź 앞 [ɲ] 는 ㄴㆆ, t 앞 [n] 은 ㄴ
-        ("chęć", "ᅘᅢᆫᇹᄎᆛ"), ("chętny", "ᅘᅢᆫ트ᄂᆜ"),
+        ("chęć", "ᅘᅢᆫᇹᄎᆛ"), ("chętny", "ᅘᅢᆫㅌᄂᆜ"),
         // 받침이 더 선 권설 음절은 ᇫ 와 겹친 겹받침, trz drz 는 cz dż, 권설 + y 는 ㅢ + ᇫ, k g 앞 ę 는 비모음 아닌 ㅇ
         ("szczęście", "싀챼ᇲᄉᆛ쳬"), ("trzcinie", "츼치녜"), ("trzy", "ᄎᆜᇫ"), ("drzewo", "졔ᇫᄫᆟ"), ("kosz", "ᄏᆟ싀"), ("koszy", "ᄏᆟᄉᆜᇫ"), ("ręka", "ᄛᅢᆼ카"), ("brzmi", "브ᅀᅴ미"),
         ("przyjaciel", "프ᄉᆜᇫ야쳴"),
         // 권설 + y 는 ᆜ + ᇫ (사용자 지정 2026-12-07; rzy ży 도 ᅀᆜᇫ)
-        ("szyba", "ᄉᆜᇫ바"), ("czuje", "ᄎᆗ예"), ("miesiąc", "미에숸츠"), ("żona", "ᅀᆟᇫ나"), ("pociąg", "ᄑᆟ췅크"), ("siostra", "숴스트ᄛᅡ"), ("czoło", "ᄎᆟᇫ워"), ("rząd", "ᅀᆟᇈ트"), ("chrząszcz", "ᅘᅳ쇼ᇲ싀츼"),
+        ("szyba", "ᄉᆜᇫ바"), ("czuje", "ᄎᆗ예"), ("miesiąc", "미에숸츠"), ("żona", "ᅀᆟᇫ나"), ("pociąg", "ᄑᆟ췅ㅋ"), ("siostra", "숴스트ᄛᅡ"), ("czoło", "ᄎᆟᇫ워"), ("rząd", "ᅀᆟᇈㅌ"), ("chrząszcz", "ᅘᅳ쇼ᇲ싀츼"),
         // k g 앞 n 은 [ŋ] 받침 ㅇ (사용자 지정 2026-12-08)
-        ("Szymankowszczyzna", "ᄉᆜᇫ망ᄏᆟㆄ싀ᄎᆜᇫᅀᅳ나"), ("bank", "방크"), ("ojczyzna", "ᄋᆟ이ᄎᆜᇫᅀᅳ나"), ("wciąż", "ㆄ쵸ᇰ싀"), ("zarzucasz", "ᅀᅡᅀᆗ차싀"), ("szukać", "ᄉᆗ카ᄎᆛ"), ("żółw", "ᅀᆗᇢㆄ"), ("dżyngiel", "ᄌᆜᇫᆼ기엘"),
+        ("Szymankowszczyzna", "ᄉᆜᇫ망ᄏᆟㆄ싀ᄎᆜᇫᅀᅳ나"), ("bank", "방ㅋ"), ("ojczyzna", "ᄋᆟ이ᄎᆜᇫᅀᅳ나"), ("wciąż", "ㆄ쵸ᇰ싀"), ("zarzucasz", "ᅀᅡᅀᆗ차싀"), ("szukać", "ᄉᆗ카ᄎᆛ"), ("żółw", "ᅀᆗᇢㆄ"), ("dżyngiel", "ᄌᆜᇫᆼ기엘"),
         // 권설 + ą ę + [ɲ]: 종성 ㅿ ㄴ ㆆ 대신 ㆆ 을 중성 j 로 (사용자 지정 2026-12-09)
         ("żąć", "ᅀᅧᇈᄎᆛ"), ("żęcie", "ᅀᅤᇈ쳬"), ("rządzić", "ᅀᅧᇈ지ᄎᆛ"), ("rzędzie", "ᅀᅤᇈ졔"), ("zarządzić", "ᅀᅡᅀᅧᇈ지ᄎᆛ"), ("szczędzić", "싀챼ᇈ지ᄎᆛ"),
         // tsz 도 cz 한 자음 (사용자 지정 2026-12-09)
@@ -257,7 +283,7 @@ fn polish_sounds_that_differ_are_written_apart() {
         // j + o 는 ㅕ (사용자 지정 2026-12-09)
         ("jodła", "여드와"),
         // 경구개 + io ią: 유성 자음 뒤 ㅕ, 무성 자음 뒤 ㅝ (사용자 지정 2026-12-09)
-        ("anioł", "아녀ᇢ"), ("zioło", "ᅀᅧ워"), ("dziobak", "져바크"), ("ciocia", "춰챠"), ("cios", "춰스"), ("moje", "ᄆᆟ예"), ("mojo", "ᄆᆟ여"), ("życie", "ᅀᆜᇫ쳬"),
+        ("anioł", "아녀ᇢ"), ("zioło", "ᅀᅧ워"), ("dziobak", "져밬"), ("ciocia", "춰챠"), ("cios", "춰스"), ("moje", "ᄆᆟ예"), ("mojo", "ᄆᆟ여"), ("życie", "ᅀᆜᇫ쳬"),
         // 모음 앞이 아닌 ł 은 종성 ㅱ (사용자 지정 2026-12-07); 받침 자리가 차 있으면 '우'
         ("grał", "그ᄛᅡᇢ"), ("był", "ᄇᆜᇢ"), ("brzmiał", "브ᅀᅴ미아ᇢ"), ("sił", "시ᇢ"), ("jabłko", "야브ᇢᄏᆟ"), ("cieszył", "쳬ᄉᆜᇫ우"), ("dziękuję", "쟹쿠얘"),
     ] {

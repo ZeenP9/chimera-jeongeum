@@ -575,7 +575,14 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             let rest = &between[glued..];
             let son = rest.len() >= 2 && matches!(rest[0].k, "m" | "n" | "ŋ" | "ɲ" | "l" | "r" | "w" | "j") && !(rest.len() == 2 && matches!(rest[1].k, "j" | "w"));
             let brk = rest.first().is_some_and(|p| p.brk);
-            glued + (son || brk) as usize
+            // 무성 파열음 뒤에 파열음·파찰음·비음이 오면 그 파열음까지가 앞 음절이다: 사전의 음절 나눔
+            // (wód‧ka /vut.ka/, mat‧ka, pięk‧ny, chęt‧ny, od‧po‧wiedź, wszyst‧ko). 유음·반모음·마찰음 앞은
+            // 사전도 뒤 음절의 초성으로 둔다 (świa‧tło, sre‧bro, po‧trze‧ba)
+            let closed = (0..rest.len().saturating_sub(1)).rev().find(|&j| {
+                matches!(rest[j].k, "p" | "t" | "k")
+                    && matches!(rest[j + 1].k, "p" | "b" | "t" | "d" | "k" | "g" | "ts" | "dz" | "tʂ" | "dʐ" | "tɕ" | "dʑ" | "m" | "n" | "ŋ" | "ɲ")
+            });
+            (glued + (son || brk) as usize).max(closed.map_or(0, |j| glued + j + 1))
         };
         let onset = &ps[start..i];
         let coda = &between[..coda_n];
@@ -658,7 +665,14 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             }
             // 경구개 ć ś ź dź ń: ㅣ 앞에서는 치 시 ᅀᅵ 지 니, 다른 모음 앞에서는 y계 중성 한 블록 (챠 샤 ᅀᅣ 쟈 냐 녜)
             (Some(k), _) if palatal(k) => {
-                if vk == "i" { format!("{}ᅵ", lead(k)) } else { format!("{}{}", lead(k), palatal_vowel(k, vk, v)) }
+                if vk == "i" && k == "ɲ" && !between.is_empty() {
+                    // 자음 앞 ni 는 ᄂᆛ (사용자 지정 2026-12-10: nic ᄂᆛᆾ, nikt ᄂᆛᆿㅌ); 모음 앞·낱말 끝은 그대로 (nie 녜, pani 파니)
+                    format!("{}ᆛ", lead(k))
+                } else if vk == "i" {
+                    format!("{}ᅵ", lead(k))
+                } else {
+                    format!("{}{}", lead(k), palatal_vowel(k, vk, v))
+                }
             }
             // 권설 sz ż rz cz dż + 모음: 종성 ㅿ 이 권설 표지 (사ᇫ ᅀᅦᇫ 체ᇫ 자ᇫ, y 와는 ᄉᆜᇫ);
             // 받침이 더 서면 ᇫ 와 겹친 겹받침 (ᄉᆜᇈ), 겹받침이 없으면 권설 자음을 제 블록으로 (츼 + 앵)
@@ -701,6 +715,7 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
         }
         let mut after: Vec<String> = Vec::new();
         let mut w_tail = false;
+        let mut stop_tail = false;
         for (j, p) in coda.iter().enumerate() {
             if p.nasal.is_some() || (j == 0 && tail_from_coda) {
                 continue;
@@ -714,9 +729,33 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
                     continue;
                 }
             }
+            // 음절을 닫는 무성 파열음 p t k 와 c [ts] 는 ㅡ 블록이 아니라 받침이다 (사용자 지정 2026-12-10: tak 탘,
+            // nic ᄂᆛᆾ; 폴란드어는 소리를 압축해 내므로 받침에 넣는 것을 우선한다). 앞 블록이 모음 없는 ㅡ 블록이어도
+            // 그 블록의 받침이다 (błysk 부ᅙᆜ슼, most ᄆᆟ슽). 받침 자리가 이미 차 있으면 낱자 ㅍ ㅌ ㅋ (takt 탘ㅌ, bank 방ㅋ),
+            // c 는 츠 (miesiąc 미에숸츠). 유성음은 ㅡ 가 유성을 밝히므로 그대로 (드 그 브).
+            // 폴란드어 正音 에만 쓰는 규칙이다: 다른 언어의 正音 표기로 넓히지 않는다 (사용자 지정 2026-12-10).
+            let stop = match p.k {
+                "p" => Some(('ᇁ', "ㅍ")),
+                "t" => Some(('ᇀ', "ㅌ")),
+                "k" => Some(('ᆿ', "ㅋ")),
+                "ts" => Some(('ᆾ', "")),
+                _ => None,
+            };
+            if let Some((tail, letter)) = stop {
+                let host = if after.is_empty() { &mut block } else { after.last_mut().unwrap() };
+                if let Some(b) = add_tail(host, tail) {
+                    *host = b;
+                    stop_tail = true;
+                    continue;
+                }
+                if !letter.is_empty() {
+                    after.push(letter.into());
+                    continue;
+                }
+            }
             after.push(alone(p.k));
         }
-        open = !tail_done && !w_tail && tails.is_empty() && after.is_empty();
+        open = !tail_done && !w_tail && !stop_tail && tails.is_empty() && after.is_empty();
         blocks.push(block);
         blocks.extend(after);
         let text: String = blocks.iter().map(|b| compose(b)).collect();
