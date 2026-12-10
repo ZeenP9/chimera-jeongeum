@@ -12,21 +12,24 @@ It adds a front end that reads Hunminjeongeum (正音) spelling. The original is
 Early in development this fork changed upstream so that the lyric box showed 正音 whatever script
 was typed in. It no longer does: with the ⊙ button off, the Sing screen's lyric box and chips are
 the same as upstream's. With ⊙ on, each note's chip shows the sound of its syllable in 正音, as a
-help for people who can read Hangul or Hunminjeongeum: kana, Han characters (Mandarin) or English
-below. The 正音 here only shows what is sung; the voice still takes its sounds from the language's
-own front end. The spellings follow the examples on [hun-min.com](https://hun-min.com).
+help for people who can read Hangul or Hunminjeongeum: kana, Han characters (Mandarin), English,
+Polish or Turkish below. The 正音 here only shows what is sung; the voice still takes its sounds
+from the language's own front end. The spellings follow the examples on [hun-min.com](https://hun-min.com).
 
 | Japanese kana | Mandarin | English |
 |---|---|---|
 | ![さくら さくら shown in 正音](docs/jeongeum/jeongeum_ja_sakura.png) | ![送别 shown in 正音](docs/jeongeum/jeongeum_zh_songbie.png) | ![Daisy Bell shown in 正音](docs/jeongeum/jeongeum_en_daisy_bell.png) |
 
+| Polish | Turkish |
+|---|---|
+| ![Mazurek Dąbrowskiego shown in 正音](docs/jeongeum/jeongeum_pl_mazurek.png) | ![Turkish lyrics shown in 正音](docs/jeongeum/jeongeum_tr_ayre_north.png) |
+
 ### The ⊙ button: lyrics shown in 正音
 
 The top piece (⊙) of the four-piece switch on the AYRE page turns the 正音 display on and off.
 With ⊙ off, the lyric box works exactly as upstream's does. With ⊙ on, the chips show the lyric
-in 正音. Below, Turkish typed into the Turkish lyric box (TR), with ⊙ on:
-
-![Turkish lyrics shown in 正音 with ⊙ on](docs/jeongeum/jeongeum_tr_ayre_north.png)
+in 正音, as in the captures above. Polish is typed into the English box (EN), Turkish into the
+Turkish box (TR).
 
 ### The ㅣ button: Polish lyrics in 正音
 
@@ -110,7 +113,7 @@ Swedish and others.
   9:16 clip to share. The keys sing the same words a syllable at a time, legato or not, onto a
   pitch roll; consonants land before the beat. Lyrics can be English, Turkish (chosen with EN/TR:
   Latin script can't tell them apart), Korean (Hangul: one block per note, with Korean sound
-  rules) or Russian; each language is a front end
+  rules), Russian or, in this fork, Polish (in the EN box); each language is a front end
   ([docs/language-front-ends.md](docs/language-front-ends.md)).
 - **Beatbox**: pads and a step sequencer, every drum an articulatory gesture.
 - **Bestiary**: songbird (two-voice syrinx), seal, alligator and elephant.
