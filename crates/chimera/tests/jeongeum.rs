@@ -169,7 +169,7 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
         ("piękny", "피앵ㅋᄂᆜ", "pʲɛŋk nɨ"),
         ("błysk", "브ᇢᅙᆜ슼", "bwɨsk"),
         ("światła", "ᄉᆛᅗᅵ아트와", "ɕfʲa twa"),
-        ("Tajemny król się", "타옘ᄂᆜ크ᄛᅮᆯ섀", "ta jɛm nɨ kɾul ɕɛ"),
+        ("Tajemny król się", "타옘ᄂᆜㅋᄛᅮᆯ섀", "ta jɛm nɨ kɾul ɕɛ"),
         ("Że nie", "ᅀᅨᇫ녜", "ʒɛ ɲɛ"),
     ] {
         let (t, i) = read_pl(pl);
@@ -189,7 +189,7 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
     for (pl, text, ipa) in [
         ("czy", "ᄎᆜᇫ", "tʃɨ"), ("żaba", "ᅀᅣᇫ바", "ʒa ba"), ("dżem", "졔ᇟ", "dʒɛm"), ("szkoła", "싀ᄏᆟ와", "ʃkɔ wa"),
         ("pies", "피에스", "pʲɛs"), ("kiedy", "키에ᄃᆜ", "cɛ dɨ"), ("kino", "키ᄂᆟ", "ci nɔ"), ("gitara", "기타ᄛᅡ", "ɟi ta ɾa"),
-        ("radio", "ᄛᅡ디ᄋᆟ", "ɾa djɔ"), ("marznąć", "마ᄛᅳᅀᅳᄂᆟᆫᇹᄎᆛ", "maɾ znɔɲtɕ"), ("przemarznąć", "프셰ᇫ마ᄛᅳᅀᅳᄂᆟᆫᇹᄎᆛ", "pʃɛ maɾ znɔɲtɕ"),
+        ("radio", "ᄛᅡ디ᄋᆟ", "ɾa djɔ"), ("marznąć", "마ᄛᅳᅀᅳᄂᆟᆫᇹᄎᆛ", "maɾ znɔɲtɕ"), ("przemarznąć", "ㅍ셰ᇫ마ᄛᅳᅀᅳᄂᆟᆫᇹᄎᆛ", "pʃɛ maɾ znɔɲtɕ"),
     ] {
         let (t, i) = read_pl(pl);
         assert_eq!(jamo(&t), jamo(text), "{pl}");
@@ -197,11 +197,11 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
     }
     // 음절을 닫는 무성 파열음 p t k 와 c [ts] 는 ㅡ 블록이 아니라 받침이다 (사용자 지정 2026-12-10: tak 탘, takt 탘ㅌ,
     // nic ᄂᆛᆾ; 그 전에는 타크 타크트 니츠). 받침 자리가 차 있으면 낱자 ㅍ ㅌ ㅋ (c 는 츠), 앞이 모음 없는 ㅡ 블록이면
-    // 그 블록의 받침 (most ᄆᆟ슽). 유성음·마찰음과 낱말 첫머리는 그대로 ㅡ 블록 (프탘 의 프, 크ᄐᆟ)
+    // 그 블록의 받침 (most ᄆᆟ슽). 유성음·마찰음은 그대로 ㅡ 블록; 낱말 맨 앞의 p t k 는 낱자 (아래)
     for (pl, text) in [
         ("tak", "탘"), ("takt", "탘ㅌ"), ("nic", "ᄂᆛᆾ"), ("kot", "ᄏᆟᇀ"), ("chleb", "ᅘᅳᆯ렢"), ("dąb", "ᄃᆟᆷㅍ"),
         ("bank", "방ㅋ"), ("pociąg", "ᄑᆟ췅ㅋ"), ("rząd", "ᅀᆟᇈㅌ"), ("most", "ᄆᆟ슽"), ("tekst", "텤슽"), ("Gdańsk", "그단ᇹ슼"),
-        ("krzyk", "크ᄉᆜᇫㅋ"), ("ptak", "프탘"), ("kto", "크ᄐᆟ"), ("miesiąc", "미에숸츠"), ("koc", "ᄏᆟᆾ"), ("wóz", "ᄫᅮ스"),
+        ("krzyk", "ㅋᄉᆜᇫㅋ"), ("ptak", "ㅍ탘"), ("kto", "ㅋᄐᆟ"), ("miesiąc", "미에숸츠"), ("koc", "ᄏᆟᆾ"), ("wóz", "ᄫᅮ스"),
         ("brydż", "브ᄛᆜ츼"),
     ] {
         assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
@@ -214,6 +214,19 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
         ("wszystko", "ㆄᄉᆜᇫ슽ᄏᆟ", "fʃɨst kɔ"), ("światła", "ᄉᆛᅗᅵ아트와", "ɕfʲa twa"), ("także", "타그ᅀᅨᇫ", "ta gʒɛ"),
         ("siostra", "숴스트ᄛᅡ", "ɕɔ stɾa"),
     ] {
+        let (t, i) = read_pl(pl);
+        assert_eq!((jamo(&t), i.as_str()), (jamo(text), ipa), "{pl}");
+    }
+    // 낱말 맨 앞의 모음 없는 무성 파열음 p t k 는 낱자 ㅍ ㅌ ㅋ (사용자 지정 2026-12-10: twym ㅌᅗᆜᆷ; 그 전에는 ㅡ 블록 트ᅗᆜᆷ).
+    // l ł 앞에서는 ㅡ 블록 그대로 (겹ㄹ 과 받침 ㅱ 을 받는 블록), 낱말 맨 앞이 아니면 그대로 (스프…), 유성음도 그대로 (브 그)
+    for (pl, text) in [
+        ("twym", "ㅌᅗᆜᆷ"), ("krzesło", "ㅋ셰ᇫ스워"), ("kto", "ㅋᄐᆟ"), ("proszę", "ㅍᄛᆟ섀ᇫ"), ("król", "ㅋᄛᅮᆯ"), ("kwiat", "ㅋᅗᅵ앝"),
+        ("klasa", "클라사"), ("płyta", "프ᇢᅙᆜ타"), ("kłos", "크워스"), ("sprzedać", "스프셰ᇫ다ᄎᆛ"), ("grał", "그ᄛᅡᇢ"), ("brzmi", "브ᅀᅴ미"),
+    ] {
+        assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
+    }
+    // 겹자음 nn: 앞 n 은 받침, 뒤 n 앞에 '느' 블록 (사용자 지정 2026-12-10: Kuchenne 쿠ᅘᅦᆫ느네; 그 전에는 쿠ᅘᅦᆫ네). 소리는 그대로
+    for (pl, text, ipa) in [("Kuchenne", "쿠ᅘᅦᆫ느네", "ku xɛn nɛ"), ("Anna", "안느나", "an na"), ("pani", "파ᄂᆛ", "pa ɲi"), ("Tajemny", "타옘ᄂᆜ", "ta jɛm nɨ")] {
         let (t, i) = read_pl(pl);
         assert_eq!((jamo(&t), i.as_str()), (jamo(text), ipa), "{pl}");
     }
@@ -276,7 +289,7 @@ fn polish_sounds_that_differ_are_written_apart() {
         // 그 전에는 둘씩 같은 글자였다: syn = szyn = ᄉᆜᆫ, rzeka 와 złe 가 둘 다 ᅀᅰ, lak = rak = 라크
         ("syn", "ᄉᆜᆫ"), ("szyn", "ᄉᆜᇈ"), ("cyrk", "ᄎᆜᄛᅳᆿ"), ("czy", "ᄎᆜᇫ"),
         ("zysk", "ᅀᆜ슼"), ("życie", "ᅀᆜᇫ쳬"), ("dżem", "졔ᇟ"),
-        ("rzeka", "ᅀᅨᇫ카"), ("złe", "ᅀᅳ웨"), ("krzesło", "크셰ᇫ스워"), ("także", "타그ᅀᅨᇫ"), ("przy", "프ᄉᆜᇫ"), ("żaba", "ᅀᅣᇫ바"), ("zła", "ᅀᅳ와"),
+        ("rzeka", "ᅀᅨᇫ카"), ("złe", "ᅀᅳ웨"), ("krzesło", "ㅋ셰ᇫ스워"), ("także", "타그ᅀᅨᇫ"), ("przy", "ㅍᄉᆜᇫ"), ("żaba", "ᅀᅣᇫ바"), ("zła", "ᅀᅳ와"),
         ("lak", "랔"), ("rak", "ᄛᅡᆿ"), ("Ale", "알레"),
         // 낱말 끝 ź dź 는 ś ć 와 같은 ᄉᆛ ᄎᆛ (sz cz 의 싀 츼 와 갈린다)
         ("wieś", "ᄫᅵ에ᄉᆛ"), ("gałęź", "가왜ᇰᄉᆛ"), ("bicz", "비츼"), ("kosz", "ᄏᆟ싀"),
@@ -288,7 +301,7 @@ fn polish_sounds_that_differ_are_written_apart() {
         ("chęć", "ᅘᅢᆫᇹᄎᆛ"), ("chętny", "ᅘᅢᆫㅌᄂᆜ"),
         // 받침이 더 선 권설 음절은 ᇫ 와 겹친 겹받침, trz drz 는 cz dż, 권설 + y 는 ㅢ + ᇫ, k g 앞 ę 는 비모음 아닌 ㅇ
         ("szczęście", "싀챼ᇲᄉᆛ쳬"), ("trzcinie", "츼치녜"), ("trzy", "ᄎᆜᇫ"), ("drzewo", "졔ᇫᄫᆟ"), ("kosz", "ᄏᆟ싀"), ("koszy", "ᄏᆟᄉᆜᇫ"), ("ręka", "ᄛᅢᆼ카"), ("brzmi", "브ᅀᅴ미"),
-        ("przyjaciel", "프ᄉᆜᇫ야쳴"),
+        ("przyjaciel", "ㅍᄉᆜᇫ야쳴"),
         // 권설 + y 는 ᆜ + ᇫ (사용자 지정 2026-12-07; rzy ży 도 ᅀᆜᇫ)
         ("szyba", "ᄉᆜᇫ바"), ("czuje", "ᄎᆗ예"), ("miesiąc", "미에숸츠"), ("żona", "ᅀᆟᇫ나"), ("pociąg", "ᄑᆟ췅ㅋ"), ("siostra", "숴스트ᄛᅡ"), ("czoło", "ᄎᆟᇫ워"), ("rząd", "ᅀᆟᇈㅌ"), ("chrząszcz", "ᅘᅳ쇼ᇲ싀츼"),
         // k g 앞 n 은 [ŋ] 받침 ㅇ (사용자 지정 2026-12-08)
@@ -325,7 +338,7 @@ fn polish_is_found_by_its_letters_or_fixed_by_the_east_slice() {
     assert_ne!(read_pl("corazón").1, "tsɔ ɾa zun", "ó alone is not Polish");
     // ó 만 있는 폴란드어 (król) 는 다른 폴란드어 글자나 동쪽 조각이 있어야 폴란드어로 읽는다
     north(MARK_I);
-    assert_eq!(jamo(&read_pl("Tajemny król").0), jamo("타옘ᄂᆜ크ᄛᅮᆯ"));
+    assert_eq!(jamo(&read_pl("Tajemny król").0), jamo("타옘ᄂᆜㅋᄛᅮᆯ"));
     north(0);
     // dz 도 폴란드어 낱말의 신호 (사용자 지정 2026-12-09): odznaka 는 동쪽 조각 없이도 폴란드어
     assert_eq!(read_pl("odznaka").1, "ɔd zna ka");

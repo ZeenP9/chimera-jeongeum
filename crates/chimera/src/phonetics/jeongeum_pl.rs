@@ -586,6 +586,8 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
         };
         let onset = &ps[start..i];
         let coda = &between[..coda_n];
+        // 겹자음 nn: 앞 n 은 앞 음절의 받침, 뒤 n 앞에 '느' 블록 (사용자 지정 2026-12-10: Kuchenne 쿠ᅘᅦᆫ느네)
+        let double_n = start > 0 && ps[start - 1].k == "n" && ps[start - 1].nasal.is_none() && !ps[start - 1].vowel && onset.first().is_some_and(|p| p.k == "n");
         start = i + 1 + coda_n;
         let vk = ps[i].k;
 
@@ -596,14 +598,30 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
         for p in &onset[..pre] {
             blocks.push(alone(p.k));
         }
+        if double_n {
+            blocks.push("느".into());
+        }
         let onset_w = &onset[pre..];
         let glide = onset_w.last().filter(|p| matches!(p.k, "j" | "w")).map(|p| p.k);
         let cons = &onset_w[..onset_w.len() - glide.is_some() as usize];
         // 무성음 뒤 rz 는 [ʂ] 소리대로 ㅅ 계열 (trzcinie 는 trz = cz)
-        for p in cons.iter().take(cons.len().saturating_sub(1)) {
+        for (ci, p) in cons.iter().take(cons.len().saturating_sub(1)).enumerate() {
             // 모음 앞이 아닌 ł 은 앞 블록의 종성 ㅱ (사용자 지정 2026-12-07: jabłko 야브ᇢᄏᆟ)
             if p.k == "w" && let Some(b) = blocks.last().and_then(|b| add_tail(b, 'ᇢ')) {
                 *blocks.last_mut().unwrap() = b;
+                continue;
+            }
+            // 낱말 맨 앞의 모음 없는 무성 파열음 p t k 는 ㅡ 블록이 아니라 낱자 ㅍ ㅌ ㅋ (사용자 지정 2026-12-10:
+            // twym ㅌᅗᆜᆷ; 낱말 끝에서는 받침이 우선이고 낱말 맨 앞에서는 낱자). l ł 앞에서는 ㅡ 블록 그대로다:
+            // 그 블록이 겹ㄹ 의 ㄹ 과 ł 의 받침 ㅱ 을 받는다 (klasa 클라사, płyta 프ᇢᅙᆜ타)
+            let letter = match p.k {
+                "p" => "ㅍ",
+                "t" => "ㅌ",
+                "k" => "ㅋ",
+                _ => "",
+            };
+            if n == 0 && ci == 0 && !letter.is_empty() && !matches!(cons[1].k, "l" | "w") {
+                blocks.push(letter.into());
                 continue;
             }
             blocks.push(alone(p.k));
