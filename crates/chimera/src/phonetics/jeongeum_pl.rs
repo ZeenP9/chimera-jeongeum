@@ -614,13 +614,14 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             // 낱말 맨 앞의 모음 없는 무성 파열음 p t k 는 ㅡ 블록이 아니라 낱자 ㅍ ㅌ ㅋ (사용자 지정 2026-12-10:
             // twym ㅌᅗᆜᆷ; 낱말 끝에서는 받침이 우선이고 낱말 맨 앞에서는 낱자). l ł 앞에서는 ㅡ 블록 그대로다:
             // 그 블록이 겹ㄹ 의 ㄹ 과 ł 의 받침 ㅱ 을 받는다 (klasa 클라사, płyta 프ᇢᅙᆜ타)
+            // r 앞에서도 ㅡ 블록이다 (사용자 지정 2026-12-10: 낱자는 r 이 아닌 자음 앞에서만; tronem 트…, król 크…, proszę 프…)
             let letter = match p.k {
                 "p" => "ㅍ",
                 "t" => "ㅌ",
                 "k" => "ㅋ",
                 _ => "",
             };
-            if n == 0 && ci == 0 && !letter.is_empty() && !matches!(cons[1].k, "l" | "w") {
+            if n == 0 && ci == 0 && !letter.is_empty() && !matches!(cons[1].k, "l" | "w" | "r") {
                 blocks.push(letter.into());
                 continue;
             }

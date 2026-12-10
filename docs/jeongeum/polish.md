@@ -88,7 +88,8 @@
   - 낱말 안에서도 음절을 닫으면 받침이다. 무성 파열음 뒤에 파열음·파찰음·비음이 오면 사전이 그 사이에서 음절을 끊는다 (wód‧ka /vut.ka/, mat‧ka, pięk‧ny, chęt‧ny, wszyst‧ko): wódka ᄫᅮᇀ카 · matka 맡카 · piękny 피앵ㅋᄂᆜ · chętny ᅘᅢᆫㅌᄂᆜ · wszystko ㆄᄉᆜᇫ슽ᄏᆟ · odpowiedź ᄋᆟᇀᄑᆟᄫᅵ에ᄎᆛ. 소리의 음절도 같이 옮긴다 ([vut ka]).
   - 유음·반모음 앞의 파열음은 사전도 뒤 음절의 초성으로 두므로 ㅡ 블록 그대로다 (świa‧tło, sios‧tra): światła ᄉᆛᅗᅵ아트와 · siostra 숴스트ᄛᅡ.
   - **이 규칙은 폴란드어 正音에만 쓴다.** 폴란드어로 인식된 가사와 네 조각 스위치의 폴란드어 조각(ɨ ㅣ)을 켠 가사에만 적용하고, 다른 언어의 正音 표기로 넓히지 않는다.
-- **낱말 맨 앞의 모음 없는 무성 파열음 p t k 는 낱자 ㅍ ㅌ ㅋ 이다** (2026-12-10; 낱말 끝에서는 받침이 우선이고 낱말 맨 앞에서는 낱자): twym ㅌᅗᆜᆷ · krzesło ㅋ셰ᇫ스워 · kto ㅋᄐᆟ · ptak ㅍ탘 · proszę ㅍᄛᆟ섀ᇫ · król ㅋᄛᅮᆯ · kwiat ㅋᅗᅵ앝.
+- **낱말 맨 앞의 모음 없는 무성 파열음 p t k 는 낱자 ㅍ ㅌ ㅋ 이다** (2026-12-10; 낱말 끝에서는 받침이 우선이고 낱말 맨 앞에서는 낱자): twym ㅌᅗᆜᆷ · krzesło ㅋ셰ᇫ스워 · kto ㅋᄐᆟ · ptak ㅍ탘 · kwiat ㅋᅗᅵ앝 · przecież ㅍ셰ᇫ쳬싀 · przy ㅍᄉᆜᇫ.
+  - **r 앞에서는 ㅡ 블록이다** (2026-12-10; 낱자는 r 이 아닌 자음 앞에서만): tronem 트ᄛᆟ넴 · trawa 트ᄛᅡᄫᅡ · prawda 프ᄛᅡㅸ다 · proszę 프ᄛᆟ섀ᇫ · król 크ᄛᅮᆯ · krwi 크ᄛᅳᄫᅵ · trwać 트ᄛᅳᄫᅡᄎᆛ. rz 는 소리가 r 이 아니라서 낱자 그대로다 (krzesło, przecież).
   - l ł 앞에서는 ㅡ 블록 그대로다. 그 블록이 겹ㄹ 의 ㄹ 과 ł 의 받침 ᇢ 을 받는다: klasa 클라사 · płyta 프ᇢᅙᆜ타 · kłos 크워스.
   - 낱말 맨 앞이 아니면 그대로 ㅡ 블록이다: sprzedać 스프셰ᇫ다ᄎᆛ.
 - **겹자음 nn** 은 앞 n 을 받침으로, 뒤 n 앞에 '느' 블록을 적는다 (2026-12-10): Kuchenne 쿠ᅘᅦᆫ느네 · Anna 안느나 · inny 인느ᄂᆜ. 소리는 [ku xɛn nɛ] 그대로다. 다른 겹자음은 받침 + 초성 그대로다: lekki 렠키 · gamma 감마.
@@ -123,7 +124,7 @@
 - **표의 줄은 철자가 아니라 소리다.** 동화로 소리가 바뀌면 그 소리의 글자로 적는다.
   - rz 는 유성음 뒤 [ʐ], 무성음 뒤 [ʂ]: Grzegorz 그ᅀᅨᇫᄀᆟ싀 / krzesło ㅋ셰ᇫ스워 · przy ㅍᄉᆜᇫ · przecież ㅍ셰ᇫ쳬싀.
   - 낱말 끝과 무성음 앞의 유성음은 무성음: też 테싀 · łyżka 우ᅙᆜ싀카 · chleb ᅘᅳᆯ렢 · wóz ᄫᅮ스 · brydż 브ᄛᆜ츼 · wódka ᄫᅮᇀ카.
-  - 유성 장애음 앞의 무성음은 유성음: liczba 리즤바 · prośba ㅍᄛᆟᅀᆛ바 · także 타그ᅀᅨᇫ.
+  - 유성 장애음 앞의 무성음은 유성음: liczba 리즤바 · prośba 프ᄛᆟᅀᆛ바 · także 타그ᅀᅨᇫ.
   - 공명음(m n l r j) 앞은 동화가 없다: ojczyzna ᄋᆟ이ᄎᆜᇫᅀᅳ나.
   - 낱말 끝에서 무성음이 된 ź dź 는 ś ć 와 같은 글자다: gałęź 가왜ᇰᄉᆛ · odpowiedź ᄋᆟᇀᄑᆟᄫᅵ에ᄎᆛ.
 - **trz drz tsz 는 한 자음** cz dż cz 다: trzy ᄎᆜᇫ (= czy ᄎᆜᇫ) · trzcinie 츼치녜 · drzewo 졔ᇫᄫᆟ · patrzeć 파쳬ᇫᄎᆛ · najświętsze 나이ᄉᆛᅗᅵ앤쳬ᇫ.
@@ -166,7 +167,7 @@
 
 ## 10. 낱말 예
 
-siano 샤ᄂᆟ · ciasto 챠스ᄐᆟ · dziadek 쟈뎈 · niania 냐냐 · dzień 졘ᇹ · ziemia ᅀᅨ미아 · cześć 쳬ᇫᄉᆛᄎᆛ · proszę ㅍᄛᆟ섀ᇫ · przyjaciel ㅍᄉᆜᇫ야쳴 · Szczebrzeszyn 싀쳬ᇫ브ᅀᅨᇫᄉᆜᇈ · Warszawa ᄫᅡᄛᅳ샤ᇫᄫᅡ · czarny 챠ᇫᄛᅳᄂᆜ · miłość 미워ᄉᆛᄎᆛ · czytać ᄎᆜᇫ타ᄎᆛ · Grzegorz 그ᅀᅨᇫᄀᆟ싀 Brzęczyszczykiewicz 브ᅀᅤᇈᄎᆜᇫ싀ᄎᆜᇫ키에ᄫᅵ츼 · zarzucasz ᅀᅡᅀᆗ차싀 · brzmiał 브ᅀᅴ미아ᇢ · szkoła 싀ᄏᆟ와 · król ㅋᄛᅮᆯ
+siano 샤ᄂᆟ · ciasto 챠스ᄐᆟ · dziadek 쟈뎈 · niania 냐냐 · dzień 졘ᇹ · ziemia ᅀᅨ미아 · cześć 쳬ᇫᄉᆛᄎᆛ · proszę 프ᄛᆟ섀ᇫ · przyjaciel ㅍᄉᆜᇫ야쳴 · Szczebrzeszyn 싀쳬ᇫ브ᅀᅨᇫᄉᆜᇈ · Warszawa ᄫᅡᄛᅳ샤ᇫᄫᅡ · czarny 챠ᇫᄛᅳᄂᆜ · miłość 미워ᄉᆛᄎᆛ · czytać ᄎᆜᇫ타ᄎᆛ · Grzegorz 그ᅀᅨᇫᄀᆟ싀 Brzęczyszczykiewicz 브ᅀᅤᇈᄎᆜᇫ싀ᄎᆜᇫ키에ᄫᅵ츼 · zarzucasz ᅀᅡᅀᆗ차싀 · brzmiał 브ᅀᅴ미아ᇢ · szkoła 싀ᄏᆟ와 · król 크ᄛᅮᆯ
 
 ## 11. 파기된 안
 
@@ -182,6 +183,7 @@ siano 샤ᄂᆟ · ciasto 챠스ᄐᆟ · dziadek 쟈뎈 · niania 냐냐 · dzi
 - ㅡ 블록 뒤의 낱말 끝 파열음을 낱자로 적기 (błysk …스ㅋ; 지금은 그 블록의 받침).
 - 자음 + ł + y·u 를 자음+ㅜ 블록으로 적기 (błysk 부…, długo 두우…; 2026-12-10 부터 ㅡ 블록 + 받침 ᇢ).
 - 낱말 맨 앞의 무성 파열음을 ㅡ 블록으로 적기 (twym 트…, krzesło 크…; 2026-12-10 부터 낱자).
+- r 앞의 낱말 맨 앞 무성 파열음을 낱자로 적기 (tronem ㅌ…, król ㅋ…, proszę ㅍ…; 2026-12-10 에 하루 안에 거둠: r 앞은 ㅡ 블록).
 
 ## 12. 한계
 
