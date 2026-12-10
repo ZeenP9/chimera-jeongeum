@@ -701,14 +701,13 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
                 blocks.push(alone(k));
                 bare(with_w(vk))
             }
-            // 경구개 ć ś ź dź ń: ㅣ 앞에서는 치 시 ᅀᅵ 지 니, 다른 모음 앞에서는 y계 중성 한 블록 (챠 샤 ᅀᅣ 쟈 냐 녜)
+            // 경구개 ć ś ź dź ń: 모음 i 와는 ᆛ (ᄎᆛ ᄉᆛ ᅀᆛ ᄌᆛ ᄂᆛ), 다른 모음 앞에서는 y계 중성 한 블록 (챠 샤 ᅀᅣ 쟈 냐 녜)
             (Some(k), _) if palatal(k) => {
-                if vk == "i" && k == "ɲ" {
-                    // ni 의 모음 i 는 ᆛ: ᄂᆛ (사용자 지정 2026-12-10: nic ᄂᆛᆾ, nikt ᄂᆛᆿㅌ, pani 파ᄂᆛ; 그 전에는 니).
-                    // 모음 앞의 ni 는 i 가 구개음 표지일 뿐이라 그대로 (nie 녜, niania 냐냐). 모음 없는 ń 과 같은 글자가 된다 (koń = koni)
+                if vk == "i" {
+                    // 책의 표 (217쪽) 대로 ć/ci ś/si ź/zi dź/dzi ń/ni 는 ㅊ ㅅ ㅿ ㅈ ㄴ + ᆛ 이다. ni 는 2026-12-10 에 먼저 고쳤고
+                    // (pani 파ᄂᆛ, nic ᄂᆛᆾ), ci si zi dzi 는 그날 사용자가 표를 들어 바로잡았다 (그 전에는 치 시 ᅀᅵ 지).
+                    // 모음 앞의 i 는 구개음 표지일 뿐이라 그대로 (nie 녜, cia 챠). 모음 없는 ć ś ź dź 와 같은 글자가 된다
                     format!("{}ᆛ", lead(k))
-                } else if vk == "i" {
-                    format!("{}ᅵ", lead(k))
                 } else {
                     format!("{}{}", lead(k), palatal_vowel(k, vk, v))
                 }

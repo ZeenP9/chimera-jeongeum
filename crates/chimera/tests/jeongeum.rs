@@ -273,6 +273,15 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
         assert_eq!((jamo(&t), i.as_str()), (jamo(text), ipa), "{pl}");
     }
     // ni 의 모음 i 는 ᆛ: ᄂᆛ (사용자 지정 2026-12-10: nic ᄂᆛᆾ, pani 파ᄂᆛ; 그 전에는 니). 모음 앞의 ni 는 그대로 (녜 냐)
+    // ci si zi dzi 도 같다: 책의 표 (217쪽) 대로 경구개음의 모음 i 는 ᆛ (사용자가 표를 들어 바로잡음 2026-12-10; 그 전에는
+    // 치 시 ᅀᅵ 지). 모음 앞의 i 는 구개음 표지라 y계 중성 그대로 (챠 샤 ᅀᅨ)
+    for (pl, text) in [("cicho", "ᄎᆛᅘᆟ"), ("siła", "ᄉᆛ와"), ("zima", "ᅀᆛ마"), ("dzik", "ᄌᆛᆿ"), ("lepsi", "렢ᄉᆛ"), ("dzisiaj", "ᄌᆛ샤이"), ("nici", "ᄂᆛᄎᆛ"), ("wrócić", "ㅸᄛᅮᄎᆛᄎᆛ"), ("ciasto", "챠스ᄐᆟ"), ("siano", "샤ᄂᆟ"), ("ziemia", "ᅀᅨ미아"),] {
+        assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
+    }
+    // 낱말 끝의 유성 파열음은 소리대로 받침 ㅌ (사용자 확인 2026-12-10: Dawid 의 d 는 [t]), mm 은 받침 + 초성 그대로 (gamma 감마)
+    for (pl, text) in [("Dawid", "다ᄫᅵᇀ"), ("gamma", "감마")] {
+        assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
+    }
     for (pl, text) in [("nikt", "ᄂᆛᆿㅌ"), ("nigdy", "ᄂᆛ그ᄃᆜ"), ("pani", "파ᄂᆛ"), ("niania", "냐냐"), ("nie", "녜")] {
         assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
     }
@@ -281,7 +290,7 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
     // d 앞에서 끊으면 한 소리 (podzielić po‧dzie‧lić, nadzieja na‧dzie‧ja)
     for (pl, text) in [
         ("odżywić", "ᄋᆟ드ᅀᆜᇫᄫᅵᄎᆛ"), ("podzwrotnik", "ᄑᆟ드ᅀᅳㅸᄛᆟᇀᄂᆛᆿ"), ("odznaka", "ᄋᆟ드ᅀᅳ나카"),
-        ("odrzucić", "ᄋᆟ드ᅀᆗ치ᄎᆛ"), ("nadzór", "나드ᅀᅮᄛᅳ"), ("podżegać", "ᄑᆟ드ᅀᅨᇫ가ᄎᆛ"), ("odżyć", "ᄋᆟ드ᅀᆜᇫᄎᆛ"),
+        ("odrzucić", "ᄋᆟ드ᅀᆗᄎᆛᄎᆛ"), ("nadzór", "나드ᅀᅮᄛᅳ"), ("podżegać", "ᄑᆟ드ᅀᅨᇫ가ᄎᆛ"), ("odżyć", "ᄋᆟ드ᅀᆜᇫᄎᆛ"),
         ("podzielić", "ᄑᆟ졜리ᄎᆛ"), ("nadzieja", "나졔야"),
     ] {
         assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
@@ -325,14 +334,14 @@ fn polish_sounds_that_differ_are_written_apart() {
         // ć dź 앞 [ɲ] 는 ㄴㆆ, t 앞 [n] 은 ㄴ
         ("chęć", "ᅘᅢᆫᇹᄎᆛ"), ("chętny", "ᅘᅢᆫㅌᄂᆜ"),
         // 받침이 더 선 권설 음절은 ᇫ 와 겹친 겹받침, trz drz 는 cz dż, 권설 + y 는 ㅢ + ᇫ, k g 앞 ę 는 비모음 아닌 ㅇ
-        ("szczęście", "싀챼ᇲᄉᆛ쳬"), ("trzcinie", "츼치녜"), ("trzy", "ᄎᆜᇫ"), ("drzewo", "졔ᇫᄫᆟ"), ("kosz", "ᄏᆟ싀"), ("koszy", "ᄏᆟᄉᆜᇫ"), ("ręka", "ᄛᅢᆼ카"), ("brzmi", "브ᅀᅴ미"),
+        ("szczęście", "싀챼ᇲᄉᆛ쳬"), ("trzcinie", "츼ᄎᆛ녜"), ("trzy", "ᄎᆜᇫ"), ("drzewo", "졔ᇫᄫᆟ"), ("kosz", "ᄏᆟ싀"), ("koszy", "ᄏᆟᄉᆜᇫ"), ("ręka", "ᄛᅢᆼ카"), ("brzmi", "브ᅀᅴ미"),
         ("przyjaciel", "ㅍᄉᆜᇫ야쳴"),
         // 권설 + y 는 ᆜ + ᇫ (사용자 지정 2026-12-07; rzy ży 도 ᅀᆜᇫ)
         ("szyba", "ᄉᆜᇫ바"), ("czuje", "ᄎᆗ예"), ("miesiąc", "미에숸츠"), ("żona", "ᅀᆟᇫ나"), ("pociąg", "ᄑᆟ췅ㅋ"), ("siostra", "숴스트ᄛᅡ"), ("czoło", "ᄎᆟᇫ워"), ("rząd", "ᅀᆟᇈㅌ"), ("chrząszcz", "ᅘᅳ쇼ᇲ싀츼"),
         // k g 앞 n 은 [ŋ] 받침 ㅇ (사용자 지정 2026-12-08)
         ("Szymankowszczyzna", "ᄉᆜᇫ망ᄏᆟㆄ싀ᄎᆜᇫᅀᅳ나"), ("bank", "방ㅋ"), ("ojczyzna", "ᄋᆟ이ᄎᆜᇫᅀᅳ나"), ("wciąż", "ㆄ쵸ᇰ싀"), ("zarzucasz", "ᅀᅡᅀᆗ차싀"), ("szukać", "ᄉᆗ카ᄎᆛ"), ("żółw", "ᅀᆗᇢㆄ"), ("dżyngiel", "ᄌᆜᇫᆼ기엘"),
         // 권설 + ą ę + [ɲ]: 종성 ㅿ ㄴ ㆆ 대신 ㆆ 을 중성 j 로 (사용자 지정 2026-12-09)
-        ("żąć", "ᅀᅧᇈᄎᆛ"), ("żęcie", "ᅀᅤᇈ쳬"), ("rządzić", "ᅀᅧᇈ지ᄎᆛ"), ("rzędzie", "ᅀᅤᇈ졔"), ("zarządzić", "ᅀᅡᅀᅧᇈ지ᄎᆛ"), ("szczędzić", "싀챼ᇈ지ᄎᆛ"),
+        ("żąć", "ᅀᅧᇈᄎᆛ"), ("żęcie", "ᅀᅤᇈ쳬"), ("rządzić", "ᅀᅧᇈᄌᆛᄎᆛ"), ("rzędzie", "ᅀᅤᇈ졔"), ("zarządzić", "ᅀᅡᅀᅧᇈᄌᆛᄎᆛ"), ("szczędzić", "싀챼ᇈᄌᆛᄎᆛ"),
         // tsz 도 cz 한 자음 (사용자 지정 2026-12-09)
         ("najświętszy", "나이ᄉᆛᅗᅵ앤ᄎᆜᇫ"),
         // j + o 는 ㅕ (사용자 지정 2026-12-09)
@@ -340,7 +349,7 @@ fn polish_sounds_that_differ_are_written_apart() {
         // 경구개 + io ią: 유성 자음 뒤 ㅕ, 무성 자음 뒤 ㅝ (사용자 지정 2026-12-09)
         ("anioł", "아녀ᇢ"), ("zioło", "ᅀᅧ워"), ("dziobak", "져밬"), ("ciocia", "춰챠"), ("cios", "춰스"), ("moje", "ᄆᆟ예"), ("mojo", "ᄆᆟ여"), ("życie", "ᅀᆜᇫ쳬"),
         // 모음 앞이 아닌 ł 은 종성 ㅱ (사용자 지정 2026-12-07); 받침 자리가 차 있으면 '우'
-        ("grał", "그ᄛᅡᇢ"), ("był", "ᄇᆜᇢ"), ("brzmiał", "브ᅀᅴ미아ᇢ"), ("sił", "시ᇢ"), ("jabłko", "야브ᇢᄏᆟ"), ("cieszył", "쳬ᄉᆜᇫ우"), ("dziękuję", "쟹쿠얘"),
+        ("grał", "그ᄛᅡᇢ"), ("był", "ᄇᆜᇢ"), ("brzmiał", "브ᅀᅴ미아ᇢ"), ("sił", "ᄉᆛᇢ"), ("jabłko", "야브ᇢᄏᆟ"), ("cieszył", "쳬ᄉᆜᇫ우"), ("dziękuję", "쟹쿠얘"),
     ] {
         assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
     }
