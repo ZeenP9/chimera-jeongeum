@@ -243,6 +243,13 @@ fn melisma(s: &Syllable) -> bool {
     s.melisma == Some(true)
 }
 
+/// fork (正音): a syllable with no sound of its own: it has no vowel. It takes its note and the voice
+/// rests for it (a kanji among kana, which no dictionary reads yet: jeongeum_kana.rs `JeongeumKanji`;
+/// 사용자 지정 2026-12-10). A note that holds such a syllable on (a melisma) is silent too.
+pub fn silent(s: &Syllable) -> bool {
+    s.nucleus.ipa.is_empty()
+}
+
 /// What a syllable's front end says the voice lags its onset's last consonant (s,
 /// `Syllable::voice_lag`): the consonants are sung that much earlier, so the voice comes in where
 /// the vowel is due and not an aspiration after it. Unsaid, or with no onset: none.
@@ -281,10 +288,18 @@ pub fn plan_song(notes: &[SungNote], o: &SongOptions) -> Plan {
     let mut starts: Vec<f64> = notes.iter().zip(&times).map(|(n, t)| t - vowel_lead(&n.syl)).collect();
     let mut i = 0;
     while i < notes.len() {
+        // 正音: a silent syllable's note is a rest. It ends the phrase before it and the next phrase
+        // starts after it, each with its own breath
+        if silent(&notes[i].syl) {
+            i += 1;
+            continue;
+        }
         let mut j = i;
-        while j < notes.len() - 1 && !notes[j].syl.phrase_end {
+        while j < notes.len() - 1 && !notes[j].syl.phrase_end && !silent(&notes[j + 1].syl) {
             j += 1;
         }
+        // the next note that is sung, past any rests
+        let sung_next = (j + 1..notes.len()).find(|&k| !silent(&notes[k].syl));
         let mut segs: Vec<Segment> = Vec::new();
         let mut vowel_spans: Vec<(f64, f64)> = Vec::new();
         // (note, vowel start, vowel end) of syllables with bends
@@ -322,16 +337,16 @@ pub fn plan_song(notes: &[SungNote], o: &SongOptions) -> Plan {
         // the phrase's last vowel leaves a short breath before the next phrase. The call's last
         // phrase is followed by a rest (callers split phrases at rests), so the breath comes from
         // the rest: hold that note to its end, less the breath's release.
-        let reserve = if j == notes.len() - 1 { 0.05 } else { 0.12 };
+        let reserve = if j == notes.len() - 1 || silent(&notes[j + 1].syl) { 0.05 } else { 0.12 };
         let last_end = times[j] + notes[j].beats * beat - js_min(reserve, 0.3 * notes[j].beats * beat);
         // how long past the phrase's end its last sound may be held while the voice fades (a nasal
         // coda's closure): until the voice is gone, but when another phrase
         // follows in this call, only until 50 ms (the hold's release) before that phrase's first
         // consonant, so the hold is out of its way
-        let fade = if j + 1 < notes.len() {
-            let next = &notes[j + 1].syl;
+        let fade = if let Some(n) = sung_next {
+            let next = &notes[n].syl;
             let onset = total(&consonants(&next.onset, o.body, 0.8)) + if onglide(&next.nucleus.ipa).is_some() { medial_glide(next) } else { 0.0 };
-            js_min(0.15, js_max(0.0, starts[j + 1] - onset - 0.05 - last_end))
+            js_min(0.15, js_max(0.0, starts[n] - onset - 0.05 - last_end))
         } else {
             0.15
         };
@@ -468,7 +483,7 @@ pub fn plan_song(notes: &[SungNote], o: &SongOptions) -> Plan {
                 // (the velum stays down past the tongue's release, so no pressure is left to pop. The
                 // release itself still measures -29 dB re the vowel, 0.2 s after the voice ends.)
                 // Before another phrase the hold is only as long as `fade` and lets go quickly.
-                let alone = j + 1 >= notes.len();
+                let alone = sung_next.is_none();
                 let (held, release, velum) = if alone { (0.1, 0.12, 0.25) } else { (js_min(0.1, fade), 0.05, js_min(0.1, fade)) };
                 gestures.push(Gesture::new(t - 0.03, t + held, 0.02, release, 40.0, hold).label("coda held"));
                 gestures.push(Gesture::new(t - 0.03, t + velum, 0.02, 0.05, 4.0, Targets::default().with(ArticKey::Velum, 0.45)).label("velum"));
@@ -662,6 +677,18 @@ pub fn plan_note_on_into(syl: &LiveSyllable, midi: f64, o: &LiveNoteOn, out: &mu
     let mut segs = LiveSegments::new();
     if let Some((from, from_midi)) = &o.legato_from {
         push_tail(&mut segs, from, o.body, midi_to_hz(*from_midi));
+    }
+    // 正音: a silent syllable (no vowel: `silent`) sings nothing on its key. The note before, if it
+    // still sounds, ends as it would on its key's release
+    if syl.nucleus.as_str().is_empty() {
+        if !segs.is_empty() {
+            let first = out.len();
+            plan_timed(segs.into_iter(), &PlanOptions { body: o.body, t0: LIVE_T0, f0: Some(hz), intonation: Some(Intonation::Flat), ..Default::default() }, out, None);
+            for g in &mut out[first..] {
+                g.tag = Some(o.tag);
+            }
+        }
+        return;
     }
     push_consonants(&mut segs, &syl.onset, o.body, 0.7);
     let nucleus = syl.nucleus.as_str();

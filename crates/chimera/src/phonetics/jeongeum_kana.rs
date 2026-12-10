@@ -15,6 +15,14 @@
 //! - 장음 ー 와 おう 의 う 는 모음을 한 박 더 (호도오).
 //! 소리: a i ʉ e̞ o̞, 청음은 첫머리만 가볍게 기식, 탁음은 유성 g d b z dʑ, し ɕ ち tɕ つ ts ひ ç ふ ɸ.
 //! 아직: 조사 は·へ 를 wa·e 로 읽는 일(형태소 분석이 필요), 문장 속 한자의 일본어 독음(사전이 필요).
+//!
+//! 로마자 층 (`Syllable::roman`, 사용자 지정 2026-12-10): 박마다 헵번식 로마자 (`hepburn`). 북쪽 조각이 꺼지고 다른
+//! 조각이 켜지면 화면이 이 층을 보인다 (roman.rs). 소리를 적는다: し shi, ち chi, つ tsu, ふ fu, じ·ぢ ji, ず·づ zu,
+//! を o, 요음 kya sha cha ja. 촉음은 뒤 자음의 첫 글자를 앞 박 끝에 (きって kit·te, まっちゃ mat·cha), ん 은 앞 박
+//! 끝에 n. 장음(ー, おう 의 う)은 제 박이 모음 한 글자다 (とう to·o): 박마다 칸이 하나라 ō 한 글자로 묶지 않는다.
+//!
+//! 가나 사이의 한자 (`JeongeumKanji`, 사용자 지정 2026-12-10): 일본어 독음 사전이 아직 없다. 건너뛰어 화면에서
+//! 사라지게 하지 않고, 글자마다 소리 없는 제 칸을 주어 음표 하나를 차지하게 하고 한자를 그대로 보인다.
 
 use super::syllables::FrontEnd;
 use super::{Segment, Syllable};
@@ -144,6 +152,32 @@ fn spell(m: &Mora, first: bool) -> String {
     compose(&s)
 }
 
+/// 한 박의 헵번식 로마자 (소리대로: shi chi tsu fu ji zu, 요음 kya sha cha ja).
+fn hepburn(m: &Mora) -> String {
+    let (c, v, y) = (m.cons, m.vowel, m.yoon);
+    let head = match (c, v, y) {
+        ("s", 'i', false) | ("s", _, true) => "sh",
+        ("t", 'i', false) | ("t", _, true) => "ch",
+        ("t", 'u', false) => "ts",
+        ("z" | "d", 'i', false) | ("z" | "d", _, true) => "j",
+        ("d", 'u', false) => "z",
+        ("h", 'u', false) => "f",
+        (c, _, _) => c,
+    };
+    // a palatal (sh ch j) holds the glide; the rest write y (kya)
+    let glide = if y && !matches!(head, "sh" | "ch" | "j" | "y") { "y" } else { "" };
+    format!("{head}{glide}{v}")
+}
+
+/// 촉음 뒤 박의 로마자에서 겹쳐 적을 글자: 자음의 첫 글자 (ch 는 t: まっちゃ matcha). 모음으로 시작하면 없다.
+fn doubled(next: &str) -> Option<char> {
+    match next.chars().next()? {
+        'a' | 'i' | 'u' | 'e' | 'o' => None,
+        'c' => Some('t'),
+        c => Some(c),
+    }
+}
+
 /// 현대 자모 초성+중성 두 글자는 완성형 한 글자로 (카), 옛 자모가 든 것은 그대로 (ᄀힹ ᄏᆕ).
 fn compose(s: &str) -> String {
     let cs: Vec<char> = s.chars().collect();
@@ -219,6 +253,8 @@ impl FrontEnd for JeongeumKana {
         let mut out: Vec<Syllable> = Vec::new();
         // 장음 ー 와 おう 의 う 가 이어 낼 앞 모음
         let mut last_vowel: Option<char> = None;
+        // 촉음을 받침으로 받은 음절: 뒤 박의 자음 글자를 로마자 끝에 받는다
+        let mut geminate: Option<usize> = None;
         let mut i = 0;
         while i < cs.len() {
             let c = cs[i];
@@ -227,6 +263,7 @@ impl FrontEnd for JeongeumKana {
                 if let Some(prev) = out.last_mut() {
                     prev.text.push('ᇹ');
                     prev.coda.push(Segment::new("ʔ"));
+                    geminate = Some(out.len() - 1);
                 }
                 i += 1;
                 continue;
@@ -241,8 +278,11 @@ impl FrontEnd for JeongeumKana {
                         prev.text.push('ᆭ');
                     }
                     prev.coda.push(Segment::new("ɴ"));
+                    if let Some(r) = prev.roman.as_mut() {
+                        r.push('n');
+                    }
                 } else {
-                    out.push(Syllable { text: "ᅙᆞᆭ".into(), nucleus: Segment::new("ɴ"), ..Default::default() });
+                    out.push(Syllable { text: "ᅙᆞᆭ".into(), roman: Some("n".into()), nucleus: Segment::new("ɴ"), ..Default::default() });
                 }
                 i += 1;
                 continue;
@@ -274,10 +314,51 @@ impl FrontEnd for JeongeumKana {
             if m.cons == "s" && m.vowel == 'i' && !m.yoon {
                 onset.push(Segment { dur: Some(0.03), ..Segment::new("h") });
             }
-            out.push(Syllable { text: spell(&m, first), onset, nucleus: Segment::new(nucleus), ..Default::default() });
+            let latin = hepburn(&m);
+            if let Some(r) = geminate.take().and_then(|k| out[k].roman.as_mut())
+                && let Some(d) = doubled(&latin)
+            {
+                r.push(d);
+            }
+            out.push(Syllable { text: spell(&m, first), roman: Some(latin), onset, nucleus: Segment::new(nucleus), ..Default::default() });
             last_vowel = Some(m.vowel);
             i += 1;
         }
         out
+    }
+}
+
+/// 가나가 섞인 가사 속의 한자 (사용자 지정 2026-12-10). 일본어 독음 사전이 아직 없으므로 글자마다 소리 없는 음절
+/// 하나를 낸다: 음표 하나를 차지하고 (`sing::silent`: 그 음표 동안 목소리가 쉰다), 화면의 세 층(원문·로마자·正音)
+/// 모두 한자를 그대로 보인다. 건너뛰면 한자가 화면에서도 사라지고 뒤 가사가 앞 음표로 당겨진다.
+///
+/// 독음 사전이 생기면 고칠 곳은 [`kanji_reading`] 하나다: 읽을 수 있는 한자 묶음에 음절을 돌려주면 그 음절이
+/// 소리 없는 칸을 대신한다.
+pub struct JeongeumKanji {
+    /// 가사에 가나가 있다: 그 가사의 한자는 일본어의 한자다
+    pub japanese: bool,
+}
+
+impl JeongeumKanji {
+    pub fn for_lyrics(text: &str) -> JeongeumKanji {
+        JeongeumKanji { japanese: text.chars().any(is_kana) }
+    }
+}
+
+/// 한자 묶음의 일본어 독음 (가나 처리기의 음절로). 사전이 없는 지금은 언제나 None.
+fn kanji_reading(_run: &str) -> Option<Vec<Syllable>> {
+    None
+}
+
+impl FrontEnd for JeongeumKanji {
+    fn starts(&self, c: char) -> bool {
+        self.japanese && super::mandarin::is_han(c)
+    }
+    fn word(&self, run: &str) -> Vec<Syllable> {
+        if let Some(read) = kanji_reading(run) {
+            return read;
+        }
+        // 소리 없는 음절: 모음이 비어 있다
+        run.chars().map(|c| Syllable { text: c.to_string(), ..Default::default() }).collect()
     }
 }

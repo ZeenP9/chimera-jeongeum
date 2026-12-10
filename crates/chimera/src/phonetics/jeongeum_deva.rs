@@ -100,6 +100,68 @@ fn vowel_of(c: Option<char>) -> Option<(char, &'static str, bool)> {
     })
 }
 
+/// 로마자 층 (`Syllable::roman`, 사용자 지정 2026-12-10): IAST. 북쪽 조각이 꺼지고 다른 조각이 켜지면 화면이 이 층을
+/// 보인다 (roman.rs). 음절마다 그 음절에 든 글자를 적는다: 초성 자음, 모음(짧은 a 는 글자가 없어도 a), anusvāra ṃ,
+/// candrabindu m̐, visarga ḥ, 그리고 virāma 로 이 음절의 받침이 된 자음. 正音 표기가 적지 않는 모음의 길이(ā ī ū)도 적힌다.
+fn iast_cons(c: char, nukta: bool) -> &'static str {
+    match c {
+        // ड़ ढ़: 힌디어의 권설 탄음 (IAST 밖의 글자, 힌디어 전사의 관례대로)
+        'ड' if nukta => "ṛ",
+        'ढ' if nukta => "ṛh",
+        'क' => "k",
+        'ख' => "kh",
+        'ग' => "g",
+        'घ' => "gh",
+        'ङ' => "ṅ",
+        'च' => "c",
+        'छ' => "ch",
+        'ज' => "j",
+        'झ' => "jh",
+        'ञ' => "ñ",
+        'ट' => "ṭ",
+        'ठ' => "ṭh",
+        'ड' => "ḍ",
+        'ढ' => "ḍh",
+        'ण' => "ṇ",
+        'त' => "t",
+        'थ' => "th",
+        'द' => "d",
+        'ध' => "dh",
+        'न' => "n",
+        'प' => "p",
+        'फ' => "ph",
+        'ब' => "b",
+        'भ' => "bh",
+        'म' => "m",
+        'य' => "y",
+        'र' => "r",
+        'ल' => "l",
+        'व' => "v",
+        'श' => "ś",
+        'ष' => "ṣ",
+        'स' => "s",
+        'ह' => "h",
+        _ => "",
+    }
+}
+
+fn iast_vowel(c: Option<char>) -> &'static str {
+    match c {
+        None | Some('अ') => "a",
+        Some('ा' | 'आ') => "ā",
+        Some('ि' | 'इ') => "i",
+        Some('ी' | 'ई') => "ī",
+        Some('ु' | 'उ') => "u",
+        Some('ू' | 'ऊ') => "ū",
+        Some('े' | 'ए') => "e",
+        Some('ै' | 'ऐ') => "ai",
+        Some('ो' | 'ओ') => "o",
+        Some('ौ' | 'औ') => "au",
+        Some('ृ' | 'ऋ') => "ṛ",
+        _ => "",
+    }
+}
+
 fn is_matra(c: char) -> bool {
     matches!(c, '\u{093E}'..='\u{094C}' | '\u{0962}' | '\u{0963}')
 }
@@ -154,6 +216,8 @@ struct Syl {
     visarga: bool,
     /// 낱말 끝이 아닌 짧은 i: 받침 ㆆ (पारमिता 빠러미ᇹ따, बोधिसत्त्व 보ᄃᆜᇹ싿ᄫᅡ)
     short_i_inside: bool,
+    /// IAST 로 적은 이 음절 (`Syllable::roman`)
+    roman: String,
 }
 
 pub struct JeongeumDeva;
@@ -169,6 +233,7 @@ impl FrontEnd for JeongeumDeva {
         let cs: Vec<char> = run.chars().collect();
         let mut syls: Vec<Syl> = Vec::new();
         let mut pending: Vec<Cons> = Vec::new(); // virāma 로 이어진 자음
+        let mut pending_iast: Vec<&'static str> = Vec::new(); // 그 자음들의 IAST
         let mut i = 0;
         while i < cs.len() {
             let c = cs[i];
@@ -179,13 +244,15 @@ impl FrontEnd for JeongeumDeva {
                     k = Cons { lead: 'ᄅ', retro: true, ipa: "ɽ", tail: Some('ퟛ'), asp: None, ..k };
                 }
                 i += if nukta { 2 } else { 1 };
+                let latin = iast_cons(c, nukta);
                 if cs.get(i) == Some(&VIRAMA) {
                     pending.push(k);
+                    pending_iast.push(latin);
                     i += 1;
                     continue;
                 }
-                let v = if i < cs.len() && is_matra(cs[i]) {
-                    let m = cs[i];
+                let matra = (i < cs.len() && is_matra(cs[i])).then(|| cs[i]);
+                let v = if let Some(m) = matra {
                     i += 1;
                     vowel_of(Some(m))
                 } else {
@@ -195,23 +262,32 @@ impl FrontEnd for JeongeumDeva {
                 // 앞 음절이 있으면 virāma 자음들은 앞 음절 받침으로 가고(धर्म 덜.머, बुद्ध 붇.ᄃᅼ), 이 자음만 초성.
                 // 낱말 첫머리의 겹자음(क्ष, प्र)은 초성으로 남는다
                 let mut onset = std::mem::take(&mut pending);
+                let mut roman = String::new();
                 if !syls.is_empty() {
                     let prev = syls.last_mut().unwrap();
                     for p in onset.drain(..) {
                         prev.tail.push((p.tail, Segment { aspirated: p.asp, ..Segment::new(p.ipa) }));
                     }
+                    prev.roman.extend(pending_iast.drain(..));
+                } else {
+                    roman.extend(pending_iast.drain(..));
                 }
                 onset.push(k);
-                syls.push(Syl { onset, vowel: v, tail: Vec::new(), nasal_vowel: false, visarga: false, short_i_inside: false });
+                roman.push_str(latin);
+                roman.push_str(iast_vowel(matra));
+                syls.push(Syl { onset, vowel: v, tail: Vec::new(), nasal_vowel: false, visarga: false, short_i_inside: false, roman });
             } else if is_independent_vowel(c) {
                 i += 1;
                 let Some(v) = vowel_of(Some(c)) else { continue };
-                syls.push(Syl { onset: std::mem::take(&mut pending), vowel: v, tail: Vec::new(), nasal_vowel: false, visarga: false, short_i_inside: false });
+                let mut roman: String = pending_iast.drain(..).collect();
+                roman.push_str(iast_vowel(Some(c)));
+                syls.push(Syl { onset: std::mem::take(&mut pending), vowel: v, tail: Vec::new(), nasal_vowel: false, visarga: false, short_i_inside: false, roman });
             } else if c == ANUSVARA {
                 i += 1;
                 // 뒤 자음의 자리에 맞춘 비음 받침 (ङ्क 류), 마찰음·ह·끝 앞은 비모음
                 let next = cs.get(i).copied().and_then(cons);
                 if let Some(prev) = syls.last_mut() {
+                    prev.roman.push('ṃ');
                     match next.as_ref().map(|n| n.ipa) {
                         Some("k" | "g" | "ŋ") => prev.tail.push((Some('ᇰ'), Segment::new("ŋ"))), // 책: 고호ᇰᄀᆣ
                         Some("p" | "b" | "m") => prev.tail.push((Some('ᆷ'), Segment::new("m"))),
@@ -227,11 +303,13 @@ impl FrontEnd for JeongeumDeva {
                 if let Some(prev) = syls.last_mut() {
                     prev.visarga = true;
                     prev.tail.push((None, Segment::new("h")));
+                    prev.roman.push('ḥ');
                 }
             } else if c == CANDRABINDU {
                 i += 1;
                 if let Some(prev) = syls.last_mut() {
                     prev.nasal_vowel = true;
+                    prev.roman.push_str("m\u{310}");
                 }
             } else {
                 i += 1;
@@ -242,6 +320,9 @@ impl FrontEnd for JeongeumDeva {
             if let Some(prev) = syls.last_mut() {
                 prev.tail.push((p.tail, Segment { aspirated: p.asp, ..Segment::new(p.ipa) }));
             }
+        }
+        if let Some(prev) = syls.last_mut() {
+            prev.roman.extend(pending_iast.drain(..));
         }
         // 책: 짧은 i 뒤 무성 자음 앞에서만 ㆆ (빠러미ᇹ따, 보ᄃᆜᇹ싿, 바후띠ᇹ꺼; ᄫᅵ베더 는 없음)
         let next_voiceless: Vec<bool> = (0..syls.len())
@@ -362,5 +443,5 @@ fn render(s: Syl) -> Syllable {
     // 긴 모음은 노래에서 음표가 길이를 정하므로 소리값은 짧은 모음과 같다
     let _ = long;
     let nucleus = Segment { nasalized: s.nasal_vowel.then_some(true), ..Segment::new(vipa) };
-    Syllable { text, onset, nucleus, coda, ..Default::default() }
+    Syllable { text, roman: (!s.roman.is_empty()).then_some(s.roman), onset, nucleus, coda, ..Default::default() }
 }

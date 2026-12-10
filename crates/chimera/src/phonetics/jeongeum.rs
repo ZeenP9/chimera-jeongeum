@@ -1413,15 +1413,18 @@ impl FrontEnd for JeongeumHan<'_> {
         // 閩 은 연독변조가 있다 (사용자 지정 2026-12-01): 한자 묶음의 마지막 글자만 본래 성조이고 그 앞 글자들은
         // 변조된 성조로 읽는다 (`jeongeum_min::sandhi`; 띄어쓰기와 문장부호가 묶음을 끊는다). tone-mute 에서는
         // 성조가 없으니 소리도 본래 독음 그대로다 (-ʔ 를 떼지 않는다)
-        type Reader = (fn(&str, &str) -> Option<Syllable>, fn(&str) -> Vec<Bend>, Option<fn(&str) -> String>);
+        // (the last of the four: the reading in Latin letters, `Syllable::roman`)
+        type Reader = (fn(&str, &str) -> Option<Syllable>, fn(&str) -> Vec<Bend>, Option<fn(&str) -> String>, fn(char, &str, bool) -> String);
         let southern: Option<(&super::jeongeum_yue::CantoneseLexicon, Reader)> = match han_region() {
-            HAN_TONES_HAKKA if self.0.hakka.is_loaded() => Some((&self.0.hakka, (super::jeongeum_hak::hakka_syllable, super::jeongeum_hak::tone_bends, None))),
+            HAN_TONES_HAKKA if self.0.hakka.is_loaded() => {
+                Some((&self.0.hakka, (super::jeongeum_hak::hakka_syllable, super::jeongeum_hak::tone_bends, None, super::jeongeum_hak::roman)))
+            }
             HAN_TONES_MINNAN if self.0.minnan.is_loaded() => {
-                Some((&self.0.minnan, (super::jeongeum_min::min_syllable, super::jeongeum_min::tone_bends, Some(super::jeongeum_min::sandhi))))
+                Some((&self.0.minnan, (super::jeongeum_min::min_syllable, super::jeongeum_min::tone_bends, Some(super::jeongeum_min::sandhi), super::jeongeum_min::roman)))
             }
             _ => None,
         };
-        if let Some((lexicon, (syllable, bends, sandhi))) = southern {
+        if let Some((lexicon, (syllable, bends, sandhi, roman))) = southern {
             let tones = han_tones() != HAN_TONES_MUTE;
             let mut out = Vec::new();
             let n = run.chars().count();
@@ -1434,9 +1437,18 @@ impl FrontEnd for JeongeumHan<'_> {
                         if tones {
                             s.pitch = bends(r);
                         }
+                        // the reading's own tone is spelled, not its sandhi one
+                        s.roman = Some(roman(c, lexicon.reading(c).unwrap_or(r), tones));
                         out.push(s);
                     }
-                    None => out.extend(Mandarin(self.0).word(&text)),
+                    // read as 北京 does, without tones: bare pinyin
+                    None => {
+                        let mut read = Mandarin(self.0).word(&text);
+                        if let (Some(s), Some(py)) = (read.first_mut(), self.0.read(&text).first().filter(|p| !p.is_empty())) {
+                            s.roman = Some(super::roman::pinyin(py, false));
+                        }
+                        out.extend(read);
+                    }
                 }
             }
             return out;
@@ -1460,14 +1472,17 @@ impl FrontEnd for JeongeumHan<'_> {
             let Some(py) = pys.get(i) else { break };
             // 嗯: 사전은 옛 표기 n2(물음) 하나로 읽는다. 현대 표준(《现代汉语词典》)대로 ng 로 읽고, 성조는 가장 흔한
             // 4성 대답 ǹg ᅙᆞᆼ("응.")을 기본으로 한다 (물음 ńg ᅙᆞᇰ, 놀람 ňg ᅙᅳᆼ 은 正音으로 직접 적는다)
-            let std_py;
-            let py = if py.trim_end_matches(|c: char| c.is_ascii_digit()) == "n" {
-                std_py = "ng4".to_string();
-                &std_py
-            } else {
-                py
-            };
+            let std_py = if py.trim_end_matches(|c: char| c.is_ascii_digit()) == "n" { "ng4".to_string() } else { String::new() };
+            let py = if std_py.is_empty() { py } else { &std_py };
             let n = s.text.chars().count();
+            // in Latin letters (`Syllable::roman`): pinyin, with the tone the character has in the region
+            // (as pinyin is written: not the sandhi tone that is sung) while tones are sung, bare in
+            // tone-mute, so the marks say whether the melody carries tones (사용자 지정 2026-12-10)
+            let own_py = if std_py.is_empty() { own.get(i).filter(|p| !p.is_empty()).unwrap_or(py) } else { py };
+            let mut latin = super::roman::pinyin(own_py, han_tones_sung());
+            if n == 2 && s.text.ends_with('儿') {
+                latin.push('r');
+            }
             let tone = py.chars().last().and_then(|c| c.to_digit(10)).unwrap_or(5) as u8;
             let spelling = pinyin_to_jeongeum(py).unwrap_or("");
             if n == 1 && !spelling.is_empty() {
@@ -1491,9 +1506,12 @@ impl FrontEnd for JeongeumHan<'_> {
                 let regional = g.reading(cs[i]).and_then(|r| super::jeongeum_guan::nearest(r, s, class));
                 if let Some((mut r, reading)) = regional.filter(|(r, _)| !super::jeongeum_guan::same_sounds(r, s)) {
                     r.text = format!("{}({})", cs[i], reading.trim_end_matches(|c: char| c.is_ascii_digit()));
+                    // a sound pinyin does not spell is shown the same way in Latin letters: 念(niã)
+                    latin = r.text.clone();
                     *s = r;
                 }
             }
+            s.roman = (!latin.is_empty()).then_some(latin);
             if han_tones_sung() {
                 apply_tone(s, tone, i + n >= cs.len());
             }

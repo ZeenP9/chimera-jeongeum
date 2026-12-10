@@ -24,6 +24,7 @@ pub mod jeongeum_yue;
 pub mod korean;
 pub mod mandarin;
 pub mod planner;
+pub mod roman;
 pub mod russian;
 pub mod sing;
 pub mod songs;
@@ -132,8 +133,10 @@ impl Serialize for ForPage<'_> {
             jeongeum: Option<&'a str>,
             #[serde(rename = "jeongeumQuick", skip_serializing_if = "Option::is_none")]
             jeongeum_quick: Option<&'a str>,
+            #[serde(skip_serializing_if = "Option::is_none")]
+            roman: Option<&'a str>,
         }
-        ser.collect_seq(self.0.iter().map(|s| One { syllable: s, jeongeum: s.jeongeum.as_deref(), jeongeum_quick: s.jeongeum_quick.as_deref() }))
+        ser.collect_seq(self.0.iter().map(|s| One { syllable: s, jeongeum: s.jeongeum.as_deref(), jeongeum_quick: s.jeongeum_quick.as_deref(), roman: s.roman.as_deref() }))
     }
 }
 
@@ -156,6 +159,14 @@ pub struct Syllable {
     /// (src/ui/singing.ts `lyricOf`). None: `jeongeum` serves both
     #[serde(default, skip_serializing)]
     pub jeongeum_quick: Option<String>,
+    /// fork (正音): the syllable's sound in the Latin letters an English reader knows for its script
+    /// (사용자 지정 2026-12-10): pinyin for a Han character (Jyutping when 越 reads it, Tâi-lô for 閩, the
+    /// character with its IPA for 客家), Hepburn for kana, IAST for Devanagari. A third layer beside
+    /// `text` and `jeongeum`: the page shows it while the top slice (⊙) is off and another slice is
+    /// on (src/mood/store.ts `shownLayer`). None: `text` is shown there (Latin-script lyrics stay as
+    /// spelled). Like `jeongeum`, it reaches the page through `ForPage` only
+    #[serde(default, skip_serializing)]
+    pub roman: Option<String>,
     pub onset: Vec<Segment>,
     /// vowel (a diphthong stays one nucleus: "aɪ")
     pub nucleus: Segment,

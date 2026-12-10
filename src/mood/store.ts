@@ -74,13 +74,21 @@ interface MoodState {
   toggleToneMute: () => void;
 }
 
+/** Which of a syllable's three layers the page shows: what was typed, its romanization, or its 正音. */
+export type Layer = "text" | "roman" | "jeongeum";
+
 /**
- * Whether the page shows a syllable's 正音 layer (정간보) or upstream's text (원간보): 정간보 once any
- * slice of the 正音 switch is on, 원간보 with all four off, as upstream shows it (사용자 지정 2026-11-30,
- * DESIGN_jeongeum_plugin.md: every slice carries a 正音 letter, so pressing one brings the 正音 out).
+ * The layer the page shows for a syllable (사용자 지정 2026-12-10; before, any slice brought the 正音 out):
+ * - all four slices off: `text`, the lyrics as typed (원간보), as upstream shows them;
+ * - the top slice (⊙) on: the 正音 layer (정간보), whatever else is on. CHIMERA is a Korean then, and 正音
+ *   is what a Korean reader knows;
+ * - the top slice off and any other on: the romanization an English reader knows for a script that is not
+ *   Latin's (`roman`: pinyin, Jyutping, Tâi-lô, Hepburn, IAST; Arabic script's ALA-LC is in `text` itself
+ *   under the bottom slice). Latin-script lyrics have no such layer and stay as spelled.
  */
-export function showsJeongeum(m: Marks): boolean {
-  return m.i || m.arae || m.eu || m.hieut;
+export function shownLayer(m: Marks): Layer {
+  if (m.arae) return "jeongeum";
+  return m.i || m.eu || m.hieut ? "roman" : "text";
 }
 
 /**

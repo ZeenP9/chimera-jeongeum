@@ -32,10 +32,35 @@ With ⊙ off, the lyric box works exactly as upstream's does. With ⊙ on, the c
 in 正音, as in the captures above. Polish is typed into the English box (EN), Turkish into the
 Turkish box (TR).
 
+### With ⊙ off, the other three buttons: Latin letters
+
+正音 is the ⊙ button's. With ⊙ off and any of the other three pieces on, the chips show a script
+that is not Latin's in the romanization an English reader knows for it:
+
+| Lyrics typed in | The chips show | Example |
+|---|---|---|
+| Han characters | pinyin: with tone marks while a region's tones are sung, bare in PUSH-MUTE, so the marks say whether the melody carries tones | 你好 → nǐ hǎo · ni hao |
+| Han characters, knob on 越 | Jyutping | 國 → gwok3 |
+| Han characters, knob on 閩 | Tâi-lô with tone numbers (the syllable's own tone, not its sandhi tone) | 國 → kok4 |
+| Han characters, knob on 客家 | the character with its IPA: the readings are Meixian's with Sixian's for what it lacks, and no romanization in use covers both | 國 → 國(kuet) |
+| kana | Hepburn, a chip a mora | きって → kit · te |
+| Devanagari | IAST | भारत → bhā · ra · ta |
+| Arabic script | ALA-LC, under the bottom piece ([below](#the-ㆆع-button-arabic-script-romanized-or-in-正音)) | حبيبي → ḥa · bī · bī |
+| Latin script (English, Polish, Turkish, Vietnamese …) | the spelling as typed | |
+
+The voice is the same as with ⊙ on, bar what ⊙ itself changes (the vowel chart, British English,
+the Arabic reading).
+
+**Kanji among kana.** A lyric with kana in it is Japanese, and no dictionary of Japanese readings
+is in yet. Each kanji keeps its place as a chip that shows the character, in every display, and
+takes a note on which the voice rests. Before, the kanji were skipped: they vanished from the chips
+and the kana after them moved up onto their notes.
+
 ### The ㅣ button: Polish lyrics in 正音
 
-Polish is typed into the English lyric box (EN). The voice sings it as Polish, and with any piece
-of the switch on, the chips show it in 正音.
+Polish is typed into the English lyric box (EN). The voice sings it as Polish, and with the top
+piece (⊙) on, the chips show it in 正音. With ⊙ off they show the spelling as typed, whatever the
+other pieces say.
 
 The left piece (ㅣ) of the four-piece switch says "this lyric is Polish":
 
@@ -227,19 +252,23 @@ and is at full strength below 0.35 cm².
 A lyric written only in Han characters is read in the region the Tone page's Select knob points to.
 The default is PUSH-MUTE: upstream's reading, Mandarin without tones. Choosing a region reads the
 characters with that region's own readings and tones (a lyric with kana in it is Japanese and keeps
-the default). The lyric chips show each syllable in 正音 where the region has a 正音 spelling.
+the default). With ⊙ on, the lyric chips show each syllable in 正音 where the region has a 正音
+spelling; with ⊙ off and another piece on, in Latin letters (`roman.rs`).
 
-| Knob | Region (reference speech) | Tones, Chao numbers | Readings from | 正音 on the chips |
-|---|---|---|---|---|
-| PUSH-MUTE | upstream | none | `mandarin.txt.gz` | the characters |
-| 北京 | Beijing Mandarin | qTA pitch targets (Prom-on, Xu & Thipakorn) | `mandarin.txt.gz` | pinyin in 正音 |
-| 西南(成都) | Southwestern Mandarin, Chengdu | 45 · 21 · 42 · 213 | `han-xinan`, `guan-xinan` | as 北京; a character that sounds otherwise there is shown as 念(niã), the regional IPA |
-| 中原(西安) | Central Plains Mandarin, Xi'an | 21 · 24 · 53 · 44 | `han-zhongyuan`, `guan-zhongyuan` | as 西南 |
-| 東北(哈爾濱) | Northeastern Mandarin, Harbin | 44 · 35 · 213 · 53 | `han-dongbei`, `guan-dongbei` | as 西南 |
-| 越(香港) | Cantonese, Hong Kong | 55 · 35 · 33 · 11 · 23 · 22 (checked tones on 1 3 6) | `cantonese.txt.gz` | Jyutping in 正音, the nine tones (`jeongeum_yue::spell`) |
-| 閩(臺北) | Southern Min, Taipei, literary readings, with tone sandhi | 44 · 24 · 53 · 11 · 33 · 32 · 4 | `minnan.txt.gz` | the characters |
-| 客家 | Hakka, Meixian (Taiwanese Sixian for the characters Meixian lacks) | 44 · 11 · 31 · 53 · 1 · 5 | `hakka.txt.gz` | the characters |
-| 吳 | Shanghai | not yet: the knob does not stop there | none | none |
+| Knob | Region (reference speech) | Tones, Chao numbers | Readings from | 正音 on the chips (⊙ on) | Latin letters on the chips (⊙ off, another piece on) |
+|---|---|---|---|---|---|
+| PUSH-MUTE | upstream | none | `mandarin.txt.gz` | pinyin in 正音 | pinyin without tone marks |
+| 北京 | Beijing Mandarin | qTA pitch targets (Prom-on, Xu & Thipakorn) | `mandarin.txt.gz` | pinyin in 正音 | pinyin with tone marks (the character's own tone, as pinyin is written, not the sandhi tone that is sung) |
+| 西南(成都) | Southwestern Mandarin, Chengdu | 45 · 21 · 42 · 213 | `han-xinan`, `guan-xinan` | as 北京; a character that sounds otherwise there is shown as 念(niã), the regional IPA | pinyin with the region's tone class; 念(niã) as in 正音 |
+| 中原(西安) | Central Plains Mandarin, Xi'an | 21 · 24 · 53 · 44 | `han-zhongyuan`, `guan-zhongyuan` | as 西南 | as 西南 |
+| 東北(哈爾濱) | Northeastern Mandarin, Harbin | 44 · 35 · 213 · 53 | `han-dongbei`, `guan-dongbei` | as 西南 | as 西南 |
+| 越(香港) | Cantonese, Hong Kong | 55 · 35 · 33 · 11 · 23 · 22 (checked tones on 1 3 6) | `cantonese.txt.gz` | Jyutping in 正音, the nine tones (`jeongeum_yue::spell`) | Jyutping |
+| 閩(臺北) | Southern Min, Taipei, literary readings, with tone sandhi | 44 · 24 · 53 · 11 · 33 · 32 · 4 | `minnan.txt.gz` | the characters | Tâi-lô with tone numbers (`roman::tailo`) |
+| 客家 | Hakka, Meixian (Taiwanese Sixian for the characters Meixian lacks) | 44 · 11 · 31 · 53 · 1 · 5 | `hakka.txt.gz` | the characters | the character with its IPA, 國(kuet) |
+| 吳 | Shanghai | not yet: the knob does not stop there | none | none | none |
+
+With a region chosen and PUSH-MUTE pressed, the region's sounds are sung without its tones, and the
+Latin letters lose their tone marks or numbers too.
 
 The readings are files in `public/data/`, each built by a script in `tools/` from pinned sources.
 All of them may be redistributed: their licenses are permissive and ship beside them.

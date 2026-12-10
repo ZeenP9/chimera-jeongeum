@@ -18,7 +18,7 @@ import type { Gesture } from "../wasm/types.ts";
 import { nearestBody, type BodyMix } from "./body.ts";
 import { TUNES } from "../song/tunes.ts";
 // 正音 AYRE box: its switch and the Tone page's selector change how lyrics are read
-import { showsJeongeum, useMood } from "../mood/store.ts";
+import { shownLayer, useMood } from "../mood/store.ts";
 import { fitSong, la, readSong } from "../song/fit.ts";
 
 /** A note on the piano roll, on the voice clock (s); t1 is null while it is held. */
@@ -228,14 +228,18 @@ interface Sounding {
 let sounding: Sounding | null = null;
 
 /**
- * fork (正音): what the page draws for a syllable: its 正音 layer when the front end wrote one
- * (English), otherwise its text. `text` itself stays upstream's piece of the spelling.
+ * fork (正音): what the page draws for a syllable, by the 正音 AYRE box's switch (`shownLayer`): with every
+ * slice off its `text`, upstream's piece of the lyrics as typed (원간보); with the top slice on its 正音
+ * layer (정간보); with the top slice off and another on its romanization. A syllable without the layer
+ * asked for is drawn as its `text` (Latin-script lyrics have no romanization: they stay as spelled).
  */
-// 正音 AYRE box: the 正音 layer (정간보) while a slice of its switch is on, else upstream's text (원간보)
-// `quick`: the syllable is sung on a short note (`QUICK_BEATS` or less), so its short-note spelling is drawn where it has one.
+// `quick`: the syllable is sung on a short note (`QUICK_BEATS` or less), so its short-note 正音 spelling is drawn where it has one.
 // The keys have no length to go by, and draw the long spelling
-export const lyricOf = (s: Syllable, quick = false): string =>
-  showsJeongeum(useMood.getState().marks) ? ((quick ? s.jeongeumQuick : undefined) ?? s.jeongeum ?? s.text) : s.text;
+export const lyricOf = (s: Syllable, quick = false): string => {
+  const layer = shownLayer(useMood.getState().marks);
+  if (layer === "jeongeum") return (quick ? s.jeongeumQuick : undefined) ?? s.jeongeum ?? s.text;
+  return layer === "roman" ? (s.roman ?? s.text) : s.text;
+};
 
 /** 正音: a syllable sung for this many beats or fewer (its held notes included) is written the short way */
 export const QUICK_BEATS = 1;

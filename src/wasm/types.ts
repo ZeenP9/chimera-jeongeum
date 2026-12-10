@@ -217,6 +217,12 @@ export interface Syllable {
   jeongeum?: string;
   /** fork (正音): `jeongeum` as written on a short note, where that differs (a final r or h tucked under the block) */
   jeongeumQuick?: string;
+  /**
+   * fork (正音): the syllable's sound in the Latin letters an English reader knows for its script (pinyin,
+   * Jyutping, Tâi-lô, Hepburn, IAST; crates/chimera/src/phonetics/roman.rs), drawn in place of `text` while
+   * the 正音 switch's top slice is off and another is on (see `lyricOf`); unset: `text` is drawn there
+   */
+  roman?: string;
   onset: Segment[];
   nucleus: Segment;
   coda: Segment[];

@@ -64,6 +64,12 @@ pub fn sandhi(reading: &str) -> String {
     format!("{}{class}", body.trim_end_matches('ʔ'))
 }
 
+/// In Latin letters (`Syllable::roman`, 사용자 지정 2026-12-10): Tâi-lô with tone numbers (roman.rs
+/// `tailo`); the character itself for a reading Tâi-lô has no spelling for.
+pub fn roman(c: char, reading: &str, tones: bool) -> String {
+    super::roman::tailo(reading, tones).unwrap_or_else(|| c.to_string())
+}
+
 /// The initials, longest first: its sound and, for a voiceless stop or affricate, the aspiration.
 const INITIALS: [(&str, &str, Option<bool>); 18] = [
     ("tsʰ", "ts", Some(true)),

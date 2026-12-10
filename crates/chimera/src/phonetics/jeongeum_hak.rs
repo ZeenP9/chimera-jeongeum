@@ -34,6 +34,13 @@ pub fn tone_bends(reading: &str) -> Vec<Bend> {
     reading.chars().last().and_then(|c| c.to_digit(10)).and_then(tone_value).map_or(vec![], |v| chao_bends(v, true))
 }
 
+/// In Latin letters (`Syllable::roman`, 사용자 지정 2026-12-10): the character with its reading after
+/// it in the table's IPA, 國(kuet), as a Mandarin region's own sound is shown (念(niã), jeongeum_guan.rs).
+/// The lexicon reads 梅縣 and borrows from 四縣, and no Hakka romanization in use covers both.
+pub fn roman(c: char, reading: &str, _tones: bool) -> String {
+    format!("{c}({})", reading.trim_end_matches(|d: char| d.is_ascii_digit()))
+}
+
 /// The initials, longest first: its sounds and, for a stop or an affricate, the aspiration.
 const INITIALS: [(&str, &str, Option<bool>); 16] = [
     ("tsʰ", "ts", Some(true)),

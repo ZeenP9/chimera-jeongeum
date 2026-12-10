@@ -86,6 +86,9 @@ impl CantoneseLexicon {
             if tones {
                 s.pitch = tone_bends(&jp);
             }
+            // in Latin letters (`Syllable::roman`, 사용자 지정 2026-12-10): Jyutping, the lexicon's own
+            // spelling, with its tone number while tones are sung
+            s.roman = Some(if tones { jp.clone() } else { jp.trim_end_matches(|c: char| c.is_ascii_digit()).to_string() });
             out.push(s);
         }
         out
