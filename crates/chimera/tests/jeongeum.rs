@@ -167,7 +167,7 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
         // 모음 없는 w 는 낱자 ㅸ ㆄ (사용자 지정 2026-12-09)
         ("wziąć", "ㅸᅀᅧᆫᇹᄎᆛ", "vʑɔɲtɕ"),
         ("piękny", "피앵ㅋᄂᆜ", "pʲɛŋk nɨ"),
-        ("błysk", "부ᅙᆜ슼", "bwɨsk"),
+        ("błysk", "브ᇢᅙᆜ슼", "bwɨsk"),
         ("światła", "ᄉᆛᅗᅵ아트와", "ɕfʲa twa"),
         ("Tajemny król się", "타옘ᄂᆜ크ᄛᅮᆯ섀", "ta jɛm nɨ kɾul ɕɛ"),
         ("Że nie", "ᅀᅨᇫ녜", "ʒɛ ɲɛ"),
@@ -216,6 +216,14 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
     ] {
         let (t, i) = read_pl(pl);
         assert_eq!((jamo(&t), i.as_str()), (jamo(text), ipa), "{pl}");
+    }
+    // 자음 + ł + y·u 는 자음의 ㅡ 블록에 받침 ㅱ, 이어 ᅙᆜ · 우 (사용자 지정 2026-12-10: błysk 브ᇢᅙᆜ슼; 그 전에는 자음+ㅜ 블록
+    // 부ᅙᆜ슼 두우ᄀᆟ). 다른 모음 앞은 그대로 워 웨 와, 자음이 앞에 없는 ł 도 그대로 (łyżka 우ᅙᆜ…, biały …우ᅙᆜ)
+    for (pl, text) in [
+        ("usłyszysz", "우스ᇢᅙᆜᄉᆜᇫ싀"), ("zły", "ᅀᅳᇢᅙᆜ"), ("płyta", "프ᇢᅙᆜ타"), ("szły", "싀ᇢᅙᆜ"), ("długo", "드ᇢ우ᄀᆟ"),
+        ("głupi", "그ᇢ우피"), ("głowa", "그워ᄫᅡ"), ("złe", "ᅀᅳ웨"), ("łyżka", "우ᅙᆜ싀카"), ("biały", "비아우ᅙᆜ"),
+    ] {
+        assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
     }
     // 받침 자리의 ń [ɲ] 은 겹받침 ㄴㆆ, koni 의 ni 는 ᄂᆛ (사용자 지정 2026-12-10: koń ᄏᆟᆫᇹ, koni ᄏᆟᄂᆛ; 그 전에는
     // ń 도 제 블록 ᄂᆛ 이라 둘이 같았다). 모음 블록이 앞에 없으면 ᄂᆛ 그대로 (pieśń)

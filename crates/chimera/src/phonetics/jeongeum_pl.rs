@@ -650,20 +650,24 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
                 if vk == "y" { "ᅙᆜ".to_string() } else { bare(v) }
             }
             (None, _) => bare(with_w(vk)),
-            // 자음 + ł + y·u: 자음+ㅜ 블록, 이어 모음 (błysk 부ᅙᆜ스크)
-            (Some(k), Some("w")) if matches!(vk, "y" | "u") && !retroflex(k) && !palatal(k) => {
-                blocks.push(format!("{}ᅮ", lead(k)));
+            // 자음 + ł + y·u: 자음의 ㅡ 블록에 받침 ㅱ, 이어 ᅙᆜ · 우 (사용자 지정 2026-12-10: błysk 브ᇢᅙᆜ슼, 자음 + ł 에서는
+            // ㅜ 대신 ㅡ + ㅱ; 그 전에는 자음+ㅜ 블록 부ᅙᆜ슼 두우ᄀᆟ). jabłko 야브ᇢᄏᆟ 의 브ᇢ 과 같은 꼴이다.
+            // 받침을 붙일 수 없는 낱자 (ㅸ ㆄ) 뒤에서는 '우' 블록
+            (Some(k), Some("w")) if matches!(vk, "y" | "u") => {
+                let b = alone(k);
+                match add_tail(&b, 'ᇢ') {
+                    Some(t) => blocks.push(t),
+                    None => {
+                        blocks.push(b);
+                        blocks.push("우".into());
+                    }
+                }
                 if vk == "y" { "ᅙᆜ".to_string() } else { bare(v) }
             }
-            // 자음 + ł + 모음: 두 블록, 자음의 블록과 워 웨 와 (사용자 지정 2026-12-06: krzesło 크세ᇫ스워, złe ᅀᅳ웨)
+            // 자음 + ł + 그 밖의 모음: 두 블록, 자음의 블록과 워 웨 와 (사용자 지정 2026-12-06: krzesło 크세ᇫ스워, złe ᅀᅳ웨)
             (Some(k), Some("w")) => {
                 blocks.push(alone(k));
-                if matches!(vk, "y" | "u") {
-                    blocks.push("우".into());
-                    if vk == "y" { "ᅙᆜ".to_string() } else { bare(v) }
-                } else {
-                    bare(with_w(vk))
-                }
+                bare(with_w(vk))
             }
             // 경구개 ć ś ź dź ń: ㅣ 앞에서는 치 시 ᅀᅵ 지 니, 다른 모음 앞에서는 y계 중성 한 블록 (챠 샤 ᅀᅣ 쟈 냐 녜)
             (Some(k), _) if palatal(k) => {
