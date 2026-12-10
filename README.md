@@ -17,6 +17,12 @@ Polish or Turkish below, and Arabic script under
 [the ㆆع button](#the-ㆆع-button-arabic-script-romanized-or-in-正音). The 正音 here only shows what is
 sung; the voice still takes its sounds from the language's own front end. The spellings follow the examples on [hun-min.com](https://hun-min.com).
 
+For people who read neither Hangul nor the script of the lyric, the other three buttons of the same
+switch do the like in Latin letters. With ⊙ off and the left, right or bottom piece on, a lyric typed in a script that does not
+come from the Latin alphabet is shown on the chips in the romanization an English reader knows for
+it: pinyin for Han characters, Hepburn for kana, IAST for Devanagari, and ALA-LC for Arabic script
+under the bottom piece ([below](#with--off-the-other-three-buttons-latin-letters)).
+
 | Japanese kana | Mandarin | English |
 |---|---|---|
 | ![さくら さくら shown in 正音](docs/jeongeum/jeongeum_ja_sakura.png) | ![送别 shown in 正音](docs/jeongeum/jeongeum_zh_songbie.png) | ![Daisy Bell shown in 正音](docs/jeongeum/jeongeum_en_daisy_bell.png) |
@@ -34,8 +40,19 @@ Turkish box (TR).
 
 ### With ⊙ off, the other three buttons: Latin letters
 
-正音 is the ⊙ button's. With ⊙ off and any of the other three pieces on, the chips show a script
-that is not Latin's in the romanization an English reader knows for it:
+Han characters, kana, Devanagari and Arabic script do not come from the Latin alphabet: to someone
+who reads only Latin letters they are another world. So the switch has a display for that reader
+too, beside the one for a reader of Hangul:
+
+| The four-piece switch | The chips show | For |
+|---|---|---|
+| all four pieces off | the lyric as typed | upstream's display |
+| ⊙ (top) on, whatever else is on | 正音 | a reader of Hangul or Hunminjeongeum |
+| ⊙ off, and the left (ㅣ), right (ㅡḥ) or bottom (ㆆع) piece on | Latin letters with their marks | a reader of English |
+
+For Han characters, kana and Devanagari any one of the three pieces brings the Latin letters out,
+and it does not matter which. Arabic script is read only with the top or the bottom piece on, so
+its Latin letters come with the bottom piece. Each script is written in the romanization made for it:
 
 | Lyrics typed in | The chips show | Example |
 |---|---|---|
