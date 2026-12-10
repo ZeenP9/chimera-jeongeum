@@ -46,6 +46,9 @@ pub struct MandarinLexicon {
     /// 正音: a Mandarin region's own readings (jeongeum_guan.rs; public/data/guan-*.txt.gz), by the Select
     /// knob's number for the region (2 西南, 3 中原, 4 東北)
     pub guan: HashMap<u8, super::jeongeum_yue::CantoneseLexicon>,
+    /// 正音: the Arabic word table (jeongeum_ar.rs; public/data/arabic.txt.gz). Not Chinese: it rides here
+    /// because this is the lexicon every reader of lyrics is handed
+    pub arabic: super::jeongeum_ar::ArabicLexicon,
 }
 
 impl MandarinLexicon {

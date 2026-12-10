@@ -9,15 +9,18 @@ export type Marks = Record<Slice, boolean>;
 export const READ_I = 1; // ᆜ as [ɨ]: Polish, Russian
 export const READ_EU = 2; // Sanskrit, Hindi
 export const READ_ARAE = 4; // ⊙: English read the British way (jeongeum_en.rs `british`)
+export const READ_AIN = 8; // ㆆع: Arabic script read the standard way (jeongeum_ar.rs)
 
 /**
  * What the switch asks of the reader. All off is the default (neutral) reading. Left + right together is a
  * mode of its own (French written in 正音), not the two readings at once; its rules are not set yet, so it
  * reads as neutral. The top slice sends READ_ARAE: English lyrics are read the British way, in 正音, and
- * sung so. The bottom slice sends nothing yet.
+ * sung so. The bottom slice sends READ_AIN, and with the top slice it sets how Arabic script is read
+ * (사용자 지정 2026-12-10, DESIGN_arabic.md): both off, not read, as upstream; bottom alone, the standard
+ * reading with its romanization shown; top alone, the Cairo reading in 正音; both, the standard reading in 正音.
  */
 export function readingBits(m: Marks): number {
-  const top = m.arae ? READ_ARAE : 0;
+  const top = (m.arae ? READ_ARAE : 0) | (m.hieut ? READ_AIN : 0);
   if (m.i && m.eu) return top;
   return (m.i ? READ_I : 0) | (m.eu ? READ_EU : 0) | top;
 }

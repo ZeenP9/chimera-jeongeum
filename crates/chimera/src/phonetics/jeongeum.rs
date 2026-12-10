@@ -34,7 +34,7 @@ pub struct Jeongeum;
 
 /// 正音 읽기 스위치 (사용자 지정 2026-11-26): 정음 기호가 IPA 보다 적어 한 표기에 겹치는 읽기를 고르는 미세 조정.
 /// 화면의 Mood 페이지 네 조각 스위치가 켜고 끈다. 모두 꺼진 것이 正音의 기본이고, 기본만으로 읽기가 온전해야 한다.
-/// 지금 기능이 있는 것은 둘이다 (나머지 두 조각은 자리만 잡아 두었다):
+/// 왼쪽·오른쪽 조각은 정음으로 적은 글의 읽기를 고르고, 위·아래 조각(MARK_ARAE, MARK_AIN)은 아래에 따로 적었다:
 ///   MARK_I  ㅣ → ɨ : ᆜ 를 [ɨ] 로 (폴란드어·러시아어를 정음으로 적었을 때). 꺼지면 [iɯ]
 ///   MARK_EU ㅡ → ḥ : 산스크리트·힌디어를 정음으로 적었을 때 (사용자 지정 2026-11-26) —
 ///     · ᆜ [iɤ̤] · ᅼ [ɐɤ̤] · ᆣ [aɤ̤]: 모음이 숨 섞인 ㅡ 로 풀린다
@@ -47,6 +47,9 @@ pub const MARK_EU: u8 = 2;
 /// ⊙ (the top slice): English lyrics are read the British way and sung so (jeongeum_en.rs `british`);
 /// off, they sound as the English front end reads them (American) and 正音 only shows that
 pub const MARK_ARAE: u8 = 4;
+/// ㆆ ع (the bottom slice, 사용자 지정 2026-12-10): Arabic script is read the standard way (jeongeum_ar.rs);
+/// alone, its romanization is shown in place of 正音. Off with ⊙ on, Arabic is sung the Cairo way
+pub const MARK_AIN: u8 = 8;
 thread_local! {
     /// 가사 입력창의 언어 버튼이 TR 인가 (사용자 지정 2026-12-02): 그때 직접 입력한 正音 은 터키어를 적은 것으로
     /// 읽는다. 지금 다른 것은 둘: 블록 뒤의 낱글자 ㆁ 은 받침도 [ŋ] 도 아니고 소리 없는 ğ 의 자리 (dağ 다ㆁ = [ta]),

@@ -1,0 +1,371 @@
+r	ṭabīb	0	tˤɑ.biːb	tˤɑ.biːb	ᄄퟅᇂ·비이브	ᄄퟅᇂ·비이브
+r	ramaḍān	0	ra.ma.dˤɑːn	ræ.mæ.dˤɑːn	ᄛᅡ·마·ᄃퟅᇂ안	ᄛᅢ·매·ᄃퟅᇂ안
+r	ḍayf	0	dˤɑjf	dˤeːf	ᄃퟅᇂ이ㆄ	ᄃퟆᇂ에ㆄ
+r	arḍ	0	ʔɑrdˤ	ʔɑrdˤ	ᅙᅡᄛᅠᄃᆞᇂ	ᅙᅡᄛᅠᄃᆞᇂ
+r	ʻaẓīm	0	ʕa.ðˤiːm	ʕæ.zˤiːm	ᅙퟅᇂ·ᄃᆡᇂ임	ᅙퟅᇂ·ᅀᅴᇂ임
+r	ṣadīq	0	sˤɑ.diːq	sˤɑ.diːʔ	ᄉퟅᇂ·디이끄	ᄉퟅᇂ·디이ᇹ
+r	miṣr	0	misˤr	mesˤr	미ᄉᆞᇂᄛᅠ	미ᄉᆞᇂᄛᅠ
+r	al-ẓuhr	0	ʔɑðˤ.ðˤuhr	ʔizˤ.zˤohr	아듷·ᄃᆕᇂᄒᆞퟛ	이ᅀᅳᇂ·ᅀᆕᇂᄒᆞퟛ
+r	ḥaẓẓ	0	ħɑðˤðˤ	ħɑzˤzˤ	ᄒퟅᇹ듷	ᄒퟅᇹᅀᅳᇂ
+r	ḥurrīyah	1	ħur.rij.ja	ħor.rej.jæ	ᄒᆠᇹ·ᄙᅵ이·야	ᄒᆠᇹ·ᄙᅵ이·얘
+r	ʻalī	0	ʕa.liː	ʕæ.li	ᅙퟅᇶ·리이	ᅙퟅᇶ·리
+r	ʻarab	0	ʕa.rab	ʕæ.ræb	ᅙퟅᇂ·ᄛᅡᆸ	ᅙퟅᇂ·ᄛᅢᆸ
+r	ʻīd	0	ʕiːd	ʕiːd	ᅙᆡᇂ이드	ᅙᆡᇂ이드
+r	ṣabāḥ	0	sˤɑ.baːħ	sˤɑ.bæːħ	ᄉퟅᇂ·바아ᄒᆞᇹ	ᄉퟅᇂ·배애ᄒᆞᇹ
+r	saʻīd	0	sa.ʕiːd	sæ.ʕiːd	싸·ᅙᆡᇂ이드	쌔·ᅙᆡᇂ이드
+r	sayf	0	sajf	seːf	싸이ㆄ	쎄에ㆄ
+r	ṣayf	0	sˤɑjf	sˤeːf	ᄉퟅᇂ이ㆄ	ᄉퟆᇂ에ㆄ
+r	tīn	0	tiːn	tiːn	띠인	띠인
+r	ṭīn	0	tˤiːn	tˤiːn	ᄄᆡᇂ인	ᄄᆡᇂ인
+r	dhalla	0	ðal.la	zæl.læ	ᄃힹᇗ·라	ᅀᅢᆯ·래
+r	ẓalla	0	ðˤɑl.la	zˤɑl.læ	ᄃퟅᇶ·라	ᅀힹᇶ·래
+r	qalb	0	qɑlb	ʔælb	ᄁힹᆯ브	ᅙᅢᆯ브
+r	ṭālib	0	tˤɑː.lib	tˤɑː.leb	ᄄퟅᇂ알·립	ᄄퟅᇂ알·립
+r	yawm	0	jawm	joːm	야움	요옴
+r	dayn	0	dajn	deːn	다인	데엔
+r	dīn	0	diːn	diːn	디인	디인
+r	bayt	0	bajt	beːt	바잍	베엩
+r	ʻamm	0	ʕamm	ʕæmm	ᅙퟅᇷㅁ	ᅙퟅᇷㅁ
+r	ʻammī	0	ʕam.miː	ʕæm.mi	ᅙퟅᇷ·미이	ᅙퟅᇷ·미
+r	umm	0	ʔumm	ʔomm	ᅙᅮᆷㅁ	ᅙᅮᆷㅁ
+r	nūr	0	nuːr	nuːr	누우ퟛ	누우ퟛ
+r	qamar	0	qɑ.mar	ʔæ.mær	ᄁힹ·마ퟛ	ᅙᅢ·매ퟛ
+r	kull	0	kull	koll	쿨ㄹ	쿨ㄹ
+r	ḥubb	0	ħub.bə	ħobb	ᄒᆠᆸ·ᄇᆞ	ᄒᆠᇹ브
+r	lil-ḥimāyah	1	lil.ħi.maː.ja	lel.ħe.mæː.jæ	릴·ᄒᆡᇹ·마아·야	릴·ᄒᆡᇹ·매애·얘
+r	wa-al-sarādīb	0	was.sa.raː.diːb	wæs.sæ.ræː.diːb	왔·싸·ᄛᅡ아·디이브	왰·쌔·ᄛᅢ애·디이브
+r	li-nurammima	0	li.nu.ram.mi.ma	le.no.ræm.me.mæ	리·누·ᄛᅡᆷ·미·마	리·누·ᄛᅢᆷ·미·매
+r	lil-jawdah	1	lil.dʒaw.da	lel.goː.dæ	릴·자우·다	릴·ᄀힼ오·대
+r	mutaʻammidan	0	mu.ta.ʕam.mi.dan	mo.tæ.ʕæm.me.dæn	무·따·ᅙퟅᇷ·미·단	무·때·ᅙퟅᇷ·미·댄
+r	wa-tartībihi	0	wa.tar.tiː.bi.hi	wæ.tær.tiː.be.hi	와·따ᄛᅠ·띠이·비·히	왜·때ᄛᅠ·띠이·비·히
+r	al-mutatābiʻah	1	ʔal.mu.ta.taː.bi.ʕa	ʔil.mo.tæ.tæː.be.ʕæ	알·무·따·따아·비·ᅙퟅᇂ	일·무·때·때애·비·ᅙퟅᇂ
+r	al-lablī	0	ʔal.lab.liː	ʔil.læb.li	알·랍·리이	일·랩·리
+r	nakhkhāl	0	nax.xaːl	næx.xæːl	나흐·ᅘᅡ알	내흐·ᅘᅢ앨
+r	majmūʻah	1	madʒ.muː.ʕa	mæg.muː.ʕæ	맞·무우·ᅙퟅᇂ	맥·무우·ᅙퟅᇂ
+r	wa-wujahāʼ	0	wa.wu.dʒa.haːʔ	wæ.wo.gæ.hæːʔ	와·우·자·하아ᇹ	왜·우·개·해애ᇹ
+r	wa-kārtir	0	wa.kaːr.tir	wæ.kæːr.ter	와·카아ᄛᅠ·띠ퟛ	왜·캐애ᄛᅠ·띠ퟛ
+r	al-lawr	0	ʔal.lawr	ʔil.loːr	알·라우ퟛ	일·로오ퟛ
+r	al-tamthīl	0	ʔat.tam.θiːl	ʔit.tæm.siːl	앝·땀·틔ᇫ일	잍·땜·씨일
+r	lil-iḥṣāʼ	0	lil.ʔiħ.sˤɑːʔ	lel.ʔeħ.sˤɑːʔ	릴·ᅙᅵᄒᆞᇹ·ᄉퟅᇂ아ᇹ	릴·ᅙᅵᄒᆞᇹ·ᄉퟅᇂ아ᇹ
+r	jatt	0	dʒatt	gætt	잩ㅌ	갵ㅌ
+r	al-sharshanī	0	ʔaʃ.ʃar.ʃa.niː	ʔiʃ.ʃær.ʃæ.ni	앗·샤ᄛᅠ·샤·니이	잇·섀ᄛᅠ·섀·니
+r	al-taḍḥiyah	1	ʔat.tɑdˤ.ħi.ja	ʔit.tɑdˤ.ħe.jæ	앝·따ᄃᆞᇂ·ᄒᆡᇹ·야	잍·따ᄃᆞᇂ·ᄒᆡᇹ·얘
+r	wa-al-amthāl	0	wal.ʔam.θaːl	wæl.ʔæm.sæːl	왈·ᅙᅡᆷ·ᄐힹᇫ알	왤·ᅙᅢᆷ·쌔앨
+r	yakhshá	0	jax.ʃaː	jæx.ʃæ	야흐·샤아	얘흐·섀
+r	iʻdād	0	ʔiʕ.daːd	ʔeʕ.dæːd	ᅙᅵᅙᆞᇂ·다아드	ᅙᅵᅙᆞᇂ·대애드
+r	wa-ḥanīn	0	wa.ħa.niːn	wæ.ħæ.niːn	와·ᄒퟅᇹ·니인	왜·ᄒퟅᇹ·니인
+r	ʻamūdī	0	ʕa.muː.diː	ʕæ.muː.di	ᅙퟅᇂ·무우·디이	ᅙퟅᇂ·무우·디
+r	lil-dimāʼ	0	lid.di.maːʔ	led.de.mæːʔ	릳·디·마아ᇹ	릳·디·매애ᇹ
+r	wa-luʻbah	1	wa.luʕ.ba	wæ.loʕ.bæ	왈·루ᅙᆞᇂ·바	왤·루ᅙᆞᇂ·배
+r	al-ʻarāʼish	0	ʔal.ʕa.raː.ʔiʃ	ʔil.ʕæ.ræː.ʔeʃ	알·ᅙퟅᇂ·ᄛᅡ아·ᅙᅵ시	일·ᅙퟅᇂ·ᄛᅢ애·ᅙᅵ시
+r	wa-muʻḍilātuhu	0	wa.muʕ.dˤi.laː.tu.hu	wæ.moʕ.dˤe.læː.to.hu	와·무ᅙᆞᇂ·ᄃᆡᇶ·라아·뚜·후	왜·무ᅙᆞᇂ·ᄃᆡᇶ·래애·뚜·후
+r	alfāẓ	0	ʔal.fɑːðˤ	ʔæl.fɑːzˤ	ᅙᅡᆯ·ᅗᅡ아듷	ᅙᅢᆯ·ᅗᅡ아ᅀᅳᇂ
+r	wa-akādīmīyah	1	wa.ʔa.kaː.diː.mij.ja	wæ.ʔæ.kæː.diː.mej.jæ	와·ᅙᅡ·카아·디이·미이·야	왜·ᅙᅢ·캐애·디이·미이·얘
+r	al-imārāt	0	ʔal.ʔi.maː.raːt	ʔil.ʔe.mæː.ræːt	알·ᅙᅵ·마아·ᄛᅡ앝	일·ᅙᅵ·매애·ᄛᅢ앹
+r	al-ishkawarī	0	ʔal.ʔiʃ.ka.wa.riː	ʔil.ʔeʃ.kæ.wæ.ri	알·ᅙᅵ시·카·와·ᄛᅵ이	일·ᅙᅵ시·캐·왜·ᄛᅵ
+r	adillah	1	ʔa.dil.la	ʔæ.del.læ	ᅙᅡ·딜·라	ᅙᅢ·딜·래
+r	al-mutaḥawwilūn	0	ʔal.mu.ta.ħaw.wi.luːn	ʔil.mo.tæ.ħæw.we.luːn	알·무·따·ᄒퟅᇹ우·윌·루운	일·무·때·ᄒퟅᇹ우·윌·루운
+r	īrānīyah	1	ʔiː.raː.nij.ja	ʔiː.ræː.nej.jæ	ᅙᅵ이·ᄛᅡ아·니이·야	ᅙᅵ이·ᄛᅢ애·니이·얘
+r	warghī	0	war.ɣiː	wær.ɣi	와ᄛᅠ·ㅎ리이	왜ᄛᅠ·ㅎ리
+r	aw	0	ʔaw	ʔo	ᅙᅡ우	ᅙᅮ
+r	lamaʻān	0	la.ma.ʕaːn	læ.mæ.ʕæːn	라·마·ᅙퟅᇂ안	래·매·ᅙퟅᇂ앤
+r	khunkār	0	xun.kaːr	xon.kæːr	ᅘᅮᆫ·카아ퟛ	ᅘᅮᆫ·캐애ퟛ
+r	barāmij	0	ba.raː.midʒ	bæ.ræː.meg	바·ᄛᅡ아·밎	배·ᄛᅢ애·믹
+r	wa-tawthiq	0	wa.taw.θiq	wæ.toː.seʔ	와·따우·틔ᇫ끄	왜·또오·씨ᇹ
+r	al-maḥfūẓah	1	ʔal.maħ.fuː.ðˤɑ	ʔil.mæħ.fuː.zˤɑ	알·마ᄒᆞᇹ·ᅗᅮ우·ᄃퟅᇂ	일·매ᄒᆞᇹ·ᅗᅮ우·ᅀힹᇂ
+r	nuwayhī	0	nu.waj.hiː	no.weː.hi	누·와이·히이	누·웨에·히
+r	al-warsim	0	ʔal.war.sim	ʔil.wær.sem	알·와ᄛᅠ·씸	일·왜ᄛᅠ·씸
+r	pārīs	0	paː.riːs	pæː.riːs	파아·ᄛᅵ이ㅆ	패애·ᄛᅵ이ㅆ
+r	taqashshur	0	ta.qɑʃ.ʃur	tæ.ʔæʃ.ʃor	따·ᄁힹᆺ·슈ퟛ	때·ᅙᅢᆺ·슈ퟛ
+r	mumahhadan	0	mu.mah.ha.dan	mo.mæh.hæ.dæn	무·마ㅎ·하·단	무·매ㅎ·해·댄
+r	aḥkāmuhu	0	ʔaħ.kaː.mu.hu	ʔæħ.kæː.mo.hu	ᅙᅡᄒᆞᇹ·카아·무·후	ᅙᅢᄒᆞᇹ·캐애·무·후
+r	al-bayzarah	1	ʔal.baj.za.ra	ʔil.beː.zæ.ræ	알·바이·ᅀᅡ·ᄛᅡ	일·베에·ᅀᅢ·ᄛᅢ
+r	lil-qūwāt	0	lil.quw.waːt	lel.ʔow.wæːt	릴·ᄁᆕ우·와앝	릴·ᅙᅮ우·왜앹
+r	būshī	0	buː.ʃiː	buː.ʃi	부우·시이	부우·시
+r	furūḍ	0	fu.ruːdˤ	fo.ruːdˤ	ᅗᅮ·ᄛᅮ우ᄃᆞᇂ	ᅗᅮ·ᄛᅮ우ᄃᆞᇂ
+r	wa-al-taklīf	0	wat.tak.liːf	wæt.tæk.liːf	왙·땈·리이ㆄ	왵·땤·리이ㆄ
+r	al-bankīyah	1	ʔal.ban.kij.ja	ʔil.bæn.kej.jæ	알·반·키이·야	일·밴·키이·얘
+r	bi-al-lisān	0	bil.li.saːn	bel.le.sæːn	빌·리·싸안	빌·리·쌔앤
+r	ḥasrah	1	ħas.ra	ħæs.ræ	ᄒퟅᇹㅆ·ᄛᅡ	ᄒퟅᇹㅆ·ᄛᅢ
+r	al-hajīr	0	ʔal.ha.dʒiːr	ʔil.hæ.giːr	알·하·지이ퟛ	일·해·긔이ퟛ
+r	naṣṣār	0	nɑsˤ.sˤɑːr	nɑsˤ.sˤɑːr	나ᄉᆞᇂ·ᄉퟅᇂ아ퟛ	나ᄉᆞᇂ·ᄉퟅᇂ아ퟛ
+r	tusāwirunī	0	tu.saː.wi.ru.niː	to.sæː.we.ro.ni	뚜·싸아·위·ᄛᅮ·니이	뚜·쌔애·위·ᄛᅮ·니
+r	inqiḍāʼ	0	ʔin.qi.dˤɑːʔ	ʔen.ʔe.dˤɑːʔ	ᅙᅵᆫ·끠·ᄃퟅᇂ아ᇹ	ᅙᅵᆫ·ᅙᅵ·ᄃퟅᇂ아ᇹ
+r	al-iḍāʼah	0	ʔal.ʔi.dˤɑː.ʔah	ʔil.ʔe.dˤɑː.ʔæh	알·ᅙᅵ·ᄃퟅᇂ아·ᅙᅡㅎ	일·ᅙᅵ·ᄃퟅᇂ아·ᅙᅢㅎ
+r	wa-al-ṭāʻinīn	0	wɑtˤ.tˤɑː.ʕi.niːn	wɑtˤ.tˤɑː.ʕe.niːn	와ᄄᆞᇂ·ᄄퟅᇂ아·ᅙᆡᇂ·니인	와ᄄᆞᇂ·ᄄퟅᇂ아·ᅙᆡᇂ·니인
+r	al-ḥasharāt	0	ʔal.ħa.ʃa.raːt	ʔil.ħæ.ʃæ.ræːt	알·ᄒퟅᇹ·샤·ᄛᅡ앝	일·ᄒퟅᇹ·섀·ᄛᅢ앹
+r	ghurrah	0	ɣur.rah	ɣor.ræh	ㅎ루·ᄙᅡㅎ	ㅎ루·ᄙᅢㅎ
+r	al-ḥasīb	0	ʔal.ħa.siːb	ʔil.ħæ.siːb	알·ᄒퟅᇹ·씨이브	일·ᄒퟅᇹ·씨이브
+r	taḍʻīf	0	tɑdˤ.ʕiːf	tɑdˤ.ʕiːf	따ᄃᆞᇂ·ᅙᆡᇂ이ㆄ	따ᄃᆞᇂ·ᅙᆡᇂ이ㆄ
+r	ʻāmay	0	ʕaː.maj	ʕæː.me	ᅙퟅᇂ아·마이	ᅙퟅᇂ애·미
+r	al-arwāḥ	0	ʔal.ʔar.waːħ	ʔil.ʔær.wæːħ	알·ᅙᅡᄛᅠ·와아ᄒᆞᇹ	일·ᅙᅢᄛᅠ·왜애ᄒᆞᇹ
+r	amīrah	1	ʔa.miː.ra	ʔæ.miː.ræ	ᅙᅡ·미이·ᄛᅡ	ᅙᅢ·미이·ᄛᅢ
+r	adīnāwar	0	ʔa.diː.naː.war	ʔæ.diː.næː.wær	ᅙᅡ·디이·나아·와ퟛ	ᅙᅢ·디이·내애·왜ퟛ
+r	al-makīnah	1	ʔal.ma.kiː.na	ʔil.mæ.kiː.næ	알·마·키이·나	일·매·키이·내
+r	al-maʻūnāt	0	ʔal.ma.ʕuː.naːt	ʔil.mæ.ʕuː.næːt	알·마·ᅙᆠᇂ우·나앝	일·매·ᅙᆠᇂ우·내앹
+r	al-akthar	0	ʔal.ʔak.θar	ʔil.ʔæk.sær	알·ᅙᅡᆿ·ᄐힹᇫᄛᅠ	일·ᅙᅢᆿ·쌔ퟛ
+r	maʼāthir	0	ma.ʔaː.θir	mæ.ʔæː.ser	마·ᅙᅡ아·틔ᇫᄛᅠ	매·ᅙᅢ애·씨ퟛ
+r	ṣadaf	0	sˤɑ.daf	sˤɑ.dæf	ᄉퟅᇂ·다ㆄ	ᄉퟅᇂ·대ㆄ
+r	ʻawwāḍī	0	ʕaw.waː.dˤiː	ʕæw.wæː.dˤi	ᅙퟅᇂ우·와아·ᄃᆡᇂ이	ᅙퟅᇂ우·왜애·ᄃᆡᇂ
+r	qawwās	0	qɑw.waːs	ʔæw.wæːs	ᄁힹ우·와아ㅆ	ᅙᅢ우·왜애ㅆ
+r	al-imtiyāz	0	ʔal.ʔim.ti.jaːz	ʔil.ʔem.te.jæːz	알·ᅙᅵᆷ·띠·야아ㅿ	일·ᅙᅵᆷ·띠·얘애ㅿ
+r	wa-al-fārābī	0	wal.faː.raː.biː	wæl.fæː.ræː.bi	왈·ᅗᅡ아·ᄛᅡ아·비이	왤·ᅗᅢ애·ᄛᅢ애·비
+r	wa-hawāmishahu	0	wa.ha.waː.mi.ʃa.hu	wæ.hæ.wæː.me.ʃæ.hu	와·하·와아·미·샤·후	왜·해·왜애·미·섀·후
+r	al-murādifah	1	ʔal.mu.raː.di.fa	ʔil.mo.ræː.de.fæ	알·무·ᄛᅡ아·디·ᅗᅡ	일·무·ᄛᅢ애·디·ᅗᅢ
+r	baqiyá	0	ba.qi.jaː	bæ.ʔe.jæ	바·끠·야아	배·ᅙᅵ·얘
+r	dhawātinā	0	ða.waː.ti.naː	zæ.wæː.te.næ	ᄃힹᇫ·와아·띠·나아	ᅀᅢ·왜애·띠·내
+r	al-tajmīl	0	ʔat.tadʒ.miːl	ʔit.tæg.miːl	앝·땆·미일	잍·땍·미일
+r	ḥāḥī	0	ħaː.ħiː	ħæː.ħi	ᄒퟅᇹ아·ᄒᆡᇹ이	ᄒퟅᇹ애·ᄒᆡᇹ
+r	dimāgh	0	di.maːɣ	de.mæːɣ	디·마아ㅎㄹ	디·매애ㅎㄹ
+r	alfayn	0	ʔal.fajn	ʔæl.feːn	ᅙᅡᆯ·ᅗᅡ인	ᅙᅢᆯ·ᅗᅦ엔
+r	fahdāwī	0	fah.daː.wiː	fæh.dæː.wi	ᅗᅡㅎ·다아·위이	ᅗᅢㅎ·대애·위
+r	al-darmakīyah	1	ʔad.dar.ma.kij.ja	ʔid.dær.mæ.kej.jæ	앋·다ᄛᅠ·마·키이·야	읻·대ᄛᅠ·매·키이·얘
+r	al-saʻīdāt	0	ʔas.sa.ʕiː.daːt	ʔis.sæ.ʕiː.dæːt	았·싸·ᅙᆡᇂ이·다앝	있·쌔·ᅙᆡᇂ이·대앹
+r	bāʻah	1	baː.ʕa	bæː.ʕæ	바아·ᅙퟅᇂ	배애·ᅙퟅᇂ
+r	al-jighmūnī	0	ʔal.dʒiɣ.muː.niː	ʔil.geɣ.muː.ni	알·지ㅎㄹ·무우·니이	일·긔ㅎㄹ·무우·니
+r	aḍkham	0	ʔɑdˤ.xam	ʔɑdˤ.xæm	ᅙᅡᄃᆞᇂ·ᅘᅡᆷ	ᅙᅡᄃᆞᇂ·ᅘᅢᆷ
+r	al-iʻāqah	1	ʔal.ʔi.ʕaː.qɑ	ʔil.ʔe.ʕæː.ʔæ	알·ᅙᅵ·ᅙퟅᇂ아·ᄁힹ	일·ᅙᅵ·ᅙퟅᇂ애·ᅙᅢ
+r	li-mihnah	1	li.mih.na	le.meh.næ	리·미ㅎ·나	리·미ㅎ·내
+r	mawsūʻah	1	maw.suː.ʕa	moː.suː.ʕæ	마우·쑤우·ᅙퟅᇂ	모오·쑤우·ᅙퟅᇂ
+r	al-qanādīl	0	ʔal.qɑ.naː.diːl	ʔil.ʔæ.næː.diːl	알·ᄁힹ·나아·디일	일·ᅙᅢ·내애·디일
+r	wa-al-ziyādah	1	waz.zi.jaː.da	wæz.ze.jæː.dæ	와ㅿ·ᅀᅵ·야아·다	왜ㅿ·ᅀᅵ·얘애·대
+r	al-māliḥah	1	ʔal.maː.li.ħa	ʔil.mæː.le.ħæ	알·마알·리·ᄒퟅᇹ	일·매앨·리·ᄒퟅᇹ
+r	lil-awrāq	0	lil.ʔaw.rɑːq	lel.ʔoː.ræːʔ	릴·ᅙᅡ우·ᄛᅡ아끄	릴·ᅙᅩ오·ᄛᅢ애ᇹ
+r	nādī	0	naː.diː	næː.di	나아·디이	내애·디
+r	al-mutashawwif	0	ʔal.mu.ta.ʃaw.wif	ʔil.mo.tæ.ʃæw.wef	알·무·따·샤우·위ㆄ	일·무·때·섀우·위ㆄ
+r	al-zaygh	0	ʔaz.zajɣ	ʔiz.zeːɣ	아ㅿ·ᅀᅡ이ㅎㄹ	이ㅿ·ᅀᅦ에ㅎㄹ
+r	qināwī	0	qi.naː.wiː	ʔe.næː.wi	끠·나아·위이	ᅙᅵ·내애·위
+r	ṭūb	0	tˤuːb	tˤuːb	ᄄᆠᇂ우브	ᄄᆠᇂ우브
+r	al-dāsīyāt	0	ʔad.daː.sij.jaːt	ʔid.dæː.sej.jæːt	앋·다아·씨이·야앝	읻·대애·씨이·얘앹
+r	ʻalamīʹzādah	1	ʕa.la.miː.zaː.da	ʕæ.læ.miː.zæː.dæ	ᅙퟅᇶ·라·미이·ᅀᅡ아·다	ᅙퟅᇶ·래·미이·ᅀᅢ애·대
+r	qiyān	0	qi.jaːn	ʔe.jæːn	끠·야안	ᅙᅵ·얘앤
+r	al-makānī	0	ʔal.ma.kaː.niː	ʔil.mæ.kæː.ni	알·마·카아·니이	일·매·캐애·니
+r	ādār	0	ʔaː.daːr	ʔæː.dæːr	ᅙᅡ아·다아ퟛ	ᅙᅢ애·대애ퟛ
+r	bukāʼ	0	bu.kaːʔ	bo.kæːʔ	부·카아ᇹ	부·캐애ᇹ
+r	wa-jamāl	0	wa.dʒa.maːl	wæ.gæ.mæːl	와·자·마알	왜·개·매앨
+r	jurʼah	1	dʒur.ʔa	gor.ʔæ	주ᄛᅠ·ᅙᅡ	ᄀᆕᄛᅠ·ᅙᅢ
+r	ūrīzūn	0	ʔuː.riː.zuːn	ʔuː.riː.zuːn	ᅙᅮ우·ᄛᅵ이·ᅀᅮ운	ᅙᅮ우·ᄛᅵ이·ᅀᅮ운
+r	al-mafārīd	0	ʔal.ma.faː.riːd	ʔil.mæ.fæː.riːd	알·마·ᅗᅡ아·ᄛᅵ이드	일·매·ᅗᅢ애·ᄛᅵ이드
+r	al-muʼallif	0	ʔal.mu.ʔal.lif	ʔil.mo.ʔæl.lef	알·무·ᅙᅡᆯ·리ㆄ	일·무·ᅙᅢᆯ·리ㆄ
+r	ʻalāqah	1	ʕa.laː.qɑ	ʕæ.læː.ʔæ	ᅙퟅᇶ·라아·ᄁힹ	ᅙퟅᇶ·래애·ᅙᅢ
+r	wa-salṭanah	1	wa.sal.tˤɑ.na	wæ.sæl.tˤɑ.næ	와·쌀·ᄄퟅᇂ·나	왜·쌜·ᄄퟅᇂ·내
+r	wa-al-mamlūk	0	wal.mam.luːk	wæl.mæm.luːk	왈·맘·루웈	왤·맴·루웈
+r	al-jazāʼiriyūn	0	ʔal.dʒa.zaː.ʔi.ri.juːn	ʔil.gæ.zæː.ʔe.re.juːn	알·자·ᅀᅡ아·ᅙᅵ·ᄛᅵ·유운	일·개·ᅀᅢ애·ᅙᅵ·ᄛᅵ·유운
+r	iʻlāʼ	0	ʔiʕ.laːʔ	ʔeʕ.læːʔ	ᅙᅵᅙᆞᇂ·라아ᇹ	ᅙᅵᅙᆞᇂ·래애ᇹ
+r	al-ṣāliḥūn	0	ʔɑsˤ.sˤɑː.li.ħuːn	ʔisˤ.sˤɑː.le.ħuːn	아ᄉᆞᇂ·ᄉퟅᇂ알·리·ᄒᆠᇹ운	이ᄉᆞᇂ·ᄉퟅᇂ알·리·ᄒᆠᇹ운
+r	al-mukaffirīn	0	ʔal.mu.kaf.fi.riːn	ʔil.mo.kæf.fe.riːn	알·무·카ㆄ·ᅗᅵ·ᄛᅵ인	일·무·캐ㆄ·ᅗᅵ·ᄛᅵ인
+r	li-smww	0	lismww	lesmww	리ㅆㅁ우우	리ㅆㅁ우우
+r	bi-targhīb	0	bi.tar.ɣiːb	be.tær.ɣiːb	비·따ᄛᅠ·ㅎ리이브	비·때ᄛᅠ·ㅎ리이브
+r	asyūṭ	0	ʔas.juːtˤ	ʔæs.juːtˤ	ᅙᅡㅆ·유우ᄄᆞᇂ	ᅙᅢㅆ·유우ᄄᆞᇂ
+r	wa-fās	0	wa.faːs	wæ.fæːs	와·ᅗᅡ아ㅆ	왜·ᅗᅢ애ㅆ
+r	daḥraj	0	daħ.radʒ	dæħ.ræg	다ᄒᆞᇹ·ᄛᅡᆽ	대ᄒᆞᇹ·ᄛᅢᆨ
+r	tamarrada	0	ta.mar.ra.da	tæ.mær.ræ.dæ	따·마·ᄙᅡ·다	때·매·ᄙᅢ·대
+r	ʻālimah	1	ʕaː.li.ma	ʕæː.le.mæ	ᅙퟅᇂ알·리·마	ᅙퟅᇂ앨·리·매
+r	al-umawīyīn	0	ʔal.ʔu.ma.wij.jiːn	ʔil.ʔo.mæ.wej.jiːn	알·ᅙᅮ·마·위이·이인	일·ᅙᅮ·매·위이·이인
+r	al-insijām	0	ʔal.ʔin.si.dʒaːm	ʔil.ʔen.se.gæːm	알·ᅙᅵᆫ·씨·자암	일·ᅙᅵᆫ·씨·개앰
+r	al-tashrīʻīyah	1	ʔat.taʃ.riː.ʕij.ja	ʔit.tæʃ.riː.ʕej.jæ	앝·따시·ᄛᅵ이·ᅙᆡᇂ이·야	잍·때시·ᄛᅵ이·ᅙᆡᇂ이·얘
+r	al-muʻarrab	0	ʔal.mu.ʕar.rab	ʔil.mo.ʕær.ræb	알·무·ᅙퟅᇂ·ᄙᅡᆸ	일·무·ᅙퟅᇂ·ᄙᅢᆸ
+r	wa-ihtimām	0	wa.ʔih.ti.maːm	wæ.ʔeh.te.mæːm	와·ᅙᅵㅎ·띠·마암	왜·ᅙᅵㅎ·띠·매앰
+r	yuṭfaʼ	0	jutˤ.faʔ	jotˤ.fæʔ	유ᄄᆞᇂ·ᅗᅡᇹ	유ᄄᆞᇂ·ᅗᅢᇹ
+r	bi-afrīqiyā	0	bi.ʔaf.riː.qi.jaː	be.ʔæf.riː.ʔe.jæ	비·ᅙᅡㆄ·ᄛᅵ이·끠·야아	비·ᅙᅢㆄ·ᄛᅵ이·ᅙᅵ·얘
+r	ālīyāt	0	ʔaː.lij.jaːt	ʔæː.lej.jæːt	ᅙᅡ알·리이·야앝	ᅙᅢ앨·리이·얘앹
+r	wa-subḥāna	0	wa.sub.ħaː.na	wæ.sob.ħæː.næ	와·쑵·ᄒퟅᇹ아·나	왜·쑵·ᄒퟅᇹ애·내
+r	shaghdarī	0	ʃaɣ.da.riː	ʃæɣ.dæ.ri	샤ㅎㄹ·다·ᄛᅵ이	섀ㅎㄹ·대·ᄛᅵ
+r	shawābikah	0	ʃa.waː.bi.kah	ʃæ.wæː.be.kæh	샤·와아·비·카ㅎ	섀·왜애·비·캐ㅎ
+r	wa-muḍāf	0	wa.mu.dˤɑːf	wæ.mo.dˤɑːf	와·무·ᄃퟅᇂ아ㆄ	왜·무·ᄃퟅᇂ아ㆄ
+r	lil-ruʼyah	1	lir.ruʔ.ja	ler.roʔ.jæ	리·ᄙᅮᇹ·야	리·ᄙᅮᇹ·얘
+r	al-rūznā	0	ʔar.ruːz.naː	ʔir.ruːz.næ	아·ᄙᅮ우ㅿ·나아	이·ᄙᅮ우ㅿ·내
+r	wa-tarājuʻ	0	wa.ta.raː.dʒuʕ	wæ.tæ.ræː.goʕ	와·따·ᄛᅡ아·주ᅙᆞᇂ	왜·때·ᄛᅢ애·ᄀᆕᅙᆞᇂ
+r	mazrārī	0	maz.raː.riː	mæz.ræː.ri	마ㅿ·ᄛᅡ아·ᄛᅵ이	매ㅿ·ᄛᅢ애·ᄛᅵ
+r	wa-al-muṣālaḥah	1	wal.mu.sˤɑː.la.ħa	wæl.mo.sˤɑː.læ.ħæ	왈·무·ᄉퟅᇂ알·라·ᄒퟅᇹ	왤·무·ᄉퟅᇂ알·래·ᄒퟅᇹ
+r	al-silk	0	ʔas.silk	ʔis.selk	았·씰ㅋ	있·씰ㅋ
+r	ʻākūb	0	ʕaː.kuːb	ʕæː.kuːb	ᅙퟅᇂ아·쿠우브	ᅙퟅᇂ애·쿠우브
+r	al-kawākib	0	ʔal.ka.waː.kib	ʔil.kæ.wæː.keb	알·카·와아·킵	일·캐·왜애·킵
+r	wa-nadwah	1	wa.nad.wa	wæ.næd.wæ	와·낟·와	왜·낻·왜
+r	al-ẓarāʼif	0	ʔɑðˤ.ðˤɑ.raː.ʔif	ʔizˤ.zˤɑ.ræː.ʔef	아듷·ᄃퟅᇂ·ᄛᅡ아·ᅙᅵㆄ	이ᅀᅳᇂ·ᅀힹᇂ·ᄛᅢ애·ᅙᅵㆄ
+r	jiyūbūlitīkīyah	1	dʒi.juː.buː.li.tiː.kij.ja	ge.juː.buː.le.tiː.kej.jæ	지·유우·부울·리·띠이·키이·야	긔·유우·부울·리·띠이·키이·얘
+r	al-nūrīyah	1	ʔan.nuː.rij.ja	ʔin.nuː.rej.jæ	안·누우·ᄛᅵ이·야	인·누우·ᄛᅵ이·얘
+r	wa-fatāwīh	0	wa.fa.taː.wiːh	wæ.fæ.tæː.wiːh	와·ᅗᅡ·따아·위이ㅎ	왜·ᅗᅢ·때애·위이ㅎ
+r	bi-al-tamaddun	0	bit.ta.mad.dun	bet.tæ.mæd.don	빝·따·맏·둔	빝·때·맫·둔
+r	al-matāhah	1	ʔal.ma.taː.ha	ʔil.mæ.tæː.hæ	알·마·따아·하	일·매·때애·해
+r	al-ʻazāyim	0	ʔal.ʕa.zaː.jim	ʔil.ʕæ.zæː.jem	알·ᅙퟅᇂ·ᅀᅡ아·임	일·ᅙퟅᇂ·ᅀᅢ애·임
+r	wa-hāmishuhu	0	wa.haː.mi.ʃu.hu	wæ.hæː.me.ʃo.hu	와·하아·미·슈·후	왜·해애·미·슈·후
+r	wa-al-jawārī	0	wal.dʒa.waː.riː	wæl.gæ.wæː.ri	왈·자·와아·ᄛᅵ이	왤·개·왜애·ᄛᅵ
+r	al-makhṭūṭāt	0	ʔal.max.tˤuː.tˤɑːt	ʔil.mæx.tˤuː.tˤɑːt	알·마흐·ᄄᆠᇂ우·ᄄퟅᇂ앝	일·매흐·ᄄᆠᇂ우·ᄄퟅᇂ앝
+r	ʻuthmān	0	ʕuθ.maːn	ʕos.mæːn	ᅙᆠᇂ트ᇫ·마안	ᅙᆠᇂㅆ·매앤
+r	marʻashlī	0	mar.ʕaʃ.liː	mær.ʕæʃ.li	마ᄛᅠ·ᅙퟅᇂ시·리이	매ᄛᅠ·ᅙퟅᇂ시·리
+r	wa-sharikatih	0	wa.ʃa.ri.ka.tih	wæ.ʃæ.re.kæ.teh	와·샤·ᄛᅵ·카·띠ㅎ	왜·섀·ᄛᅵ·캐·띠ㅎ
+r	al-budayrāt	0	ʔal.bu.daj.raːt	ʔil.bo.deː.ræːt	알·부·다이·ᄛᅡ앝	일·부·데에·ᄛᅢ앹
+r	kātibihi	0	kaː.ti.bi.hi	kæː.te.be.hi	카아·띠·비·히	캐애·띠·비·히
+r	al-arāʼ	0	ʔal.ʔa.raːʔ	ʔil.ʔæ.ræːʔ	알·ᅙᅡ·ᄛᅡ아ᇹ	일·ᅙᅢ·ᄛᅢ애ᇹ
+r	al-jawlah	1	ʔal.dʒaw.la	ʔil.goː.læ	알·자우·라	일·ᄀힼ올·래
+r	al-ḥukamāʼ	0	ʔal.ħu.ka.maːʔ	ʔil.ħo.kæ.mæːʔ	알·ᄒᆠᇹ·카·마아ᇹ	일·ᄒᆠᇹ·캐·매애ᇹ
+r	istiqṭāb	0	ʔis.tiq.tˤɑːb	ʔes.teʔ.tˤɑːb	ᅙᅵㅆ·띢·ᄄퟅᇂ아브	ᅙᅵㅆ·띠ᇹ·ᄄퟅᇂ아브
+r	narāqī	0	na.raː.qiː	næ.ræː.ʔi	나·ᄛᅡ아·끠이	내·ᄛᅢ애·ᅙᅵ
+r	bi-al-maktabah	1	bil.mak.ta.ba	bel.mæk.tæ.bæ	빌·맠·따·바	빌·맼·때·배
+r	umniyatih	0	ʔum.ni.ja.tih	ʔom.ne.jæ.teh	ᅙᅮᆷ·니·야·띠ㅎ	ᅙᅮᆷ·니·얘·띠ㅎ
+r	ʻishqan	0	ʕiʃ.qɑn	ʕeʃ.ʔæn	ᅙᆡᇂ시·ᄁힹᆫ	ᅙᆡᇂ시·ᅙᅢᆫ
+r	bāhī	0	baː.hiː	bæː.hi	바아·히이	배애·히
+r	qayyadahā	0	qɑj.ja.da.haː	ʔæj.jæ.dæ.hæ	ᄁힹ이·야·다·하아	ᅙᅢ이·얘·대·해
+r	wa-khilāfatuhu	0	wa.xi.laː.fa.tu.hu	wæ.xe.læː.fæ.to.hu	와·ᅘᅵᆯ·라아·ᅗᅡ·뚜·후	왜·ᅘᅵᆯ·래애·ᅗᅢ·뚜·후
+r	muṭawwaʻah	1	mu.tˤɑw.wa.ʕa	mo.tˤɑw.wæ.ʕæ	무·ᄄퟅᇂ우·와·ᅙퟅᇂ	무·ᄄퟅᇂ우·왜·ᅙퟅᇂ
+r	tafkīr	0	taf.kiːr	tæf.kiːr	따ㆄ·키이ퟛ	때ㆄ·키이ퟛ
+r	hādiyah	1	haː.di.ja	hæː.de.jæ	하아·디·야	해애·디·얘
+r	al-qarwāshī	0	ʔal.qɑr.waː.ʃiː	ʔil.ʔær.wæː.ʃi	알·ᄁힹᄛᅠ·와아·시이	일·ᅙᅢᄛᅠ·왜애·시
+r	alaskā	0	ʔa.las.kaː	ʔæ.læs.kæ	ᅙᅡᆯ·라ㅆ·카아	ᅙᅢᆯ·래ㅆ·캐
+r	al-ramaḥī	0	ʔar.ra.ma.ħiː	ʔir.ræ.mæ.ħi	아·ᄙᅡ·마·ᄒᆡᇹ이	이·ᄙᅢ·매·ᄒᆡᇹ
+r	al-nūrayn	0	ʔan.nuː.rajn	ʔin.nuː.reːn	안·누우·ᄛᅡ인	인·누우·ᄛᅦ엔
+r	madārij	0	ma.daː.ridʒ	mæ.dæː.reg	마·다아·ᄛᅵᆽ	매·대애·ᄛᅵᆨ
+r	wa-al-zīnah	1	waz.ziː.na	wæz.ziː.næ	와ㅿ·ᅀᅵ이·나	왜ㅿ·ᅀᅵ이·내
+r	wa-lakṭāʻ	0	wa.lak.tˤɑːʕ	wæ.læk.tˤɑːʕ	왈·랔·ᄄퟅᇂ아ᅙᆞᇂ	왤·랰·ᄄퟅᇂ아ᅙᆞᇂ
+r	wa-karshūnīyah	1	wa.kar.ʃuː.nij.ja	wæ.kær.ʃuː.nej.jæ	와·카ᄛᅠ·슈우·니이·야	왜·캐ᄛᅠ·슈우·니이·얘
+r	al-inḥiyāz	0	ʔal.ʔin.ħi.jaːz	ʔil.ʔen.ħe.jæːz	알·ᅙᅵᆫ·ᄒᆡᇹ·야아ㅿ	일·ᅙᅵᆫ·ᄒᆡᇹ·얘애ㅿ
+r	bi-yad	0	bi.jad	be.jæd	비·얃	비·얟
+r	al-maqṣūdī	0	ʔal.mɑq.sˤuː.diː	ʔil.mæʔ.sˤuː.di	알·맊·ᄉᆠᇂ우·디이	일·매ᇹ·ᄉᆠᇂ우·디
+r	al-masīḥīyah	1	ʔal.ma.siː.ħij.ja	ʔil.mæ.siː.ħej.jæ	알·마·씨이·ᄒᆡᇹ이·야	일·매·씨이·ᄒᆡᇹ이·얘
+r	amlākihim	0	ʔam.laː.ki.him	ʔæm.læː.ke.hem	ᅙᅡᆷ·라아·키·힘	ᅙᅢᆷ·래애·키·힘
+r	al-asinnah	1	ʔal.ʔa.sin.na	ʔil.ʔæ.sen.næ	알·ᅙᅡ·씬·나	일·ᅙᅢ·씬·내
+r	bi-qāmatī	0	bi.qɑː.ma.tiː	be.ʔæː.mæ.ti	비·ᄁힹ아·마·띠이	비·ᅙᅢ애·매·띠
+r	fayaḍān	0	fa.ja.dˤɑːn	fæ.jæ.dˤɑːn	ᅗᅡ·야·ᄃퟅᇂ안	ᅗᅢ·얘·ᄃퟅᇂ안
+r	li-quḍāh	1	li.qu.dˤɑː	le.ʔo.dˤɑ	리·ᄁᆕ·ᄃퟅᇂ아	리·ᅙᅮ·ᄃퟅᇂ
+r	bi-al-tatabbuʻ	0	bit.ta.tab.buʕ	bet.tæ.tæb.boʕ	빝·따·땁·부ᅙᆞᇂ	빝·때·땝·부ᅙᆞᇂ
+r	al-iftitāḥī	0	ʔal.ʔif.ti.taː.ħiː	ʔil.ʔef.te.tæː.ħi	알·ᅙᅵㆄ·띠·따아·ᄒᆡᇹ이	일·ᅙᅵㆄ·띠·때애·ᄒᆡᇹ
+r	al-ukhrawī	0	ʔal.ʔux.ra.wiː	ʔil.ʔox.ræ.wi	알·ᅙᅮ흐·ᄛᅡ·위이	일·ᅙᅮ흐·ᄛᅢ·위
+r	al-qaṣīdatayn	0	ʔal.qɑ.sˤiː.da.tajn	ʔil.ʔæ.sˤiː.dæ.teːn	알·ᄁힹ·ᄉᆡᇂ이·다·따인	일·ᅙᅢ·ᄉᆡᇂ이·대·떼엔
+r	taʼlīfihā	0	taʔ.liː.fi.haː	tæʔ.liː.fe.hæ	따ᇹ·리이·ᅗᅵ·하아	때ᇹ·리이·ᅗᅵ·해
+r	shafāhīyah	1	ʃa.faː.hij.ja	ʃæ.fæː.hej.jæ	샤·ᅗᅡ아·히이·야	섀·ᅗᅢ애·히이·얘
+r	wa-iṣlāḥāt	0	wa.ʔisˤ.laː.ħaːt	wæ.ʔesˤ.læː.ħæːt	와·ᅙᅵᄉᆞᇂ·라아·ᄒퟅᇹ앝	왜·ᅙᅵᄉᆞᇂ·래애·ᄒퟅᇹ앹
+r	wa-al-muḥarrarīn	0	wal.mu.ħar.ra.riːn	wæl.mo.ħær.ræ.riːn	왈·무·ᄒퟅᇹ·ᄙᅡ·ᄛᅵ인	왤·무·ᄒퟅᇹ·ᄙᅢ·ᄛᅵ인
+r	al-sāsarīb	0	ʔas.saː.sa.riːb	ʔis.sæː.sæ.riːb	았·싸아·싸·ᄛᅵ이브	있·쌔애·쌔·ᄛᅵ이브
+r	al-tafriqah	1	ʔat.taf.ri.qɑ	ʔit.tæf.re.ʔæ	앝·따ㆄ·ᄛᅵ·ᄁힹ	잍·때ㆄ·ᄛᅵ·ᅙᅢ
+r	sītī	0	siː.tiː	siː.ti	씨이·띠이	씨이·띠
+r	al-suwayfī	0	ʔas.su.waj.fiː	ʔis.so.weː.fi	았·쑤·와이·ᅗᅵ이	있·쑤·웨에·ᅗᅵ
+r	lil-tarqīm	0	lit.tar.qiːm	let.tær.ʔiːm	맅·따ᄛᅠ·끠임	맅·때ᄛᅠ·ᅙᅵ임
+r	daʻārah	1	da.ʕaː.ra	dæ.ʕæː.ræ	다·ᅙퟅᇂ아·ᄛᅡ	대·ᅙퟅᇂ애·ᄛᅢ
+r	harjah	1	har.dʒa	hær.gæ	하ᄛᅠ·자	해ᄛᅠ·개
+r	wa-bilādihā	0	wa.bi.laː.di.haː	wæ.be.læː.de.hæ	와·빌·라아·디·하아	왜·빌·래애·디·해
+r	al-shāhānī	0	ʔaʃ.ʃaː.haː.niː	ʔiʃ.ʃæː.hæː.ni	앗·샤아·하아·니이	잇·섀애·해애·니
+r	wa-taqyīmahā	0	wa.tɑq.jiː.ma.haː	wæ.tæʔ.jiː.mæ.hæ	와·딲·이이·마·하아	왜·때ᇹ·이이·매·해
+r	akhlāquhum	0	ʔax.laː.qu.hum	ʔæx.læː.ʔo.hom	ᅙᅡ흐·라아·ᄁᆕ·훔	ᅙᅢ흐·래애·ᅙᅮ·훔
+r	anṣāf	0	ʔan.sˤɑːf	ʔæn.sˤɑːf	ᅙᅡᆫ·ᄉퟅᇂ아ㆄ	ᅙᅢᆫ·ᄉퟅᇂ아ㆄ
+r	majālātuh	0	ma.dʒaː.laː.tuh	mæ.gæː.læː.toh	마·자알·라아·뚜ㅎ	매·개앨·래애·뚜ㅎ
+r	silsilah	1	sil.si.la	sel.se.læ	씰·씰·라	씰·씰·래
+r	ḥāqah	1	ħaː.qɑ	ħæː.ʔæ	ᄒퟅᇹ아·ᄁힹ	ᄒퟅᇹ애·ᅙᅢ
+r	aḥādīth	0	ʔa.ħaː.diːθ	ʔæ.ħæː.diːs	ᅙᅡ·ᄒퟅᇹ아·디이트ᇫ	ᅙᅢ·ᄒퟅᇹ애·디이ㅆ
+r	ibāḥīyah	1	ʔi.baː.ħij.ja	ʔe.bæː.ħej.jæ	ᅙᅵ·바아·ᄒᆡᇹ이·야	ᅙᅵ·배애·ᄒᆡᇹ이·얘
+r	wa-dhikr	0	wa.ðikr	wæ.zekr	와·듸ᇫㅋᄛᅠ	왜·ᅀᅵᆿᄛᅠ
+r	yashūʻadnāḥ	0	ja.ʃuː.ʕad.naːħ	jæ.ʃuː.ʕæd.næːħ	야·슈우·ᅙퟅᇂ드·나아ᄒᆞᇹ	얘·슈우·ᅙퟅᇂ드·내애ᄒᆞᇹ
+r	al-anmāṭ	0	ʔal.ʔan.mɑːtˤ	ʔil.ʔæn.mɑːtˤ	알·ᅙᅡᆫ·마아ᄄᆞᇂ	일·ᅙᅢᆫ·마아ᄄᆞᇂ
+r	mursil	0	mur.sil	mor.sel	무ᄛᅠ·씰	무ᄛᅠ·씰
+r	al-asbagh	0	ʔal.ʔas.baɣ	ʔil.ʔæs.bæɣ	알·ᅙᅡㅆ·바ㅎㄹ	일·ᅙᅢㅆ·배ㅎㄹ
+r	ḥātimī	0	ħaː.ti.miː	ħæː.te.mi	ᄒퟅᇹ아·띠·미이	ᄒퟅᇹ애·띠·미
+r	ḥamyānī	0	ħam.jaː.niː	ħæm.jæː.ni	ᄒퟅᇹㅁ·야아·니이	ᄒퟅᇹㅁ·얘애·니
+r	al-samawʼal	0	ʔas.sa.maw.ʔal	ʔis.sæ.moː.ʔæl	았·싸·마우·ᅙᅡᆯ	있·쌔·모오·ᅙᅢᆯ
+r	al-thaqāfīyah	1	ʔaθ.θa.qɑː.fij.ja	ʔis.sæ.ʔæː.fej.jæ	아트ᇫ·ᄐힹᇫ·ᄁힹ아·ᅗᅵ이·야	있·쌔·ᅙᅢ애·ᅗᅵ이·얘
+r	al-ūrubbīyah	1	ʔal.ʔuː.rub.bij.ja	ʔil.ʔuː.rob.bej.jæ	알·ᅙᅮ우·ᄛᅮᆸ·비이·야	일·ᅙᅮ우·ᄛᅮᆸ·비이·얘
+r	lil-dīmuqrāṭīyah	1	lid.diː.muq.raː.tˤij.ja	led.diː.moʔ.ræː.tˤej.jæ	릳·디이·묶·ᄛᅡ아·ᄄᆡᇂ이·야	릳·디이·무ᇹ·ᄛᅢ애·ᄄᆡᇂ이·얘
+r	wa-al-awāmir	0	wal.ʔa.waː.mir	wæl.ʔæ.wæː.mer	왈·ᅙᅡ·와아·미ퟛ	왤·ᅙᅢ·왜애·미ퟛ
+r	sharīʻatmadārī	0	ʃa.riː.ʕat.ma.daː.riː	ʃæ.riː.ʕæt.mæ.dæː.ri	샤·ᄛᅵ이·ᅙퟅᇂㅌ·마·다아·ᄛᅵ이	섀·ᄛᅵ이·ᅙퟅᇂㅌ·매·대애·ᄛᅵ
+r	al-āshūrīyūn	0	ʔal.ʔaː.ʃuː.rij.juːn	ʔil.ʔæː.ʃuː.rej.juːn	알·ᅙᅡ아·슈우·ᄛᅵ이·유운	일·ᅙᅢ애·슈우·ᄛᅵ이·유운
+r	al-zakzakī	0	ʔaz.zak.za.kiː	ʔiz.zæk.zæ.ki	아ㅿ·ᅀᅡᆿ·ᅀᅡ·키이	이ㅿ·ᅀᅢᆿ·ᅀᅢ·키
+r	riʻayat	0	ri.ʕa.jat	re.ʕæ.jæt	ᄛᅵ·ᅙퟅᇂ·얕	ᄛᅵ·ᅙퟅᇂ·얱
+r	sālifah	1	saː.li.fa	sæː.le.fæ	싸알·리·ᅗᅡ	쌔앨·리·ᅗᅢ
+r	al-bīrūnī	0	ʔal.biː.ruː.niː	ʔil.biː.ruː.ni	알·비이·ᄛᅮ우·니이	일·비이·ᄛᅮ우·니
+r	mutasalsilah	1	mu.ta.sal.si.la	mo.tæ.sæl.se.læ	무·따·쌀·씰·라	무·때·쌜·씰·래
+r	al-bujayrī	0	ʔal.bu.dʒaj.riː	ʔil.bo.geː.ri	알·부·자이·ᄛᅵ이	일·부·ᄀힻ에·ᄛᅵ
+r	qaṣīd	0	qɑ.sˤiːd	ʔæ.sˤiːd	ᄁힹ·ᄉᆡᇂ이드	ᅙᅢ·ᄉᆡᇂ이드
+r	ījī	0	ʔiː.dʒiː	ʔiː.gi	ᅙᅵ이·지이	ᅙᅵ이·긔
+r	munājāh	1	mu.naː.dʒaː	mo.næː.gæ	무·나아·자아	무·내애·개
+r	wa-al-mudhakkarāt	0	wal.mu.ðak.ka.raːt	wæl.mo.zæk.kæ.ræːt	왈·무·ᄃힹᇫㅋ·카·ᄛᅡ앝	왤·무·ᅀᅢᆿ·캐·ᄛᅢ앹
+r	albārīth	0	ʔal.baː.riːθ	ʔæl.bæː.riːs	ᅙᅡᆯ·바아·ᄛᅵ이트ᇫ	ᅙᅢᆯ·배애·ᄛᅵ이ㅆ
+r	wa-manaqibihi	0	wa.ma.na.qi.bi.hi	wæ.mæ.næ.ʔe.be.hi	와·마·나·끠·비·히	왜·매·내·ᅙᅵ·비·히
+r	ṭarnīsh	0	tˤɑr.niːʃ	tˤɑr.niːʃ	ᄄퟅᇂᄛᅠ·니이시	ᄄퟅᇂᄛᅠ·니이시
+r	ḍāliʻī	0	dˤɑː.li.ʕiː	dˤɑː.le.ʕi	ᄃퟅᇂ알·리·ᅙᆡᇂ이	ᄃퟅᇂ알·리·ᅙᆡᇂ
+r	wa-inhiyārihā	0	wa.ʔin.hi.jaː.ri.haː	wæ.ʔen.he.jæː.re.hæ	와·ᅙᅵᆫ·히·야아·ᄛᅵ·하아	왜·ᅙᅵᆫ·히·얘애·ᄛᅵ·해
+r	aghusṭus	0	ʔa.ɣus.tˤus	ʔæ.ɣos.tˤos	ᅙᅡᇂ·루ㅆ·ᄄᆠᇂㅆ	ᅙᅢᇂ·루ㅆ·ᄄᆠᇂㅆ
+r	wa-ʻilalihā	0	wa.ʕi.la.li.haː	wæ.ʕe.læ.le.hæ	와·ᅙᆡᇶ·랄·리·하아	왜·ᅙᆡᇶ·랠·리·해
+r	al-akwaʻ	0	ʔal.ʔak.waʕ	ʔil.ʔæk.wæʕ	알·ᅙᅡᆿ·와ᅙᆞᇂ	일·ᅙᅢᆿ·왜ᅙᆞᇂ
+r	al-buzūr	0	ʔal.bu.zuːr	ʔil.bo.zuːr	알·부·ᅀᅮ우ퟛ	일·부·ᅀᅮ우ퟛ
+r	al-taḍāmun	0	ʔat.ta.dˤɑː.mun	ʔit.tæ.dˤɑː.mon	앝·따·ᄃퟅᇂ아·문	잍·때·ᄃퟅᇂ아·문
+r	yahūdī	0	ja.huː.diː	jæ.huː.di	야·후우·디이	얘·후우·디
+r	al-khawwāḍ	0	ʔal.xaw.wɑːdˤ	ʔil.xæw.wɑːdˤ	알·ᅘᅡ우·와아ᄃᆞᇂ	일·ᅘᅢ우·와아ᄃᆞᇂ
+r	bibāwī	0	bi.baː.wiː	be.bæː.wi	비·바아·위이	비·배애·위
+r	qazzī	0	qɑz.ziː	ʔæz.zi	ᄁힹㅿ·ᅀᅵ이	ᅙᅢㅿ·ᅀᅵ
+r	darmūsh	0	dar.muːʃ	dær.muːʃ	다ᄛᅠ·무우시	대ᄛᅠ·무우시
+s	عجروش	ʻajrūsh
+s	والوراقه	wa-al-warāqih
+s	لللطباعة	lil-laṭbāʻah
+s	لرافع	larāfiʻ
+s	لمحبة	lamḥabah
+s	والإغارة	wa-al-ighārah
+s	البوت	al-būt
+s	نوعية	nūʻīyah
+s	نطقت	naṭqat
+s	إنك	ink
+s	جيبور	jībūr
+s	وسبحان	wasbaḥān
+s	التحليق	al-taḥlīq
+s	مراجعته	marājaʻtah
+s	إجتهادات	ijtahādāt
+s	الهزات	al-hazāt
+s	الخرائط	al-kharāʼiṭ
+s	مكانات	makānāt
+s	وكلاها	waklāhā
+s	مسكري	maskarī
+s	بالنفس	bi-al-nafs
+s	أطيب	aṭīb
+s	شطاح	shaṭāḥ
+s	ثلا	thalā
+s	الشفيعي	al-shafīʻī
+s	وفيصل	wafīṣal
+s	المستقيم	al-mastaqīm
+s	نورانى	nūrāná
+s	الفروسية	al-farūsīyah
+s	رقيق	raqīq
+s	لشاهين	lashāhīn
+s	ملاك	malāk
+s	اول	awl
+s	خيارات	khayārāt
+s	فتويان	fatūyān
+s	بالدائرة	bi-al-dāʼarah
+s	المرادية	al-marādīyah
+s	يحلو	yaḥlū
+s	لآغا	laʼāghā
+s	المرونية	al-marūnīyah
+s	الملحنون	al-malḥanūn
+s	ظافر	ẓāfir
+s	الموافق	al-mawāfiq
+s	وبإشراف	wabʼashrāf
+s	حفظه	ḥafẓah
+s	المغار	al-maghār
+s	السماق	al-samāq
+s	السعوديين	al-saʻūdayīn
+s	مقديشيو	maqdīshayū
+s	سؤالان	saʼālān
+s	اصباح	iṣbāḥ
+s	الاثرية	al-ithrīyah
+s	بوبيللو	būbīlalū
+s	الفرسان	al-farsān
+s	الخديمي	al-khadīmī
+s	للتعبائة	lil-taʻbāʼah
+s	مامقني	māmaqnī
+s	بنعمرو	banʻamrū
+s	الملحد	al-malḥad
+s	قحطان	qaḥṭān
+s	كَتَبَ	kataba
+s	مَدْرَسَة	madrasah
+s	حُبّ	ḥubb
+s	كِتَابٌ	kitāb
+s	شُكْرًا	shukran
+s	شكراً	shakran
+s	يَوْم	yawm
+s	مُحَمَّد	muḥammad
+s	الشَّمْس	al-shams
+s	وَالشَّمْسِ	wa-al-shamsi
+s	قُلْ	qul
+s	أَحَدٌ	aḥad
+s	عُيُون	ʻuyūn
+r	bryant	0	brjant	brjænt	브ᄛᅠ얀ㅌ	브ᄛᅠ얜ㅌ
+r	wright	0	wriɣt	wreɣt	우ᄛᅵㅎㄹㅌ	우ᄛᅵㅎㄹㅌ
+r	ṭmīzah	0	tˤmiː.zah	tˤmiː.zæh	ᄄᆞᇂ미이·ᅀᅡㅎ	ᄄᆞᇂ미이·ᅀᅢㅎ
+r	lyman	0	ljman	ljmæn	ㄹ이만	ㄹ이맨

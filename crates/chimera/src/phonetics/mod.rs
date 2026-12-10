@@ -11,6 +11,7 @@ pub mod english;
 pub mod inventory;
 pub mod ipa;
 pub mod jeongeum;
+pub mod jeongeum_ar;
 pub mod jeongeum_deva;
 pub mod jeongeum_en;
 pub mod jeongeum_kana;

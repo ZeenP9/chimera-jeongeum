@@ -10,8 +10,8 @@
 import { create } from "zustand";
 import { engine } from "../audio/AudioEngine.ts";
 import { inPlugin, setParam } from "../audio/pluginBridge.ts";
-import { g2p, zh } from "./speech.ts";
-import { hasHan, lyricsToSyllables, type Lang, type Syllable } from "../wasm/engine.ts";
+import { ar, g2p, zh } from "./speech.ts";
+import { hasArabic, hasHan, lyricsToSyllables, type Lang, type Syllable } from "../wasm/engine.ts";
 import { planSong, planNoteOn, planNoteOff, planMelisma } from "../wasm/engine.ts";
 import { EXHALE_LABEL } from "../wasm/engine.ts";
 import type { Gesture } from "../wasm/types.ts";
@@ -120,7 +120,7 @@ export const useSing = create<SingState>((set, get) => ({
     }
     stopDemo();
     set({ lyrics: text, syllables: lyricsToSyllables(text, get().lang), cursor: 0 });
-    if (hasHan(text) && !zh.loaded) ensureDictionary();
+    if ((hasHan(text) && !zh.loaded) || wantsArabic(text)) ensureDictionary();
   },
   setLang: (lang) => {
     const s = get();
@@ -181,13 +181,23 @@ useMood.subscribe((m, p) => {
     const s = useSing.getState();
     const syllables = lyricsToSyllables(s.lyrics, s.lang);
     useSing.setState({ syllables, cursor: Math.min(s.cursor, Math.max(0, syllables.length - 1)) });
-    if (hasHan(s.lyrics) && !zh.loaded) ensureDictionary();
+    if ((hasHan(s.lyrics) && !zh.loaded) || wantsArabic(s.lyrics)) ensureDictionary();
   });
 });
 
 /**
+ * 正音: whether the Arabic word table is still to be fetched for these lyrics: they have Arabic script and
+ * a slice that reads it is on (the top ⊙ or the bottom ㆆع; with both off Arabic is not read, as upstream).
+ */
+function wantsArabic(text: string): boolean {
+  const m = useMood.getState().marks;
+  return !ar.loaded && (m.arae || m.hieut) && hasArabic(text);
+}
+
+/**
  * Load what the lyrics' front ends need (the pronouncing dictionary; the Mandarin lexicon when there
- * are Han characters), then re-read the lyrics with it (the cursor stays).
+ * are Han characters; the Arabic word table when there is Arabic script and a slice reads it), then
+ * re-read the lyrics with it (the cursor stays).
  */
 export function ensureDictionary(): void {
   // in the plugin Rust reads the lyrics, with its own copy of the dictionary
@@ -195,6 +205,7 @@ export function ensureDictionary(): void {
   const needs: Promise<void>[] = [];
   if (!g2p.loaded) needs.push(g2p.load());
   if (!zh.loaded && hasHan(useSing.getState().lyrics)) needs.push(zh.load());
+  if (wantsArabic(useSing.getState().lyrics)) needs.push(ar.load());
   if (!needs.length) return;
   // a failed load leaves the rest working (letter-to-sound rules for English)
   void Promise.allSettled(needs).then(() => {
@@ -462,6 +473,7 @@ export async function playTune(id: string, body: BodyMix, ready?: () => Promise<
       // letter-to-sound rules
     }
   if (hasHan(useSing.getState().lyrics)) await zh.load().catch(() => {});
+  if (wantsArabic(useSing.getState().lyrics)) await ar.load().catch(() => {});
   if (token !== demoToken) return false;
   const st = useSing.getState();
   // read again: the dictionary may have arrived since the words were typed

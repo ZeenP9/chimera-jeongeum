@@ -215,7 +215,8 @@ fn as_written(word: &str, syls: &mut [Syllable]) {
     for c in word.chars() {
         let small_kana = "ぁぃぅぇぉゃゅょゎっァィゥェォャュョヮッ".contains(c);
         let deva_sign = matches!(c, '\u{0900}'..='\u{0903}' | '\u{093A}'..='\u{094F}' | '\u{0951}'..='\u{0957}' | '\u{0962}'..='\u{0963}');
-        let mark = matches!(c, '\u{0300}'..='\u{036F}');
+        // 正音: an Arabic vowel mark stays with its letter
+        let mark = matches!(c, '\u{0300}'..='\u{036F}' | '\u{064B}'..='\u{0655}' | '\u{0670}');
         match units.last_mut() {
             Some(u) if small_kana || deva_sign || mark || joined => u.push(c),
             _ => units.push(c.to_string()),
@@ -506,17 +507,19 @@ pub fn lyrics_in(text: &str, g2p: &impl WordSource, zh: &MandarinLexicon, lang: 
     // 正音: 가나가 섞인 가사는 일본어로 읽는다. 그 속의 한자는 일본어 독음이 필요한데 사전이 아직 없어,
     // 중국어로 잘못 읽지 않도록 건너뛴다 (빈 사전)
     let no_han = MandarinLexicon::new();
+    // 正音: Arabic script, read as the 正音 switch's top and bottom slices say (both off: not read)
+    let ar = super::jeongeum_ar::JeongeumArab::for_marks(&zh.arabic);
     let zh = if text.chars().any(is_kana) { &no_han } else { zh };
     // 正音: 폴란드어 글자(ą ć ę ł ń ś ź ż; ó 는 다른 언어에도 있어 빼고)가 든 가사는 로마자 낱말을 모두 폴란드어로 읽는다.
     // 동쪽 조각(ɨ ㅣ)은 그 글자가 없는 가사도 폴란드어로 고정한다 (사용자 지정 2026-12-06)
     let pl = JeongeumPolish::for_lyrics(text, super::jeongeum::mark(super::jeongeum::MARK_I));
     let mut out = match lang {
-        Lang::En => read_lyrics(text, &[&Pinyin, &pl, &English(g2p), &Jeongeum, &JeongeumKana, &JeongeumDeva, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
+        Lang::En => read_lyrics(text, &[&Pinyin, &pl, &English(g2p), &Jeongeum, &JeongeumKana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
         Lang::Tr => {
             // 正音: TR 입력창의 正音 은 터키어를 적은 것으로 읽는다 (jeongeum::set_turkish). TR 창은 터키어 전용이라
             // 폴란드어 처리기는 두지 않는다 (사용자 지정 2026-12-09)
             let was = super::jeongeum::set_turkish(true);
-            let out = read_lyrics(text, &[&Pinyin, &Turkish, &Jeongeum, &JeongeumKana, &JeongeumDeva, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]);
+            let out = read_lyrics(text, &[&Pinyin, &Turkish, &Jeongeum, &JeongeumKana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]);
             super::jeongeum::set_turkish(was);
             out
         }

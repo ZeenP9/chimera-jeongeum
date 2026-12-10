@@ -1,0 +1,41 @@
+public/data/arabic.txt.gz is built by tools/build-arabic.py from the Arabic ALA-LC Romanization Tool
+of the CAMeL Lab, New York University Abu Dhabi
+(https://github.com/CAMeL-Lab/Arabic_ALA-LC_Romanization) at commit
+af2e9be4ef6cc0ddb2d926594d83fd81df7ae031:
+- demo/models/mle/size1.0.tsv, the "MLE Simple" model of Fadhl Eryani & Nizar Habash, Automatic
+  Romanization of Arabic Bibliographic Records, Proceedings of the Sixth Arabic Natural Language
+  Processing Workshop (2021): each Arabic word with the romanization catalogues gave it most often.
+  Kept here: the words in Arabic letters whose romanization uses only the ALA-LC letters, in lower
+  case, without the frequency column.
+under that repository's license:
+
+BSD 3-Clause License
+
+Copyright (c) 2021, New York University Abu Dhabi
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice, this
+  list of conditions and the following disclaimer in the documentation and/or
+  other materials provided with the distribution.
+
+* Neither the name of LOC_transcribe nor the names of its
+  contributors may be used to endorse or promote products derived from this
+  software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING,
+BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
+OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+OF THE POSSIBILITY OF SUCH DAMAGE.
+

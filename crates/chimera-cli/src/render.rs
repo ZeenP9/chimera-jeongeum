@@ -103,7 +103,15 @@ pub fn zh() -> Result<MandarinLexicon, String> {
 /// lexicon only when needed).
 pub fn sung_lyrics(text: &str, lang: Lang) -> Result<Vec<Syllable>, String> {
     let g = g2p()?;
-    let lex = if text.chars().any(is_han) { zh()? } else { MandarinLexicon::new() };
+    let mut lex = if text.chars().any(is_han) { zh()? } else { MandarinLexicon::new() };
+    // 正音: the Arabic word table (tools/build-arabic.py), when the lyrics have Arabic script
+    if chimera::phonetics::jeongeum_ar::has_arabic(text) {
+        let path = repo_path("public/data/arabic.txt.gz");
+        let gz = std::fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
+        let mut table = String::new();
+        flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut table).map_err(|e| format!("{path}: {e}"))?;
+        lex.arabic.load(&table);
+    }
     Ok(lyrics_in(text, &g, &lex, lang))
 }
 

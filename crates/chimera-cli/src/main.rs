@@ -142,11 +142,11 @@ fn main() -> ExitCode {
     if let Some(r) = std::env::var("CHIMERA_HAN_TONES").ok().and_then(|v| v.parse::<u8>().ok()) {
         chimera::phonetics::jeongeum::set_han_tones(r);
     }
-    // 正音: CHIMERA_MARKS=i,eu,arae turns the ㅣ → ɨ, ㅡ → ḥ and ⊙ (British English) reading switches on for this run
+    // 正音: CHIMERA_MARKS=i,eu,arae,ain turns the ㅣ → ɨ, ㅡ → ḥ, ⊙ (British English) and ㆆ ع (standard Arabic) reading switches on for this run
     if let Ok(v) = std::env::var("CHIMERA_MARKS") {
-        use chimera::phonetics::jeongeum::{MARK_ARAE, MARK_EU, MARK_I, set_marks};
+        use chimera::phonetics::jeongeum::{MARK_AIN, MARK_ARAE, MARK_EU, MARK_I, set_marks};
         let bit = |k: &str, b: u8| if v.split(',').any(|x| x.trim() == k) { b } else { 0 };
-        set_marks(bit("i", MARK_I) | bit("eu", MARK_EU) | bit("arae", MARK_ARAE));
+        set_marks(bit("i", MARK_I) | bit("eu", MARK_EU) | bit("arae", MARK_ARAE) | bit("ain", MARK_AIN));
     }
     match run(std::env::args().skip(1).collect()) {
         Ok(()) => ExitCode::SUCCESS,

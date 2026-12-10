@@ -132,6 +132,38 @@ async function fetchGzText(url: string): Promise<string> {
 /** Han characters, which the Mandarin front end reads once its lexicon is loaded. */
 export const hasHan = (text: string): boolean => /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/u.test(text);
 
+/** 正音: Arabic letters (and the Persian ones names are spelled with), as jeongeum_ar.rs `is_letter` has them. */
+export const hasArabic = (text: string): boolean => /[\u0621-\u063a\u0641-\u064a\u0671\u067e\u0686\u06a4\u06a9\u06af\u06be\u06cc]/u.test(text);
+
+/**
+ * 正音: the Arabic front end's word table (public/data/arabic.txt.gz, tools/build-arabic.py): the short
+ * vowels the script leaves out. Fetched once, when lyrics have Arabic script and a slice that reads it
+ * is on. Until it is in, a word is read from its letters with the vowels filled in by rule.
+ */
+export class ArabicLexicon {
+  private loading: Promise<void> | null = null;
+  private isLoaded = false;
+
+  get loaded(): boolean {
+    return this.isLoaded;
+  }
+
+  load(url = `${import.meta.env.BASE_URL}data/arabic.txt.gz`): Promise<void> {
+    if (this.isLoaded) return Promise.resolve();
+    this.loading ??= fetchGzText(url).then(
+      (text) => {
+        call("arLoad", { text });
+        this.isLoaded = true;
+      },
+      (e) => {
+        this.loading = null;
+        throw e;
+      },
+    );
+    return this.loading;
+  }
+}
+
 /** 正音: the Select knob's region as last sent (`setHanTones`, without its tone-mute bit). */
 let hanRegion = 1;
 /** 正音: the regions that read Han characters from a lexicon of their own (2 西南, 3 中原, 4 東北: the Mandarin regions' readings; 5 越 Cantonese, 6 閩 Min-Nan, 7 客家 Hakka), each fetched once, when the knob is on it. */

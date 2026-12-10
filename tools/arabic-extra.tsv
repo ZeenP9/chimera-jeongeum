@@ -1,0 +1,27 @@
+# 正音: hand corrections to the Arabic word table. tools/build-arabic.py reads this file after the source and
+# lets a line here replace the source's answer for the same word.
+#
+# One line a word: the Arabic word, a tab, its ALA-LC romanization, and optionally a tab and a note.
+# A line belongs here only when its romanization can be shown from somewhere: the source's own entry for a
+# sister form, the owner's Arabic table (arab.hwp), which gives each example word with its IPA, or the
+# word's own letters when they write every vowel. A word in neither table is read from its letters by the
+# front end, which fills the short vowels by rule; a line here is how such a guess is put right.
+#
+# 1. The source answers with a name in its own spelling or with a cataloguer's English; the builder drops
+#    those answers, and these lines give the Arabic word back.
+أرسطوطاليس	arisṭūṭālīs	source "aristotle"; the letters spell ūṭālīs, and the source has أرسطاطاليس arisṭāṭālīs, أرسطو arisṭū
+ارسطوطاليس	arisṭūṭālīs	the same without the hamza
+جيمس	jīms	source "james"; the letters write its only vowel
+كذا	kadhā	source "sic"; its وكذا wa-kadhā
+قاهرة	qāhirah	source "cairo"; its القاهرة al-qāhirah
+جيد	jayyid	source "gide" (André Gide); the everyday word is "good", its جيدا jayyidan
+محدد	muḥaddad	source "identified"; its المحددة al-muḥaddadah
+# 2. The source answers with another real word; arab.hwp gives the one meant.
+صديق	ṣadīq	friend, arab.hwp [sˤɑ.diːq]; the source's ṣiddīq is the name, and it has صديقه ṣadīqihi
+الصديق	al-ṣadīq	as صديق
+صديقي	ṣadīqī	as صديق
+الظهر	al-ẓuhr	noon, arab.hwp [aðˤ.ðˤuhr]; the source's al-ẓahr is "the back"
+عم	ʻamm	uncle, the owner's example for a final double consonant (2026-12-10); the source's ʻamma is "about what"
+# 3. The source's answer is wrong or missing.
+تين	tīn	fig, arab.hwp [tiːn]; the source's tayn is no word, and it has التين al-tīn
+حظ	ḥaẓẓ	luck, arab.hwp [ħaðˤ]; the source has الحظ al-ḥaẓẓ

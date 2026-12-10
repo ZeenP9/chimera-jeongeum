@@ -156,6 +156,11 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
             st.mandarin.guan.entry(arg::<u8>(req, "region")?).or_default().load(&arg::<String>(req, "text")?);
             Ok(json!(true))
         }
+        // 正音: the Arabic word table (public/data/arabic.txt.gz), read when the lyrics have Arabic script
+        "arLoad" => {
+            st.mandarin.arabic.load(&arg::<String>(req, "text")?);
+            Ok(json!(true))
+        }
         "minLoad" => {
             st.mandarin.minnan.load(&arg::<String>(req, "text")?);
             Ok(json!(true))

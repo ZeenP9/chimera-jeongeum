@@ -11,9 +11,9 @@ type Key = Slice;
 /** The four slices of the circle cut by an X: left, top, right, bottom. */
 const SLICES: { key: Key; name: string; d: string; arc: string }[] = [
   { key: "i", name: "ㅣ as ɨ (Polish, Russian)", d: `M0 0L${-D} ${-D}A${R} ${R} 0 0 0 ${-D} ${D}Z`, arc: `M${-D} ${-D}A${R} ${R} 0 0 0 ${-D} ${D}` },
-  { key: "arae", name: "ㆍ (no function yet)", d: `M0 0L${-D} ${-D}A${R} ${R} 0 0 1 ${D} ${-D}Z`, arc: `M${-D} ${-D}A${R} ${R} 0 0 1 ${D} ${-D}` },
+  { key: "arae", name: "⊙ : 正音 shown · English the British way · Arabic the Cairo way", d: `M0 0L${-D} ${-D}A${R} ${R} 0 0 1 ${D} ${-D}Z`, arc: `M${-D} ${-D}A${R} ${R} 0 0 1 ${D} ${-D}` },
   { key: "eu", name: "ㅡ → ḥ : Sanskrit · Hindi reading", d: `M0 0L${D} ${-D}A${R} ${R} 0 0 1 ${D} ${D}Z`, arc: `M${D} ${-D}A${R} ${R} 0 0 1 ${D} ${D}` },
-  { key: "hieut", name: "ㆆ ع (no function yet)", d: `M0 0L${D} ${D}A${R} ${R} 0 0 1 ${-D} ${D}Z`, arc: `M${D} ${D}A${R} ${R} 0 0 1 ${-D} ${D}` },
+  { key: "hieut", name: "ㆆ ع : Arabic script, the standard reading", d: `M0 0L${D} ${D}A${R} ${R} 0 0 1 ${-D} ${D}Z`, arc: `M${D} ${D}A${R} ${R} 0 0 1 ${-D} ${D}` },
 ];
 
 /**
@@ -47,7 +47,9 @@ function Sign(props: { ch: string; x: number; y: number; scale?: number; turn?: 
  * 正音: 네 조각 스위치 (사용자 지정 2026-11-26). X 로 가른 원의 네 조각이 저마다 켜지고 꺼진다:
  *   왼쪽 ɨ ㅣ : ᆜ 를 [ɨ] 로 (폴란드어·러시아어).
  *   오른쪽 ㅡ ḥ : 산스크리트·힌디어 읽기 (jeongeum.rs `MARK_EU`).
- *   위 ⊙ (○ 안의 ㆍ) · 아래 ㆆ ع : 자리만 잡아 두었다 (켜지고 꺼지기만 한다; 기능은 미정)
+ *   위 ⊙ (○ 안의 ㆍ) : 한국인 키메라 (정음 표시, 영어는 영국식; store.ts `READ_ARAE`).
+ *   아래 ㆆ ع : 아랍 문자를 읽는다 (2026-12-10, store.ts `READ_AIN`). 아래만 켜면 표준 발음에 로마자 표시,
+ *     위만 켜면 카이로 발음에 정음 표시, 둘 다 켜면 표준 발음에 정음 표시. 둘 다 끄면 아랍 문자는 읽지 않는다.
  * 정음 글자 ㅣ ㅡ ㆆ (호박색)와 ㆍ (빨강)은 늘 보이고, 바깥쪽 ɨ ○ ḥ ع 는 켜면 희게 밝아지고 끄면 어두워진다.
  * 꺼져 있을 때는 정음 글자만 십자로 가지런히 보이고, 켜면 그 바깥의 기호와 그 조각의 테두리 호에 불이 들어온다
  * (2026-11-28: ʕ 를 ع 로, 정음 글자의 획 끝을 각지게, ㅣ ㅡ ㆆ 을 중심에서 같은 거리에). 글자는 글꼴이 아니라 가늘고 고른 획으로 직접 그린다: 1970년대 튜너 유리판의 불 들어온 글씨처럼.
