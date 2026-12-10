@@ -217,19 +217,39 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
         let (t, i) = read_pl(pl);
         assert_eq!((jamo(&t), i.as_str()), (jamo(text), ipa), "{pl}");
     }
-    // 낱말 맨 앞의 모음 없는 무성 파열음 p t k 는 낱자 ㅍ ㅌ ㅋ (사용자 지정 2026-12-10: twym ㅌᅗᆜᆷ; 그 전에는 ㅡ 블록 트ᅗᆜᆷ).
-    // l ł 앞에서는 ㅡ 블록 그대로 (겹ㄹ 과 받침 ㅱ 을 받는 블록), 낱말 맨 앞이 아니면 그대로 (스프…), 유성음도 그대로 (브 그)
+    // 초성 자리의 모음 없는 무성 파열음 p t k (사용자 지정 2026-12-10): 무성 장애음 앞에서는 ㅡ 없이 낱자 ㅍ ㅌ ㅋ
+    // (twym ㅌᅗᆜᆷ; 그 전에는 ㅡ 블록 트ᅗᆜᆷ), 울림소리 l ł r m n ń 앞에서는 ㅡ 블록. 유성음은 그대로 ㅡ 블록 (브 그)
     // r 앞에서도 ㅡ 블록 (사용자 지정 2026-12-10: 낱자는 r 이 아닌 자음 앞에서만; 그 전에는 tronem ㅌ…, król ㅋ…, proszę ㅍ…).
     // rz 는 소리가 r 이 아니라서 낱자 그대로 (krzesło, przecież)
     for (pl, text) in [
         ("twym", "ㅌᅗᆜᆷ"), ("krzesło", "ㅋ셰ᇫ스워"), ("kto", "ㅋᄐᆟ"), ("proszę", "프ᄛᆟ섀ᇫ"), ("król", "크ᄛᅮᆯ"), ("kwiat", "ㅋᅗᅵ앝"),
         ("tronem", "트ᄛᆟ넴"), ("trawa", "트ᄛᅡᄫᅡ"), ("prawda", "프ᄛᅡㅸ다"), ("krwi", "크ᄛᅳᄫᅵ"), ("trwać", "트ᄛᅳᄫᅡᄎᆛ"), ("ptak", "ㅍ탘"), ("przecież", "ㅍ셰ᇫ쳬싀"),
-        ("klasa", "클라사"), ("płyta", "프ᇢᅙᆜ타"), ("kłos", "크워스"), ("sprzedać", "스프셰ᇫ다ᄎᆛ"), ("grał", "그ᄛᅡᇢ"), ("brzmi", "브ᅀᅴ미"),
+        ("klasa", "클라사"), ("płyta", "프ᇢᅙᆜ타"), ("kłos", "크워스"), ("sprzedać", "슾셰ᇫ다ᄎᆛ"), ("grał", "그ᄛᅡᇢ"), ("brzmi", "브ᅀᅴ미"),
     ] {
         assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
     }
-    // 겹자음 nn: 앞 n 은 받침, 뒤 n 앞에 '느' 블록 (사용자 지정 2026-12-10: Kuchenne 쿠ᅘᅦᆫ느네; 그 전에는 쿠ᅘᅦᆫ네). 소리는 그대로
-    for (pl, text, ipa) in [("Kuchenne", "쿠ᅘᅦᆫ느네", "ku xɛn nɛ"), ("Anna", "안느나", "an na"), ("pani", "파ᄂᆛ", "pa ɲi"), ("Tajemny", "타옘ᄂᆜ", "ta jɛm nɨ")] {
+    // 비음도 울림소리라 그 앞은 ㅡ 블록 (2026-12-10; 그 전에는 낱자 ㅋ누ᄎᆛ). 무성 장애음 앞의 p t k 는 낱말 맨 앞이 아니어도
+    // ㅡ 없이: 같은 무리의 앞 ㅡ 블록이 있으면 그 받침 (사용자 지정: sprzedać 슾셰ᇫ다ᄎᆛ; 그 전에는 스프…), 없으면 낱자.
+    // 낱말 안에서도 사전이 그 앞에서 끊으므로 (o‧przeć, o‧twar‧ty, ła‧twy, bi‧twa) 앞 음절의 받침이 아니라 낱자
+    for (pl, text) in [
+        ("knuć", "크누ᄎᆛ"), ("tnie", "트녜"), ("pnie", "프녜"), ("kmin", "크민"),
+        ("skrzydło", "슼ᄉᆜᇫ드워"), ("państwo", "판ᇹ슽ᅗᆟ"), ("tkwić", "ㅌㅋᅗᅵᄎᆛ"),
+        ("oprzeć", "ᄋᆟㅍ셰ᇫᄎᆛ"), ("zaprzeczyć", "ᅀᅡㅍ셰ᇫᄎᆜᇫᄎᆛ"), ("otwarty", "ᄋᆟㅌᅗᅡᄛᅳᄐᆜ"), ("łatwy", "와ㅌᅗᆜ"), ("bitwa", "비ㅌᅗᅡ"),
+        ("światła", "ᄉᆛᅗᅵ아트와"), ("siostra", "숴스트ᄛᅡ"), ("piękny", "피앵ㅋᄂᆜ"),
+    ] {
+        assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
+    }
+    // 무성 파열음 + s sz ś 는 사전이 그 사이에서 끊는다 (lep‧szy /ˈlɛp.ʂɨ/, tak‧sów‧ka, kap‧sel): 받침, 소리의 음절도 같이
+    for (pl, text, ipa) in [("lepszy", "렢ᄉᆜᇫ", "lɛp ʃɨ"), ("taksówka", "탘수ㆄ카", "tak su fka"), ("kapsel", "캎셀", "kap sɛl"), ("ekstra", "엨스트ᄛᅡ", "ɛk stɾa"),] {
+        let (t, i) = read_pl(pl);
+        assert_eq!((jamo(&t), i.as_str()), (jamo(text), ipa), "{pl}");
+    }
+    // 겹자음 nn: 앞 n 은 받침이 아니라 제 블록 '느', 뒤 n 은 초성 (사용자 지정 2026-12-10, 들어 보고: Anna 아느나, Kuchenne
+    // 쿠ᅘᅦ느네; 그 전에는 받침 + 느 안느나, 처음에는 쿠ᅘᅦᆫ네). 소리는 그대로. 다른 겹자음은 받침 + 초성 그대로
+    for (pl, text) in [("inny", "이느ᄂᆜ"), ("panna", "파느나"), ("gamma", "감마"), ("willa", "ᄫᅵᆯ라"), ("lekki", "렠키"),] {
+        assert_eq!(jamo(&read_pl(pl).0), jamo(text), "{pl}");
+    }
+    for (pl, text, ipa) in [("Kuchenne", "쿠ᅘᅦ느네", "ku xɛn nɛ"), ("Anna", "아느나", "an na"), ("pani", "파ᄂᆛ", "pa ɲi"), ("Tajemny", "타옘ᄂᆜ", "ta jɛm nɨ")] {
         let (t, i) = read_pl(pl);
         assert_eq!((jamo(&t), i.as_str()), (jamo(text), ipa), "{pl}");
     }

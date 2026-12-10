@@ -576,18 +576,23 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
             let son = rest.len() >= 2 && matches!(rest[0].k, "m" | "n" | "ŋ" | "ɲ" | "l" | "r" | "w" | "j") && !(rest.len() == 2 && matches!(rest[1].k, "j" | "w"));
             let brk = rest.first().is_some_and(|p| p.brk);
             // 무성 파열음 뒤에 파열음·파찰음·비음이 오면 그 파열음까지가 앞 음절이다: 사전의 음절 나눔
-            // (wód‧ka /vut.ka/, mat‧ka, pięk‧ny, chęt‧ny, od‧po‧wiedź, wszyst‧ko). 유음·반모음·마찰음 앞은
-            // 사전도 뒤 음절의 초성으로 둔다 (świa‧tło, sre‧bro, po‧trze‧ba)
+            // (wód‧ka /vut.ka/, mat‧ka, pięk‧ny, chęt‧ny, od‧po‧wiedź, wszyst‧ko). 마찰음 s sz ś 앞도 같다
+            // (lep‧szy /ˈlɛp.ʂɨ/, tak‧sów‧ka /takˈsuf.ka/). 유음·반모음과, 옛 r 인 rz·무성음 뒤 w [f] 앞은
+            // 사전도 뒤 음절의 초성으로 둔다 (świa‧tło, sre‧bro, o‧przeć /ˈɔ.pʂɛt͡ɕ/, o‧krzyk, o‧twar‧ty)
             let closed = (0..rest.len().saturating_sub(1)).rev().find(|&j| {
                 matches!(rest[j].k, "p" | "t" | "k")
-                    && matches!(rest[j + 1].k, "p" | "b" | "t" | "d" | "k" | "g" | "ts" | "dz" | "tʂ" | "dʐ" | "tɕ" | "dʑ" | "m" | "n" | "ŋ" | "ɲ")
+                    && (matches!(rest[j + 1].k, "p" | "b" | "t" | "d" | "k" | "g" | "ts" | "dz" | "tʂ" | "dʐ" | "tɕ" | "dʑ" | "m" | "n" | "ŋ" | "ɲ" | "s" | "ɕ")
+                        || (rest[j + 1].k == "ʂ" && !rest[j + 1].rz))
             });
             (glued + (son || brk) as usize).max(closed.map_or(0, |j| glued + j + 1))
         };
         let onset = &ps[start..i];
         let coda = &between[..coda_n];
-        // 겹자음 nn: 앞 n 은 앞 음절의 받침, 뒤 n 앞에 '느' 블록 (사용자 지정 2026-12-10: Kuchenne 쿠ᅘᅦᆫ느네)
+        // 겹자음 nn: 앞 n 은 받침이 아니라 제 블록 '느' 이고 뒤 n 은 초성 (사용자 지정 2026-12-10, 들어 보고: Anna 아느나,
+        // Kuchenne 쿠ᅘᅦ느네; 그 전에는 받침 + 느 안느나). 소리의 음절은 그대로 an na
         let double_n = start > 0 && ps[start - 1].k == "n" && ps[start - 1].nasal.is_none() && !ps[start - 1].vowel && onset.first().is_some_and(|p| p.k == "n");
+        // 이 음절의 받침 n 이 그 앞 n 인가: 그러면 받침 글자로 적지 않는다 (다음 음절이 '느' 를 적는다)
+        let n_block = coda_n == 1 && coda[0].k == "n" && coda[0].nasal.is_none() && ps.get(i + 2).is_some_and(|p| p.k == "n" && !p.vowel) && ps.get(i + 3).is_some_and(|p| p.vowel || matches!(p.k, "j"));
         start = i + 1 + coda_n;
         let vk = ps[i].k;
 
@@ -611,18 +616,26 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
                 *blocks.last_mut().unwrap() = b;
                 continue;
             }
-            // 낱말 맨 앞의 모음 없는 무성 파열음 p t k 는 ㅡ 블록이 아니라 낱자 ㅍ ㅌ ㅋ (사용자 지정 2026-12-10:
-            // twym ㅌᅗᆜᆷ; 낱말 끝에서는 받침이 우선이고 낱말 맨 앞에서는 낱자). l ł 앞에서는 ㅡ 블록 그대로다:
-            // 그 블록이 겹ㄹ 의 ㄹ 과 ł 의 받침 ㅱ 을 받는다 (klasa 클라사, płyta 프ᇢᅙᆜ타)
-            // r 앞에서도 ㅡ 블록이다 (사용자 지정 2026-12-10: 낱자는 r 이 아닌 자음 앞에서만; tronem 트…, król 크…, proszę 프…)
-            let letter = match p.k {
-                "p" => "ㅍ",
-                "t" => "ㅌ",
-                "k" => "ㅋ",
-                _ => "",
+            // 초성 자리의 모음 없는 무성 파열음 p t k (사용자 지정 2026-12-10):
+            // - 울림소리 l ł r m n ń 앞에서는 ㅡ 블록: 터지며 울림으로 넘어간다 (klasa 클라사, płyta 프ᇢᅙᆜ타, tronem 트…,
+            //   knuć 크…). 그 블록이 겹ㄹ 의 ㄹ 과 ł 의 받침 ㅱ 도 받는다
+            // - 무성 장애음 앞에서는 ㅡ 없이: 같은 무리의 앞 ㅡ 블록이 있으면 그 받침 (sprzedać 슾셰ᇫ다ᄎᆛ; most ᄆᆟ슽 과 같은
+            //   꼴), 없으면 낱자 ㅍ ㅌ ㅋ (twym ㅌᅗᆜᆷ, krzesło ㅋ셰ᇫ스워, o‧przeć ᄋᆟㅍ셰ᇫᄎᆛ). 앞 음절의 받침으로는 보내지
+            //   않는다: 사전이 그 앞에서 음절을 끊는다. 앞 낱말 (w z) 의 블록에도 붙이지 않는다
+            let stop = match p.k {
+                "p" => Some(('ᇁ', "ㅍ")),
+                "t" => Some(('ᇀ', "ㅌ")),
+                "k" => Some(('ᆿ', "ㅋ")),
+                _ => None,
             };
-            if n == 0 && ci == 0 && !letter.is_empty() && !matches!(cons[1].k, "l" | "w" | "r") {
-                blocks.push(letter.into());
+            if let Some((tail, letter)) = stop
+                && !matches!(cons[ci + 1].k, "l" | "w" | "r" | "m" | "n" | "ɲ" | "ŋ" | "j")
+            {
+                if ci > 0 && let Some(b) = blocks.last().and_then(|b| add_tail(b, tail)) {
+                    *blocks.last_mut().unwrap() = b;
+                } else {
+                    blocks.push(letter.into());
+                }
                 continue;
             }
             blocks.push(alone(p.k));
@@ -630,7 +643,7 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
         // rz 도 소리대로: 무성음 뒤 [ʂ] 는 ㅅ (사용자 지정 2026-12-07: krzesło 크세ᇫ스워, przy 프ᄉᆜᇫ)
         let main = cons.last().map(|p| p.k);
         // 받침 글자: ą ę 의 비음, 아니면 첫 받침 자음이 l m n 일 때 그것
-        let tail: Option<char> = ps[i].nasal.or(match coda.first().map(|p| p.k) {
+        let tail: Option<char> = ps[i].nasal.or(match coda.first().filter(|_| !n_block).map(|p| p.k) {
             Some("l") => Some('ᆯ'),
             Some("m") => Some('ᆷ'),
             Some("n") => Some('ᆫ'),
@@ -743,7 +756,7 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
         let mut w_tail = false;
         let mut stop_tail = false;
         for (j, p) in coda.iter().enumerate() {
-            if p.nasal.is_some() || (j == 0 && tail_from_coda) {
+            if p.nasal.is_some() || (j == 0 && (tail_from_coda || n_block)) {
                 continue;
             }
             // 모음 뒤 ł 은 종성 ㅱ (사용자 지정 2026-12-07: grał 그ᄛᅡᇢ, był ᄇᆜᇢ); 받침 자리가 차 있으면 앞 ㅡ 블록이나 '우'
