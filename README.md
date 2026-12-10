@@ -28,6 +28,44 @@ in 正音. Below, Turkish typed into the Turkish lyric box (TR), with ⊙ on:
 
 ![Turkish lyrics shown in 正音 with ⊙ on](docs/jeongeum/jeongeum_tr_ayre_north.png)
 
+### The ㅣ button: Polish lyrics in 正音
+
+Polish is typed into the English lyric box (EN). The voice sings it as Polish, and with any piece
+of the switch on, the chips show it in 正音.
+
+The left piece (ㅣ) of the four-piece switch says "this lyric is Polish":
+
+- **ㅣ on**: every Latin-letter word is read as Polish, whatever its spelling. This is for lyrics
+  with no letter that only Polish uses. `syn` alone is read as English (싸인 [saɪn]); with ㅣ on it is
+  ᄉᆜᆫ [sɨn].
+- **ㅣ off**: the spelling decides. A lyric with any of ą ć ę ł ń ś ź ż is Polish throughout.
+  Otherwise a word with sz, cz, rz or dz is Polish by itself (lepszy 렢ᄉᆜᇫ). A Latin letter that
+  Polish doesn't use (é ö ü ß č š …) means another language, so Hungarian, German or Croatian
+  lyrics are left alone. ó alone doesn't count.
+- ㅣ also makes the vowel ᆜ of lyrics typed in 正音 sound [ɨ], the Polish and Russian y.
+
+The Turkish box (TR) reads Turkish only.
+
+The spelling, in brief (every example is the engine's own output):
+
+| Rule | Examples |
+|---|---|
+| Written as sounded: final devoicing and voicing assimilation are spelled | chleb ᅘᅳᆯ렢 [xlɛp] · wódka ᄫᅮᇀ카 · także 타그ᅀᅨᇫ |
+| s z c dz (dental) are plain letters; ś ź ć dź ń (palatal) take a y-vowel, and ᆛ with the vowel i or with no vowel; sz ż/rz cz dż (retroflex) take a y-vowel and a final ㅿ, and ㅢ with no vowel | syn ᄉᆜᆫ · siano 샤ᄂᆟ · siła ᄉᆛ와 · kość ᄏᆟᄉᆛᄎᆛ · szyja ᄉᆜᇫ야 · kosz ᄏᆟ싀 |
+| ń is a final ㄴㆆ when it closes a syllable | koń ᄏᆟᆫᇹ · pani 파ᄂᆛ |
+| ł is 워 와 웨 before a vowel and a final ㅱ elsewhere | głowa 그워ᄫᅡ · był ᄇᆜᇢ · błysk 브ᇢᅙᆜ슼 |
+| r is ᄛ, l is ㄹ | rak ᄛᅡᆿ · lak 랔 |
+| ą ę take the final that the next consonant gives them, ㆁ when truly nasal | ręka ᄛᅢᆼ카 · są 소ᇰ · dziękuję 쟹쿠얘 |
+| p t k that close a syllable go into the final; a bare letter when the final is taken | tak 탘 · wódka ᄫᅮᇀ카 · takt 탘ㅌ · bank 방ㅋ |
+| p t k at the start of a syllable: a bare letter before a voiceless sound, the final of a ㅡ block just before it, a ㅡ block before r l ł m n | kto ㅋᄐᆟ · krzesło ㅋ셰ᇫ스워 · sprzedać 슾셰ᇫ다ᄎᆛ · król 크ᄛᅮᆯ · knuć 크누ᄎᆛ |
+| Other consonants with no vowel are ㅡ blocks (ㅡ is a zero vowel); w is the bare letter ㅸ ㆄ | także 타그ᅀᅨᇫ · wziąć ㅸᅀᅧᆫᇹᄎᆛ · prawda 프ᄛᅡㅸ다 |
+| nn: the first n is its own block 느 | Anna 아느나 |
+| od- pod- nad- before z ż rz: the dictionary's syllable break decides between 드 and one sound | odżywić ᄋᆟ드ᅀᆜᇫᄫᅵᄎᆛ · podzielić ᄑᆟ졜리ᄎᆛ |
+
+The final-consonant rules for p t k are for Polish only. The full rules are in
+[docs/jeongeum/polish.md](docs/jeongeum/polish.md), and the book pages they come from are at
+[hun-min.com/?p=384](https://hun-min.com/?p=384).
+
 ### Han characters: heard by region, shown in 正音
 
 The Tone page's Select knob has eight positions for Chinese. The voice reads the Han characters
