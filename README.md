@@ -13,8 +13,9 @@ Early in development this fork changed upstream so that the lyric box showed 正
 was typed in. It no longer does: with the ⊙ button off, the Sing screen's lyric box and chips are
 the same as upstream's. With ⊙ on, each note's chip shows the sound of its syllable in 正音, as a
 help for people who can read Hangul or Hunminjeongeum: kana, Han characters (Mandarin), English,
-Polish or Turkish below. The 正音 here only shows what is sung; the voice still takes its sounds
-from the language's own front end. The spellings follow the examples on [hun-min.com](https://hun-min.com).
+Polish or Turkish below, and Arabic script under
+[the ㆆع button](#the-ㆆع-button-arabic-script-romanized-or-in-正音). The 正音 here only shows what is
+sung; the voice still takes its sounds from the language's own front end. The spellings follow the examples on [hun-min.com](https://hun-min.com).
 
 | Japanese kana | Mandarin | English |
 |---|---|---|
@@ -69,6 +70,25 @@ The final-consonant rules for p t k are for Polish only. The full rules are in
 [docs/jeongeum/polish.md](docs/jeongeum/polish.md), and the book pages they come from are at
 [hun-min.com/?p=384](https://hun-min.com/?p=384).
 
+### The ㆆع button: Arabic script, romanized or in 正音
+
+Lyrics typed in Arabic script are read as the top (⊙) and bottom (ㆆع) pieces of the switch stand:
+
+| ⊙ (top) | ㆆع (bottom) | The voice | The chips |
+|---|---|---|---|
+| off | off | Arabic script is not read, as upstream | the script as typed |
+| off | on | Standard Arabic | romanization (ALA-LC) |
+| on | off | Cairo Arabic | 正音 |
+| on | on | Standard Arabic | 正音 |
+
+Below, two traditional sayings: with the bottom piece alone (romanized), then with both pieces
+(the same Standard reading in 正音).
+
+![Arabic sayings romanized with the bottom piece, and in 正音 with both pieces](docs/jeongeum/jeongeum_ar_south_north.png)
+
+A word is looked up in a table built from CAMeL Lab's ALA-LC romanization data. A word that is not
+in the table is read from its letters, and vowel marks typed on a word come before the table.
+
 ### Han characters: heard by region, shown in 正音
 
 The Tone page's Select knob has eight positions for Chinese. The voice reads the Han characters
@@ -80,8 +100,8 @@ with the chosen region's readings and tones, and the chips show the pronunciatio
 
 ### Planned
 
-As more language front ends are added, 正音 display is planned for Sanskrit, Vietnamese, Arabic,
-Swedish and others.
+As more language front ends are added, 正音 display is planned for Sanskrit, Vietnamese, Swedish
+and others.
 
 ## Vision & scope
 
@@ -113,7 +133,8 @@ Swedish and others.
   9:16 clip to share. The keys sing the same words a syllable at a time, legato or not, onto a
   pitch roll; consonants land before the beat. Lyrics can be English, Turkish (chosen with EN/TR:
   Latin script can't tell them apart), Korean (Hangul: one block per note, with Korean sound
-  rules), Russian or, in this fork, Polish (in the EN box); each language is a front end
+  rules), Russian or, in this fork, Polish (in the EN box) and Arabic script; each language is a
+  front end
   ([docs/language-front-ends.md](docs/language-front-ends.md)).
 - **Beatbox**: pads and a step sequencer, every drum an articulatory gesture.
 - **Bestiary**: songbird (two-voice syrinx), seal, alligator and elephant.
