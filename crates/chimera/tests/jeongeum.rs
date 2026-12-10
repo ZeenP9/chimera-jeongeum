@@ -244,6 +244,8 @@ fn polish_is_written_in_jeongeum_and_sounds_polish() {
         let (t, i) = read_pl(pl);
         assert_eq!((jamo(&t), i.as_str()), (jamo(text), ipa), "{pl}");
     }
+    // 접두사 + ps: 사전은 ze‧psuć /ˈzɛ.psut͡ɕ/ 로 접두사 뒤에서 끊지만 받침이다 (사용자가 듣고 확인 2026-12-10; z 는 ᅀ 이라 ᅀᅦᇁ수ᄎᆛ)
+    assert_eq!(jamo(&read_pl("zepsuć").0), jamo("ᅀᅦᇁ수ᄎᆛ"));
     // 겹자음 nn: 앞 n 은 받침이 아니라 제 블록 '느', 뒤 n 은 초성 (사용자 지정 2026-12-10, 들어 보고: Anna 아느나, Kuchenne
     // 쿠ᅘᅦ느네; 그 전에는 받침 + 느 안느나, 처음에는 쿠ᅘᅦᆫ네). 소리는 그대로. 다른 겹자음은 받침 + 초성 그대로
     for (pl, text) in [("inny", "이느ᄂᆜ"), ("panna", "파느나"), ("gamma", "감마"), ("willa", "ᄫᅵᆯ라"), ("lekki", "렠키"),] {
