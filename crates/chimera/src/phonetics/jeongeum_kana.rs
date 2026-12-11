@@ -362,3 +362,95 @@ impl FrontEnd for JeongeumKanji {
         run.chars().map(|c| Syllable { text: c.to_string(), ..Default::default() }).collect()
     }
 }
+
+/// 가나를 正音 스위치의 북쪽 조각(⊙)대로 읽는다 (사용자 지정 2026-12-12).
+///
+/// - ⊙ 켜짐: 이 파일의 [`JeongeumKana`] — 책의 正音 표기와 그 소리.
+/// - ⊙ 꺼짐: 원본 키메라의 일본어 처리기 [`super::japanese::Japanese`] (Sayo, upstream #99) — 소리도 원본 그대로라
+///   스위치가 모두 꺼지면 원본 키메라와 같다. ん 과 っ 는 원본대로 제 음표를 갖는다. 다른 조각이 켜져 로마자 층을
+///   보일 때를 위해 원본 음절마다 헵번식 로마자를 소리에서 적어 붙인다 ([`roman_of`]).
+pub struct KanaReader {
+    pub north: bool,
+}
+
+impl KanaReader {
+    pub fn for_marks() -> KanaReader {
+        use super::jeongeum::{MARK_ARAE, mark};
+        KanaReader { north: mark(MARK_ARAE) }
+    }
+}
+
+impl FrontEnd for KanaReader {
+    fn writes_jeongeum(&self) -> bool {
+        self.north
+    }
+    fn starts(&self, c: char) -> bool {
+        if self.north { JeongeumKana.starts(c) } else { super::japanese::Japanese.starts(c) }
+    }
+    fn continues(&self, c: char) -> bool {
+        if self.north { JeongeumKana.continues(c) } else { super::japanese::Japanese.continues(c) }
+    }
+    fn word(&self, run: &str) -> Vec<Syllable> {
+        if self.north {
+            return JeongeumKana.word(run);
+        }
+        let mut out = super::japanese::Japanese.word(run);
+        let romans: Vec<String> = (0..out.len()).map(|i| roman_of(&out, i)).collect();
+        for (s, r) in out.iter_mut().zip(romans) {
+            s.roman = Some(r);
+        }
+        out
+    }
+}
+
+/// 원본 일본어 처리기가 낸 음절 하나의 헵번식 로마자: 소리(IPA)에서 적는다.
+/// ん 은 n, っ 는 뒤 박의 첫 자음 글자(って t, っち t, っし s), 장음·이어 부르는 모음 박은 모음 한 글자.
+fn roman_of(syls: &[Syllable], i: usize) -> String {
+    let s = &syls[i];
+    let onset: String = s.onset.iter().map(|o| o.ipa.as_str()).collect();
+    let nuc = s.nucleus.ipa.as_str();
+    if matches!(nuc, "m" | "n" | "ŋ" | "ɴ") && onset.is_empty() {
+        return "n".into();
+    }
+    if s.text == "っ" || s.text == "ッ" || s.text == "ｯ" {
+        let next = if i + 1 < syls.len() { roman_of(syls, i + 1) } else { String::new() };
+        return match next.chars().next() {
+            Some('c') => "t".into(),
+            Some(c) if !"aiueo".contains(c) => c.to_string(),
+            _ => String::new(),
+        };
+    }
+    let v = match nuc {
+        "a" => "a",
+        "i" => "i",
+        "ɯ" | "u" | "ʉ" => "u",
+        "e" | "e̞" => "e",
+        "o" | "o̞" => "o",
+        _ => "",
+    };
+    let palatal = onset.contains('j') && v != "i";
+    let base = onset.replace('ʲ', "").replace('j', "");
+    let c = match base.as_str() {
+        "" => {
+            if onset.contains('j') {
+                "y"
+            } else {
+                ""
+            }
+        }
+        "ɕ" => return format!("sh{v}"),
+        "tɕ" => return format!("ch{v}"),
+        "dʑ" => return format!("j{v}"),
+        "ts" => "ts",
+        "dz" => "z",
+        "ɸ" => "f",
+        "ç" => "h",
+        "ɲ" => {
+            return if v == "i" { "ni".into() } else { format!("ny{v}") };
+        }
+        "ɾ" => "r",
+        "ɰ" => "w",
+        other => other,
+    };
+    if palatal && !c.is_empty() { format!("{c}y{v}") } else { format!("{c}{v}") }
+}

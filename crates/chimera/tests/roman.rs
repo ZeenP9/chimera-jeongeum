@@ -79,21 +79,33 @@ fn the_southern_regions_are_spelled_in_their_own_romanizations() {
 /// Kana: Hepburn, a cell a mora.
 #[test]
 fn kana_are_spelled_in_hepburn() {
+    use chimera::phonetics::jeongeum::{MARK_ARAE, set_marks};
     let g2p = EnglishG2P::new();
     let read = |text: &str| lyrics_to_syllables(text, &g2p);
+    // ⊙ off (사용자 지정 2026-12-12): kana are upstream's (japanese.rs), one note a mora, ん and っ
+    // notes of their own; the layer this switch state shows is Hepburn, a cell a note
+    set_marks(0);
     assert_eq!(roman(&read("さくら")), ["sa", "ku", "ra"]);
     assert_eq!(roman(&read("しちつふじず")), ["shi", "chi", "tsu", "fu", "ji", "zu"]);
     assert_eq!(roman(&read("きょう")), ["kyo", "o"], "a long vowel's mora is its vowel again");
     assert_eq!(roman(&read("しゃちょう")), ["sha", "cho", "o"]);
-    assert_eq!(roman(&read("きって")), ["kit", "te"], "the small tsu doubles the next consonant");
-    assert_eq!(roman(&read("まっちゃ")), ["mat", "cha"]);
-    assert_eq!(roman(&read("にほん")), ["ni", "hon"], "ん closes the mora before");
+    assert_eq!(roman(&read("きって")), ["ki", "t", "te"], "っ's note is the doubled consonant");
+    assert_eq!(roman(&read("まっちゃ")), ["ma", "t", "cha"]);
+    assert_eq!(roman(&read("にほん")), ["ni", "ho", "n"], "ん is a note of its own");
     assert_eq!(roman(&read("コーヒー")), ["ko", "o", "hi", "i"]);
     assert_eq!(roman(&read("を")), ["o"]);
-    // the kana and the 正音 stay where they were
+    assert_eq!(roman(&read("ファイト")), ["fa", "i", "to"]);
+    let s = read("さくら");
+    assert_eq!(s.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["さ", "く", "ら"]);
+    assert_eq!(s[0].jeongeum, None, "⊙ off: no 正音 layer, the sound is upstream's");
+    // ⊙ on: the book's 正音 reader (jeongeum_kana.rs), ん and っ in the coda of the mora before
+    set_marks(MARK_ARAE);
+    assert_eq!(roman(&read("きって")), ["kit", "te"], "the small tsu doubles the next consonant");
+    assert_eq!(roman(&read("にほん")), ["ni", "hon"], "ん closes the mora before");
     let s = read("さくら");
     assert_eq!(s.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["さ", "く", "ら"]);
     assert_eq!(s[0].jeongeum.as_deref(), Some("사"));
+    set_marks(0);
 }
 
 /// Devanagari: IAST, a cell an akshara; a consonant with a virama closes the syllable before.
@@ -151,7 +163,8 @@ fn a_silent_syllable_is_a_rest_on_its_note() {
     // 60 bpm: the notes are at 0.5, 1.5 and 2.5 s
     let plan = plan_song(&notes, &SongOptions { body: BodyMix::FEMALE, bpm: 60.0, t0: 0.5, vibrato: 0.0 });
     let vowels: Vec<(&str, f64, f64)> = plan.segments.iter().filter(|s| s.kind == "vowel").map(|s| (s.ipa.as_str(), s.t0, s.t1)).collect();
-    assert_eq!(vowels.iter().map(|v| v.0).collect::<Vec<_>>(), ["a", "o\u{31e}"], "{:?}", plan.segments);
+    // ⊙ off: upstream's Japanese vowels (the 正音 reader's are a i ʉ e̞ o̞)
+    assert_eq!(vowels.iter().map(|v| v.0).collect::<Vec<_>>(), ["a", "o"], "{:?}", plan.segments);
     // あ ends before the rest's beat, and の's vowel starts on its own beat
     assert!(vowels[0].2 <= 1.5 + 1e-9, "{vowels:?}");
     assert!((vowels[1].1 - 2.5).abs() < 0.03, "{vowels:?}");
