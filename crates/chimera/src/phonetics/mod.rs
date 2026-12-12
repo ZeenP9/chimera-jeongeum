@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 pub mod beatbox;
 pub mod durations;
 pub mod english;
+pub mod french_liaison;
 pub mod inventory;
 pub mod japanese;
 pub mod ipa;
