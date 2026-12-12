@@ -269,6 +269,16 @@ pub fn spell(word: &str) -> Vec<String> {
                 n -= 1;
             }
         }
+        // 소리 없는 끝 자음 앞의 e 는 schwa 가 아니라 [e]: les des mes tes ses ces, chez nez, et
+        // (사전을 받기 전에만 쓰이는 규칙; 사전은 les 를 [le] 로 적는다). est, es 는 [ɛ]
+        match s.as_str() {
+            "est" | "es" => return vec!["ɛ".to_string()],
+            "et" => return vec!["e".to_string()],
+            _ => {}
+        }
+        if n < w.len() && w[n - 1] == 'e' {
+            (n, tail) = (n - 1, vec!["e"]);
+        }
     }
     let full = w.clone();
     let w = &w[..n];

@@ -205,6 +205,10 @@ fn words_the_dictionary_lacks_are_read_by_spelling() {
     assert_eq!(p("chanson"), "ʃ ɑ\u{303} s ɔ\u{303}");
     assert_eq!(p("guitare"), "ɡ i t a ʁ");
     assert_eq!(p("question"), "k ɛ s t j ɔ\u{303}");
+    // 모음 글자 하나 + 소리 없는 끝 자음: 그 앞 e 는 [e] (les 가 릐 로 나오던 것), est es 는 [ɛ], le de 는 schwa
+    for (w, want) in [("les", "l e"), ("des", "d e"), ("ces", "s e"), ("chez", "ʃ e"), ("nez", "n e"), ("et", "e"), ("est", "ɛ"), ("es", "ɛ"), ("le", "l ə"), ("de", "d ə")] {
+        assert_eq!(p(w), want, "{w}");
+    }
     // 사전이 없어도 문장이 읽힌다
     set_marks(MARK_FR);
     let s = lyrics_in("vous avancez", &EnglishG2P::new(), &MandarinLexicon::new(), Lang::En);
