@@ -139,6 +139,18 @@ fn a_sentence_with_its_schwas_and_no_liaison() {
 }
 
 #[test]
+fn jeongeum_tj_s_qu_and_zj() {
+    // 사용자 지정 2026-12-13: t+j = ㅊ + y계 (춍), 자음 앞 s = 스 블록, qu + ɛ = 퀘, z+j = ㅿ + y계 한 블록
+    assert_eq!(jeongeum("question"), jamo("퀘스·쵸ᇰ"));
+    assert_eq!(jeongeum("quel"), jamo("퀠"));
+    assert_eq!(jeongeum("tiens"), jamo("챠ᇰ"));
+    assert_eq!(jeongeum("reste"), jamo("ㅎ래스트"));
+    assert_eq!(jeongeum("les yeux bleus"), jamo("레 ᅀퟂ 블ᄅᆚ"));
+    // font 은 t 로 잇는다
+    assert_eq!(read("font un"), "fɔ\u{303}.tœ\u{303}");
+}
+
+#[test]
 fn un_um_eun_are_oe_nasal() {
     // 사용자 지정 2026-12-12: un um eun 으로 적은 비모음은 [œ̃] (사전은 [ɛ̃] 으로만 적는다), in ain 은 [ɛ̃] 그대로
     assert_eq!(read("un parfum brun"), "œ\u{303}.paʁ.fœ\u{303}.bʁœ\u{303}");

@@ -27,8 +27,9 @@
 //!
 //! 프랑스어 처리기 (french.rs) 가 가사 전체를 [`read`] 로 먼저 읽고, 낱말마다 그 결과를 쓴다.
 
-/// 뒤가 모음 소리이면 잇는 앞 낱말과, 그때 살아나는 자음 (IPA). 설계 문서의 "이음" 52개.
-/// c'est 는 잇는다 (사용자 지정 2026-12-12 저녁; 그 전에는 안 이음).
+/// 뒤가 모음 소리이면 잇는 앞 낱말과, 그때 살아나는 자음 (IPA). 설계 문서의 "이음" 53개.
+/// c'est 는 잇는다 (사용자 지정 2026-12-12 저녁; 그 전에는 안 이음). font 도 잇는다 (font‿t un seul jour;
+/// 사용자 지정 2026-12-13).
 #[rustfmt::skip]
 const LINK: &[(&str, &str)] = &[
     ("les", "z"), ("des", "z"), ("un", "n"), ("mes", "z"), ("tes", "z"), ("ses", "z"), ("nos", "z"), ("vos", "z"),
@@ -37,7 +38,7 @@ const LINK: &[(&str, &str)] = &[
     ("vingt", "t"), ("cent", "t"), ("on", "n"), ("nous", "z"), ("vous", "z"), ("ils", "z"), ("elles", "z"), ("en", "n"),
     ("dans", "z"), ("sans", "z"), ("chez", "z"), ("sous", "z"), ("très", "z"), ("tout", "t"), ("quand", "t"), ("rien", "n"),
     ("est", "t"), ("petit", "t"), ("grand", "t"), ("gros", "z"), ("premier", "ʁ"), ("dernier", "ʁ"), ("ancien", "n"), ("petits", "z"),
-    ("grands", "z"), ("jeunes", "z"), ("autres", "z"), ("c'est", "t"),
+    ("grands", "z"), ("jeunes", "z"), ("autres", "z"), ("c'est", "t"), ("font", "t"),
 ];
 
 /// 표에서 "안 이음" 으로 정한 앞 낱말 22개. 목록에 없는 낱말은 어차피 잇지 않으므로 대부분은 기록이지만,

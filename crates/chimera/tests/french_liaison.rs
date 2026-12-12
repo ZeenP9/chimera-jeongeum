@@ -16,10 +16,10 @@ fn read(text: &str) -> String {
 }
 
 #[test]
-fn the_design_table_links_52_words_before_a_vowel() {
+fn the_design_table_links_53_words_before_a_vowel() {
     #[rustfmt::skip]
-    let link = [("les", "z"), ("des", "z"), ("un", "n"), ("mes", "z"), ("tes", "z"), ("ses", "z"), ("nos", "z"), ("vos", "z"), ("leurs", "z"), ("ces", "z"), ("aux", "z"), ("mon", "n"), ("ton", "n"), ("son", "n"), ("quels", "z"), ("quelles", "z"), ("quelques", "z"), ("plusieurs", "z"), ("certains", "z"), ("aucun", "n"), ("deux", "z"), ("trois", "z"), ("six", "z"), ("dix", "z"), ("vingt", "t"), ("cent", "t"), ("on", "n"), ("nous", "z"), ("vous", "z"), ("ils", "z"), ("elles", "z"), ("en", "n"), ("dans", "z"), ("sans", "z"), ("chez", "z"), ("sous", "z"), ("très", "z"), ("tout", "t"), ("quand", "t"), ("rien", "n"), ("est", "t"), ("petit", "t"), ("grand", "t"), ("gros", "z"), ("premier", "ʁ"), ("dernier", "ʁ"), ("ancien", "n"), ("petits", "z"), ("grands", "z"), ("jeunes", "z"), ("autres", "z"), ("c'est", "t")];
-    assert_eq!(link.len(), 52);
+    let link = [("les", "z"), ("des", "z"), ("un", "n"), ("mes", "z"), ("tes", "z"), ("ses", "z"), ("nos", "z"), ("vos", "z"), ("leurs", "z"), ("ces", "z"), ("aux", "z"), ("mon", "n"), ("ton", "n"), ("son", "n"), ("quels", "z"), ("quelles", "z"), ("quelques", "z"), ("plusieurs", "z"), ("certains", "z"), ("aucun", "n"), ("deux", "z"), ("trois", "z"), ("six", "z"), ("dix", "z"), ("vingt", "t"), ("cent", "t"), ("on", "n"), ("nous", "z"), ("vous", "z"), ("ils", "z"), ("elles", "z"), ("en", "n"), ("dans", "z"), ("sans", "z"), ("chez", "z"), ("sous", "z"), ("très", "z"), ("tout", "t"), ("quand", "t"), ("rien", "n"), ("est", "t"), ("petit", "t"), ("grand", "t"), ("gros", "z"), ("premier", "ʁ"), ("dernier", "ʁ"), ("ancien", "n"), ("petits", "z"), ("grands", "z"), ("jeunes", "z"), ("autres", "z"), ("c'est", "t"), ("font", "t")];
+    assert_eq!(link.len(), 53);
     for (word, consonant) in link {
         assert_eq!(liaison_between(word, "ami", false), Some(consonant), "{word} ami");
         assert_eq!(liaison_between(word, "hôtel", false), Some(consonant), "{word} hôtel");
