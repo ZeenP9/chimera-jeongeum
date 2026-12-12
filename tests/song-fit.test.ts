@@ -8,7 +8,7 @@ import { initEngine } from "./harness.ts";
 await initEngine();
 const { lyricsToSyllables } = await import("../src/wasm/engine.ts");
 const { TUNES } = await import("../src/song/tunes.ts");
-const { fitLine, fitSong, lines, phraseSize, la } = await import("../src/song/fit.ts");
+const { fitLine, fitSong, lines, phraseSize, la, readSong } = await import("../src/song/fit.ts");
 type SungNote = import("../src/wasm/types.ts").SungNote;
 type Syllable = import("../src/wasm/types.ts").Syllable;
 
@@ -108,5 +108,20 @@ describe("a whole song", () => {
     const { notes: ns } = fitSong(TUNES[1], lyricsToSyllables("oh - my darling one two three"));
     expect(ns[1].syl.melisma).toBe(true);
     expect(ns[1].syl.nucleus.ipa).toBe(ns[0].syl.nucleus.ipa);
+  });
+});
+
+describe("reading tunes (正音)", () => {
+  const read = TUNES.find((t) => t.id === "read-flat")!;
+  // 사용자 지정 2026-12-12: 한 박에 szczy 를 넣으면 말더듬처럼 들렸다. 자음 묶음의 자음 하나에 반 박을 더 준다
+  test("a syllable with a consonant cluster is read longer, by half a beat a consonant; the others keep their beat", () => {
+    const beatsOf = (text: string, lang: Parameters<typeof lyricsToSyllables>[1] = "en") =>
+      readSong(read, lyricsToSyllables(text, lang)).notes.map((n) => n.beats);
+    // 한국어: 된소리의 [ʔ] 와 반모음은 묶음이 아니다 (까 과 빨리), 줄 끝만 길다
+    expect(beatsOf("안녕 까 과 빨리")).toEqual([1, 1, 1, 1, 1, 2.2]);
+    // 폴란드어 (ż 로 알아본다): Grze [g ʒ] +0.5, gorz, Brzę [b ʒ] +0.5, czy, szczy [ʃ tʃ] +0.5, kie, wicz (줄 끝)
+    expect(beatsOf("Grzegorz Brzęczyszczykiewicz")).toEqual([1.5, 1, 1.5, 1, 1.5, 1, 2.2]);
+    // wszystko: wszyst [f ʃ | ɨ | s t] 초성·종성 모두 +0.5
+    expect(beatsOf("wszystko też").slice(0, 2)).toEqual([2, 1]);
   });
 });

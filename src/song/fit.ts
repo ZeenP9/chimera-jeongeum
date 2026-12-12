@@ -111,10 +111,25 @@ export function fitSong(tune: Tune, syls: Syllable[], shift = 0): { notes: SungN
   return { notes, from };
 }
 
+/** 읽기용 곡에서 자음 묶음으로 세지 않는 소리: 반모음과, 된소리·모음 첫머리의 성문 폐쇄 (까 [k ʔ], 과 [k w]) */
+const NOT_A_CLUSTER = new Set(["j", "w", "ɥ", "ɰ", "ʔ"]);
+/** 읽기용 곡에서 자음 묶음의 자음 하나에 더 주는 박 */
+export const READ_CLUSTER_BEATS = 0.5;
+
+/**
+ * 읽기용 곡이 음절에 더 주는 박: 초성과 종성 각각에서 첫 자음 뒤의 자음마다 `READ_CLUSTER_BEATS`
+ * (사용자 지정 2026-12-12). 한 박(280 bpm 에서 0.21초)에 폴란드어 szczy [ʃ tʃ ɨ] 를 넣으면 모음이 0.05초쯤만 남아
+ * 폐쇄음의 무음이 촘촘히 이어져 말더듬처럼 들렸다. 자음 묶음이 없는 한국어·한자 음절은 그대로 한 박.
+ */
+export function readExtraBeats(syl: Syllable): number {
+  const extra = (segs: Syllable["onset"]) => Math.max(0, segs.filter((x) => !NOT_A_CLUSTER.has(x.ipa)).length - 1);
+  return READ_CLUSTER_BEATS * (extra(syl.onset) + extra(syl.coda));
+}
+
 /**
  * 正音: 읽기용 곡 (`tune.read`). 가사의 줄(구 끝)마다 음절 하나에 한 박짜리 음 하나, 줄 끝 음절은 곡의 끝 음
- * 길이만큼 길게 (숨이 거기서 나온다). 높이는 곡의 첫 음에서 줄 안에서 `fall` 반음을 고르게 내려가고 줄 끝은
- * `end` 반음 더 내려간다. 음절의 성조 굽이는 그 음 위에 그대로 실린다.
+ * 길이만큼 길게 (숨이 거기서 나온다). 자음이 몰린 음절은 그만큼 더 길다 (`readExtraBeats`). 높이는 곡의 첫 음에서
+ * 줄 안에서 `fall` 반음을 고르게 내려가고 줄 끝은 `end` 반음 더 내려간다. 음절의 성조 굽이는 그 음 위에 그대로 실린다.
  */
 export function readSong(tune: Tune, syls: Syllable[], shift = 0): { notes: SungNote[]; from: number[] } {
   const read = tune.read ?? { fall: 0, end: 0 };
@@ -126,7 +141,7 @@ export function readSong(tune: Tune, syls: Syllable[], shift = 0): { notes: Sung
     line.forEach((i, j) => {
       const last = j === n - 1;
       const midi = first[0] + shift - (n > 1 ? (read.fall * j) / (n - 1) : 0) - (last && n > 1 ? read.end : 0);
-      notes.push({ midi, beats: last ? lastNote[1] : first[1], syl: { ...syls[i], phraseEnd: last } });
+      notes.push({ midi, beats: (last ? lastNote[1] : first[1]) + readExtraBeats(syls[i]), syl: { ...syls[i], phraseEnd: last } });
       from.push(i);
     });
     line = [];
