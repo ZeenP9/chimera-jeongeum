@@ -4,7 +4,7 @@ import { useMood } from "./store.ts";
 /**
  * 正音 스위치 아래의 표시 칸 (옆 노브들이 수치를 보여 주는 자리). 켜진 조각의 조합에 따라 글이나 그림을 보여 준다
  * (사용자 지정 2026-11-28):
- *   아래 → حَبِيبِي (다른 조각이 함께 켜져도 이것이 먼저) · 왼쪽 + 오른쪽 → 깃발 가 (백합 방패 삼색기) · 왼쪽 → ɨ=ᅟᆜ ·
+ *   아래 → حَبِيبِي (다른 조각이 함께 켜져도 이것이 먼저) · 왼쪽 + 오른쪽 → 깃발 가 (Republic of Paris, 백합 방패 삼색기) · 왼쪽 + 오른쪽 + 위 → 프랑스 국기 · 왼쪽 → ɨ=ᅟᆜ ·
  *   위 + 오른쪽 → Hindi (데바나가리를 힌디어로 읽는 조합, jeongeum_deva.rs; 사용자 지정 2026-12-12) ·
  *   오른쪽 → Sanskrit · 위만 → 태극과 괘 (다른 조각이 켜지면 물러난다; 아래 단위 칸까지 조금 넘겨 크게).
  * 보여 주기만 한다: 읽기 동작은 바꾸지 않는다.
@@ -66,8 +66,19 @@ function Taegeuk() {
   );
 }
 
+/** 동+서+북: 프랑스 국기 (사용자 지정 2026-12-12). 색은 깃발 '가'의 띠·스위치 테두리 호와 같다. */
+function Tricolore() {
+  return (
+    <svg viewBox="0 0 36 24" className="jm-legend-flag" aria-hidden="true">
+      <rect width="12" height="24" fill="#0055a4" />
+      <rect x="12" width="12" height="24" fill="#ffffff" />
+      <rect x="24" width="12" height="24" fill="#ef4135" />
+    </svg>
+  );
+}
+
 /**
- * 동+서 (프랑스어) 의 깃발 '가' (사용자 지정 2026-12-12): 왕관 얹은 백합 방패가 든 삼색기를 받은 그림 그대로 두고,
+ * 동+서 (프랑스어) 만 켰을 때의 깃발 '가' (사용자 지정 2026-12-12): 왕관 얹은 백합 방패가 든 삼색기를 받은 그림 그대로 두고,
  * 양쪽 띠만 정키의 파랑 #0055a4 / 빨강 #ef4135 (스위치 테두리 호와 같은 색) 으로 바꿨다. 96×64 (표시 높이 21.6px 의 3배쯤).
  */
 function FlagGa() {
@@ -89,7 +100,7 @@ export function JeongeumLegend() {
         <path d={HABIBI.d} />
       </svg>
     );
-  else if (m.i && m.eu) value = <FlagGa />;
+  else if (m.i && m.eu) value = m.arae ? <Tricolore /> : <FlagGa />;
   else if (m.i) value = <span className="jm-legend-text">ɨ=ᅟᆜ</span>;
   else if (m.eu && m.arae)
     value = (
