@@ -9,7 +9,8 @@
 //!   에서 찾는다. 사전에 없는 낱말 (동사 변화형이 많다) 은 철자 규칙 ([`spell`]) 으로 읽는다.
 //! - 모음 열 개는 프랑스어 모음표 (Fr-모음배치도, planner.rs `french_vowel_table`) 의 자세로 낸다: 북쪽 조각이
 //!   켜져 있든 아니든 같다. 자음은 다른 언어와 같이 북쪽 조각을 따른다 (꺼지면 원본, 켜지면 정키).
-//! - 비모음은 正音 프랑스어 표기에서 사용자가 맞춘 대로: an en [ɒ̃] · in ain un [ɛ̃] · on [ɔ̃] (jeongeum.rs `nasal_vowel`).
+//! - 비모음은 그 몸의 Fr-모음배치도 구강 모음에 원본의 틸데 처리 (연구개 0.3 cm²): an en = a, in ain un = ɛ (원본 ɛ),
+//!   on = ɔ (사용자 지정 2026-12-12; 전에는 正音 프랑스어용 정키 ɒ ɛ ɔ). female 의 an 은 전처럼 연구개를 더 열고 입술을 둥글린다.
 //! - schwa (je, le, petit 의 e) 는 ㅢ: ɵ 에서 ø̞ 로 미끄러지는 한 모음 (planner.rs `expand` 의 "ɵø̞").
 //! - p t k 는 숨 없이 낸다.
 //!
@@ -86,7 +87,7 @@ fn consonant(ipa: &str) -> Segment {
 }
 
 fn is_dict_vowel(p: &str) -> bool {
-    matches!(p, "a" | "ɑ" | "ɑ\u{303}" | "e" | "ɛ" | "ɛ\u{303}" | "ə" | "i" | "o" | "ɔ" | "ɔ\u{303}" | "u" | "y" | "ø" | "œ")
+    matches!(p, "a" | "ɑ" | "ɑ\u{303}" | "e" | "ɛ" | "ɛ\u{303}" | "œ\u{303}" | "ə" | "i" | "o" | "ɔ" | "ɔ\u{303}" | "u" | "y" | "ø" | "œ")
 }
 
 /// 사전의 음소 → 엔진의 소리. 사전은 앞모음 앞의 k g l n m 을 구개음 기호 (c ɟ ʎ ɲ mʲ) 로 적는다:
@@ -109,8 +110,11 @@ fn sounds(phones: &[String]) -> Vec<Sound> {
             "ø" => Some(vowel("øᶠ", false)),
             "œ" => Some(vowel("œᶠ", false)),
             "ə" => Some(vowel(SCHWA, false)),
+            // 비모음: 그 몸의 Fr-모음배치도 구강 모음 (ɑ̃ 은 a, ɛ̃ 은 ɛ, ɔ̃ 은 ɔ) 에 원본의 틸데 처리 (연구개 열림)
+            // (사용자 지정 2026-12-12; 키 이름 ɒᶠ ɛᶠⁿ ɔᶠⁿ 는 正音 표기와 리에종의 비음 풀기가 알아보는 이름으로 남김)
             "ɑ\u{303}" => Some(vowel("ɒᶠ", true)),
             "ɛ\u{303}" => Some(vowel("ɛᶠⁿ", true)),
+            "œ\u{303}" => Some(vowel("œᶠⁿ", true)),
             "ɔ\u{303}" => Some(vowel("ɔᶠⁿ", true)),
             _ => None,
         };
@@ -418,6 +422,43 @@ pub fn spell(word: &str) -> Vec<String> {
     out.into_iter().map(str::to_string).collect()
 }
 
+/// un um eun 으로 적은 비모음은 [œ̃] (사용자 지정 2026-12-12; french.hwpx 글자표 [œ̃] ᅟᆟᇰ). 사전 (MFA) 은 파리처럼
+/// brin 과 brun 을 같게 [ɛ̃] 으로만 적으므로, 낱말의 비모음 철자를 차례로 찾아 사전의 비모음과 하나씩 맞추고 u eu 로
+/// 적은 자리의 [ɛ̃] 만 [œ̃] 으로 바꾼다 (lundi parfum brun chacun emprunt). 수가 맞지 않으면 (album [albɔm], rhum)
+/// 사전 그대로.
+fn un_nasal(word: &str, mut phones: Vec<String>) -> Vec<String> {
+    let w: Vec<char> = word.to_lowercase().chars().collect();
+    let is_v = |c: char| SPELL_VOWELS.contains(c);
+    let mut runs: Vec<bool> = Vec::new(); // 비모음 철자마다: u eu 인가
+    let mut i = 0;
+    while i < w.len() {
+        if is_v(w[i]) {
+            let start = i;
+            while i < w.len() && is_v(w[i]) {
+                i += 1;
+            }
+            let nasal = i < w.len() && matches!(w[i], 'n' | 'm') && w.get(i + 1).is_none_or(|c| !is_v(*c) && !matches!(c, 'n' | 'm' | 'h'));
+            if nasal {
+                let run: String = w[start..i].iter().collect();
+                // qu 의 u 는 자음 글자: quand 의 모음은 a
+                let run = if start > 0 && w[start - 1] == 'q' { run[1..].to_string() } else { run };
+                runs.push(run == "u" || run == "eu");
+            }
+        } else {
+            i += 1;
+        }
+    }
+    let nasal_phones: Vec<usize> = (0..phones.len()).filter(|&k| phones[k].ends_with('\u{303}')).collect();
+    if runs.len() == nasal_phones.len() {
+        for (is_un, k) in runs.into_iter().zip(nasal_phones) {
+            if is_un && phones[k] == "ɛ\u{303}" {
+                phones[k] = "œ\u{303}".to_string();
+            }
+        }
+    }
+    phones
+}
+
 /// 귀로 들은 소리가 사전과 다른 낱말: (낱말, 사전 기호로 적은 소리).
 const HEARD_SOUND: &[(&str, &str)] = &[("hélène", "ʔ i l ɛ n")];
 
@@ -465,6 +506,11 @@ impl<'a> French<'a> {
 
     /// 낱말 (조각) 의 소리: 사전, œ 로 고쳐 적은 꼴, 앞머리를 뗀 꼴, 철자 규칙의 순서.
     fn phones(&self, word: &str) -> Vec<String> {
+        un_nasal(word, self.dict_phones(word))
+    }
+
+    /// 사전 (과 그 앞의 예외), 없으면 철자 규칙의 소리.
+    fn dict_phones(&self, word: &str) -> Vec<String> {
         // 귀로 들은 소리가 사전과 다른 낱말 (사용자 지정 2026-12-12): Hélène 은 [e.lɛn] 이 아니라 첫 음절에 강세가
         // 실린 [ʔi.lɛn] (正音 ᅙᅵᆯ렌). 노래에서는 음표마다 강세가 같으므로, 강세는 성문 파열의 첫소리로 낸다
         if let Some((_, p)) = HEARD_SOUND.iter().find(|(w, _)| *w == word) {
@@ -526,6 +572,7 @@ fn join(l: &mut Left, r: &mut Syllable, takes: bool, headed: bool) {
             let oral = match s.nucleus.ipa.as_str() {
                 "ɔᶠⁿ" => Some("ɔᶠ"),
                 "ɛᶠⁿ" => Some("ɛᶠ"),
+                "œᶠⁿ" => Some("œᶠ"),
                 "ɒᶠ" => Some("aᶠ"),
                 _ => None,
             };

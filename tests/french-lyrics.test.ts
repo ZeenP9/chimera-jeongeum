@@ -39,7 +39,7 @@ describe("French lyrics in the web app", () => {
   test("with the dictionary: liaison, enchaînement, and the spelling on the page", () => {
     call("frLoad", { text: table() });
     const s = read(READ_FR, "Les enfants ont un ami, il arrive");
-    expect(sounds(s)).toBe("le zɒ fɒ ɔⁿ ɛⁿ na mi i la ʁiv");
+    expect(sounds(s)).toBe("le zɒ fɒ ɔⁿ œⁿ na mi i la ʁiv");
     expect(s.map((x) => x.text)).toEqual(["Les", "en", "fants", "ont", "un", "a", "mi", "il", "ar", "rive"]);
     // without the French bit the same words are English, as before
     expect(read(0, "les amis").some((x) => x.nucleus.ipa.includes("ᶠ"))).toBe(false);

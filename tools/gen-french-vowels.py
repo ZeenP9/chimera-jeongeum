@@ -20,8 +20,10 @@ u 395/817 y 344/1676 ø 382/1421 œ 479/1300 Hz)
   The lips must match the French vowel's (user 2026-12-12): the nearest vowels were tuned œ for ɛ, upstream
   ɯ for ø and upstream ɨ for y, whose lips are the wrong shape, so each is the nearest one whose lips fit.
 
-and, on every body, the oral vowels under the three nasal vowels, as the user tuned them for 正音 French
-(jeongeum.rs `nasal_vowel`): ɒᶠ tuned ɒ (an, en) · ɛᶠⁿ tuned ɛ (in, ain, un) · ɔᶠⁿ tuned ɔ (on);
+and, on every body, the oral vowels under the three nasal vowels: the body's own French oral vowel, which the
+engine then nasalizes as upstream does a vowel with a tilde (user 2026-12-12: the nasal vowels match the hybrid
+chart, not one set): ɒᶠ = a (an, en) · ɛᶠⁿ = ɛ (in, ain) · ɔᶠⁿ = ɔ (on) · œᶠⁿ = œ (un, um, eun). Before, they were the tuned ɒ ɛ ɔ that
+were set for 正音 French (jeongeum.rs `nasal_vowel`) when French was expected to use one set of vowels;
 and ɨᶠ, the tuned ɨ where the schwa ᅟᆜ (ɨ→ɵ) starts: with the north slice off a plain ɨ is upstream's.
 
 u̝ and ɑ̠ (Finnish's vowels) are not in the fork's copy of upstream's chart, which stops at upstream commit
@@ -32,7 +34,9 @@ import json, os, sys, urllib.request
 PIN = "f462be2"
 URL = f"https://raw.githubusercontent.com/jamesondh/chimera-vocal-synth/{PIN}/crates/chimera/src/phonetics/vowelTargets.generated.json"
 DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "crates", "chimera", "src", "phonetics")
-NASAL = {"ɒᶠ": ("tuned", "ɒ"), "ɛᶠⁿ": ("tuned", "ɛ"), "ɔᶠⁿ": ("tuned", "ɔ"), "ɨᶠ": ("tuned", "ɨ")}
+# the nasal vowels sit on the body's own French oral vowels (see `nasal`)
+NASAL_ON = {"ɒᶠ": "aᶠ", "ɛᶠⁿ": "ɛᶠ", "ɔᶠⁿ": "ɔᶠ", "œᶠⁿ": "œᶠ"}
+SCHWA = {"ɨᶠ": ("tuned", "ɨ")}
 FEMALE = {
     "iᶠ": ("tuned", "i"), "eᶠ": ("tuned", "e̞"), "ɛᶠ": ("upstream", "ɛ"), "aᶠ": ("upstream", "ɑ"), "ɔᶠ": ("upstream", "ɒ"),
     "oᶠ": ("upstream", "ʊ̠"), "uᶠ": ("latest", "u̝"), "yᶠ": ("upstream", "ɨ"), "øᶠ": ("tuned", "ɵ"), "œᶠ": ("tuned", "ɞ"),
@@ -41,7 +45,11 @@ MALE = {
     "iᶠ": ("tuned", "i"), "eᶠ": ("tuned", "e̞"), "ɛᶠ": ("upstream", "ɛ"), "aᶠ": ("latest", "ɑ̠"), "ɔᶠ": ("tuned", "ɔ"),
     "oᶠ": ("upstream", "ʊ̠"), "uᶠ": ("latest", "u̝"), "yᶠ": ("tuned", "ʏ"), "øᶠ": ("upstream", "ø"), "œᶠ": ("tuned", "ɵ"),
 }
-RECIPE = {"male": MALE | NASAL, "female": FEMALE | NASAL, "child": FEMALE | NASAL}
+def nasal(oral):
+    return oral | {k: oral[v] for k, v in NASAL_ON.items()} | SCHWA
+
+
+RECIPE = {"male": nasal(MALE), "female": nasal(FEMALE), "child": nasal(FEMALE)}
 
 def main():
     load = lambda name: json.load(open(os.path.join(DIR, name), encoding="utf-8"))

@@ -139,9 +139,16 @@ fn a_sentence_with_its_schwas_and_no_liaison() {
 }
 
 #[test]
+fn un_um_eun_are_oe_nasal() {
+    // 사용자 지정 2026-12-12: un um eun 으로 적은 비모음은 [œ̃] (사전은 [ɛ̃] 으로만 적는다), in ain 은 [ɛ̃] 그대로
+    assert_eq!(read("un parfum brun"), "œ\u{303}.paʁ.fœ\u{303}.bʁœ\u{303}");
+    assert_eq!(read("vin"), "vɛ\u{303}");
+}
+
+#[test]
 fn liaison_puts_the_consonant_at_the_start_of_the_next_word() {
-    assert_eq!(read("Les enfants ont un ami chez eux"), "le.zɒ\u{303}.fɒ\u{303}.ɔ\u{303}.ɛ\u{303}.na.mi.ʃe.zø");
-    assert_eq!(read("c'est un grand homme"), "sɛ.tɛ\u{303}.gʁɒ\u{303}.tɔm");
+    assert_eq!(read("Les enfants ont un ami chez eux"), "le.zɒ\u{303}.fɒ\u{303}.ɔ\u{303}.œ\u{303}.na.mi.ʃe.zø");
+    assert_eq!(read("c'est un grand homme"), "sɛ.tœ\u{303}.gʁɒ\u{303}.tɔm");
     assert_eq!(read("les héros"), "le.e.ʁo");
     assert_eq!(read("les yeux bleus"), "le.zjø.blø");
     // 비모음은 그대로 잇는다 (ton âme), bon 은 풀린다
