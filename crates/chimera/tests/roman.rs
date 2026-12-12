@@ -119,6 +119,8 @@ fn devanagari_is_spelled_in_iast() {
     assert_eq!(roman(&read("कृष्ण")), ["kṛṣ", "ṇa"]);
     assert_eq!(roman(&read("शक्तिः")), ["śak", "tiḥ"]);
     assert_eq!(roman(&read("ज्ञान")), ["jñā", "na"], "a cluster that starts the word stays its onset");
+    assert_eq!(roman(&read("आङ्ग्लेय")), ["āṅ", "gle", "ya"], "one coda consonant, the rest start the next cell");
+    assert_eq!(roman(&read("संस्कृत")), ["saṃ", "skṛ", "ta"], "after anusvāra the cluster starts the next cell");
     assert_eq!(roman(&read("ॐ")), Vec::<&str>::new());
 }
 

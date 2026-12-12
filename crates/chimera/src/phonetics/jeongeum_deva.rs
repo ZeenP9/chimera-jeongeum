@@ -259,16 +259,24 @@ impl FrontEnd for JeongeumDeva {
                     vowel_of(None)
                 };
                 let Some(v) = v else { continue };
-                // 앞 음절이 있으면 virāma 자음들은 앞 음절 받침으로 가고(धर्म 덜.머, बुद्ध 붇.ᄃᅼ), 이 자음만 초성.
+                // 앞 음절이 있으면 virāma 자음의 첫째(같은 자음이 겹치면 그것까지: त्त 싿)만 앞 음절 받침으로 가고
+                // (धर्म 덜.머, बुद्ध 붇.ᄃᅼ), 나머지는 이 자음과 함께 초성 (आङ्ग्ले 앙.그레, चन्द्र 쩐.드러, शास्त्र 샷.뜨라;
+                // 사용자 지정 2026-12-12). 앞 음절의 받침 자리를 anusvāra 가 이미 차지했으면 모두 초성 (संस्कृत 써ᇰ.스끄리).
                 // 낱말 첫머리의 겹자음(क्ष, प्र)은 초성으로 남는다
                 let mut onset = std::mem::take(&mut pending);
                 let mut roman = String::new();
                 if !syls.is_empty() {
                     let prev = syls.last_mut().unwrap();
-                    for p in onset.drain(..) {
+                    let n = if prev.tail.is_empty() && !onset.is_empty() {
+                        1 + onset[1..].iter().take_while(|p| p.lead == onset[0].lead && p.ipa == onset[0].ipa).count()
+                    } else {
+                        0
+                    };
+                    for p in onset.drain(..n) {
                         prev.tail.push((p.tail, Segment { aspirated: p.asp, ..Segment::new(p.ipa) }));
                     }
-                    prev.roman.extend(pending_iast.drain(..));
+                    prev.roman.extend(pending_iast.drain(..n));
+                    roman.extend(pending_iast.drain(..));
                 } else {
                     roman.extend(pending_iast.drain(..));
                 }
@@ -372,7 +380,13 @@ fn render(s: Syl) -> Syllable {
     // 正音 글자: 겹자음 초성은 앞 자음마다 ㅡ 를 붙인 블록 (끄셔ᇫ), 마지막 자음 + 모음 + 받침
     let mut text = String::new();
     for k in s.onset.iter().take(s.onset.len().saturating_sub(1)) {
-        text.push_str(&compose(&format!("{}ᅳ", k.lead)));
+        // 모음 없는 권설 ʂ 는 싀 (लक्ष्मी 럭.싀미; 사용자 지정 2026-12-12, tʂ 츼 · dʐ 즤 와 같은 짝). 다른 권설음은 ㅡ
+        // 블록에 받침 ㅿ
+        if k.ipa == "ʂ" {
+            text.push_str(&compose(&format!("{}ᅴ", k.lead)));
+        } else {
+            text.push_str(&compose(&format!("{}ᅳ{}", k.lead, if k.retro { "ᇫ" } else { "" })));
+        }
     }
     let lead = main.map_or('ᄋ', |k| k.lead);
     // ṛ (모음 r̥): 자음은 ㅡ 를 붙여 따로(끄), 이어서 리 — 소리는 자음 + [ɾi]
@@ -393,6 +407,11 @@ fn render(s: Syl) -> Syllable {
         if tails.last() != Some(&t) {
             tails.push(t);
         }
+    }
+    // 권설 받침 ㅿ 뒤의 anusvāra 는 ㆁ(ᇰ) 이 아니라 ㅇ(ᆼ): ᇫᆼ 은 글꼴에서 한 받침으로 그려지고 ᇫᇰ 은 깨진다
+    // (षां 샤ᇫᆼ; 사용자 지정 2026-12-12, 폴란드어 ᄌᆜᇫᆼ 과 같은 짝). 소리는 그대로
+    if retro && tails.first() == Some(&'ᇰ') {
+        tails[0] = 'ᆼ';
     }
     // च (무기 ㅊ) 는 받침 ㆆ 으로 छ (처) 와 가른다 (처ᇹ). 다른 받침이 있으면 ㆆ 을 적을 자리가 없으므로 ㅉ 으로
     // 적는다 (चन्द्र 쩐ᆮ러; 사용자 지정 2026-11-27)

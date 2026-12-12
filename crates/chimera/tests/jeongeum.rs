@@ -37,6 +37,31 @@ fn sanskrit_follows_the_books_spellings() {
     assert_eq!(jamo(&text.concat()), jamo("간ᄃᆜ빠러미ᇹ따부후미ᄫᅵ베ㅡ더고호ᇰᄀᆣ"));
 }
 
+/// 겹자음 사이(사용자 지정 2026-12-12): 받침은 virāma 자음의 첫째 하나만(같은 자음 겹침은 함께), 나머지는 뒤 음절
+/// 초성. anusvāra 가 받침 자리를 차지했으면 모두 초성. 그 전에는 आङ्ग्ले 가 앙+ᆨ 한 칸, संस्कृत 가 써ᇰ+ᆺ 한 칸으로 깨졌다
+#[test]
+fn sanskrit_clusters_split_one_coda_consonant() {
+    north(0);
+    let spell = |w: &str| -> Vec<String> { read(w).into_iter().map(|s| jamo(&s.0)).collect() };
+    let want = |v: &[&str]| -> Vec<String> { v.iter().map(|s| jamo(s)).collect() };
+    assert_eq!(spell("आङ्ग्लेय"), want(&["앙", "그레", "여"]));
+    assert_eq!(spell("संस्कृत"), want(&["써ᇰ", "쓰끄리", "떠"]));
+    assert_eq!(spell("चन्द्र"), want(&["쩐", "드러"]));
+    assert_eq!(spell("बोधिसत्त्व"), want(&["보", "ᄃᆜᇹ", "썯", "ᄫᅥ"]));
+    assert_eq!(spell("लक्ष्मी"), want(&["럭", "싀미"]), "ʂ without a vowel is 싀");
+    let onsets: Vec<Vec<String>> = read("आङ्ग्लेय").into_iter().map(|s| s.1).collect();
+    assert_eq!(onsets[1], ["g", "l"]);
+}
+
+/// 권설음 + anusvāra (사용자 지정 2026-12-12): 받침 ㅿ 뒤에는 ㆁ 이 아니라 ㅇ (ᇫᆼ 은 한 받침 글리프, ᇫᇰ 은 깨졌다)
+#[test]
+fn sanskrit_retroflex_then_anusvara_writes_pansios_ieung() {
+    north(0);
+    let r = read("षां");
+    assert_eq!(jamo(&r[0].0), jamo("샤ᇫᆼ"));
+    assert_eq!(jamo(&read("घोंघा")[0].0), jamo("고호ᇰ"), "without a retroflex the anusvāra stays ㆁ");
+}
+
 /// precomposed blocks as their jamo, so a spelling compares however its blocks are encoded
 fn jamo(s: &str) -> String {
     s.chars()
@@ -851,5 +876,6 @@ fn the_fork_readers_keep_the_written_word_and_put_jeongeum_beside_it() {
     let small = written("きょう");
     assert_eq!(small[0].0, "きょ", "a small kana stays with its kana");
 }
+
 
 
