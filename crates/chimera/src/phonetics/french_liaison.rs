@@ -183,6 +183,27 @@ pub fn liaison_between(prev: &str, next: &str, ne_before: bool) -> Option<&'stat
     find(word)
 }
 
+/// -ant 낱말 (현재분사·형용사) 뒤의 리에종 (사용자 지정 2026-12-12: volant en [vɔ.lɑ̃.tɑ̃]): 규범에서는 해도 되고 안 해도
+/// 되는 자리인데 노래와 낭송에서는 잇는다. 품사는 Lexique 3.83 에서 뽑은 `french_ant.txt` (tools/build-french-ant.py):
+/// `+` 는 언제나 t 로 잇고, `~` (명사로 더 자주 쓰이는 꼴: volant, courant) 는 앞에 한정사가 있으면 명사라 잇지 않는다.
+/// 분사가 아닌 명사 (enfant, éléphant) 와 주로 전치사·부사인 꼴 (pendant, maintenant, avant) 은 목록에 없다.
+fn ant_link(before: Option<&str>, prev: &str, next: &str) -> Option<&'static str> {
+    static ANT: &str = include_str!("french_ant.txt");
+    if !takes_liaison(next) || !prev.ends_with("ant") {
+        return None;
+    }
+    let word = after_elision(prev);
+    let kind = ANT.lines().find(|l| l.get(1..) == Some(word)).and_then(|l| l.chars().next())?;
+    let noun = before.is_some_and(|b| DETERMINER.contains(&after_elision(b)) || b.ends_with('\'') || b.ends_with('\u{2019}'));
+    (kind == '+' || (kind == '~' && !noun && !prev.contains('\'') && !prev.contains('\u{2019}'))).then_some("t")
+}
+
+/// 앞에 오면 뒤의 -ant 꼴을 명사로 읽게 하는 한정사 (l' d' 처럼 줄어든 것은 `ant_link` 가 따로 본다).
+const DETERMINER: &[&str] = &[
+    "un", "une", "le", "la", "les", "des", "du", "de", "au", "aux", "mon", "ton", "son", "ma", "ta", "sa", "mes", "tes", "ses", "notre",
+    "votre", "nos", "vos", "leur", "leurs", "ce", "cet", "cette", "ces", "quel", "quelle", "chaque", "aucun", "nul",
+];
+
 /// 가사 한 덩이를 낱말과 구두점으로 나눈다. 낱말 안의 아포스트로피와 붙임표는 낱말에 남고 (c'est, est-il),
 /// 구두점은 글자마다 한 조각, 줄바꿈은 "\n" 한 조각이 된다.
 pub fn tokens(text: &str) -> Vec<&str> {
@@ -302,7 +323,7 @@ pub fn read(text: &str) -> Vec<Unit> {
         } else if joined[i] && AFTER_HYPHEN.contains(&next.as_str()) {
             hyphen_consonant(w)
         } else {
-            liaison_between(w, next, negative_plus)
+            liaison_between(w, next, negative_plus).or_else(|| ant_link(i.checked_sub(1).map(|k| words[k].as_str()), w, next))
         };
         units[i].link = link;
         units[i].denasal = link == Some("n") && DENASAL.contains(&after_elision(w));

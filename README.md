@@ -366,6 +366,7 @@ All of them may be redistributed: their licenses are permissive and ship beside 
 | `hakka.txt.gz` | `build-hakka.py` | 漢字音典 MCPDict: its 梅縣 table (《梅县话音档》, 《梅县方言词典》) and 臺灣四縣腔 table (《臺灣客語辭典》) | MIT | yes, with the notice: `HAKKA-LICENSE.txt` |
 | `arabic.txt.gz` | `build-arabic.py` | CAMeL Lab's Arabic ALA-LC romanization data (its word table of Library of Congress catalogue romanizations), with a short list of our own (`tools/arabic-extra.tsv`) | BSD 3-Clause | yes, with the notice: `ARABIC-LICENSE.txt` |
 | `french.txt.gz` | `build-french.py` | Montreal Forced Aligner's French MFA dictionary v3.0.0 (McAuliffe & Sonderegger 2024): one pronunciation a word | CC BY 4.0 | yes, with attribution: `FRENCH-LICENSE.txt` |
+| `crates/chimera/src/phonetics/french_ant.txt` | `build-french-ant.py` | Lexique 3.83 (New, Pallier et al.; lexique.org): which -ant words are participles or adjectives, for French liaison | CC BY-SA 4.0 | yes, with attribution; this list stays CC BY-SA 4.0 |
 
 Not used, because their licenses would bind this project's: CC-CEDICT (CC BY-SA), and with it
 phrase-pinyin-data's `large_pinyin.txt`. Corrections made by hand, where a source weighs a colloquial

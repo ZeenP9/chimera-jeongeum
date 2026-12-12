@@ -46,6 +46,21 @@ fn a_word_outside_the_list_never_links() {
 }
 
 #[test]
+fn ant_participles_and_adjectives_link_with_t() {
+    // 사용자 지정 2026-12-12: -ant 분사·형용사 뒤는 잇는다. 명사로 더 자주 쓰이는 꼴은 한정사 뒤에서 잇지 않는다
+    assert_eq!(read("Volant en"), "Volant‿t en");
+    assert_eq!(read("en volant en rond"), "en volant‿t en rond");
+    assert_eq!(read("un volant en cuir"), "un volant en cuir");
+    assert_eq!(read("un charmant enfant"), "un charmant‿t enfant");
+    assert_eq!(read("chantant à tue-tête"), "chantant‿t à tue-tête");
+    assert_eq!(read("l'étudiant anglais"), "l'étudiant anglais");
+    // 분사가 아닌 명사, 주로 전치사·부사인 꼴은 잇지 않는다
+    assert_eq!(read("Un enfant ici"), "Un‿n enfant ici");
+    assert_eq!(read("pendant une heure"), "pendant une heure");
+    assert_eq!(read("maintenant il pleut"), "maintenant il pleut");
+}
+
+#[test]
 fn plus_links_as_a_comparative_and_not_after_ne() {
     assert_eq!(read("plus important"), "plus‿z important");
     assert_eq!(read("elle est plus âgée"), "elle est plus‿z âgée");
