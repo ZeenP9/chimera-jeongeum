@@ -18,6 +18,10 @@
 .jm-fill { fill: currentColor; }
 .jm-stroke.sq { stroke-linecap: butt; stroke-linejoin: miter; }
 .jm-arc { fill: none; stroke: var(--slot); stroke-width: 2; pointer-events: none; filter: drop-shadow(0 0 2px var(--slot)); }
+/* 동+서 = 프랑스어: 켜진 조각의 호가 국기 색 (왼쪽 blue, 오른쪽 red, 북쪽 white) */
+.jm-switch.fr .jm-arc.i { stroke: #0055a4; filter: drop-shadow(0 0 2px #0055a4); }
+.jm-switch.fr .jm-arc.eu { stroke: #ef4135; filter: drop-shadow(0 0 2px #ef4135); }
+.jm-switch.fr .jm-arc.arae { stroke: #ffffff; filter: drop-shadow(0 0 2px #ffffff); }
 /* the legend under the switch, where the knobs beside it show their numbers */
 .jm-legend { display: grid; place-items: center; height: 30px; line-height: 1; white-space: nowrap; }
 .jm-legend-text { font-size: 15px; font-family: "Jeongeum Hangul", system-ui, "Segoe UI", "Noto Sans", sans-serif; }

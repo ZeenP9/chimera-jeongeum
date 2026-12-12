@@ -53,14 +53,16 @@ function Sign(props: { ch: string; x: number; y: number; scale?: number; turn?: 
  * 정음 글자 ㅣ ㅡ ㆆ (호박색)와 ㆍ (빨강)은 늘 보이고, 바깥쪽 ɨ ○ ḥ ع 는 켜면 희게 밝아지고 끄면 어두워진다.
  * 꺼져 있을 때는 정음 글자만 십자로 가지런히 보이고, 켜면 그 바깥의 기호와 그 조각의 테두리 호에 불이 들어온다
  * (2026-11-28: ʕ 를 ع 로, 정음 글자의 획 끝을 각지게, ㅣ ㅡ ㆆ 을 중심에서 같은 거리에). 글자는 글꼴이 아니라 가늘고 고른 획으로 직접 그린다: 1970년대 튜너 유리판의 불 들어온 글씨처럼.
- * 테두리는 Ring 노브처럼 흰색.
+ * 테두리는 Ring 노브처럼 흰색. 동(왼쪽)+서(오른쪽)가 함께 켜지면 프랑스어로 읽으므로 (store.ts `READ_FR`) 왼쪽 호는
+ * 프랑스 국기의 blue, 오른쪽 호는 red, 북쪽도 켜져 있으면 북쪽 호는 국기의 white 가 된다 (사용자 지정 2026-12-11).
  */
 export function JeongeumSwitch() {
   const marks = useMood((s) => s.marks);
   const toggle = useMood((s) => s.toggleMark);
   const on = (k: Key) => (marks[k] ? " on" : "");
+  const french = marks.i && marks.eu;
   return (
-    <div className="encoder jm-switch" style={{ "--slot": "var(--white)" } as React.CSSProperties}>
+    <div className={`encoder jm-switch${french ? " fr" : ""}`} style={{ "--slot": "var(--white)" } as React.CSSProperties}>
       <span className="enc-label">正音</span>
       <div className="jm-dial">
         <svg viewBox="-42 -42 84 84" role="group" aria-label="正音 readings">
@@ -87,7 +89,7 @@ export function JeongeumSwitch() {
             <line key={`${x}${y}`} x1={x * G} y1={y * G} x2={x * D} y2={y * D} className="jm-cut" />
           ))}
           {/* 켜진 조각은 바깥 테두리의 제 몫(호)이 밝아진다 */}
-          {SLICES.filter((s) => marks[s.key]).map((s) => <path key={s.key} d={s.arc} className="jm-arc" />)}
+          {SLICES.filter((s) => marks[s.key]).map((s) => <path key={s.key} d={s.arc} className={`jm-arc ${s.key}`} />)}
           <g aria-hidden="true" className="jm-signs">
             {/* 정음 글자는 가운데 둘레에 십자로 가지런히, IPA 기호와 ع 는 그 바깥쪽 같은 줄에, 조금 작게 */}
             {/* the glow is on the group: a lone straight stroke has an empty box, and a filter on it alone hides it */}
