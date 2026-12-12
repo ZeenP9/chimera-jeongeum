@@ -112,6 +112,14 @@ pub fn sung_lyrics(text: &str, lang: Lang) -> Result<Vec<Syllable>, String> {
         flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut table).map_err(|e| format!("{path}: {e}"))?;
         lex.arabic.load(&table);
     }
+    // 正音: the French dictionary (tools/build-french.py), when the left and right slices are both on
+    if chimera::phonetics::french::french_on() {
+        let path = repo_path("public/data/french.txt.gz");
+        let gz = std::fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
+        let mut table = String::new();
+        flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut table).map_err(|e| format!("{path}: {e}"))?;
+        lex.french.load(&table);
+    }
     Ok(lyrics_in(text, &g, &lex, lang))
 }
 

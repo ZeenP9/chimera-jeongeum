@@ -9,7 +9,7 @@ import { initEngine } from "./harness.ts";
 await initEngine();
 const { lyricsToSyllables, setJeongeumMarks, hasArabic } = await import("../src/wasm/engine.ts");
 const { call } = await import("../src/wasm/chimera.ts");
-const { readingBits, READ_AIN, READ_ARAE } = await import("../src/mood/store.ts");
+const { readingBits, READ_AIN, READ_ARAE, READ_FR } = await import("../src/mood/store.ts");
 
 const table = () => gunzipSync(readFileSync(fileURLToPath(new URL("../public/data/arabic.txt.gz", import.meta.url)))).toString("utf8");
 const sounds = (s: ReturnType<typeof lyricsToSyllables>) => s.map((x) => [...x.onset.map((o) => o.ipa), x.nucleus.ipa, ...x.coda.map((c) => c.ipa)].join("")).join(" ");
@@ -26,7 +26,7 @@ describe("Arabic lyrics in the web app", () => {
     const off = { i: false, arae: false, eu: false, hieut: false };
     expect(readingBits({ ...off, hieut: true })).toBe(READ_AIN);
     expect(readingBits({ ...off, hieut: true, arae: true })).toBe(READ_AIN | READ_ARAE);
-    expect(readingBits({ ...off, hieut: true, i: true, eu: true })).toBe(READ_AIN);
+    expect(readingBits({ ...off, hieut: true, i: true, eu: true })).toBe(READ_AIN | READ_FR);
     expect(hasArabic(LINE)).toBe(true);
     expect(hasArabic("habibi 愛")).toBe(false);
   });

@@ -10,8 +10,8 @@
 import { create } from "zustand";
 import { engine } from "../audio/AudioEngine.ts";
 import { inPlugin, setParam } from "../audio/pluginBridge.ts";
-import { ar, g2p, zh } from "./speech.ts";
-import { hasArabic, hasHan, lyricsToSyllables, type Lang, type Syllable } from "../wasm/engine.ts";
+import { ar, fr, g2p, zh } from "./speech.ts";
+import { hasArabic, hasHan, hasLatin, lyricsToSyllables, type Lang, type Syllable } from "../wasm/engine.ts";
 import { planSong, planNoteOn, planNoteOff, planMelisma } from "../wasm/engine.ts";
 import { EXHALE_LABEL } from "../wasm/engine.ts";
 import type { Gesture } from "../wasm/types.ts";
@@ -181,7 +181,7 @@ useMood.subscribe((m, p) => {
     const s = useSing.getState();
     const syllables = lyricsToSyllables(s.lyrics, s.lang);
     useSing.setState({ syllables, cursor: Math.min(s.cursor, Math.max(0, syllables.length - 1)) });
-    if ((hasHan(s.lyrics) && !zh.loaded) || wantsArabic(s.lyrics)) ensureDictionary();
+    if ((hasHan(s.lyrics) && !zh.loaded) || wantsArabic(s.lyrics) || wantsFrench(s.lyrics)) ensureDictionary();
   });
 });
 
@@ -192,6 +192,15 @@ useMood.subscribe((m, p) => {
 function wantsArabic(text: string): boolean {
   const m = useMood.getState().marks;
   return !ar.loaded && (m.arae || m.hieut) && hasArabic(text);
+}
+
+/**
+ * 正音: whether the French dictionary is still to be fetched for these lyrics: the left (ㅣ) and right (ㅡ)
+ * slices are both on, which reads Latin script as French, and the lyrics have Latin letters.
+ */
+function wantsFrench(text: string): boolean {
+  const m = useMood.getState().marks;
+  return !fr.loaded && m.i && m.eu && hasLatin(text);
 }
 
 /**
@@ -206,6 +215,7 @@ export function ensureDictionary(): void {
   if (!g2p.loaded) needs.push(g2p.load());
   if (!zh.loaded && hasHan(useSing.getState().lyrics)) needs.push(zh.load());
   if (wantsArabic(useSing.getState().lyrics)) needs.push(ar.load());
+  if (wantsFrench(useSing.getState().lyrics)) needs.push(fr.load());
   if (!needs.length) return;
   // a failed load leaves the rest working (letter-to-sound rules for English)
   void Promise.allSettled(needs).then(() => {
@@ -478,6 +488,7 @@ export async function playTune(id: string, body: BodyMix, ready?: () => Promise<
     }
   if (hasHan(useSing.getState().lyrics)) await zh.load().catch(() => {});
   if (wantsArabic(useSing.getState().lyrics)) await ar.load().catch(() => {});
+  if (wantsFrench(useSing.getState().lyrics)) await fr.load().catch(() => {});
   if (token !== demoToken) return false;
   const st = useSing.getState();
   // read again: the dictionary may have arrived since the words were typed

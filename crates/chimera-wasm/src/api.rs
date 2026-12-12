@@ -157,6 +157,11 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
             Ok(json!(true))
         }
         // 正音: the Arabic word table (public/data/arabic.txt.gz), read when the lyrics have Arabic script
+        // 正音: the French dictionary (public/data/french.txt.gz), read when the left and right slices are both on
+        "frLoad" => {
+            st.mandarin.french.load(&arg::<String>(req, "text")?);
+            Ok(json!(true))
+        }
         "arLoad" => {
             st.mandarin.arabic.load(&arg::<String>(req, "text")?);
             Ok(json!(true))

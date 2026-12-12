@@ -514,11 +514,15 @@ pub fn lyrics_in(text: &str, g2p: &impl WordSource, zh: &MandarinLexicon, lang: 
     let kana = KanaReader::for_marks();
     // 正音: Arabic script, read as the 正音 switch's top and bottom slices say (both off: not read)
     let ar = super::jeongeum_ar::JeongeumArab::for_marks(&zh.arabic);
+    // 正音: 동쪽·서쪽 조각이 함께 켜지면 로마자 낱말은 모두 프랑스어 (french.rs; 사용자 지정 2026-12-11): 병음보다 먼저 읽는다
+    let fr = super::french::French::for_lyrics(text, &zh.french);
+    let french = super::french::french_on();
     let zh = if text.chars().any(is_kana) { &no_han } else { zh };
     // 正音: 폴란드어 글자(ą ć ę ł ń ś ź ż; ó 는 다른 언어에도 있어 빼고)가 든 가사는 로마자 낱말을 모두 폴란드어로 읽는다.
     // 동쪽 조각(ɨ ㅣ)은 그 글자가 없는 가사도 폴란드어로 고정한다 (사용자 지정 2026-12-06)
     let pl = JeongeumPolish::for_lyrics(text, super::jeongeum::mark(super::jeongeum::MARK_I));
     let mut out = match lang {
+        Lang::En if french => read_lyrics(text, &[&fr, &Jeongeum, &kana, &kanji, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
         Lang::En => read_lyrics(text, &[&Pinyin, &pl, &English(g2p), &Jeongeum, &kana, &kanji, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
         Lang::Tr => {
             // 正音: TR 입력창의 正音 은 터키어를 적은 것으로 읽는다 (jeongeum::set_turkish). TR 창은 터키어 전용이라

@@ -1,0 +1,12 @@
+public/data/french.txt.gz is built by tools/build-french.py from the French MFA dictionary v3.0.0 of the
+Montreal Forced Aligner project
+(https://github.com/MontrealCorpusTools/mfa-models/releases/tag/dictionary-french_mfa-v3.0.0):
+
+  McAuliffe, Michael and Sonderegger, Morgan (2024). French MFA dictionary v3.0.0. Technical report,
+  https://mfa-models.readthedocs.io/pronunciation dictionary/French/French MFA dictionary v3_0_0.html
+
+Changed here: one pronunciation is kept for each word (the most probable one that fits the word's first
+letter), words are in lower case, and the probability columns and the non-word entries are left out.
+
+The dictionary is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/

@@ -164,6 +164,38 @@ export class ArabicLexicon {
   }
 }
 
+/** 正音: Latin letters, which the French front end reads when the 正音 switch's left and right slices are both on. */
+export const hasLatin = (text: string): boolean => /[A-Za-z\u00c0-\u024f]/u.test(text);
+
+/**
+ * 正音: the French front end's pronouncing dictionary (public/data/french.txt.gz, tools/build-french.py).
+ * Fetched once, when the left and right slices are both on and the lyrics have Latin letters. Until it is
+ * in, French words are read by spelling rules.
+ */
+export class FrenchLexicon {
+  private loading: Promise<void> | null = null;
+  private isLoaded = false;
+
+  get loaded(): boolean {
+    return this.isLoaded;
+  }
+
+  load(url = `${import.meta.env.BASE_URL}data/french.txt.gz`): Promise<void> {
+    if (this.isLoaded) return Promise.resolve();
+    this.loading ??= fetchGzText(url).then(
+      (text) => {
+        call("frLoad", { text });
+        this.isLoaded = true;
+      },
+      (e) => {
+        this.loading = null;
+        throw e;
+      },
+    );
+    return this.loading;
+  }
+}
+
 /** 正音: the Select knob's region as last sent (`setHanTones`, without its tone-mute bit). */
 let hanRegion = 1;
 /** 正音: the regions that read Han characters from a lexicon of their own (2 西南, 3 中原, 4 東北: the Mandarin regions' readings; 5 越 Cantonese, 6 閩 Min-Nan, 7 客家 Hakka), each fetched once, when the knob is on it. */

@@ -50,6 +50,9 @@ pub const MARK_ARAE: u8 = 4;
 /// ㆆ ع (the bottom slice, 사용자 지정 2026-12-10): Arabic script is read the standard way (jeongeum_ar.rs);
 /// alone, its romanization is shown in place of 正音. Off with ⊙ on, Arabic is sung the Cairo way
 pub const MARK_AIN: u8 = 8;
+/// 동쪽 (ㅣ) 과 서쪽 (ㅡ) 조각이 함께 켜졌다 (사용자 지정 2026-12-11): 로마자 가사를 프랑스어로 읽는다 (french.rs).
+/// 두 조각의 읽기 (MARK_I, MARK_EU) 를 함께 켠 것이 아니라 따로 있는 모드라, 화면은 이 비트만 보낸다.
+pub const MARK_FR: u8 = 16;
 thread_local! {
     /// 가사 입력창의 언어 버튼이 TR 인가 (사용자 지정 2026-12-02): 그때 직접 입력한 正音 은 터키어를 적은 것으로
     /// 읽는다. 지금 다른 것은 둘: 블록 뒤의 낱글자 ㆁ 은 받침도 [ŋ] 도 아니고 소리 없는 ğ 의 자리 (dağ 다ㆁ = [ta]),

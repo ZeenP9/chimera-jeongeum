@@ -298,6 +298,7 @@ All of them may be redistributed: their licenses are permissive and ship beside 
 | `minnan.txt.gz` | `build-minnan.py` | 漢字音典 MCPDict: its 臺北, 漳州 and 泉州 tables | MIT | yes, with the notice: `MINNAN-LICENSE.txt` |
 | `hakka.txt.gz` | `build-hakka.py` | 漢字音典 MCPDict: its 梅縣 table (《梅县话音档》, 《梅县方言词典》) and 臺灣四縣腔 table (《臺灣客語辭典》) | MIT | yes, with the notice: `HAKKA-LICENSE.txt` |
 | `arabic.txt.gz` | `build-arabic.py` | CAMeL Lab's Arabic ALA-LC romanization data (its word table of Library of Congress catalogue romanizations), with a short list of our own (`tools/arabic-extra.tsv`) | BSD 3-Clause | yes, with the notice: `ARABIC-LICENSE.txt` |
+| `french.txt.gz` | `build-french.py` | Montreal Forced Aligner's French MFA dictionary v3.0.0 (McAuliffe & Sonderegger 2024): one pronunciation a word | CC BY 4.0 | yes, with attribution: `FRENCH-LICENSE.txt` |
 
 Not used, because their licenses would bind this project's: CC-CEDICT (CC BY-SA), and with it
 phrase-pinyin-data's `large_pinyin.txt`. Corrections made by hand, where a source weighs a colloquial

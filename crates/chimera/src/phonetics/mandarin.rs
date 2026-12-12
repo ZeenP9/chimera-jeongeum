@@ -49,6 +49,9 @@ pub struct MandarinLexicon {
     /// 正音: the Arabic word table (jeongeum_ar.rs; public/data/arabic.txt.gz). Not Chinese: it rides here
     /// because this is the lexicon every reader of lyrics is handed
     pub arabic: super::jeongeum_ar::ArabicLexicon,
+    /// 正音: the French pronouncing dictionary (french.rs; public/data/french.txt.gz). It rides here as the
+    /// Arabic table does, read when the 正音 switch's left and right slices are both on.
+    pub french: super::french::FrenchLexicon,
 }
 
 impl MandarinLexicon {

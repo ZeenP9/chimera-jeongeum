@@ -86,10 +86,23 @@ pub fn upstream_vowel_table() -> &'static VowelTable {
     T.get_or_init(|| serde_json::from_str(include_str!("vowelTargets.upstream.generated.json")).expect("vowelTargets.upstream.generated.json"))
 }
 
+/// 正音: the French vowel chart (Fr-모음배치도, `vowelTargets.french.generated.json`, tools/gen-french-vowels.py):
+/// each French vowel as the vowel of upstream's chart or of the tuned one that comes nearest to a French
+/// speaker's (user 2026-12-12). Its keys carry ᶠ, and only the French front end (french.rs) writes them.
+pub fn french_vowel_table() -> &'static VowelTable {
+    static T: OnceLock<VowelTable> = OnceLock::new();
+    T.get_or_init(|| serde_json::from_str(include_str!("vowelTargets.french.generated.json")).expect("vowelTargets.french.generated.json"))
+}
+
 /// The chart a vowel is sung from now. North off, a vowel upstream's chart lacks (the fork's ◌̞ vowels,
 /// and ʏ ɘ ɵ ɜ ɞ ɶ ʉ) is still sung from the tuned one: the fork's readers write them whatever the north
 /// slice says (越 Cantonese's eo is ɵ, and the Tone page's selector works with the north off).
 fn table_for(ipa: &str) -> &'static VowelTable {
+    // 正音: the French front end's vowels (keys with ᶠ) are sung from the French chart whatever the north slice says
+    let fr = french_vowel_table();
+    if fr.values().any(|b| b.contains_key(ipa)) {
+        return fr;
+    }
     let t = vowel_table();
     if t.values().any(|b| b.contains_key(ipa)) { t } else { jeongeum_vowel_table() }
 }
@@ -141,6 +154,11 @@ pub fn expand(ipa: &str) -> Option<&'static [&'static str]> {
         "ɨaɝ" => &["ɨ", "a", "ɝ"],
         // 正音 ᆜ (ㅣ+ㅡ): ㅣ 에서 ㅡ 로 (사용자 지정 2026-11-26)
         "iɯ" => &["i", "ɯ"],
+        // 프랑스어 schwa (사용자 지정 2026-12-12): ㅢ = ɵ 에서 ø̞ 로, ᅟᆜ = ɨ 에서 ɵ 로 미끄러지는 한 모음 (french.rs).
+        // 세 끝점 모두 정키 모음표의 것: ɵ ø̞ 는 원본 표에 없어 늘 정키 표에서 오고, ɨ 는 원본 표에도 있어
+        // 프랑스어 모음표에 넣은 정키 ɨ (ɨᶠ) 를 쓴다
+        "ɵø̞" => &["ɵ", "ø̞"],
+        "ɨɵ" => &["ɨᶠ", "ɵ"],
         // 正音 ㅡ → ḥ 스위치 (사용자 지정 2026-11-26): 모음이 숨 섞인 ㅡ 로 풀린다. 끝의 ◌̤ 는 뒤쪽 활음만 숨 섞임
         // (`breathy_offglide`)
         "iɤ̤" => &["i", "ɤ"],
@@ -465,7 +483,7 @@ const NASAL_VOWEL_PORT: f64 = 0.3;
 /// -11.1 dB) and the lips alone needed 0.27 cm, less than J. Beck's u (0.5 cm). Together: port
 /// 0.6 and lips rounded to 0.48 x 1.7 cm (ɒ: 0.98 x 2.5), as Paris French rounds its "an",
 /// give -10.8 dB. The other nasal vowels keep the common port.
-const NASAL_POSTURE: &[(&str, f64, f64, f64)] = &[("ɒ", 0.6, 0.53, 0.24)];
+const NASAL_POSTURE: &[(&str, f64, f64, f64)] = &[("ɒ", 0.6, 0.53, 0.24), ("ɒᶠ", 0.6, 0.53, 0.24)];
 
 fn nasal_port(ipa: &str, body: BodyMix) -> f64 {
     let female = body.weights()[1].1;
