@@ -319,7 +319,7 @@ vowel hissed, the narrowest point of its vocal tract was widened and the vowel f
 child body is upstream's.
 
 Each body's vowels as they sound (F1/F2, measured from the fitted postures), with the narrowest
-point of the vocal tract under each vowel (as of 2026-12-08). That point makes the frication noise.
+point of the vocal tract under each vowel (as of 2026-12-12). That point makes the frication noise.
 
 ### Female
 
