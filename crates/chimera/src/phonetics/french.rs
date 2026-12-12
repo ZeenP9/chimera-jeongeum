@@ -21,6 +21,8 @@
 //!   h aspiré 앞에서는 넘어가지 않는다.
 //! - 모음 없이 붙은 앞머리 (n'sais 의 n) 는 앞 낱말이 모음으로 끝나면 그 음절의 받침이 된다 (je n'sais [ʒən.sɛ]).
 //!
+//! 화면: 북쪽 조각이 꺼져 있으면 적은 철자 (원간보), 켜져 있으면 正音 (정간보, french_jeongeum.rs).
+//!
 //! 음표 하나에 음절 하나: 음절 수는 사전의 소리를 따른다. 사전은 말할 때의 꼴이라 낱말 끝의 e 는 자음+l/r 뒤
 //! (autre [o.tʁə]) 에서만 음절이 된다.
 
@@ -130,7 +132,7 @@ fn sounds(phones: &[String]) -> Vec<Sound> {
                 pending.push(Sound { seg: consonant("t"), vowel: false });
                 pending.push(Sound { seg: consonant("s"), vowel: false });
             }
-            "p" | "b" | "t" | "d" | "k" | "f" | "v" | "s" | "z" | "ʃ" | "ʒ" | "m" | "n" | "l" | "ʁ" | "j" | "w" | "ɥ" | "ŋ" | "tʃ" | "dʒ" => {
+            "p" | "b" | "t" | "d" | "k" | "f" | "v" | "s" | "z" | "ʃ" | "ʒ" | "m" | "n" | "l" | "ʁ" | "j" | "w" | "ɥ" | "ŋ" | "tʃ" | "dʒ" | "ʔ" => {
                 pending.push(Sound { seg: consonant(p), vowel: false })
             }
             _ => {}
@@ -406,6 +408,9 @@ pub fn spell(word: &str) -> Vec<String> {
     out.into_iter().map(str::to_string).collect()
 }
 
+/// 귀로 들은 소리가 사전과 다른 낱말: (낱말, 사전 기호로 적은 소리).
+const HEARD_SOUND: &[(&str, &str)] = &[("hélène", "ʔ i l ɛ n")];
+
 /// 모음 앞에서 줄어든 앞머리 (l' qu' …) 의 자음.
 fn head_phones(head: &str) -> Vec<String> {
     let p: &[&str] = match head.trim_end_matches('\'') {
@@ -450,17 +455,23 @@ impl<'a> French<'a> {
 
     /// 낱말 (조각) 의 소리: 사전, œ 로 고쳐 적은 꼴, 앞머리를 뗀 꼴, 철자 규칙의 순서.
     fn phones(&self, word: &str) -> Vec<String> {
+        // 귀로 들은 소리가 사전과 다른 낱말 (사용자 지정 2026-12-12): Hélène 은 [e.lɛn] 이 아니라 첫 음절에 강세가
+        // 실린 [ʔi.lɛn] (正音 ᅙᅵᆯ렌). 노래에서는 음표마다 강세가 같으므로, 강세는 성문 파열의 첫소리로 낸다
+        if let Some((_, p)) = HEARD_SOUND.iter().find(|(w, _)| *w == word) {
+            return p.split(' ').map(str::to_string).collect();
+        }
         // 사전은 le me 를 [lø mø] 로 적는다: 다른 접어 (je te se ce de ne que) 처럼 schwa 로
         match word {
             "le" => return vec!["l".into(), "ə".into()],
             "me" => return vec!["m".into(), "ə".into()],
             _ => {}
         }
-        if let Some(p) = self.lex.get(word) {
-            return p;
-        }
+        // oe 로 적은 낱말은 œ 꼴을 먼저 (사전의 coeur 는 [kɔœʁ] 로 잘못 적혀 있고 cœur 는 [kœʁ])
         let ligature = word.replace("oe", "œ").replace("ae", "æ");
         if ligature != word && let Some(p) = self.lex.get(&ligature) {
+            return p;
+        }
+        if let Some(p) = self.lex.get(word) {
             return p;
         }
         if let Some(k) = word.rfind('\'') {
@@ -601,14 +612,17 @@ impl FrontEnd for French<'_> {
             inside = true;
         }
         self.last.replace(left);
+        // 정간보의 正音 (북쪽 조각이 켜졌을 때 화면이 보인다; 소리는 그대로)
+        super::french_jeongeum::spell_word(word, &mut out);
         out
     }
     /// 뒤 낱말을 읽으며 정한 앞 낱말의 끝 (넘어간 받침, 풀린 비모음) 을 앞 낱말의 마지막 음절에 넣는다.
-    fn leans_on(&self, _prev: &str, word: &mut [Syllable], _next: &[Syllable]) {
+    fn leans_on(&self, prev: &str, word: &mut [Syllable], _next: &[Syllable]) {
         if let Some(fixed) = self.fix.borrow_mut().take()
             && let Some(last) = word.iter_mut().rev().find(|s| s.melisma.is_none())
         {
             (last.nucleus, last.coda) = (fixed.nucleus, fixed.coda);
+            super::french_jeongeum::spell_word(prev, word);
         }
     }
 }

@@ -77,7 +77,59 @@ fn other_scripts_keep_their_own_front_ends() {
 fn the_page_shows_the_spelling() {
     let s = syllables("Aujourd'hui l'hôtel est petit", MARK_FR);
     assert_eq!(s.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["Au", "jourd'", "hui", "l'hô", "tel", "est", "pe", "tit"]);
-    assert!(s.iter().all(|s| s.jeongeum.is_none()));
+    // 正音 은 따로 실려 있다: 화면은 북쪽 조각이 켜졌을 때 이것을 보인다
+    assert!(s.iter().all(|s| s.jeongeum.is_some()));
+}
+
+/// 완성형 한글을 자모로 푼다: 옛 받침이 붙은 블록 (리ᇦ) 은 자모로만 적히므로, 견줄 때 둘을 같은 꼴로 한다.
+fn jamo(s: &str) -> String {
+    let mut out = String::new();
+    for c in s.chars() {
+        let u = c as u32;
+        if (0xAC00..=0xD7A3).contains(&u) {
+            let i = u - 0xAC00;
+            out.extend(char::from_u32(0x1100 + i / 588));
+            out.extend(char::from_u32(0x1161 + (i % 588) / 28));
+            if i % 28 != 0 {
+                out.extend(char::from_u32(0x11A7 + i % 28));
+            }
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// 가사의 正音 을 낱말마다 이어 보인다 (음절은 ·, 낱말은 빈칸), 자모로 풀어서.
+fn jeongeum(text: &str) -> String {
+    let mut out = String::new();
+    for s in syllables(text, MARK_FR) {
+        out.push_str(s.jeongeum.as_deref().unwrap_or("?"));
+        out.push(if s.word_end { ' ' } else { '·' });
+    }
+    jamo(out.trim_end())
+}
+
+#[test]
+fn jeongeum_follows_the_users_french_table() {
+    // french.hwpx: 모음 ㅏ ㅔ ㅐ ㅣ ㅗ ᆟ ㅜ ᆛ ᆚ ᆈ, schwa ㅢ, 비모음 받침 ㆁ, ch j gn 은 y계, p t k 는 ㅃ ㄸ ㄲ
+    assert_eq!(jeongeum("Je n'sais pas ce qui m'arrive ce soir"), jamo("ᅀᅴᆫ 쌔 빠 씌 끼 맣·리ᇦ 씌 스와ᇶ"));
+    assert_eq!(jeongeum("Tu es comme le vent qui fait chanter"), jamo("ᄄᆛ 애 ᄁᆟᆷ 릐 ᄫힺᇰ 끼 ᅗᅢ 셔ᇰ·떼"));
+    // r: 낱말 안 모음 뒤는 받침 ㅎ + ㄹ, 자음 뒤는 그 자음 블록의 받침 ㅎ, 첫머리는 ㅎ + ㄹ, 받침은 ᇶ
+    assert_eq!(jeongeum("Je voudrais trouver l'amour"), jamo("ᅀᅴ ᄫᅮ·듷래 틓루·ᄫᅦ 라·무ᇶ"));
+    assert_eq!(jeongeum("Car rien n'est gratuit"), jamo("까ᇶ ㅎ리야ᇰ 내 긓라·ᄐᆔ"));
+    // l: 낱말 안 모음 사이는 받침 ㄹ + ㄹ, 받침 [j] 는 ᇙ
+    assert_eq!(jeongeum("Caramels, bonbons et chocolats"), jamo("깧·라·맬 보ᇰ·보ᇰ 에 쇼·ᄁᆟᆯ·라"));
+    assert_eq!(jeongeum("le soleil, la fille"), jamo("릐 ᄊᆟᆯ·래ᇙ 라 ᅗᅵᇙ"));
+    // 반모음: 자음 + w 는 ㅡ 블록 + w계, ɥi 는 ㆌ
+    assert_eq!(jeongeum("la première fois"), jamo("라 픟릐·미얘ᇶ ㆄ와"));
+    assert_eq!(jeongeum("Je suis une femme"), jamo("ᅀᅴ ᄉᆔ ᄋᆛᆫ ᅗᅡᆷ"));
+    // 리에종으로 살아난 자음도 적는다
+    assert_eq!(jeongeum("les étoiles"), jamo("레 ᅀᅦ·트왈"));
+    // 귀로 들은 표기: Hélène 은 강세 있는 [i] 로 들려 ᅙᅵᆯ렌
+    assert_eq!(jeongeum("Hélène"), jamo("ᅙᅵᆯ·렌"));
+    // ㆆ 이 첫소리를 막으므로 앞 낱말의 l 이 넘어가지 않는다
+    assert_eq!(jeongeum("Hélène, je m'appelle Hélène"), jamo("ᅙᅵᆯ·렌 ᅀᅴ 마·뺄 ᅙᅵᆯ·렌"));
 }
 
 #[test]
@@ -89,7 +141,7 @@ fn a_sentence_with_its_schwas_and_no_liaison() {
 #[test]
 fn liaison_puts_the_consonant_at_the_start_of_the_next_word() {
     assert_eq!(read("Les enfants ont un ami chez eux"), "le.zɒ\u{303}.fɒ\u{303}.ɔ\u{303}.ɛ\u{303}.na.mi.ʃe.zø");
-    assert_eq!(read("c'est un grand homme"), "sɛ.ɛ\u{303}.gʁɒ\u{303}.tɔm");
+    assert_eq!(read("c'est un grand homme"), "sɛ.tɛ\u{303}.gʁɒ\u{303}.tɔm");
     assert_eq!(read("les héros"), "le.e.ʁo");
     assert_eq!(read("les yeux bleus"), "le.zjø.blø");
     // 비모음은 그대로 잇는다 (ton âme), bon 은 풀린다
@@ -101,6 +153,13 @@ fn liaison_puts_the_consonant_at_the_start_of_the_next_word() {
     assert_eq!(read("de temps en temps"), "də.tɒ\u{303}.zɒ\u{303}.tɒ\u{303}");
     // ne 하나는 plus 하나에: 뒤의 plus 는 비교급
     assert_eq!(read("ils ne sont plus ici, mais on est plus heureux"), "il.nə.sɔ\u{303}.ply.i.si | mɛ.ɔ\u{303}.nɛ.ply.zø.ʁø");
+}
+
+#[test]
+fn helene_is_heard_with_a_glottal_onset_and_i() {
+    // 사용자 지정 2026-12-12: [ʔi.lɛn], 앞 낱말의 자음이 넘어오지 않고 리에종도 하지 않는다
+    assert_eq!(read("je m'appelle Hélène"), "ʒə.ma.pɛl.ʔi.lɛn");
+    assert_eq!(read("les Hélène"), "le.ʔi.lɛn");
 }
 
 #[test]

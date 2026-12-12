@@ -11,7 +11,7 @@
 //! 3. 앞 낱말이 plus 이면: 같은 문장에서 그보다 앞에 ne 또는 n' 가 있으면 잇지 않고 (부정), 없으면 잇는다 (비교급).
 //!    ne 하나는 바로 다음 plus 하나에만 걸린다 (Ils ne sont plus ici, mais on est plus‿heureux).
 //! 4. 앞 낱말이 [`LINK`] 에 있으면 잇는다. 살아나는 자음은 표의 값.
-//! 5. 그 밖에는 잇지 않는다. c'est, suis, pas, bien, trop, bon … 은 [`NO_LINK`] 에 적어 두었다.
+//! 5. 그 밖에는 잇지 않는다. suis, c'était, pas, bien, trop, bon … 은 [`NO_LINK`] 에 적어 두었다.
 //!
 //! 이 순서보다 앞서는 것 둘 (사용자 결정 2026-12-12):
 //! - 붙임표 뒤의 il elle on ils elles y en 앞은 언제나 잇는다 (est-il, ont-ils, vas-y, prends-en; a-t-il 의 t 도 같다).
@@ -27,7 +27,8 @@
 //!
 //! 프랑스어 처리기 (french.rs) 가 가사 전체를 [`read`] 로 먼저 읽고, 낱말마다 그 결과를 쓴다.
 
-/// 뒤가 모음 소리이면 잇는 앞 낱말과, 그때 살아나는 자음 (IPA). 설계 문서의 "이음" 51개.
+/// 뒤가 모음 소리이면 잇는 앞 낱말과, 그때 살아나는 자음 (IPA). 설계 문서의 "이음" 52개.
+/// c'est 는 잇는다 (사용자 지정 2026-12-12 저녁; 그 전에는 안 이음).
 #[rustfmt::skip]
 const LINK: &[(&str, &str)] = &[
     ("les", "z"), ("des", "z"), ("un", "n"), ("mes", "z"), ("tes", "z"), ("ses", "z"), ("nos", "z"), ("vos", "z"),
@@ -36,14 +37,14 @@ const LINK: &[(&str, &str)] = &[
     ("vingt", "t"), ("cent", "t"), ("on", "n"), ("nous", "z"), ("vous", "z"), ("ils", "z"), ("elles", "z"), ("en", "n"),
     ("dans", "z"), ("sans", "z"), ("chez", "z"), ("sous", "z"), ("très", "z"), ("tout", "t"), ("quand", "t"), ("rien", "n"),
     ("est", "t"), ("petit", "t"), ("grand", "t"), ("gros", "z"), ("premier", "ʁ"), ("dernier", "ʁ"), ("ancien", "n"), ("petits", "z"),
-    ("grands", "z"), ("jeunes", "z"), ("autres", "z"),
+    ("grands", "z"), ("jeunes", "z"), ("autres", "z"), ("c'est", "t"),
 ];
 
-/// 표에서 "안 이음" 으로 정한 앞 낱말 23개. 목록에 없는 낱말은 어차피 잇지 않으므로 대부분은 기록이지만,
-/// c'est · c'était 는 여기 있어야 한다: 없으면 c' 를 떼고 est (이음) 로 읽힌다.
+/// 표에서 "안 이음" 으로 정한 앞 낱말 22개. 목록에 없는 낱말은 어차피 잇지 않으므로 대부분은 기록이지만,
+/// c'était 는 여기 있어야 한다: 없으면 c' 를 떼고 était 로 읽히는데, 그것도 안 이음이라 결과는 같다.
 #[rustfmt::skip]
 const NO_LINK: &[&str] = &[
-    "bien", "trop", "pas", "moins", "jamais", "toujours", "mais", "puis", "après", "c'est", "suis", "sont",
+    "bien", "trop", "pas", "moins", "jamais", "toujours", "mais", "puis", "après", "suis", "sont",
     "était", "c'était", "étaient", "étais", "ont", "avait", "avaient", "fait", "peut", "faut", "bon",
 ];
 
@@ -113,11 +114,13 @@ const H_ASPIRE_WORD: &[&str] = &[
 ];
 
 /// h 는 없지만 h aspiré 처럼 앞 낱말과 잇지 않는 낱말 (les onze, mais oui, des yaourts, des oh et des ah).
+/// hélène 은 첫소리가 성문 파열 [ʔ] (正音 ㆆ) 로 들려 앞 낱말의 자음이 넘어오지 않는다 (사용자 지정 2026-12-12:
+/// je m'appelle Hélène 마뺄 ᅙᅵᆯ렌).
 #[rustfmt::skip]
 const DISJUNCTIVE_WORD: &[&str] = &[
     "ah", "aïe", "eh", "euh", "oh", "onze", "onzième", "onzièmes", "ouah", "ouais", "ouf", "oui",
     "yacht", "yachts", "yak", "yaks", "yankee", "yankees", "yaourt", "yaourts", "yen", "yens", "yo-yo", "yoga",
-    "yole", "yoles", "yéti", "yétis",
+    "yole", "yoles", "yéti", "yétis", "hélène",
 ];
 
 /// 낱말을 견주기 좋게: 소문자, 굽은 아포스트로피는 곧은 것으로.

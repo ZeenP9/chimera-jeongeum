@@ -16,10 +16,10 @@ fn read(text: &str) -> String {
 }
 
 #[test]
-fn the_design_table_links_51_words_before_a_vowel() {
+fn the_design_table_links_52_words_before_a_vowel() {
     #[rustfmt::skip]
-    let link = [("les", "z"), ("des", "z"), ("un", "n"), ("mes", "z"), ("tes", "z"), ("ses", "z"), ("nos", "z"), ("vos", "z"), ("leurs", "z"), ("ces", "z"), ("aux", "z"), ("mon", "n"), ("ton", "n"), ("son", "n"), ("quels", "z"), ("quelles", "z"), ("quelques", "z"), ("plusieurs", "z"), ("certains", "z"), ("aucun", "n"), ("deux", "z"), ("trois", "z"), ("six", "z"), ("dix", "z"), ("vingt", "t"), ("cent", "t"), ("on", "n"), ("nous", "z"), ("vous", "z"), ("ils", "z"), ("elles", "z"), ("en", "n"), ("dans", "z"), ("sans", "z"), ("chez", "z"), ("sous", "z"), ("très", "z"), ("tout", "t"), ("quand", "t"), ("rien", "n"), ("est", "t"), ("petit", "t"), ("grand", "t"), ("gros", "z"), ("premier", "ʁ"), ("dernier", "ʁ"), ("ancien", "n"), ("petits", "z"), ("grands", "z"), ("jeunes", "z"), ("autres", "z")];
-    assert_eq!(link.len(), 51);
+    let link = [("les", "z"), ("des", "z"), ("un", "n"), ("mes", "z"), ("tes", "z"), ("ses", "z"), ("nos", "z"), ("vos", "z"), ("leurs", "z"), ("ces", "z"), ("aux", "z"), ("mon", "n"), ("ton", "n"), ("son", "n"), ("quels", "z"), ("quelles", "z"), ("quelques", "z"), ("plusieurs", "z"), ("certains", "z"), ("aucun", "n"), ("deux", "z"), ("trois", "z"), ("six", "z"), ("dix", "z"), ("vingt", "t"), ("cent", "t"), ("on", "n"), ("nous", "z"), ("vous", "z"), ("ils", "z"), ("elles", "z"), ("en", "n"), ("dans", "z"), ("sans", "z"), ("chez", "z"), ("sous", "z"), ("très", "z"), ("tout", "t"), ("quand", "t"), ("rien", "n"), ("est", "t"), ("petit", "t"), ("grand", "t"), ("gros", "z"), ("premier", "ʁ"), ("dernier", "ʁ"), ("ancien", "n"), ("petits", "z"), ("grands", "z"), ("jeunes", "z"), ("autres", "z"), ("c'est", "t")];
+    assert_eq!(link.len(), 52);
     for (word, consonant) in link {
         assert_eq!(liaison_between(word, "ami", false), Some(consonant), "{word} ami");
         assert_eq!(liaison_between(word, "hôtel", false), Some(consonant), "{word} hôtel");
@@ -29,10 +29,10 @@ fn the_design_table_links_51_words_before_a_vowel() {
 }
 
 #[test]
-fn the_design_table_leaves_23_words_unlinked() {
+fn the_design_table_leaves_22_words_unlinked() {
     #[rustfmt::skip]
-    let no = ["bien", "trop", "pas", "moins", "jamais", "toujours", "mais", "puis", "après", "c'est", "suis", "sont", "était", "c'était", "étaient", "étais", "ont", "avait", "avaient", "fait", "peut", "faut", "bon"];
-    assert_eq!(no.len(), 23);
+    let no = ["bien", "trop", "pas", "moins", "jamais", "toujours", "mais", "puis", "après", "suis", "sont", "était", "c'était", "étaient", "étais", "ont", "avait", "avaient", "fait", "peut", "faut", "bon"];
+    assert_eq!(no.len(), 22);
     for word in no {
         assert_eq!(liaison_between(word, "ami", false), None, "{word} ami");
     }
@@ -94,7 +94,7 @@ fn words_that_block_without_an_h() {
 
 #[test]
 fn the_user_decisions() {
-    assert_eq!(read("c'est un ami"), "c'est un‿n ami");
+    assert_eq!(read("c'est un ami"), "c'est‿t un‿n ami");
     assert_eq!(read("il est à Paris"), "il est‿t à Paris");
     assert_eq!(read("je suis ici"), "je suis ici");
     assert_eq!(read("un bon ami"), "un bon ami");
@@ -114,11 +114,11 @@ fn elided_words_are_read_without_their_head() {
     assert_eq!(read("qu'on aime"), "qu'on‿n aime");
     assert_eq!(read("j'en ai"), "j'en‿n ai");
     assert_eq!(read("il n'est à personne"), "il n'est‿t à personne");
-    // c'est · c'était 는 통째로 "안 이음", quelqu'un 은 un 이 아니다
+    // c'était 는 통째로 "안 이음", quelqu'un 은 un 이 아니다
     assert_eq!(read("c'était un homme"), "c'était un‿n homme");
     assert_eq!(read("quelqu'un a dit"), "quelqu'un a dit");
     // 굽은 아포스트로피도 같다
-    assert_eq!(read("c\u{2019}est un ami"), "c\u{2019}est un‿n ami");
+    assert_eq!(read("c\u{2019}est un ami"), "c\u{2019}est‿t un‿n ami");
 }
 
 #[test]
