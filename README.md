@@ -13,8 +13,11 @@ Early in development this fork changed upstream so that the lyric box showed 正
 was typed in. It no longer does: with the ⊙ button off, the Sing screen's lyric box and chips are
 the same as upstream's. With ⊙ on, each note's chip shows the sound of its syllable in 正音, as a
 help for people who can read Hangul or Hunminjeongeum: kana, Han characters (Mandarin), English,
-Polish or Turkish below, and Arabic script under
-[the ㆆع button](#the-ㆆع-button-arabic-script-romanized-or-in-正音). The 正音 here only shows what is
+Polish or Turkish below, Arabic script under
+[the ㆆع button](#the-ㆆع-button-arabic-script-romanized-or-in-正音), Devanagari read as Hindi under
+[the ㅡḥ button](#the-ㅡḥ-button-devanagari-in-iast-or-hindi-in-正音), and French under
+[the left and right pieces together](#the-left-and-right-pieces-together-french-as-spoken-in-paris).
+Upstream does not read French yet; this fork sings it, with a vowel chart of its own. The 正音 here only shows what is
 sung; the voice still takes its sounds from the language's own front end. The spellings follow the examples on [hun-min.com](https://hun-min.com).
 
 For people who read neither Hangul nor the script of the lyric, the other three buttons of the same
@@ -131,6 +134,71 @@ Below, two traditional sayings: with the bottom piece alone (romanized), then wi
 A word is looked up in a table built from CAMeL Lab's ALA-LC romanization data. A word that is not
 in the table is read from its letters, and vowel marks typed on a word come before the table.
 
+### The ㅡḥ button: Devanagari in IAST, or Hindi in 正音
+
+Lyrics typed in Devanagari are read as the top (⊙) and right (ㅡḥ) pieces stand:
+
+| ⊙ (top) | ㅡḥ (right) | The voice | The chips | The switch's display |
+|---|---|---|---|---|
+| off | on | Sanskrit | IAST, a chip an akṣara | Sanskrit |
+| on | on | Hindi | Hindi in 正音 | Hindi |
+
+Most people who speak a language written in Devanagari today speak Hindi, not Sanskrit, so with ⊙
+on the lyric is read as Hindi: the inherent a drops at the end of a word and between VC_CV
+(बल 벌, घर ᄀᅼ르), ai and au are [ɛ] and [ɔ] (ㅐ ᆟ), short i and u are lax, and ड़ ढ़ close the
+syllable before them. With ⊙ off the same lyric is sung as Sanskrit, every akṣara with its vowel,
+and the chips show it in IAST. The spelling follows the book 《正音으로 듣고쓰다》 and
+[hun-min.com/?p=235](https://hun-min.com/?p=235).
+
+| Right piece alone: Sanskrit, shown in IAST |
+|---|
+| ![A Devanagari lyric sung as Sanskrit, the chips in IAST](docs/jeongeum/jeongeum_sa_iast_east.png) |
+
+| Right piece and ⊙: Hindi, shown in 正音 |
+|---|
+| ![The same lyric sung as Hindi, the chips in 正音](docs/jeongeum/jeongeum_hi_east_north.png) |
+
+### The left and right pieces together: French as spoken in Paris
+
+Upstream has no French front end: a French lyric is read with another language's sounds. In this
+fork, turning on the left (ㅣ) and right (ㅡḥ) pieces together says "this lyric is French", and the
+voice sings it as Parisian French. Nothing reads French by its letters alone; with both pieces on,
+French is read before pinyin, so mère, été and où are not taken for Mandarin.
+
+| Pieces on | The voice | The chips | The switch's display |
+|---|---|---|---|
+| left + right | French, upstream's consonants | the spelling as typed | the flag of the Republic of Paris |
+| left + right + ⊙ | French, the fork's consonants | French in 正音 | the French flag |
+
+- **Words.** Each word's sounds come from the MFA French dictionary (v3.0.0); words it lacks (many
+  verb forms) are read by spelling rules.
+- **Linking words.** Liaison follows a list of where Parisians actually link, taken from the PFC
+  survey's Paris-area speakers (c'est, chez, sous, autres, petits link; suis, bon, bien, trop do
+  not; plus only as a comparative; h aspiré blocks it). Enchaînement carries a final consonant over
+  to the next word's vowel (il arrive [i.la.ʁiv]).
+- **The 正音 spelling** follows the user's own French spellings (letter table and chanson lyrics),
+  written by ear: Hélène is ᅙᅵᆯ렌.
+
+**The French vowel chart (Fr-모음배치도), a hybrid.** Neither of the fork's two vowel charts,
+upstream's or the tuned one, places the French vowels well on its own. So each French vowel takes
+the posture of whichever vowel, in either chart, comes nearest in Bark to a French speaker's
+(UNSW's chart of French women's vowels), keeping at least 0.5 Bark between neighbours. The female
+body's recipe:
+
+| French | i | e | ɛ | a | ɔ | o | u | y | ø | œ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| sung as | tuned i | tuned e̞ | upstream ɛ | upstream ɑ | upstream ɒ | upstream ʊ̠ | upstream u̝ | upstream ɨ | tuned ɵ | tuned ɞ |
+
+The male body has its own recipe from the male charts (UNSW's women's values moved to a man's by
+the male/female ratios of Calliope 1989), where the lips must also match: for ɛ, ø and y the
+nearest vowel had lips of the wrong shape, so each takes the nearest one whose lips fit. The child
+sings the female recipe. The schwa (je, le,
+petit) is not one fixed vowel but a fast glide, written ㅢ in 正音: ɵ sliding to ø̞. A second
+schwa, ᅟᆜ (ɨ sliding to ɵ), is ready for the places where the ear hears it. The chart is built by
+`tools/gen-french-vowels.py`, and it is used whatever the ⊙ piece says.
+
+![A French lyric sung with the Fr vowel chart, shown in 正音](docs/jeongeum/jeongeum_fr_east_west_north.png)
+
 ### Han characters: heard by region, shown in 正音
 
 The Tone page's Select knob has eight positions for Chinese. The voice reads the Han characters
@@ -142,8 +210,7 @@ with the chosen region's readings and tones, and the chips show the pronunciatio
 
 ### Planned
 
-As more language front ends are added, 正音 display is planned for Sanskrit, Vietnamese, Swedish
-and others.
+As more language front ends are added, 正音 display is planned for Vietnamese, Swedish and others.
 
 ## Vision & scope
 
