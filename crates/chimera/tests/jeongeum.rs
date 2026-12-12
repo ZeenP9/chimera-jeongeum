@@ -45,7 +45,7 @@ fn sanskrit_clusters_split_one_coda_consonant() {
     let spell = |w: &str| -> Vec<String> { read(w).into_iter().map(|s| jamo(&s.0)).collect() };
     let want = |v: &[&str]| -> Vec<String> { v.iter().map(|s| jamo(s)).collect() };
     assert_eq!(spell("आङ्ग्लेय"), want(&["앙", "그레", "여"]));
-    assert_eq!(spell("संस्कृत"), want(&["써ᇰ", "쓰끄리", "떠"]));
+    assert_eq!(spell("संस्कृत"), want(&["써ᇰ", "쓰끄ᇹᆯ", "떠"]));
     assert_eq!(spell("चन्द्र"), want(&["쩐", "드러"]));
     assert_eq!(spell("बोधिसत्त्व"), want(&["보", "ᄃᆜᇹ", "썯", "ᄫᅥ"]));
     assert_eq!(spell("लक्ष्मी"), want(&["럭", "싀미"]), "ʂ without a vowel is 싀");
@@ -74,6 +74,92 @@ fn sanskrit_retroflex_syllable_passes_its_coda_on() {
     assert_eq!(spell("सत्य"), want(&["썯", "여"]), "other consonants + y stay as they were");
     let r = read("णस्य");
     assert_eq!(r[1].1, ["s", "j"]);
+}
+
+/// 짧은 i 의 ㆆ 이 권설 받침 ㅿ 와 겹치면 (사용자 지정 2026-12-12): ㆆ 대신 초성을 된소리로. 그 전에는 षितं 이 시ᇫ+ᇹ
+/// 한 칸으로 깨졌다
+#[test]
+fn sanskrit_short_i_glottal_on_a_retroflex_syllable_drops_or_tenses_s() {
+    north(0);
+    let spell = |w: &str| -> Vec<String> { read(w).into_iter().map(|s| jamo(&s.0)).collect() };
+    let want = |v: &[&str]| -> Vec<String> { v.iter().map(|s| jamo(s)).collect() };
+    assert_eq!(spell("षितं")[0], want(&["씨ᇫ"])[0]);
+    assert_eq!(spell("कोटिपति")[1], want(&["띠ᇫ"])[0], "other onsets just drop the ㆆ");
+    assert_eq!(spell("पीडित")[1], want(&["디ᇫ"])[0], "ㄱ ㄷ ㅂ ㅈ are not tensed");
+    assert_eq!(spell("मणिपद्म")[1], want(&["니ᇫ"])[0]);
+    assert_eq!(spell("पारमिता")[2], want(&["미ᇹ"])[0], "no other coda: the ㆆ stays");
+    assert_eq!(read("षितं")[0].1, ["ʂ"], "the sound is still ʂ");
+}
+
+/// 성절 r·l (사용자 지정 2026-12-12): ṛ 그ᇹᆯ, ṝ ᄛᅠ으, ḷ 받침 ㄹㅿ, ḹ 받침 ㄹㅿ + 으. 그 전에는 ṝ ḷ ḹ 음절이 통째로 사라졌다
+#[test]
+fn sanskrit_syllabic_r_and_l() {
+    north(0);
+    let spell = |w: &str| -> String { jamo(&read(w).into_iter().map(|s| s.0).collect::<Vec<_>>().join("|")) };
+    assert_eq!(spell("गृह"), jamo("그ᇹᆯ|허"));
+    assert_eq!(spell("कृष्ण"), jamo("끄ᇹᆯ|싀너ᇫ"), "the cluster after ṛ starts the next cell");
+    assert_eq!(spell("ऋत"), jamo("으ᇹᆯ|떠"));
+    assert_eq!(spell("कॄत"), jamo("끄ᄛᅠ으|떠"));
+    assert_eq!(spell("ॠत"), jamo("ᄛᅠ으|떠"));
+    assert_eq!(spell("ऌ"), jamo("으ᇗ"));
+    assert_eq!(spell("ॡ"), jamo("으ᇗ으"));
+    assert_eq!(read("कॄत")[0].1, ["k", "ɾ"]);
+    // ळ ḷ [ɭ]: 앞 음절의 받침 ㄹㅿ, 제 모음은 ㅇ 음절. 그 전에는 ळ 가 든 낱말이 그 자리에서 끊겼다 (काळा = 까)
+    assert_eq!(spell("काळा"), jamo("까ᇗ|아"));
+    assert_eq!(spell("ईळे"), jamo("이ᇗ|에"));
+    assert_eq!(read("काळा")[1].1, ["ɭ"]);
+}
+
+/// 힌디어 읽기 (사용자 지정 2026-12-12): 위 조각(⊙)과 오른쪽 조각(ㅡ ḥ)이 함께 켜지면 데바나가리를 힌디어로 읽고
+/// 힌디어식 正音 으로 적는다. 책 《正音으로 듣고쓰다》의 힌디어 예 (짧은 a 는 ㅓ 로 통일: 책의 라쓰 랏씨 는 러쓰 럿씨)
+#[test]
+fn hindi_is_read_with_the_top_and_right_slices() {
+    use chimera::phonetics::jeongeum::MARK_EU;
+    let g2p = EnglishG2P::new();
+    let hindi = |w: &str| -> (String, String) {
+        let r = lyrics_to_syllables(w, &g2p);
+        let text = r.iter().map(|s| s.jeongeum.clone().unwrap_or(s.text.clone())).collect::<Vec<_>>().join(".");
+        let ipa = r
+            .iter()
+            .map(|s| format!("{}{}{}", s.onset.iter().map(|o| o.ipa.as_str()).collect::<String>(), s.nucleus.ipa, s.coda.iter().map(|o| o.ipa.as_str()).collect::<String>()))
+            .collect::<Vec<_>>()
+            .join(".");
+        (jamo(&text), ipa)
+    };
+    north(MARK_EU);
+    for (w, text, ipa) in [
+        // 낱말 끝 a 의 탈락: 받침 ㄹ, r 은 르, s 는 쓰, 겹자음 뒤는 ㅡ 블록
+        ("बल", "벌", "bəl"),
+        ("बाल", "발", "bal"),
+        ("भाल", "ᄇᆣᆯ", "bal"),
+        ("घर", "ᄀᅼ르", "gəɾ"),
+        ("रस", "러쓰", "ɾəs"),
+        ("रस्सी", "럿.씨", "ɾəs.si"),
+        ("मल्ल", "멀르", "məll"),
+        ("कर्म", "꺼르므", "kəɾm"),
+        // 낱말 끝 h 는 a ā 뒤에서 가로지른ㅡ, 모음 사이의 l 은 ㄹㄹ
+        ("मल्लाह", "멀.ᄅᆣ", "məl.lah"),
+        ("भला", "ᄇᅼᆯ.라", "bə.la"),
+        ("धूलि", "두훌.리", "du.lɪ"),
+        // ड़ ढ़: 앞 음절의 받침 ퟛ ᆶ, 제 모음은 ㅇ 음절; 낱말 안의 a 탈락
+        ("पड़ना", "뻐ퟛ.나", "pəɽ.na"),
+        ("पढ़ना", "뻟.나", "pəɽ.na"),
+        ("बड़ा", "버ퟛ.아", "bə.ɽa"),
+        ("बढ़िया", "벓.이.야", "bə.ɽɪ.ja"),
+        ("कढ़ाई", "껋.아.이", "kə.ɽa.i"),
+        ("गढ़", "걿", "gəɽ"),
+        // ai = ㅐ, 비모음 a = ㆍ, ṛ = 리, 짧은 u = ᆗ, 권설 음절 아래의 ㄹ ㄴ
+        ("ओघैः", "오.개ㅡ해", "o.gɛh"),
+        ("संस्कृत", "ᄊᆞᇰ.쓰끄리ᇹ뜨", "sə.skɾɪt"),
+        ("कुण्डलिनी", "ᄁᆗᇈ.더ᇗ.리.니", "kʊɳ.ɖə.lɪ.ni"),
+        // y 로 끝나는 낱말은 a 를 남긴다 (그 앞 음절도 탈락시키지 않는다)
+        ("समय", "써.머.여", "sə.mə.jə"),
+    ] {
+        assert_eq!(hindi(w), (jamo(text), ipa.to_string()), "{w}");
+    }
+    // 오른쪽 조각 없이는 산스크리트 그대로
+    north(0);
+    assert_eq!(hindi("बल"), (jamo("버.러"), "bɐ.lɐ".to_string()));
 }
 
 /// precomposed blocks as their jamo, so a spelling compares however its blocks are encoded

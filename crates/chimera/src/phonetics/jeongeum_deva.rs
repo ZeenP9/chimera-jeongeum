@@ -15,6 +15,18 @@
 //! 소리: a [ɐ], ā [aː], i, ī [iː], u, ū [uː], e [eː], o [oː], ai [ɐi], au [ɐu]; 무기 파열음은 기식 없음,
 //! 유기는 [ʰ], 유성 유기는 숨 섞인 개방 [ʱ] (엔진의 breathy release); 권설 ʈ ʈʰ ɖ ɖʱ ɳ ʂ, 구개 tɕ dʑ ɲ ɕ.
 
+// 힌디어 읽기 (사용자 지정 2026-12-12): 正音 스위치의 위 조각(⊙)과 오른쪽 조각(ㅡ ḥ)이 함께 켜지면 데바나가리를
+// 힌디어로 읽고 힌디어식 正音 으로 적는다. 오른쪽만 켜지면 화면은 IAST, 소리는 산스크리트 그대로다. 책 《正音으로
+// 듣고쓰다》의 힌디어 예 (san.pdf 3·4쪽) 에서 온 규칙:
+// - 내재 모음 a 의 탈락: 낱말 끝 (बल 벌, घर ᄀᅼ르), 낱말 안의 VC_CV (पड़ना 뻐ퟛ나). 떨어져 나온 자음은 앞 음절의
+//   받침 (ㅁ ㄴ ㄹ 과 ड़ ढ़; 낱말 안에서는 다른 자음도), r 은 '르', 받침으로 못 가는 자음은 ㅡ 블록 (रस 러쓰, 뜨, 드),
+//   h 는 a ā 뒤에서 가로지른ㅡ (मल्लाह 멀ᄅᆣ), 그 밖에는 흐. y 로 끝나는 낱말과 낱말 안의 v y h 는 탈락시키지 않는다.
+// - ai = ㅐ [ɛ], au = ᆟ [ɔ] (유성 유기음 뒤에는 ㅡ 를 따로: ओघैः 오개ㅡ해), 짧은 i [ɪ], 짧은 u = ᆗ [ʊ], a [ə], ṛ = 리 [ɾɪ],
+//   비모음이 된 a 는 ㆍ (संस्कृत ᄊᆞᇰ쓰끄리ᇹ뜨).
+// - ड़ ढ़ 는 앞 음절의 받침 ퟛ ᆶ, 제 모음은 ㅇ 음절 (बड़ा 버ퟛ아, बढ़िया 벓이야). 모음 사이의 l 은 ㄹㄹ (भला ᄇᅼᆯ라),
+//   권설 음절 아래에서는 ᇗ (कुण्डलिनी ᄁᆗᇈ더ᇗ리니). 받침 ṇ 은 ᇈ, 받침 r 은 '르' (कर्म 꺼르므).
+// - 짧은 a 는 책에 ㅓ (벌 멀) 와 ㅏ (라쓰 랏씨) 가 섞여 있어 ㅓ 로 통일했다 (Claude 판단, 사용자에게 알림).
+use super::jeongeum::{mark, MARK_ARAE, MARK_EU};
 use super::syllables::FrontEnd;
 use super::{Segment, Syllable};
 
@@ -73,6 +85,8 @@ fn cons(c: char) -> Option<Cons> {
         'य' => Cons { palatal_vowel: true, ..k('ᄋ', false, false, "j", None, None) },
         'र' => k('ᄅ', false, false, "ɾ", None, Some('ᇙ')), // 받침 r: 책 까ᇙ마 (karma)
         'ल' => k('ᄅ', false, false, "l", None, Some('ᆯ')),
+        // ळ ḷ [ɭ]: 앞 음절의 받침 ㄹㅿ 으로 적고 제 모음은 ㅇ 음절 (काळा 까ᇗ아; 사용자 지정 2026-12-12). `lateral_text`
+        'ळ' => k('ᄅ', true, false, "ɭ", None, Some('ᇗ')),
         'व' => k('ᄫ', false, false, "ʋ", None, None),
         'श' => Cons { palatal_vowel: true, ..k('ᄉ', false, false, "ɕ", None, Some('ᆺ')) },
         'ष' => Cons { palatal_vowel: true, ..k('ᄉ', true, false, "ʂ", None, Some('ᆺ')) },
@@ -95,7 +109,12 @@ fn vowel_of(c: Option<char>) -> Option<(char, &'static str, bool)> {
         Some('ै' | 'ऐ') => ('\u{11A1}', "aɪ", true),
         Some('ो' | 'ओ') => ('ᅩ', "o", true),
         Some('ौ' | 'औ') => ('\u{11A0}', "aʊ", true),
-        Some('ृ' | 'ऋ') => ('ᅳ', "ri", false), // ṛ: 자음 + 르이 → `render` 에서 ㅡ 블록 + 리
+        // 성절 r·l (사용자 지정 2026-12-12): ṛ 은 ㅡ 블록 + 받침 ㆆㄹ (그ᇹᆯ), ṝ 은 ᄛᅠ으, ḷ 은 받침 ㄹㅿ (끄ᇗ), ḹ 은
+        // 받침 ㄹㅿ + 으. 표시는 `render`, 소리는 자음 + [ɾi] / [li]
+        Some('ृ' | 'ऋ') => ('ᅳ', "ri", false),
+        Some('ॄ' | 'ॠ') => ('ᅳ', "rii", true),
+        Some('ॢ' | 'ऌ') => ('ᅳ', "li", false),
+        Some('ॣ' | 'ॡ') => ('ᅳ', "lii", true),
         _ => return None,
     })
 }
@@ -136,6 +155,7 @@ fn iast_cons(c: char, nukta: bool) -> &'static str {
         'य' => "y",
         'र' => "r",
         'ल' => "l",
+        'ळ' => "ḷ",
         'व' => "v",
         'श' => "ś",
         'ष' => "ṣ",
@@ -158,6 +178,9 @@ fn iast_vowel(c: Option<char>) -> &'static str {
         Some('ो' | 'ओ') => "o",
         Some('ौ' | 'औ') => "au",
         Some('ृ' | 'ऋ') => "ṛ",
+        Some('ॄ' | 'ॠ') => "ṝ",
+        Some('ॢ' | 'ऌ') => "ḷ",
+        Some('ॣ' | 'ॡ') => "ḹ",
         _ => "",
     }
 }
@@ -166,7 +189,7 @@ fn is_matra(c: char) -> bool {
     matches!(c, '\u{093E}'..='\u{094C}' | '\u{0962}' | '\u{0963}')
 }
 fn is_independent_vowel(c: char) -> bool {
-    matches!(c, '\u{0904}'..='\u{0914}')
+    matches!(c, '\u{0904}'..='\u{0914}' | '\u{0960}' | '\u{0961}')
 }
 
 /// 유성 유기음 뒤 모음: ㅡ 를 품은 결합모음 (a ᅼ, i ᆜ, ā ᆣ, u ᆕ = ㅡ+ㅜ: भु ᄇᆕ, 사용자 지정 2026-11-27), 그 밖은
@@ -218,6 +241,130 @@ struct Syl {
     short_i_inside: bool,
     /// IAST 로 적은 이 음절 (`Syllable::roman`)
     roman: String,
+    /// 힌디어로 읽는가 (위 + 오른쪽 조각)
+    hindi: bool,
+    /// 모음이 글자 없는 내재 모음 a 인가 (힌디어에서 탈락할 수 있다)
+    inherent: bool,
+    /// 힌디어: 블록 뒤에 따로 적는 자음 블록 (르, 쓰, 뜨)
+    after: String,
+    /// 힌디어: 낱말 끝 h 를 모음의 가로지른ㅡ 로 (멀ᄅᆣ)
+    h_cross: bool,
+    /// 힌디어: ड़ ढ़ 가 앞 음절의 받침으로 적혀 이 블록의 초성은 ㅇ (버ퟛ아)
+    hide_lead: bool,
+}
+
+impl Syl {
+    fn new(onset: Vec<Cons>, vowel: (char, &'static str, bool), roman: String, hindi: bool, inherent: bool) -> Syl {
+        let vowel = if hindi { hindi_vowel(vowel) } else { vowel };
+        Syl { onset, vowel, tail: Vec::new(), nasal_vowel: false, visarga: false, short_i_inside: false, roman, hindi, inherent, after: String::new(), h_cross: false, hide_lead: false }
+    }
+    /// 받침도, 뒤에 붙은 블록도 없다
+    fn open(&self) -> bool {
+        self.tail.is_empty() && self.after.is_empty() && !self.h_cross
+    }
+    fn retro(&self) -> bool {
+        self.onset.last().is_some_and(|k| k.retro) && !self.hide_lead
+    }
+}
+
+/// 힌디어의 모음: a [ə], 짧은 i [ɪ], 짧은 u [ʊ], ai ㅐ [ɛ], au ᆟ [ɔ]
+fn hindi_vowel(v: (char, &'static str, bool)) -> (char, &'static str, bool) {
+    match v.1 {
+        "ɐ" => ('ᅥ', "ə", false),
+        "i" if !v.2 => ('ᅵ', "ɪ", false),
+        "u" if !v.2 => ('ᅮ', "ʊ", false),
+        "aɪ" => ('ᅢ', "ɛ", true),
+        "aʊ" => ('\u{119F}', "ɔ", true),
+        _ => v,
+    }
+}
+
+/// virāma 자음을 앞 음절의 받침으로. 힌디어의 r 은 받침 글자가 아니라 뒤의 '르' (कर्म 꺼르므)
+fn close(prev: &mut Syl, p: &Cons) {
+    let seg = Segment { aspirated: p.asp, ..Segment::new(p.ipa) };
+    if prev.hindi && p.ipa == "ɾ" {
+        prev.after.push_str("르");
+        prev.tail.push((None, seg));
+    } else {
+        prev.tail.push((p.tail, seg));
+    }
+}
+
+/// 힌디어: 내재 모음이 탈락한 자음 `k` 를 앞 음절에 붙인다. `last`: 낱말 끝에서 탈락했다
+fn attach(prev: &mut Syl, k: &Cons, last: bool) {
+    let seg = Segment { aspirated: k.asp, ..Segment::new(if k.ipa == "ɦ" { "h" } else { k.ipa }) };
+    let open = prev.open();
+    let plain_a = matches!(prev.vowel.0, 'ᅥ' | 'ᅡ') && !prev.nasal_vowel && !prev.onset.last().is_some_and(|c| c.murmur || c.palatal_vowel);
+    // 권설 음절 아래에는 ㄹ ㄴ 만 겹쳐 적을 수 있다 (ᇗ ᇈ)
+    let fits = |ch: char| open && (!prev.retro() || matches!(ch, 'ᆯ' | 'ᆫ'));
+    let sonorant = matches!(k.ipa, "m" | "n" | "l" | "ɽ" | "ɳ" | "ɭ");
+    let block = match (k.ipa, k.tail) {
+        ("ɦ", _) if open && plain_a => {
+            prev.h_cross = true;
+            None
+        }
+        ("ɦ", _) => Some("흐".to_string()),
+        ("ɾ", _) => Some("르".to_string()),
+        (_, Some(ch)) if (sonorant || !last) && fits(ch) => {
+            prev.tail.push((Some(ch), seg));
+            return;
+        }
+        ("ʋ", _) => Some("ㅸ".to_string()),
+        ("ʂ", _) => Some(compose(&format!("{}ᅴ", k.lead))),
+        _ => Some(compose(&format!("{}ᅳ{}", k.lead, if k.retro { "ᇫ" } else { "" }))),
+    };
+    if let Some(b) = block {
+        prev.after.push_str(&b);
+    }
+    prev.tail.push((None, seg));
+}
+
+/// 힌디어: 내재 모음 a 의 탈락
+fn hindi_schwa(syls: &mut Vec<Syl>) {
+    let deletable = |s: &Syl| s.inherent && s.tail.is_empty() && s.after.is_empty() && !s.nasal_vowel && !s.visarga && !s.onset.is_empty();
+    let bare = |s: &Syl| s.roman.strip_suffix('a').unwrap_or(&s.roman).to_string();
+    // 낱말 끝
+    if syls.len() >= 2 && deletable(&syls[syls.len() - 1]) && syls[syls.len() - 1].onset.last().is_some_and(|k| k.ipa != "j") {
+        let last = syls.pop().unwrap();
+        let prev = syls.last_mut().unwrap();
+        for k in &last.onset {
+            attach(prev, k, true);
+        }
+        prev.roman.push_str(&bare(&last));
+    }
+    // 낱말 안: 열린 음절과 자음 하나로 시작하는 음절 사이 (VC_CV), 뒤에서부터
+    let mut j = syls.len().saturating_sub(2);
+    while j >= 1 && j + 1 < syls.len() {
+        let k = &syls[j].onset;
+        // 뒤 음절의 모음이 낱말 끝에 남겨 둔 내재 모음이면 (समय 의 य) 그것은 소리로는 없는 모음이다: 탈락시키지 않는다
+        let next_real = !(j + 2 == syls.len() && deletable(&syls[j + 1]));
+        if deletable(&syls[j]) && k.len() == 1 && (k[0].tail.is_some() || k[0].ipa == "ɾ") && syls[j - 1].open() && !syls[j - 1].visarga && syls[j + 1].onset.len() == 1 && next_real {
+            let s = syls.remove(j);
+            attach(&mut syls[j - 1], &s.onset[0], false);
+            let r = bare(&s);
+            syls[j - 1].roman.push_str(&r);
+        }
+        j -= 1;
+    }
+}
+
+/// 앞 음절의 받침으로 적는 자음: ळ 는 언제나 ᇗ (까ᇗ아). 힌디어에서는 ड़ ढ़ 도 ퟛ ᆶ 로 (버ퟛ아), 모음 사이의 l 은 앞
+/// 음절에도 ㄹ (ᄇᅼᆯ라). 소리는 제 음절의 초성 그대로다
+fn lateral_text(syls: &mut [Syl], hindi: bool) {
+    for j in 1..syls.len() {
+        let (a, b) = syls.split_at_mut(j);
+        let (prev, cur) = (a.last_mut().unwrap(), &mut b[0]);
+        if cur.onset.len() != 1 || !prev.open() || prev.visarga {
+            continue;
+        }
+        let k = &cur.onset[0];
+        if (k.ipa == "ɭ" || (hindi && k.ipa == "ɽ")) && !prev.retro() {
+            prev.tail.push((k.tail, Segment::new("")));
+            cur.hide_lead = true;
+        } else if hindi && k.ipa == "l" {
+            prev.tail.push((Some('ᆯ'), Segment::new("")));
+        }
+    }
 }
 
 pub struct JeongeumDeva;
@@ -231,6 +378,7 @@ impl FrontEnd for JeongeumDeva {
     }
     fn word(&self, run: &str) -> Vec<Syllable> {
         let cs: Vec<char> = run.chars().collect();
+        let hindi = mark(MARK_ARAE) && mark(MARK_EU);
         let mut syls: Vec<Syl> = Vec::new();
         let mut pending: Vec<Cons> = Vec::new(); // virāma 로 이어진 자음
         let mut pending_iast: Vec<&'static str> = Vec::new(); // 그 자음들의 IAST
@@ -241,7 +389,11 @@ impl FrontEnd for JeongeumDeva {
             let nukta = cs.get(i + 1) == Some(&NUKTA);
             if let Some(mut k) = cons(c) {
                 if nukta && matches!(c, 'ड' | 'ढ') {
-                    k = Cons { lead: 'ᄅ', retro: true, ipa: "ɽ", tail: Some('ퟛ'), asp: None, ..k };
+                    // 힌디어: 받침으로 적을 때 ड़ 는 ퟛ, ढ़ 는 ᆶ (뻐ퟛ나, 뻟나)
+                    k = Cons { lead: 'ᄅ', retro: true, ipa: "ɽ", tail: Some(if hindi && c == 'ढ' { 'ᆶ' } else { 'ퟛ' }), asp: None, ..k };
+                }
+                if hindi && c == 'ण' {
+                    k.tail = Some('ᇈ'); // 받침 ṇ = ㄴㅿ (ᄁᆗᇈ)
                 }
                 i += if nukta { 2 } else { 1 };
                 let latin = iast_cons(c, nukta);
@@ -269,7 +421,8 @@ impl FrontEnd for JeongeumDeva {
                     let prev = syls.last_mut().unwrap();
                     // 권설 음절(받침 ㅿ)에는 다른 받침을 붙이지 않고 virāma 자음을 모두 뒤 음절 초성으로 넘긴다:
                     // ᇫ 뒤의 받침은 글꼴에서 깨진다 (णस्य 너ᇫ.셔, षष्ठ 셔ᇫ.싀터ᇫ; 사용자 지정 2026-12-12)
-                    let retro_syllable = prev.onset.last().is_some_and(|k| k.retro);
+                    // 성절 r·l 음절(그ᇹᆯ, 끄ᇗ)도 받침 자리가 차 있으므로 같다 (कृष्ण 끄ᇹᆯ.싀너ᇫ)
+                    let retro_syllable = prev.onset.last().is_some_and(|k| k.retro) || (!hindi && matches!(prev.vowel.1, "ri" | "rii" | "li" | "lii"));
                     let n = if prev.tail.is_empty() && !onset.is_empty() && !retro_syllable {
                         1 + onset[1..].iter().take_while(|p| p.lead == onset[0].lead && p.ipa == onset[0].ipa).count()
                     } else {
@@ -279,7 +432,7 @@ impl FrontEnd for JeongeumDeva {
                     // 는 그대로 (सत्य 썯.여)
                     let n = if n > 0 && n == onset.len() && onset[n - 1].ipa == "s" && k.ipa == "j" { n - 1 } else { n };
                     for p in onset.drain(..n) {
-                        prev.tail.push((p.tail, Segment { aspirated: p.asp, ..Segment::new(p.ipa) }));
+                        close(prev, &p);
                     }
                     prev.roman.extend(pending_iast.drain(..n));
                     roman.extend(pending_iast.drain(..));
@@ -289,13 +442,13 @@ impl FrontEnd for JeongeumDeva {
                 onset.push(k);
                 roman.push_str(latin);
                 roman.push_str(iast_vowel(matra));
-                syls.push(Syl { onset, vowel: v, tail: Vec::new(), nasal_vowel: false, visarga: false, short_i_inside: false, roman });
+                syls.push(Syl::new(onset, v, roman, hindi, matra.is_none()));
             } else if is_independent_vowel(c) {
                 i += 1;
                 let Some(v) = vowel_of(Some(c)) else { continue };
                 let mut roman: String = pending_iast.drain(..).collect();
                 roman.push_str(iast_vowel(Some(c)));
-                syls.push(Syl { onset: std::mem::take(&mut pending), vowel: v, tail: Vec::new(), nasal_vowel: false, visarga: false, short_i_inside: false, roman });
+                syls.push(Syl::new(std::mem::take(&mut pending), v, roman, hindi, false));
             } else if c == ANUSVARA {
                 i += 1;
                 // 뒤 자음의 자리에 맞춘 비음 받침 (ङ्क 류), 마찰음·ह·끝 앞은 비모음
@@ -332,12 +485,16 @@ impl FrontEnd for JeongeumDeva {
         // 낱말 끝의 virāma 자음: 마지막 음절의 받침
         for p in pending.drain(..) {
             if let Some(prev) = syls.last_mut() {
-                prev.tail.push((p.tail, Segment { aspirated: p.asp, ..Segment::new(p.ipa) }));
+                close(prev, &p);
             }
         }
         if let Some(prev) = syls.last_mut() {
             prev.roman.extend(pending_iast.drain(..));
         }
+        if hindi {
+            hindi_schwa(&mut syls);
+        }
+        lateral_text(&mut syls, hindi);
         // 책: 짧은 i 뒤 무성 자음 앞에서만 ㆆ (빠러미ᇹ따, 보ᄃᆜᇹ싿, 바후띠ᇹ꺼; ᄫᅵ베더 는 없음)
         let next_voiceless: Vec<bool> = (0..syls.len())
             .map(|j| {
@@ -346,8 +503,18 @@ impl FrontEnd for JeongeumDeva {
                 })
             })
             .collect();
+        // 힌디어: 탈락한 자음이 뒤에 블록으로 붙은 음절도 받침 자리는 비어 있다 (끄리ᇹ뜨); 그 자음이 무성이면 ㆆ
+        let own_voiceless: Vec<Option<bool>> = syls
+            .iter()
+            .map(|s| s.tail.iter().find(|(_, g)| !g.ipa.is_empty()).map(|(_, g)| matches!(g.ipa.chars().next(), Some('k' | 't' | 'p' | 's' | 'ɕ' | 'ʂ' | 'ʈ'))))
+            .collect();
         for (j, s) in syls.iter_mut().enumerate() {
-            s.short_i_inside = s.vowel.1 == "i" && !s.vowel.2 && s.vowel.0 == 'ᅵ' && s.tail.is_empty() && next_voiceless[j];
+            s.short_i_inside = if s.hindi {
+                let short_i = (s.vowel.0 == 'ᅵ' && !s.vowel.2) || s.vowel.1 == "ri";
+                short_i && s.tail.iter().all(|(t, _)| t.is_none()) && !s.h_cross && !s.visarga && own_voiceless[j].unwrap_or(next_voiceless[j])
+            } else {
+                s.vowel.1 == "i" && !s.vowel.2 && s.vowel.0 == 'ᅵ' && s.tail.is_empty() && next_voiceless[j]
+            };
         }
         syls.into_iter().map(render).collect()
     }
@@ -363,7 +530,7 @@ fn render(s: Syl) -> Syllable {
     // 유성 유기음 + e: 베ㅡ 처럼 블록 뒤에 ㅡ 를 따로 적는다 (한 글자로 조합되지 않는다; 사용자 지정 2026-11-27)
     let mut trailing_eu = false;
     if let Some(k) = main {
-        if k.murmur {
+        if k.murmur && !s.hide_lead {
             match (vj, long) {
                 ('ᅮ', true) => revived = Some('ᅮ'),
                 ('ᅩ', _) => revived = Some('ᅩ'),
@@ -375,12 +542,24 @@ fn render(s: Syl) -> Syllable {
                     vj = 'ᅡ';
                     revived = Some('ᅮ');
                 }
-                ('ᅦ', _) => trailing_eu = true,
+                // 힌디어의 ai au (ㅐ ᆟ) 도 e 처럼 (ओघैः 오개ㅡ해)
+                ('ᅦ' | 'ᅢ' | '\u{119F}', _) => trailing_eu = true,
                 _ => vj = murmur_vowel(vj),
             }
         }
         if k.palatal_vowel {
             vj = palatal(vj);
+        }
+    }
+    if s.hindi {
+        if s.h_cross {
+            vj = murmur_vowel(vj);
+        }
+        if s.nasal_vowel && vj == 'ᅥ' {
+            vj = '\u{119E}'; // 비모음이 된 a 는 ㆍ (ᄊᆞᇰ)
+        }
+        if vj == 'ᅮ' && !long {
+            vj = '\u{1197}'; // 짧은 u [ʊ] = ᆗ
         }
     }
     // 正音 글자: 겹자음 초성은 앞 자음마다 ㅡ 를 붙인 블록 (끄셔ᇫ), 마지막 자음 + 모음 + 받침
@@ -397,16 +576,41 @@ fn render(s: Syl) -> Syllable {
             text.push_str(&compose(&format!("{}ᅳ{}", k.lead, if k.retro { "ᇫ" } else { "" })));
         }
     }
-    let lead = if sy { 'ᄉ' } else { main.map_or('ᄋ', |k| k.lead) };
-    // ṛ (모음 r̥): 자음은 ㅡ 를 붙여 따로(끄), 이어서 리 — 소리는 자음 + [ɾi]
-    let vocalic_r = vipa == "ri";
-    if vocalic_r {
-        text.push_str(&compose(&format!("{lead}ᅳ")));
-    }
-    let lead = if vocalic_r { 'ᄅ' } else { lead };
-    let vj = if vocalic_r { 'ᅵ' } else { vj };
-    let mut block = format!("{lead}{vj}");
-    let retro = main.is_some_and(|k| k.retro);
+    let lead = if sy {
+        'ᄉ'
+    } else if s.hide_lead {
+        'ᄋ'
+    } else {
+        main.map_or('ᄋ', |k| k.lead)
+    };
+    // 성절 r·l (사용자 지정 2026-12-12): ṛ 그ᇹᆯ (ㅡ 블록 + 받침 ㆆㄹ), ṝ (끄)ᄛᅠ으, ḷ 끄ᇗ (받침 ㄹㅿ), ḹ 끄ᇗ으.
+    // 자음이 없으면 (ऋ ॠ ऌ ॡ) 으ᇹᆯ · ᄛᅠ으 · 으ᇗ · 으ᇗ으. 소리는 자음 + [ɾi] / [li]
+    let vocalic_r = matches!(vipa, "ri" | "rii");
+    let vocalic_l = matches!(vipa, "li" | "lii");
+    let mut block = match vipa {
+        // 힌디어: ṛ = 리 (끄리)
+        "ri" | "rii" if s.hindi => {
+            if lead != 'ᄋ' {
+                text.push_str(&compose(&format!("{lead}ᅳ")));
+            }
+            "리".to_string()
+        }
+        "ri" => format!("{lead}ᅳᇹᆯ"),
+        "li" => format!("{lead}ᅳᇗ"),
+        "rii" => {
+            if lead != 'ᄋ' {
+                text.push_str(&compose(&format!("{lead}ᅳ")));
+            }
+            text.push_str("ᄛᅠ");
+            "으".to_string()
+        }
+        "lii" => {
+            text.push_str(&format!("{lead}ᅳᇗ"));
+            "으".to_string()
+        }
+        _ => format!("{lead}{vj}"),
+    };
+    let retro = s.retro();
     if retro {
         block.push('ᇫ');
     }
@@ -422,6 +626,11 @@ fn render(s: Syl) -> Syllable {
     if retro && tails.first() == Some(&'ᇰ') {
         tails[0] = 'ᆼ';
     }
+    // 힌디어: 권설 음절 아래의 받침 ㄹ ㄴ 은 ㅿ 과 한 글자로 (더ᇗ, ᇈ)
+    if s.hindi && retro && tails.len() == 1 && matches!(tails[0], 'ᆯ' | 'ᆫ') {
+        block.pop();
+        tails[0] = if tails[0] == 'ᆯ' { 'ᇗ' } else { 'ᇈ' };
+    }
     // च (무기 ㅊ) 는 받침 ㆆ 으로 छ (처) 와 가른다 (처ᇹ). 다른 받침이 있으면 ㆆ 을 적을 자리가 없으므로 ㅉ 으로
     // 적는다 (चन्द्र 쩐ᆮ러; 사용자 지정 2026-11-27)
     let unaspirated_c = main.is_some_and(|k| k.lead == 'ᄎ' && k.asp == Some(false)) && revived.is_none();
@@ -435,13 +644,23 @@ fn render(s: Syl) -> Syllable {
         None => block,
     };
     last_block.extend(tails);
-    if s.short_i_inside || ca {
+    // 짧은 i 의 ㆆ 이 다른 받침(권설 ㅿ)과 겹치면 ㆆ 을 뺀다. 초성이 ㅅ 이면 ㆆ 대신 ㅆ (षितं 씨ᇫ.떠ᇰ); ㄱ ㄷ ㅂ ㅈ 은 된소리로
+    // 바꾸지 않는다 (पीडित 삐.디ᇫ.떠, मणि 머.니ᇫ; 사용자 지정 2026-12-12). ᇫᇹ 는 글꼴에서 깨진다
+    let mut glottal = s.short_i_inside || ca;
+    if s.short_i_inside && !ca && retro {
+        glottal = false;
+        if last_block.starts_with('ᄉ') {
+            last_block = last_block.replacen('ᄉ', "ᄊ", 1);
+        }
+    }
+    if glottal {
         last_block.push('ᇹ');
     }
     text.push_str(&compose(&last_block));
     if trailing_eu {
         text.push('ㅡ');
     }
+    text.push_str(&s.after);
     if s.visarga {
         // ḥ: 직전 모음에 ㅎ (iḥ 히, uḥ 후, aḥ 허)
         let v = match plain_v {
@@ -450,6 +669,7 @@ fn render(s: Syl) -> Syllable {
             'ᅦ' | '\u{11A1}' => 'ᅦ',
             'ᅩ' | '\u{11A0}' => 'ᅩ',
             'ᅡ' => 'ᅡ',
+            'ᅢ' => 'ᅢ',
             _ => 'ᅥ',
         };
         text.push_str(&compose(&format!("ᄒ{v}")));
@@ -463,6 +683,9 @@ fn render(s: Syl) -> Syllable {
     let mut onset = onset;
     let vipa = if vocalic_r {
         onset.push(Segment::new("ɾ"));
+        if s.hindi { "ɪ" } else { "i" }
+    } else if vocalic_l {
+        onset.push(Segment::new("l"));
         "i"
     } else {
         vipa
