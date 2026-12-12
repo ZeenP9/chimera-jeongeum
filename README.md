@@ -197,6 +197,10 @@ petit) is not one fixed vowel but a fast glide, written ㅢ in 正音: ɵ slidin
 schwa, ᅟᆜ (ɨ sliding to ɵ), is ready for the places where the ear hears it. The chart is built by
 `tools/gen-french-vowels.py`, and it is used whatever the ⊙ piece says.
 
+**The four nasal vowels** are in too: [ɑ̃] (an, en), [ɛ̃] (in, ain), [ɔ̃] (on) and [œ̃] (un, um, eun,
+ᆟᇰ in 正音). Each sits on the body's own oral vowel from the Fr chart (a, ɛ, ɔ, œ), which the engine
+then nasalizes as upstream does any vowel with a tilde.
+
 ![A French lyric sung with the Fr vowel chart, shown in 正音](docs/jeongeum/jeongeum_fr_east_west_north.png)
 
 ### Han characters: heard by region, shown in 正音
