@@ -267,11 +267,17 @@ impl FrontEnd for JeongeumDeva {
                 let mut roman = String::new();
                 if !syls.is_empty() {
                     let prev = syls.last_mut().unwrap();
-                    let n = if prev.tail.is_empty() && !onset.is_empty() {
+                    // 권설 음절(받침 ㅿ)에는 다른 받침을 붙이지 않고 virāma 자음을 모두 뒤 음절 초성으로 넘긴다:
+                    // ᇫ 뒤의 받침은 글꼴에서 깨진다 (णस्य 너ᇫ.셔, षष्ठ 셔ᇫ.싀터ᇫ; 사용자 지정 2026-12-12)
+                    let retro_syllable = prev.onset.last().is_some_and(|k| k.retro);
+                    let n = if prev.tail.is_empty() && !onset.is_empty() && !retro_syllable {
                         1 + onset[1..].iter().take_while(|p| p.lead == onset[0].lead && p.ipa == onset[0].ipa).count()
                     } else {
                         0
                     };
+                    // s + y 는 받침으로 가르지 않고 함께 뒤 음절 초성 (रामस्य 라.머.셔; 사용자 지정 2026-12-12). 다른 자음 + y
+                    // 는 그대로 (सत्य 썯.여)
+                    let n = if n > 0 && n == onset.len() && onset[n - 1].ipa == "s" && k.ipa == "j" { n - 1 } else { n };
                     for p in onset.drain(..n) {
                         prev.tail.push((p.tail, Segment { aspirated: p.asp, ..Segment::new(p.ipa) }));
                     }
@@ -379,7 +385,10 @@ fn render(s: Syl) -> Syllable {
     }
     // 正音 글자: 겹자음 초성은 앞 자음마다 ㅡ 를 붙인 블록 (끄셔ᇫ), 마지막 자음 + 모음 + 받침
     let mut text = String::new();
-    for k in s.onset.iter().take(s.onset.len().saturating_sub(1)) {
+    // s + y (स्य) 는 한 블록: 초성 ㅅ + y 계열 모음 (णस्य 너ᇫ.셔; 사용자 지정 2026-12-12). 소리는 [s j] 그대로
+    let n_on = s.onset.len();
+    let sy = n_on >= 2 && s.onset[n_on - 2].ipa == "s" && main.is_some_and(|k| k.ipa == "j");
+    for k in s.onset.iter().take(n_on.saturating_sub(if sy { 2 } else { 1 })) {
         // 모음 없는 권설 ʂ 는 싀 (लक्ष्मी 럭.싀미; 사용자 지정 2026-12-12, tʂ 츼 · dʐ 즤 와 같은 짝). 다른 권설음은 ㅡ
         // 블록에 받침 ㅿ
         if k.ipa == "ʂ" {
@@ -388,7 +397,7 @@ fn render(s: Syl) -> Syllable {
             text.push_str(&compose(&format!("{}ᅳ{}", k.lead, if k.retro { "ᇫ" } else { "" })));
         }
     }
-    let lead = main.map_or('ᄋ', |k| k.lead);
+    let lead = if sy { 'ᄉ' } else { main.map_or('ᄋ', |k| k.lead) };
     // ṛ (모음 r̥): 자음은 ㅡ 를 붙여 따로(끄), 이어서 리 — 소리는 자음 + [ɾi]
     let vocalic_r = vipa == "ri";
     if vocalic_r {

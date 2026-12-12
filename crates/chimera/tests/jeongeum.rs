@@ -62,6 +62,20 @@ fn sanskrit_retroflex_then_anusvara_writes_pansios_ieung() {
     assert_eq!(jamo(&read("घोंघा")[0].0), jamo("고호ᇰ"), "without a retroflex the anusvāra stays ㆁ");
 }
 
+/// 권설 음절 뒤의 virāma 자음 (사용자 지정 2026-12-12): 받침 ㅿ 음절에는 받침을 더 붙이지 않고 뒤 음절 초성으로
+/// 넘긴다. 그 전에는 झान्सीपट्ट्णस्य 의 णस् 가 너ᇫ+ᆺ 한 칸으로 깨졌다
+#[test]
+fn sanskrit_retroflex_syllable_passes_its_coda_on() {
+    north(0);
+    let spell = |w: &str| -> Vec<String> { read(w).into_iter().map(|s| jamo(&s.0)).collect() };
+    let want = |v: &[&str]| -> Vec<String> { v.iter().map(|s| jamo(s)).collect() };
+    assert_eq!(spell("णस्य"), want(&["너ᇫ", "셔"]));
+    assert_eq!(spell("रामस्य"), want(&["라", "머", "셔"]), "s + y starts the next cell after any syllable");
+    assert_eq!(spell("सत्य"), want(&["썯", "여"]), "other consonants + y stay as they were");
+    let r = read("णस्य");
+    assert_eq!(r[1].1, ["s", "j"]);
+}
+
 /// precomposed blocks as their jamo, so a spelling compares however its blocks are encoded
 fn jamo(s: &str) -> String {
     s.chars()
@@ -876,6 +890,3 @@ fn the_fork_readers_keep_the_written_word_and_put_jeongeum_beside_it() {
     let small = written("きょう");
     assert_eq!(small[0].0, "きょ", "a small kana stays with its kana");
 }
-
-
-
