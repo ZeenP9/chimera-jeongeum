@@ -56,3 +56,19 @@ fn east_slice_holds_the_tip_after_sibilants_only() {
     }
     set_marks(0);
 }
+
+/// Polish p t k (and kie's [c], the affricates) keep the engine's own aspiration (the user, 2026-12-12):
+/// with `aspirated: Some(false)` the release noise that tells the places apart was half as long, and
+/// p t k and kie all sounded like [d].
+#[test]
+fn polish_voiceless_stops_keep_the_engines_aspiration() {
+    // no set_marks here: the switch is one global, and the test above flips it
+    let text = "kiedy tak, proszę cię, pan też czy";
+    let pl = JeongeumPolish::for_lyrics(text, true);
+    let syl = read_lyrics(text, &[&pl]);
+    let stops: Vec<_> = syl.iter().flat_map(|s| s.onset.iter().chain(s.coda.iter())).filter(|x| matches!(x.ipa.as_str(), "p" | "t" | "k" | "c" | "ts" | "tʃ" | "tɕ")).collect();
+    assert!(stops.len() >= 8, "{}", stops.len());
+    for x in stops {
+        assert_eq!((x.aspirated, x.vot), (None, None), "{}", x.ipa);
+    }
+}

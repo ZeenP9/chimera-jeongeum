@@ -527,8 +527,8 @@ fn ipa(k: &'static str) -> Segment {
     };
     match k {
         "r" => Segment::new("ɾ"),
-        // 폴란드어 무성 파열·파찰음은 기식이 없다
-        "p" | "t" | "k" | "ts" | "tʃ" | "tɕ" => Segment { aspirated: Some(false), ..Segment::new(k) },
+        // 무성 파열·파찰음의 기식은 엔진 기본값(원본 키메라) 그대로 둔다 (사용자 지정 2026-12-12). 그 전에는 기식 없음으로
+        // 냈는데, 이 엔진에서는 터진 뒤의 기식 잡음이 닫는 자리의 단서라서 p t k 와 kie 의 [c] 가 모두 [d] 처럼 들렸다
         _ => Segment::new(k),
     }
 }
@@ -539,7 +539,7 @@ fn ipa(k: &'static str) -> Segment {
 fn softened(k: &str) -> Option<Segment> {
     match k {
         "p" | "b" | "m" | "f" | "v" | "l" | "x" => Some(Segment { palatalized: Some(true), ..ipa_owned(k) }),
-        "k" => Some(Segment { aspirated: Some(false), ..Segment::new("c") }),
+        "k" => Some(Segment::new("c")),
         "g" => Some(Segment::new("ɟ")),
         _ => None,
     }
