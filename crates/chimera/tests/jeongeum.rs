@@ -275,7 +275,9 @@ fn read_pl(text: &str) -> (String, String) {
         .iter()
         .map(|s| s.onset.iter().chain(std::iter::once(&s.nucleus)).chain(s.coda.iter()).map(|x| if x.palatalized == Some(true) { format!("{}ʲ", x.ipa) } else { x.ipa.clone() }).collect::<String>())
         .collect();
-    (t.concat(), ipa.join(" "))
+    // the east slice's tip-held y (ɨˢ ɨᶴ) is the same vowel ɨ here: these tests turn the slice on to fix the
+    // reading as Polish; the held tip is tested in polish_tip_hold.rs
+    (t.concat(), ipa.join(" ").replace("ɨˢ", "ɨ").replace("ɨᶴ", "ɨ"))
 }
 
 /// 폴란드어 → 正音 (《正音으로 듣고쓰다》 217–218쪽): 책의 표와 예시의 표기, 폴란드어의 소리.

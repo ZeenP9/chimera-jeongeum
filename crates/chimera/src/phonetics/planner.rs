@@ -238,7 +238,26 @@ pub fn diphthong_parts(ipa: &str) -> Option<(&'static str, &'static str)> {
     }
 }
 
+/// Polish y [ɨ] said with the sibilant's tongue tip held (正音 east slice on, `jeongeum_pl`):
+/// ɨˢ after s z c dz, ɨᶴ after the postalveolars the Polish reader sounds sz ż·rz cz dż as.
+/// The tongue body is the table's ɨ; the tip stays at the consonant's place, opened just enough
+/// that the tip, not the tongue back, is the tract's narrowest section (the user, 2026-12-12:
+/// female 0.20 cm² under ɨ's 0.24, male 0.24 under ɨ's 0.28). Returns the consonant and the tip's
+/// drop (cm) below its place, measured per body on the Jeongeum table's ɨ.
+pub fn tip_held(ipa: &str, body: BodyName) -> Option<(&'static str, f64)> {
+    let (c, female, male) = match ipa {
+        "ɨˢ" => ("s", 0.178, 0.18),
+        "ɨᶴ" => ("ʃ", 0.035, 0.032),
+        _ => return None,
+    };
+    // the child's tract is not tuned for this: it takes the female drop
+    Some((c, if body == BodyName::Male { male } else { female }))
+}
+
 pub fn is_vowel(ipa: &str, body: BodyMix) -> bool {
+    if tip_held(ipa, BodyName::Female).is_some() {
+        return true;
+    }
     let t = table_for(ipa);
     body.weights().iter().any(|(b, w)| *w > 0.0 && t.get(b.as_str()).is_some_and(|t| t.contains_key(ipa))) || expand(ipa).is_some()
 }
@@ -260,6 +279,14 @@ pub fn vowel_artic(ipa: &str, body: BodyMix) -> Option<ArticPatch> {
 }
 
 fn preset_vowel_artic(ipa: &str, body: BodyName) -> Option<ArticPatch> {
+    if let Some((c, drop)) = tip_held(ipa, body) {
+        let mut out = preset_vowel_artic("ɨ", body)?;
+        let t = phoneme(c, body.into())?.targets;
+        out.set(ArticKey::TtX, t.get(ArticKey::TtX)?);
+        out.set(ArticKey::TtY, t.get(ArticKey::TtY)? - drop);
+        out.set(ArticKey::TtCurl, t.get(ArticKey::TtCurl).unwrap_or(0.0));
+        return Some(out);
+    }
     let t = table_for(ipa);
     let v = t.get(body.as_str()).and_then(|b| b.get(ipa)).or_else(|| t.get("male").and_then(|m| m.get(ipa)))?;
     let mut out = ArticPatch::default();

@@ -822,6 +822,12 @@ fn syllables(ps: &[Ph], prefix: usize) -> Vec<Syllable> {
                 "i" => "i",
                 "o" | "ą" => "ɔ",
                 "u" => "u",
+                // 동쪽 조각(MARK_I)이 켜지면 치찰음 뒤 y 는 그 자음의 혀끝을 붙잡은 ɨ (planner::tip_held)
+                _ if super::jeongeum::mark(super::jeongeum::MARK_I) => match onset_seg.last().map(|s| s.ipa.as_str()) {
+                    Some("s" | "z" | "ts" | "dz") => "ɨˢ",
+                    Some("ʃ" | "ʒ" | "tʃ" | "dʒ") => "ɨᶴ",
+                    _ => "ɨ",
+                },
                 _ => "ɨ",
             })
         };
