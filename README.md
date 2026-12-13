@@ -71,10 +71,24 @@ its Latin letters come with the bottom piece. Each script is written in the roma
 The voice is the same as with ⊙ on, bar what ⊙ itself changes (the vowel chart, British English,
 the Arabic reading).
 
-**Kanji among kana.** A lyric with kana in it is Japanese, and no dictionary of Japanese readings
-is in yet. Each kanji keeps its place as a chip that shows the character, in every display, and
-takes a note on which the voice rests. Before, the kanji were skipped: they vanished from the chips
-and the kana after them moved up onto their notes.
+**Kanji among kana.** A lyric with kana in it is Japanese, and so are its kanji. A kanji has no
+sound of its own, so its reading comes from, in this order:
+
+1. a reading written after it in the lyrics, as lyric sites write the unusual ones:
+   `宇宙(そら)`, `宇宙(sora)` in Hepburn, or Aozora Bunko's ruby `｜宇宙《そら》`;
+2. one dictionary of written forms and their readings, built from JMdict (`japanese.txt.gz`, below;
+   fetched only when the lyrics have kana and kanji). A verb's or adjective's kanji stem is read
+   before its kana (歩いて: 歩 ある + いて);
+3. nothing: the kanji keeps its place as a chip that rests the voice for its note, shown `鬱(?)`
+   in the pieces' displays, asking for its reading.
+
+The reading is sung through the kana reader. With ⊙ or another piece on, the word shows whole on its
+first chip, the kanji with its Hepburn, `今日(kyō)`, and its other notes as `~`: one word, because a
+reading such as 今日 kyō belongs to the two characters together. With ⊙ on, the kana around it are
+正音, so a reader needs neither hiragana nor katakana. With every piece off, the chips are the lyrics
+as written. A chip is dimmed when the dictionary chose its reading among others (明日 ashita or asu):
+write the reading you want after the kanji. Kana after a kanji go on in its word, so their voiceless
+stops are 正音's ㄲ ㄸ ㅃ ㅉ, not the ㅋ ㅌ ㅍ ㅊ of a word's start; a space starts a word again.
 
 ### The ㅣ button: Polish lyrics in 正音
 
@@ -370,6 +384,7 @@ All of them may be redistributed: their licenses are permissive and ship beside 
 | `hakka.txt.gz` | `build-hakka.py` | 漢字音典 MCPDict: its 梅縣 table (《梅县话音档》, 《梅县方言词典》) and 臺灣四縣腔 table (《臺灣客語辭典》) | MIT | yes, with the notice: `HAKKA-LICENSE.txt` |
 | `arabic.txt.gz` | `build-arabic.py` | CAMeL Lab's Arabic ALA-LC romanization data (its word table of Library of Congress catalogue romanizations), with a short list of our own (`tools/arabic-extra.tsv`) | BSD 3-Clause | yes, with the notice: `ARABIC-LICENSE.txt` |
 | `french.txt.gz` | `build-french.py` | Montreal Forced Aligner's French MFA dictionary v3.0.0 (McAuliffe & Sonderegger 2024): one pronunciation a word | CC BY 4.0 | yes, with attribution: `FRENCH-LICENSE.txt` |
+| `japanese.txt.gz` | `build-japanese.py` | JMdict (EDRDG; release named in the file), as published in `@johnmorrisdotca/jisho` 2.12.0: written forms with a kanji and the reading each is sung with, verb and adjective stems; forms whose parts read the same way left out | CC BY-SA 4.0 (the EDRDG licence) | yes, with attribution; this file stays CC BY-SA 4.0: `JAPANESE-LICENSE.txt` |
 | `crates/chimera/src/phonetics/french_ant.txt` | `build-french-ant.py` | Lexique 3.83 (New, Pallier et al.; lexique.org): which -ant words are participles or adjectives, for French liaison | CC BY-SA 4.0 | yes, with attribution; this list stays CC BY-SA 4.0 |
 
 Not used, because their licenses would bind this project's: CC-CEDICT (CC BY-SA), and with it

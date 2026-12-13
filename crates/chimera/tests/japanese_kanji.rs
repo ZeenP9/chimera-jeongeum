@@ -1,0 +1,225 @@
+//! fork (正音): kanji in Japanese lyrics (사용자 지정 2026-12-13). A kanji has no sound of its own, so its
+//! reading comes, in this order, from a reading written in the lyrics (`舗道(ほどう)`, `舗道(hodō)`,
+//! `｜舗道《ほどう》`), from the one dictionary (JMdict: public/data/japanese.txt.gz, tools/build-japanese.py),
+//! or nowhere: a silent note shown `舗(?)`. The word is shown `今日(kyō)` on its first note and `~` on the
+//! rest; a reading the dictionary chose among others is marked a guess.
+use chimera::phonetics::Syllable;
+use chimera::phonetics::english::EnglishG2P;
+use chimera::phonetics::jeongeum::{MARK_ARAE, MARK_I, set_marks};
+use chimera::phonetics::jeongeum_kana::{JapaneseLexicon, kana_of_romaji, mark_ruby, romaji, RUBY_CLOSE, RUBY_OPEN};
+use chimera::phonetics::mandarin::MandarinLexicon;
+use chimera::phonetics::sing::silent;
+use chimera::phonetics::syllables::lyrics_to_syllables_with;
+
+/// Lines of public/data/japanese.txt.gz that these tests read (the file's own lines).
+const TABLE: &str = "W\t今日\tきょう\t?\nW\t明日\tあした\t?\nW\t東京\tとうきょう\nW\t雪\tゆき\nW\t華\tはな\t?\nW\t舗道\tほどう\n\
+W\t歩\tほ\t?\nW\t話\tはなし\t?\nW\t上\tうえ\t?\nW\t山桜\tやまざくら\nW\t山\tやま\t?\nW\t桜\tさくら\nW\t私\tわたし\t?\nW\t歌\tうた\n\
+S\t歩\tある\tく\t5\nS\t話\tはな\tす\t5\nS\t行\tい\tく\t5\nS\t行\tおこな\tう\t5\nS\t思\tおも\tう\t5\nS\t生\tい\tきる\t1\n\
+S\t見\tみ\tる\t1\nS\t高\tたか\tい\ta\nS\t来\tく\tる\tk\nS\t上\tあ\tがる\t5\n";
+
+fn lexicon() -> MandarinLexicon {
+    let mut l = MandarinLexicon::new();
+    l.japanese.load(TABLE);
+    l
+}
+
+fn read(text: &str, marks: u8) -> Vec<Syllable> {
+    set_marks(marks);
+    let out = lyrics_to_syllables_with(text, &EnglishG2P::new(), &lexicon());
+    set_marks(0);
+    out
+}
+
+fn readings(text: &str) -> String {
+    let w: Vec<char> = text.chars().collect();
+    let mut l = JapaneseLexicon::new();
+    l.load(TABLE);
+    let (mut i, mut out) = (0, String::new());
+    while i < w.len() {
+        match l.at(&w, i) {
+            Some((n, r, _)) => {
+                out.push_str(&r);
+                i += n;
+            }
+            None => {
+                out.push(w[i]);
+                i += 1;
+            }
+        }
+    }
+    out
+}
+
+fn layer<'a>(syls: &'a [Syllable], f: fn(&'a Syllable) -> Option<&'a str>) -> Vec<&'a str> {
+    syls.iter().map(|s| f(s).unwrap_or(s.text.as_str())).collect()
+}
+
+#[test]
+fn the_dictionary_reads_the_longest_form_and_a_verbs_stem_before_its_kana() {
+    assert_eq!(readings("東京"), "とうきょう");
+    // 歩 alone is ほ; with kana that go on as 歩く it is the stem ある
+    assert_eq!(readings("歩"), "ほ");
+    assert_eq!(readings("歩いて"), "あるいて");
+    // a noun and its particle are not a verb: 話を is はなし, 話して is はなして
+    assert_eq!(readings("話を"), "はなしを");
+    assert_eq!(readings("話して"), "はなして");
+    assert_eq!(readings("上に"), "うえに");
+    assert_eq!(readings("上がる"), "あがる");
+    // 行って: the shorter reading (いって) before おこなって; 行う is おこなう
+    assert_eq!(readings("行って"), "いって");
+    assert_eq!(readings("行う"), "おこなう");
+    // an ichidan verb's stem with its kana, an adjective's, 見る's bare stem only before its endings
+    assert_eq!(readings("生きて"), "いきて");
+    assert_eq!(readings("高く"), "たかく");
+    assert_eq!(readings("見て"), "みて");
+    // 来る: き before た, こ before な, く before る
+    assert_eq!((readings("来た"), readings("来ない"), readings("来る")), ("きた".into(), "こない".into(), "くる".into()));
+    // a form the parts would read otherwise stays whole
+    assert_eq!(readings("山桜"), "やまざくら");
+}
+
+#[test]
+fn readings_written_in_the_lyrics_are_marked_for_the_reader() {
+    let m = |r: &str| format!("{RUBY_OPEN}{r}{RUBY_CLOSE}");
+    assert_eq!(mark_ruby("宇宙(そら)へ"), format!("宇宙{}へ", m("そら")));
+    assert_eq!(mark_ruby("宇宙（ソラ）"), format!("宇宙{}", m("そら")));
+    assert_eq!(mark_ruby("｜運命《さだめ》"), format!("運命{}", m("さだめ")));
+    assert_eq!(mark_ruby("彷徨(さまよ)う"), format!("彷徨{}う", m("さまよ")));
+    assert_eq!(mark_ruby("舗道(hodō)"), format!("舗道{}", m("ほどう")));
+    // brackets after kana, or around what is not a reading, stay as they are
+    assert_eq!(mark_ruby("さくら(Ah)"), "さくら(Ah)");
+    assert_eq!(mark_ruby("君(!!)"), "君(!!)");
+}
+
+#[test]
+fn hepburn_both_ways() {
+    assert_eq!(kana_of_romaji("hodō").as_deref(), Some("ほどう"));
+    assert_eq!(kana_of_romaji("sora").as_deref(), Some("そら"));
+    assert_eq!(kana_of_romaji("kitte").as_deref(), Some("きって"));
+    assert_eq!(kana_of_romaji("kon'nichi").as_deref(), Some("こんにち"));
+    assert_eq!(kana_of_romaji("matcha").as_deref(), Some("まっちゃ"));
+    assert_eq!(kana_of_romaji("!!"), None);
+    assert_eq!(romaji("とうきょう"), "tōkyō");
+    assert_eq!(romaji("きょう"), "kyō");
+    assert_eq!(romaji("ほどう"), "hodō");
+    assert_eq!(romaji("いって"), "itte");
+    assert_eq!(romaji("きんよう"), "kin'yō");
+    assert_eq!(romaji("おおさか"), "ōsaka");
+    assert_eq!(romaji("ちいさい"), "chiisai");
+}
+
+#[test]
+fn a_kanji_word_is_shown_whole_on_its_first_note_with_its_reading() {
+    for marks in [MARK_ARAE, MARK_I] {
+        let s = read("雪の華", marks);
+        // ゆ·き の は·な
+        assert_eq!(s.len(), 5, "{s:?}");
+        assert_eq!(layer(&s, |x| x.roman.as_deref()), ["雪(yuki)", "~", "no", "華(hana)", "~"]);
+        // a reading with another beside it (華 はな, か, け) is a guess; 雪 is not
+        assert_eq!(s.iter().map(|x| x.reading_guess).collect::<Vec<_>>(), [false, false, false, true, true]);
+        // the layer the 正音 slice shows: the kanji word in Latin letters, the kana in 正音
+        assert_eq!(layer(&s, |x| x.jeongeum.as_deref())[0], "雪(yuki)");
+    }
+    // ⊙ on: the kana are 正音
+    assert_eq!(read("雪の華", MARK_ARAE)[2].jeongeum.as_deref(), Some("노"));
+    // every slice off: the lyrics as written
+    let off = read("雪の華", 0);
+    assert_eq!(off.iter().map(|x| x.text.as_str()).collect::<Vec<_>>(), ["雪", "~", "の", "華", "~"]);
+    // and the kanji are sung: ゆき, はな
+    assert!(off.iter().all(|x| !silent(x)), "{off:?}");
+}
+
+#[test]
+fn a_reading_in_the_lyrics_comes_before_the_dictionary() {
+    let s = read("宇宙(sora)へ 今日(こんにち)", MARK_ARAE);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["宇宙(sora)", "~", "헤", "今日(konnichi)", "~", "~"]);
+    assert!(s.iter().all(|x| !x.reading_guess));
+    // the reading is what is sung: そ ら (こん に ち: ん closes こ's note under ⊙)
+    assert_eq!(s[0].onset[0].ipa, "s");
+}
+
+#[test]
+fn a_kanji_nothing_reads_is_a_silent_note_asking_for_its_reading() {
+    let s = read("さ鬱く", MARK_ARAE);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["사", "鬱(?)", "ᄁᆕ"]);
+    assert!(silent(&s[1]));
+    // with every slice off the character itself, as written
+    assert_eq!(read("さ鬱く", 0)[1].text, "鬱");
+}
+
+/// 사용자 지정 2026-12-13: kana after a kanji go on in the word, so their 청음 is ㄲㄸㅃㅉ, not the word-initial
+/// ㅋㅌㅍㅊ; a space starts a word again.
+#[test]
+fn kana_after_a_kanji_are_not_a_words_first() {
+    // 上がる: が after 上; 歩く: く (ㄲ, not ㅋ)
+    let s = read("歩く", MARK_ARAE);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["歩(aru)", "~", "ᄁᆕ"]);
+    // a space: か is a word's first again (歩 alone is ほ)
+    assert_eq!(layer(&read("歩 かさ", MARK_ARAE), |x| x.jeongeum.as_deref()), ["歩(ho)", "카", "사"]);
+    // っ after a kanji closes the kanji's last note (行って: い + ʔ, then て)
+    let s = read("行って", MARK_ARAE);
+    assert_eq!(s.len(), 2, "{s:?}");
+    assert_eq!(s[0].coda.first().map(|c| c.ipa.as_str()), Some("ʔ"));
+}
+
+/// A vowel at the start of a kanji's reading, or of the kana after a stem, is a note of its own, not the
+/// long vowel of the kana before it: この歌 no·u·ta, 思う o·mo·u.
+#[test]
+fn a_vowel_after_a_word_piece_is_not_a_long_vowel() {
+    for marks in [0, MARK_ARAE] {
+        let s = read("この歌を思う", marks);
+        let n: Vec<&str> = s.iter().map(|x| x.nucleus.ipa.as_str()).collect();
+        assert_eq!(s.len(), 8, "{n:?}");
+        assert!(s.iter().all(|x| x.melisma != Some(true)), "{s:?}");
+    }
+}
+
+/// Without kana, Han characters are Chinese, as before.
+#[test]
+fn han_without_kana_stays_chinese() {
+    let mut l = lexicon();
+    l.load("東\tdong1\n京\tjing1\n");
+    let s = lyrics_to_syllables_with("東京", &EnglishG2P::new(), &l);
+    assert_eq!(s.iter().map(|x| x.onset[0].ipa.as_str()).collect::<Vec<_>>(), ["t", "tɕ"]);
+}
+
+/// The dictionary as built: a few lyrics' words read from the file itself.
+#[test]
+fn the_built_dictionary_reads_common_lyrics() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../public/data/japanese.txt.gz");
+    let gz = std::fs::read(path).expect("public/data/japanese.txt.gz (tools/build-japanese.py)");
+    let mut text = String::new();
+    std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&gz[..]), &mut text).unwrap();
+    let mut l = JapaneseLexicon::new();
+    l.load(&text);
+    let read = |s: &str| {
+        let w: Vec<char> = s.chars().collect();
+        let (mut i, mut out) = (0, String::new());
+        while i < w.len() {
+            if let Some((n, r, _)) = l.at(&w, i) {
+                out.push_str(&r);
+                i += n;
+            } else {
+                out.push(w[i]);
+                i += 1;
+            }
+        }
+        out
+    };
+    for (lyric, reading) in [
+        ("雪の華", "ゆきのはな"),
+        ("舗道に", "ほどうに"),
+        ("今日は", "きょうは"),
+        ("明日", "あした"),
+        ("東京へ", "とうきょうへ"),
+        ("歩いて行って", "あるいていって"),
+        ("生まれた", "うまれた"),
+        ("夢を見た", "ゆめをみた"),
+        ("抱きしめた", "だきしめた"),
+        ("経済政策", "けいざいせいさく"),
+        ("山桜", "やまざくら"),
+        ("来ない", "こない"),
+    ] {
+        assert_eq!(read(lyric), reading, "{lyric}");
+    }
+}

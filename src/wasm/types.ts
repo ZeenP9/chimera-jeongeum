@@ -230,6 +230,11 @@ export interface Syllable {
   muteE?: Syllable[];
   /** fork (正音): on a `muteE` syllable only: the 正音 of the syllable before it while the e is sung (reste ㅎ래스 + 띄); unset: as written */
   muteHost?: string;
+  /**
+   * fork (正音, Japanese): this note's kanji reading is the dictionary's choice among others (明日 ashita / asu), so the
+   * page dims it: a reading written in the lyrics (`明日(asu)`) settles it (jeongeum_kana.rs `KanaReader`)
+   */
+  readingGuess?: boolean;
   onset: Segment[];
   nucleus: Segment;
   coda: Segment[];

@@ -134,8 +134,9 @@ fn latin_script_lyrics_stay_as_spelled() {
     }
 }
 
-/// Kanji among kana (사용자 지정 2026-12-10): no dictionary reads them yet. Each keeps its place as a
-/// silent syllable shown as the character, in every layer, instead of vanishing from the page.
+/// Kanji among kana that nothing reads (사용자 지정 2026-12-10; 2026-12-13: no reading in the lyrics and none in
+/// the dictionary, here none loaded). Each keeps its place as a silent syllable: the character as written,
+/// and `君(?)` in the layers a slice shows, asking for its reading (japanese_kanji.rs reads them).
 #[test]
 fn kanji_among_kana_keep_their_place_as_silent_syllables() {
     let g2p = EnglishG2P::new();
@@ -145,9 +146,8 @@ fn kanji_among_kana_keep_their_place_as_silent_syllables() {
     let syls = read("君の名は");
     assert_eq!(syls.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["君", "の", "名", "は"]);
     assert_eq!(syls.iter().map(silent).collect::<Vec<_>>(), [true, false, true, false]);
-    // the character itself, whichever layer the page shows
-    assert_eq!((syls[0].jeongeum.as_deref(), syls[0].roman.as_deref()), (None, None));
-    assert_eq!(roman(&syls), ["-", "no", "-", "ha"]);
+    assert_eq!((syls[0].jeongeum.as_deref(), syls[0].roman.as_deref()), (Some("君(?)"), Some("君(?)")));
+    assert_eq!(roman(&syls), ["君(?)", "no", "名(?)", "ha"]);
     // two kanji in a row are a cell each
     assert_eq!(read("東京へ").iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["東", "京", "へ"]);
     // without kana the characters are Chinese, read as before

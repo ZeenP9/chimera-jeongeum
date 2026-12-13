@@ -1,0 +1,16 @@
+public/data/japanese.txt.gz is built by tools/build-japanese.py from JMdict, the Japanese-Multilingual
+Dictionary of the Electronic Dictionary Research and Development Group (EDRDG), Jim Breen and the JMdict
+contributors (https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project), as published in the npm
+package @johnmorrisdotca/jisho 2.12.0 (JMdict release named in the file's first line).
+
+JMdict is the property of the Electronic Dictionary Research and Development Group, and is used in
+conformance with the Group's licence (https://www.edrdg.org/edrdg/licence.html): the Creative Commons
+Attribution-ShareAlike 4.0 International licence (https://creativecommons.org/licenses/by-sa/4.0/).
+
+Changed here: only written forms with a kanji are kept, each with the one reading it is sung with (a common
+entry's before a rare one); forms whose parts read the same way are left out; the kanji stems of verbs and
+adjectives are added from their dictionary forms; meanings, parts of speech and the other fields are left
+out.
+
+This file is an adaptation of JMdict and is licensed under the same licence, CC BY-SA 4.0. The licence binds
+this data file, not the program that reads it.

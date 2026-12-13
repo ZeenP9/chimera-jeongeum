@@ -164,6 +164,38 @@ export class ArabicLexicon {
   }
 }
 
+/** 正音: kana (hiragana, katakana): lyrics with kana are Japanese, and their kanji Japanese kanji. */
+export const hasKana = (text: string): boolean => /[\u3041-\u3096\u30a1-\u30fa]/u.test(text);
+
+/**
+ * 正音: the Japanese readings of kanji (public/data/japanese.txt.gz, tools/build-japanese.py, from JMdict). Fetched
+ * once, when the lyrics have kana and kanji. Until it is in, a kanji is read only from a reading written after
+ * it in the lyrics (`舗道(ほどう)`), else it is a silent note shown `舗(?)` (jeongeum_kana.rs `KanaReader`).
+ */
+export class JapaneseLexicon {
+  private loading: Promise<void> | null = null;
+  private isLoaded = false;
+
+  get loaded(): boolean {
+    return this.isLoaded;
+  }
+
+  load(url = `${import.meta.env.BASE_URL}data/japanese.txt.gz`): Promise<void> {
+    if (this.isLoaded) return Promise.resolve();
+    this.loading ??= fetchGzText(url).then(
+      (text) => {
+        call("jaLoad", { text });
+        this.isLoaded = true;
+      },
+      (e) => {
+        this.loading = null;
+        throw e;
+      },
+    );
+    return this.loading;
+  }
+}
+
 /** 正音: Latin letters, which the French front end reads when the 正音 switch's left and right slices are both on. */
 export const hasLatin = (text: string): boolean => /[A-Za-z\u00c0-\u024f]/u.test(text);
 

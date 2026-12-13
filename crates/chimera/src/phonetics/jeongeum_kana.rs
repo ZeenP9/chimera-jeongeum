@@ -21,11 +21,12 @@
 //! を o, 요음 kya sha cha ja. 촉음은 뒤 자음의 첫 글자를 앞 박 끝에 (きって kit·te, まっちゃ mat·cha), ん 은 앞 박
 //! 끝에 n. 장음(ー, おう 의 う)은 제 박이 모음 한 글자다 (とう to·o): 박마다 칸이 하나라 ō 한 글자로 묶지 않는다.
 //!
-//! 가나 사이의 한자 (`JeongeumKanji`, 사용자 지정 2026-12-10): 일본어 독음 사전이 아직 없다. 건너뛰어 화면에서
-//! 사라지게 하지 않고, 글자마다 소리 없는 제 칸을 주어 음표 하나를 차지하게 하고 한자를 그대로 보인다.
+//! 가나 사이의 한자 (사용자 지정 2026-12-13, 그 전 2026-12-10 의 소리 없는 칸을 대신함): 가사에 적힌 후리가나, 그다음
+//! 사전 하나 (JMdict), 둘 다 없으면 소리 없는 칸. 화면에는 낱말째 `今日(kyō)` — [`KanaReader`] 앞의 설명.
 
 use super::syllables::FrontEnd;
 use super::{Segment, Syllable};
+use std::collections::HashMap;
 
 pub fn is_kana(c: char) -> bool {
     matches!(c, '\u{3041}'..='\u{3096}' | '\u{30A1}'..='\u{30FA}' | 'ー')
@@ -249,8 +250,18 @@ impl FrontEnd for JeongeumKana {
         is_kana(c)
     }
     fn word(&self, run: &str) -> Vec<Syllable> {
+        self.word_spans(run, true).into_iter().map(|(s, _)| s).collect()
+    }
+}
+
+impl JeongeumKana {
+    /// [`FrontEnd::word`], each syllable with where its mora starts in `run` (a char index). `at_start`: the
+    /// run begins a word, so its first mora is the word's first (청음 ㅋㅌㅍㅊ and a light breath); false for
+    /// kana that go on after a kanji (사용자 지정 2026-12-13: 한자 칸 뒤의 가나는 첫머리가 아니다).
+    pub fn word_spans(&self, run: &str, at_start: bool) -> Vec<(Syllable, usize)> {
         let cs: Vec<char> = run.chars().map(hira).collect();
         let mut out: Vec<Syllable> = Vec::new();
+        let mut starts: Vec<usize> = Vec::new();
         // 장음 ー 와 おう 의 う 가 이어 낼 앞 모음
         let mut last_vowel: Option<char> = None;
         // 촉음을 받침으로 받은 음절: 뒤 박의 자음 글자를 로마자 끝에 받는다
@@ -258,6 +269,12 @@ impl FrontEnd for JeongeumKana {
         let mut i = 0;
         while i < cs.len() {
             let c = cs[i];
+            // a hyphen (the kanji reader's, between a word's pieces): the vowel after it is not a long one
+            if c == '-' {
+                last_vowel = None;
+                i += 1;
+                continue;
+            }
             // 촉음 っ: 앞 음절의 받침 ㆆ [ʔ]
             if c == 'っ' {
                 if let Some(prev) = out.last_mut() {
@@ -283,10 +300,12 @@ impl FrontEnd for JeongeumKana {
                     }
                 } else {
                     out.push(Syllable { text: "ᅙᆞᆭ".into(), roman: Some("n".into()), nucleus: Segment::new("ɴ"), ..Default::default() });
+                    starts.push(i);
                 }
                 i += 1;
                 continue;
             }
+            let start = i;
             let long = c == 'ー' || (c == 'う' && last_vowel == Some('o'));
             let m = if long {
                 let Some(v) = last_vowel else {
@@ -307,7 +326,7 @@ impl FrontEnd for JeongeumKana {
                 i += 1;
                 continue;
             };
-            let first = out.is_empty();
+            let first = at_start && out.is_empty();
             let (onset, nucleus) = sound(&m, first);
             // し 는 ᄉᆜ: ㅅ 뒤 짧은 숨 [ɕʰi] — 正音 처리기의 ᄉᆜ 와 같은 소리 (책; 일본어 고모음 무성화)
             let mut onset = onset;
@@ -321,76 +340,506 @@ impl FrontEnd for JeongeumKana {
                 r.push(d);
             }
             out.push(Syllable { text: spell(&m, first), roman: Some(latin), onset, nucleus: Segment::new(nucleus), ..Default::default() });
+            starts.push(start);
             last_vowel = Some(m.vowel);
             i += 1;
         }
+        out.into_iter().zip(starts).collect()
+    }
+}
+
+/// 일본어 가사 속의 한자 (사용자 지정 2026-12-13). 한자는 소리가 없는 글자라 (얼굴만 보고 이름을 알 수 없듯) 읽기를
+/// 다음 차례로 얻는다. 글자 하나하나의 읽기를 짐작해 맞추는 일은 하지 않는다.
+///
+/// 1. 가사에 적힌 후리가나: `舗道(ほどう)`, `舗道(hodō)`, `｜舗道《ほどう》`, `舗道《ほどう》` (가사 사이트가 의훈에
+///    다는 괄호 그대로. 宇宙(sora) 같은 의훈과 인명은 여기서만 풀린다). [`mark_ruby`] 가 가사를 읽기 전에 표시해 둔다.
+/// 2. 사전 하나 ([`JapaneseLexicon`], public/data/japanese.txt.gz, tools/build-japanese.py, JMdict): 가장 긴 표기,
+///    동사·형용사는 한자 어간 (歩いて = 歩 ある + いて).
+/// 3. 둘 다 없으면 지금처럼 글자마다 소리 없는 칸, 화면에는 `舗(?)` — 여기에 읽기를 적어 달라는 표시.
+///
+/// 화면: 북쪽 조각이 켜지면 가나는 正音, 한자 낱말은 `今日(kyō)` (낱말 단위: 숙자훈은 글자로 나눌 수 없다). 첫 음표
+/// 칸에 한자와 헵번식 로마자 (장음은 ō), 나머지 박의 칸은 `~`. 다른 조각만 켜지면 가나는 헵번식, 한자는 같은
+/// `今日(kyō)`. 모두 꺼지면 원문 그대로 (`今日`, `~`). 사전이 고른 읽기에 다른 읽기도 있으면 (明日 ashita / asu)
+/// 그 칸을 흐리게 보인다 ([`Syllable::reading_guess`]). 소리는 그 읽기의 가나를 가나 처리기가 낸다.
+
+/// The private-use marks [`mark_ruby`] puts around a reading written in the lyrics.
+pub const RUBY_OPEN: char = '\u{E000}';
+pub const RUBY_CLOSE: char = '\u{E001}';
+
+/// A kanji, or a mark that stands for one (々 repeats the kanji before it; 〆 and ヶ are read as kanji are).
+pub fn is_kanji(c: char) -> bool {
+    matches!(c, '\u{3400}'..='\u{4DBF}' | '\u{4E00}'..='\u{9FFF}' | '\u{F900}'..='\u{FAFF}' | '々' | '〆' | 'ヶ')
+}
+
+/// The Japanese reading dictionary: written forms with a kanji and the reading each is sung with, and the
+/// kanji stems of verbs and adjectives (tools/build-japanese.py writes it, from JMdict). Empty until
+/// public/data/japanese.txt.gz is loaded into it: then every kanji is [`mark_ruby`]'s or silent.
+#[derive(Clone, Debug, Default)]
+pub struct JapaneseLexicon {
+    /// written form → (reading, another reading fits it too)
+    words: HashMap<String, (String, bool)>,
+    /// kanji stem → (its reading, the kana its dictionary form ends in, class: 1 ichidan, 5 godan, a adjective,
+    /// k 来る), in the order they are tried
+    stems: HashMap<String, Vec<(String, String, char)>>,
+    longest: usize,
+}
+
+impl JapaneseLexicon {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Lines `W<TAB>form<TAB>reading[<TAB>?]` and `S<TAB>stem<TAB>reading<TAB>tail<TAB>class`.
+    pub fn load(&mut self, text: &str) {
+        for line in text.lines() {
+            let p: Vec<&str> = line.split('\t').collect();
+            match p.as_slice() {
+                ["W", form, reading, rest @ ..] => {
+                    self.longest = self.longest.max(form.chars().count());
+                    self.words.insert((*form).to_string(), ((*reading).to_string(), rest.first() == Some(&"?")));
+                }
+                ["S", han, stem, tail, cls, ..] => {
+                    let cls = cls.chars().next().unwrap_or('5');
+                    self.stems.entry((*han).to_string()).or_default().push(((*stem).to_string(), (*tail).to_string(), cls));
+                }
+                _ => {}
+            }
+        }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.words.is_empty()
+    }
+
+    /// The reading of the kanji at `w[i]`: (how many characters it reads, the reading, whether another reading
+    /// fits too), or None. The longest written form there, unless it is kanji only and the kana after those
+    /// kanji go on as a verb or adjective of the same stem (歩いて: 歩 alone is ほ, 歩 + いて is ある + いて).
+    /// tools/build-japanese.py `choose` is the same rule (it leaves out the forms this reads from their parts).
+    pub fn at(&self, w: &[char], i: usize) -> Option<(usize, String, bool)> {
+        let h = w[i..].iter().take_while(|c| is_kanji(**c)).count();
+        let mut form = None;
+        for n in (1..=self.longest.min(w.len() - i)).rev() {
+            let s: String = w[i..i + n].iter().collect();
+            if let Some((r, g)) = self.words.get(&s) {
+                form = Some((n, r.clone(), *g));
+                break;
+            }
+        }
+        if form.as_ref().is_some_and(|f| f.0 > h) {
+            return form;
+        }
+        let rest: String = w[i + h..].iter().take_while(|c| !is_kanji(**c)).collect();
+        if h > 0 && !rest.is_empty() && form.as_ref().is_none_or(|f| h >= f.0) {
+            let han: String = w[i..i + h].iter().collect();
+            for (stem, tail, cls) in self.stems.get(&han).into_iter().flatten() {
+                if conjugates(&han, tail, *cls, &rest) {
+                    let reading = if *cls == 'k' { kuru(&rest).to_string() } else { stem.clone() };
+                    return Some((h, reading, false));
+                }
+            }
+        }
+        form
+    }
+}
+
+/// Whether `rest`, the kana after a kanji stem, goes on as the verb or adjective whose dictionary form ends
+/// in `tail`: an ichidan verb anything after its kana (生き·る, 生き·て; 見る's bare stem only before
+/// る れ ろ よ た て な ま ず さ ら ぬ), an adjective い く か け さ そ す み げ, a godan verb its row (書か き く
+/// け こ, and い for 書いて), っ for 行って.
+fn conjugates(han: &str, tail: &str, cls: char, rest: &str) -> bool {
+    let tail: Vec<char> = tail.chars().collect();
+    let Some((&last, prefix)) = tail.split_last() else { return false };
+    let prefix: String = prefix.iter().collect();
+    let Some(after) = rest.strip_prefix(prefix.as_str()) else { return false };
+    let Some(next) = after.chars().next() else { return false };
+    match cls {
+        '1' => !prefix.is_empty() || "るれろよたてなまずさらぬ".contains(next),
+        'a' => "いくかけさそすみげ".contains(next),
+        'k' => true,
+        _ => {
+            let row = match last {
+                'う' => "わいうえおっ",
+                'く' => "かきくけこい",
+                'ぐ' => "がぎぐげごい",
+                'す' => "さしすせそ",
+                'つ' => "たちつてとっ",
+                'ぬ' => "なにぬねのん",
+                'ぶ' => "ばびぶべぼん",
+                'む' => "まみむめもん",
+                'る' => "らりるれろっ",
+                _ => "",
+            };
+            row.contains(next) || (han == "行" && last == 'く' && next == 'っ')
+        }
+    }
+}
+
+/// 来る's stem before its kana: き before た て ま ち (来た, 来て, 来ます), こ before な よ い さ ら (来ない, 来よう,
+/// 来い), else く (来る, 来れば).
+fn kuru(rest: &str) -> &'static str {
+    match rest.chars().next() {
+        Some('た' | 'て' | 'ま' | 'ち') => "き",
+        Some('な' | 'よ' | 'い' | 'さ' | 'ら') => "こ",
+        _ => "く",
+    }
+}
+
+/// Readings written in Japanese lyrics after their kanji, as lyric sites write them: `舗道(ほどう)` (or
+/// full-width brackets, or Hepburn: `舗道(hodō)`), `舗道《ほどう》` and `｜舗道《ほどう》` (青空文庫's ruby). Each
+/// becomes the kanji, [`RUBY_OPEN`], the reading in kana and [`RUBY_CLOSE`], which the kana reader takes as
+/// one word with them. A bracket after anything but a kanji, or holding anything but a reading, stays as
+/// it was (it is not read).
+pub fn mark_ruby(text: &str) -> String {
+    let w: Vec<char> = text.chars().collect();
+    let mut out = String::with_capacity(text.len());
+    let mut i = 0;
+    while i < w.len() {
+        let c = w[i];
+        // 青空文庫's ｜ before a ruby's base
+        if c == '｜' && w.get(i + 1).copied().is_some_and(is_kanji) {
+            i += 1;
+            continue;
+        }
+        out.push(c);
+        i += 1;
+        if !is_kanji(c) || w.get(i).copied().is_some_and(is_kanji) {
+            continue;
+        }
+        let close = match w.get(i) {
+            Some('(') => ')',
+            Some('（') => '）',
+            Some('《') => '》',
+            _ => continue,
+        };
+        let Some(len) = w[i + 1..].iter().take(40).position(|x| *x == close || *x == '\n') else { continue };
+        if w[i + 1 + len] != close {
+            continue;
+        }
+        let inside: String = w[i + 1..i + 1 + len].iter().collect();
+        let reading = if !inside.is_empty() && inside.chars().all(|x| is_kana(x) || x == 'ー') {
+            Some(inside.chars().map(hira).collect::<String>())
+        } else {
+            kana_of_romaji(&inside)
+        };
+        if let Some(r) = reading {
+            out.push(RUBY_OPEN);
+            out.push_str(&r);
+            out.push(RUBY_CLOSE);
+            i += len + 2;
+        }
+    }
+    out
+}
+
+/// Hepburn (as typed in a lyric's brackets: hodō, hodou, toukyou, kon'nichi) → hiragana, or None when it is
+/// not one word of it. ō → おう, ū ā ē ī → the vowel twice.
+pub fn kana_of_romaji(s: &str) -> Option<String> {
+    const TABLE: &[(&str, &str)] = &[
+        ("kya", "きゃ"), ("kyu", "きゅ"), ("kyo", "きょ"), ("sha", "しゃ"), ("shu", "しゅ"), ("sho", "しょ"), ("cha", "ちゃ"),
+        ("chu", "ちゅ"), ("cho", "ちょ"), ("nya", "にゃ"), ("nyu", "にゅ"), ("nyo", "にょ"), ("hya", "ひゃ"), ("hyu", "ひゅ"),
+        ("hyo", "ひょ"), ("mya", "みゃ"), ("myu", "みゅ"), ("myo", "みょ"), ("rya", "りゃ"), ("ryu", "りゅ"), ("ryo", "りょ"),
+        ("gya", "ぎゃ"), ("gyu", "ぎゅ"), ("gyo", "ぎょ"), ("bya", "びゃ"), ("byu", "びゅ"), ("byo", "びょ"), ("pya", "ぴゃ"),
+        ("pyu", "ぴゅ"), ("pyo", "ぴょ"), ("shi", "し"), ("chi", "ち"), ("tsu", "つ"), ("ja", "じゃ"), ("ju", "じゅ"),
+        ("jo", "じょ"), ("ji", "じ"), ("fu", "ふ"), ("ka", "か"), ("ki", "き"), ("ku", "く"), ("ke", "け"), ("ko", "こ"),
+        ("sa", "さ"), ("si", "し"), ("su", "す"), ("se", "せ"), ("so", "そ"), ("ta", "た"), ("ti", "ち"), ("tu", "つ"),
+        ("te", "て"), ("to", "と"), ("na", "な"), ("ni", "に"), ("nu", "ぬ"), ("ne", "ね"), ("no", "の"), ("ha", "は"),
+        ("hi", "ひ"), ("hu", "ふ"), ("he", "へ"), ("ho", "ほ"), ("ma", "ま"), ("mi", "み"), ("mu", "む"), ("me", "め"),
+        ("mo", "も"), ("ya", "や"), ("yu", "ゆ"), ("yo", "よ"), ("ra", "ら"), ("ri", "り"), ("ru", "る"), ("re", "れ"),
+        ("ro", "ろ"), ("wa", "わ"), ("wo", "を"), ("ga", "が"), ("gi", "ぎ"), ("gu", "ぐ"), ("ge", "げ"), ("go", "ご"),
+        ("za", "ざ"), ("zi", "じ"), ("zu", "ず"), ("ze", "ぜ"), ("zo", "ぞ"), ("da", "だ"), ("di", "ぢ"), ("du", "づ"),
+        ("de", "で"), ("do", "ど"), ("ba", "ば"), ("bi", "び"), ("bu", "ぶ"), ("be", "べ"), ("bo", "ぼ"), ("pa", "ぱ"),
+        ("pi", "ぴ"), ("pu", "ぷ"), ("pe", "ぺ"), ("po", "ぽ"), ("a", "あ"), ("i", "い"), ("u", "う"), ("e", "え"), ("o", "お"),
+    ];
+    let mut plain = String::new();
+    for c in s.trim().chars() {
+        match c {
+            'ā' | 'â' | 'Ā' | 'Â' => plain.push_str("aa"),
+            'ī' | 'î' | 'Ī' | 'Î' => plain.push_str("ii"),
+            'ū' | 'û' | 'Ū' | 'Û' => plain.push_str("uu"),
+            'ē' | 'ê' | 'Ē' | 'Ê' => plain.push_str("ee"),
+            'ō' | 'ô' | 'Ō' | 'Ô' => plain.push_str("ou"),
+            c if c.is_ascii_alphabetic() => plain.push(c.to_ascii_lowercase()),
+            '\'' | '-' | ' ' => plain.push(c),
+            _ => return None,
+        }
+    }
+    let b = plain.as_bytes();
+    let mut out = String::new();
+    let mut i = 0;
+    while i < b.len() {
+        let rest = &plain[i..];
+        if matches!(b[i], b'\'' | b'-' | b' ') {
+            i += 1;
+            continue;
+        }
+        // ん: n before a consonant (not y), an apostrophe or the end; nn before a vowel is ん + n…
+        if b[i] == b'n' {
+            let next = b.get(i + 1).copied();
+            if next.is_none_or(|x| !b"aiueoy".contains(&x)) {
+                out.push('ん');
+                i += if next == Some(b'n') && b.get(i + 2).is_some_and(|x| !b"aiueoy".contains(x)) { 2 } else { 1 };
+                continue;
+            }
+        }
+        // a doubled consonant (and tch) is っ
+        if i + 1 < b.len() && b[i].is_ascii_alphabetic() && !b"aiueon".contains(&b[i]) && (b[i + 1] == b[i] || rest.starts_with("tch")) {
+            out.push('っ');
+            i += 1;
+            continue;
+        }
+        let (latin, kana) = TABLE.iter().find(|(l, _)| rest.starts_with(l))?;
+        out.push_str(kana);
+        i += latin.len();
+    }
+    (!out.is_empty()).then_some(out)
+}
+
+/// A kanji word's reading in Hepburn, as one word (the brackets of `今日(kyō)`): long vowels with a macron
+/// (おう, おお ō; うう ū; ああ ā; ええ ē; ー the vowel's), ん n (n' before a vowel or y), っ the next consonant's
+/// first letter (ch's t).
+pub fn romaji(reading: &str) -> String {
+    let cs: Vec<char> = reading.chars().map(hira).collect();
+    let mut moras: Vec<String> = Vec::new();
+    // a mora that only lengthens the vowel before it
+    let mut longs: Vec<bool> = Vec::new();
+    let mut doubled_next = false;
+    let mut i = 0;
+    while i < cs.len() {
+        let c = cs[i];
+        i += 1;
+        if c == 'っ' {
+            doubled_next = true;
+            continue;
+        }
+        if c == 'ん' {
+            moras.push("n".into());
+            longs.push(false);
+            continue;
+        }
+        let prev_vowel = moras.last().and_then(|m| m.chars().last());
+        let (cons, vowel, yoon) = if c == 'ー' {
+            match prev_vowel {
+                Some(v @ ('a' | 'i' | 'u' | 'e' | 'o')) => ("", v, false),
+                _ => continue,
+            }
+        } else if let Some((cons, vowel)) = base(c) {
+            match cs.get(i).copied().and_then(small_y) {
+                Some(v) if vowel == 'i' && !cons.is_empty() => {
+                    i += 1;
+                    (cons, v, true)
+                }
+                _ => (cons, vowel, false),
+            }
+        } else {
+            continue;
+        };
+        let mut latin = hepburn(&Mora { cons, vowel, yoon });
+        let long = cons.is_empty() && !yoon && prev_vowel.is_some_and(|p| (p == vowel && vowel != 'i') || (p == 'o' && vowel == 'u'));
+        if c == 'ー' || long {
+            if let Some(last) = moras.last_mut() {
+                let v = last.pop().unwrap_or(vowel);
+                last.push(match v {
+                    'a' => 'ā',
+                    'i' => 'ī',
+                    'u' => 'ū',
+                    'e' => 'ē',
+                    _ => 'ō',
+                });
+                continue;
+            }
+        }
+        if doubled_next {
+            if let Some(d) = doubled(&latin) {
+                latin.insert(0, d);
+            }
+            doubled_next = false;
+        }
+        if moras.last().is_some_and(|m| m == "n") && latin.starts_with(['a', 'i', 'u', 'e', 'o', 'y']) {
+            moras.last_mut().unwrap().push('\'');
+        }
+        moras.push(latin);
+        longs.push(false);
+    }
+    moras.concat()
+}
+
+/// A piece of a Japanese word: kana as written, or a kanji word with its reading.
+enum Piece {
+    Kana(String),
+    Kanji { written: String, reading: String, guess: bool },
+    /// a kanji nothing reads: a silent note
+    Unknown(char),
+}
+
+/// Kana lyrics, and the kanji among them, read as the 正音 switch's top slice (⊙) says (사용자 지정
+/// 2026-12-12, 2026-12-13).
+///
+/// - ⊙ on: this file's [`JeongeumKana`] (the book's 正音 spelling and its sounds).
+/// - ⊙ off: upstream's Japanese front end [`super::japanese::Japanese`] (Sayo, upstream #99), its sounds
+///   as upstream sings them: with every slice off, kana lyrics are upstream's. ん and っ get notes of their
+///   own as upstream gives them. Each syllable also gets its Hepburn ([`roman_of`]), for the Latin layer.
+/// - Kanji among kana (the lyrics have kana: they are Japanese) are this reader's too, read by the steps
+///   above ([`mark_ruby`], [`JapaneseLexicon`]).
+pub struct KanaReader<'a> {
+    pub north: bool,
+    /// the lyrics have kana: their kanji are Japanese
+    pub japanese: bool,
+    pub lexicon: &'a JapaneseLexicon,
+}
+
+impl<'a> KanaReader<'a> {
+    pub fn for_lyrics(text: &str, lexicon: &'a JapaneseLexicon) -> KanaReader<'a> {
+        use super::jeongeum::{MARK_ARAE, mark};
+        KanaReader { north: mark(MARK_ARAE), japanese: text.chars().any(is_kana), lexicon }
+    }
+
+    /// A word with kanji (or a written reading) in it: the kanji become their readings, and the kana of
+    /// the whole word are sung as one (a っ after a kanji closes the kanji's last note: 行って).
+    fn with_kanji(&self, run: &str) -> Vec<Syllable> {
+        let w: Vec<char> = run.chars().collect();
+        let mut pieces: Vec<Piece> = Vec::new();
+        let mut i = 0;
+        while i < w.len() {
+            let c = w[i];
+            if is_kanji(c) {
+                let h = w[i..].iter().take_while(|x| is_kanji(**x)).count();
+                if w.get(i + h) == Some(&RUBY_OPEN)
+                    && let Some(len) = w[i + h + 1..].iter().position(|x| *x == RUBY_CLOSE)
+                {
+                    let reading: String = w[i + h + 1..i + h + 1 + len].iter().collect();
+                    pieces.push(Piece::Kanji { written: w[i..i + h].iter().collect(), reading, guess: false });
+                    i += h + len + 2;
+                } else if let Some((n, reading, guess)) = self.lexicon.at(&w, i) {
+                    pieces.push(Piece::Kanji { written: w[i..i + n].iter().collect(), reading, guess });
+                    i += n;
+                } else {
+                    pieces.push(Piece::Unknown(c));
+                    i += 1;
+                }
+                continue;
+            }
+            i += 1;
+            if c == RUBY_OPEN || c == RUBY_CLOSE {
+                continue;
+            }
+            match pieces.last_mut() {
+                Some(Piece::Kana(k)) => k.push(c),
+                _ => pieces.push(Piece::Kana(c.to_string())),
+            }
+        }
+        let mut out = Vec::new();
+        // the pieces between silent kanji are sung as one: the kana of the readings and as written
+        let mut at_start = true;
+        let mut group: Vec<&Piece> = Vec::new();
+        for p in &pieces {
+            if let Piece::Unknown(c) = p {
+                out.extend(self.sing(&group, at_start));
+                group.clear();
+                at_start = false;
+                let shown = format!("{c}(?)");
+                out.push(Syllable { text: c.to_string(), jeongeum: Some(shown.clone()), roman: Some(shown), ..Default::default() });
+            } else {
+                group.push(p);
+            }
+        }
+        out.extend(self.sing(&group, at_start));
         out
     }
-}
 
-/// 가나가 섞인 가사 속의 한자 (사용자 지정 2026-12-10). 일본어 독음 사전이 아직 없으므로 글자마다 소리 없는 음절
-/// 하나를 낸다: 음표 하나를 차지하고 (`sing::silent`: 그 음표 동안 목소리가 쉰다), 화면의 세 층(원문·로마자·正音)
-/// 모두 한자를 그대로 보인다. 건너뛰면 한자가 화면에서도 사라지고 뒤 가사가 앞 음표로 당겨진다.
-///
-/// 독음 사전이 생기면 고칠 곳은 [`kanji_reading`] 하나다: 읽을 수 있는 한자 묶음에 음절을 돌려주면 그 음절이
-/// 소리 없는 칸을 대신한다.
-pub struct JeongeumKanji {
-    /// 가사에 가나가 있다: 그 가사의 한자는 일본어의 한자다
-    pub japanese: bool,
-}
-
-impl JeongeumKanji {
-    pub fn for_lyrics(text: &str) -> JeongeumKanji {
-        JeongeumKanji { japanese: text.chars().any(is_kana) }
-    }
-}
-
-/// 한자 묶음의 일본어 독음 (가나 처리기의 음절로). 사전이 없는 지금은 언제나 None.
-fn kanji_reading(_run: &str) -> Option<Vec<Syllable>> {
-    None
-}
-
-impl FrontEnd for JeongeumKanji {
-    fn starts(&self, c: char) -> bool {
-        self.japanese && super::mandarin::is_han(c)
-    }
-    fn word(&self, run: &str) -> Vec<Syllable> {
-        if let Some(read) = kanji_reading(run) {
-            return read;
+    /// Pieces as one run of kana; each syllable then shown as its piece is written.
+    fn sing(&self, pieces: &[&Piece], at_start: bool) -> Vec<Syllable> {
+        if pieces.is_empty() {
+            return Vec::new();
         }
-        // 소리 없는 음절: 모음이 비어 있다
-        run.chars().map(|c| Syllable { text: c.to_string(), ..Default::default() }).collect()
+        let mut kana = String::new();
+        // each piece's first char index in `kana`
+        let mut bounds: Vec<usize> = Vec::new();
+        for (k, p) in pieces.iter().enumerate() {
+            bounds.push(kana.chars().count());
+            let piece = match p {
+                Piece::Kana(k) => k.as_str(),
+                Piece::Kanji { reading, .. } => reading.as_str(),
+                Piece::Unknown(_) => "",
+            };
+            // a vowel at a piece's start is its own: not the long vowel of the kana before it (この歌 no·u·ta,
+            // 思う omo·u, は明日 ha·a·shi·ta). A hyphen breaks it, as a typed one does for both readers
+            if k > 0 && piece.starts_with(['あ', 'い', 'う', 'え', 'お', 'ア', 'イ', 'ウ', 'エ', 'オ']) {
+                kana.push('-');
+            }
+            kana.push_str(piece);
+        }
+        let n = kana.chars().count();
+        let kana_chars: Vec<char> = kana.chars().collect();
+        let mut spans: Vec<(Syllable, usize)> = if self.north {
+            JeongeumKana.word_spans(&kana, at_start)
+        } else {
+            let syls = super::japanese::Japanese.word(&kana);
+            let romans: Vec<String> = (0..syls.len()).map(|k| roman_of(&syls, k)).collect();
+            // where each syllable's kana start: upstream writes each syllable's kana as its text
+            let mut at = 0;
+            syls.into_iter()
+                .zip(romans)
+                .map(|(mut s, r)| {
+                    s.roman = Some(r);
+                    let t: Vec<char> = s.text.chars().collect();
+                    let found = (at..n).find(|&k| kana_chars[k..].starts_with(&t)).unwrap_or(at.min(n));
+                    at = (found + t.len()).min(n);
+                    (s, found)
+                })
+                .collect()
+        };
+        let piece_of = |start: usize| bounds.iter().rposition(|b| *b <= start).unwrap_or(0);
+        let ends: Vec<usize> = spans.iter().skip(1).map(|(_, st)| *st).chain(std::iter::once(n)).collect();
+        let mut seen: Vec<bool> = vec![false; pieces.len()];
+        for (k, (s, start)) in spans.iter_mut().enumerate() {
+            let p = piece_of(*start);
+            match pieces[p] {
+                Piece::Kanji { written, reading, guess } => {
+                    s.reading_guess = *guess;
+                    if seen[p] {
+                        s.text = "~".into();
+                        s.jeongeum = Some("~".into());
+                        s.roman = Some("~".into());
+                    } else {
+                        let shown = format!("{written}({})", romaji(reading));
+                        s.text = written.clone();
+                        s.jeongeum = Some(shown.clone());
+                        s.roman = Some(shown);
+                    }
+                }
+                _ => {
+                    if self.north {
+                        // the 正音 spelling is the 正音 layer, the kana as written the text
+                        let end = ends[k].min(bounds.get(p + 1).copied().unwrap_or(n)).max(*start);
+                        s.jeongeum = Some(std::mem::take(&mut s.text));
+                        s.text = kana_chars[*start..end].iter().collect();
+                    }
+                }
+            }
+            seen[p] = true;
+        }
+        spans.into_iter().map(|(s, _)| s).collect()
     }
 }
 
-/// 가나를 正音 스위치의 북쪽 조각(⊙)대로 읽는다 (사용자 지정 2026-12-12).
-///
-/// - ⊙ 켜짐: 이 파일의 [`JeongeumKana`] — 책의 正音 표기와 그 소리.
-/// - ⊙ 꺼짐: 원본 키메라의 일본어 처리기 [`super::japanese::Japanese`] (Sayo, upstream #99) — 소리도 원본 그대로라
-///   스위치가 모두 꺼지면 원본 키메라와 같다. ん 과 っ 는 원본대로 제 음표를 갖는다. 다른 조각이 켜져 로마자 층을
-///   보일 때를 위해 원본 음절마다 헵번식 로마자를 소리에서 적어 붙인다 ([`roman_of`]).
-pub struct KanaReader {
-    pub north: bool,
-}
-
-impl KanaReader {
-    pub fn for_marks() -> KanaReader {
-        use super::jeongeum::{MARK_ARAE, mark};
-        KanaReader { north: mark(MARK_ARAE) }
-    }
-}
-
-impl FrontEnd for KanaReader {
+impl FrontEnd for KanaReader<'_> {
     fn writes_jeongeum(&self) -> bool {
         self.north
     }
+    fn keeps_written(&self, word: &str) -> bool {
+        word.chars().any(|c| is_kanji(c) || c == RUBY_OPEN)
+    }
     fn starts(&self, c: char) -> bool {
-        if self.north { JeongeumKana.starts(c) } else { super::japanese::Japanese.starts(c) }
+        (self.japanese && is_kanji(c)) || if self.north { JeongeumKana.starts(c) } else { super::japanese::Japanese.starts(c) }
     }
     fn continues(&self, c: char) -> bool {
-        if self.north { JeongeumKana.continues(c) } else { super::japanese::Japanese.continues(c) }
+        (self.japanese && (is_kanji(c) || c == RUBY_OPEN || c == RUBY_CLOSE))
+            || if self.north { JeongeumKana.continues(c) } else { super::japanese::Japanese.continues(c) }
     }
     fn word(&self, run: &str) -> Vec<Syllable> {
+        if self.keeps_written(run) {
+            return self.with_kanji(run);
+        }
         if self.north {
             return JeongeumKana.word(run);
         }

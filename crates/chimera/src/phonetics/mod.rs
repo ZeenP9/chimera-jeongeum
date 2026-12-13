@@ -143,6 +143,8 @@ impl Serialize for ForPage<'_> {
             mute_e: Option<ForPage<'a>>,
             #[serde(rename = "muteHost", skip_serializing_if = "Option::is_none")]
             mute_host: Option<&'a str>,
+            #[serde(rename = "readingGuess", skip_serializing_if = "std::ops::Not::not")]
+            reading_guess: bool,
         }
         ser.collect_seq(self.0.iter().map(|s| One {
             syllable: s,
@@ -151,6 +153,7 @@ impl Serialize for ForPage<'_> {
             roman: s.roman.as_deref(),
             mute_e: s.mute_e.as_deref().map(|e| ForPage(std::slice::from_ref(e))),
             mute_host: s.mute_host.as_deref(),
+            reading_guess: s.reading_guess,
         }))
     }
 }
@@ -192,6 +195,10 @@ pub struct Syllable {
     /// 표기 그대로 (받침 하나가 넘어간 comme 는 ᄁᆟᆷ + 믜)
     #[serde(default, skip_serializing)]
     pub mute_host: Option<String>,
+    /// fork (正音, 일본어): 이 칸의 한자 읽기는 사전이 고른 것이고 다른 읽기도 있다 (明日 ashita / asu). 화면이 칸을
+    /// 흐리게 보인다 (사용자 지정 2026-12-13). `ForPage` 로만 간다
+    #[serde(default, skip_serializing)]
+    pub reading_guess: bool,
     pub onset: Vec<Segment>,
     /// vowel (a diphthong stays one nucleus: "aɪ")
     pub nucleus: Segment,

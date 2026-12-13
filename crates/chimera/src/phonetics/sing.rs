@@ -244,7 +244,7 @@ fn melisma(s: &Syllable) -> bool {
 }
 
 /// fork (正音): a syllable with no sound of its own: it has no vowel. It takes its note and the voice
-/// rests for it (a kanji among kana, which no dictionary reads yet: jeongeum_kana.rs `JeongeumKanji`;
+/// rests for it (a kanji among kana that nothing reads: jeongeum_kana.rs `KanaReader`;
 /// 사용자 지정 2026-12-10). A note that holds such a syllable on (a melisma) is silent too.
 pub fn silent(s: &Syllable) -> bool {
     s.nucleus.ipa.is_empty()

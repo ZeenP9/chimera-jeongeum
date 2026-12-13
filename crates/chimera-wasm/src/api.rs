@@ -162,6 +162,11 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
             st.mandarin.french.load(&arg::<String>(req, "text")?);
             Ok(json!(true))
         }
+        // 正音: the Japanese readings of kanji (public/data/japanese.txt.gz), read when the lyrics have kana and kanji
+        "jaLoad" => {
+            st.mandarin.japanese.load(&arg::<String>(req, "text")?);
+            Ok(json!(true))
+        }
         "arLoad" => {
             st.mandarin.arabic.load(&arg::<String>(req, "text")?);
             Ok(json!(true))

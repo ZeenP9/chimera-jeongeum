@@ -1,7 +1,7 @@
 // 正音: the Latin-letter layer in the web app's Sing, through the wasm engine as the page calls it, with the
 // lexicons the page loads (public/data): pinyin, Jyutping, Tâi-lô, the Hakka form, Hepburn and IAST
 // (crates/chimera/src/phonetics/roman.rs; 사용자 지정 2026-12-10), which layer the 正音 switch shows
-// (src/mood/store.ts `shownLayer`), and the kanji among kana, which keep their place as silent chips.
+// (src/mood/store.ts `shownLayer`), and the kanji among kana: read (2026-12-13), or silent chips that ask for a reading.
 import { describe, expect, test } from "bun:test";
 import { gunzipSync } from "node:zlib";
 import { readFileSync } from "node:fs";
@@ -87,12 +87,32 @@ describe("the Latin-letter layer in the web app", () => {
     setJeongeumMarks(0);
   });
 
-  test("kanji among kana keep their place as silent chips", () => {
+  test("kanji among kana that nothing reads keep their place as silent chips", () => {
+    // before the Japanese dictionary is in, and with no reading written after them
     const s = lyricsToSyllables("君の名は");
     expect(s.map((x) => x.text)).toEqual(["君", "の", "名", "は"]);
     expect(s.map((x) => x.nucleus.ipa === "")).toEqual([true, false, true, false]);
-    expect(s[0].jeongeum ?? s[0].roman ?? null).toBeNull();
+    // a slice's layer asks for the reading (사용자 지정 2026-12-13)
+    expect(s[0].jeongeum).toBe("君(?)");
+    // a reading written after the kanji is sung, and shown in Hepburn
+    const r = lyricsToSyllables("君(kimi)の");
+    expect(r.map((x) => x.roman ?? x.text)).toEqual(["君(kimi)", "~", "no"]);
     // without kana the same characters are Chinese, and sung
     expect(lyricsToSyllables("君名").every((x) => x.nucleus.ipa !== "")).toBe(true);
+  });
+
+  test("with the Japanese dictionary, kanji are read: the word on its first chip, in Hepburn", () => {
+    call("jaLoad", { text: data("japanese.txt.gz") });
+    // the top slice ⊙ (MARK_ARAE): kana in 正音
+    setJeongeumMarks(4);
+    const s = lyricsToSyllables("雪の華 明日");
+    expect(s.map((x) => x.jeongeum ?? x.text)).toEqual(["雪(yuki)", "~", "노", "華(hana)", "~", "明日(ashita)", "~", "~"]);
+    // a reading the dictionary chose among others is a guess (華 hana / ka, 明日 ashita / asu)
+    expect(s.map((x) => x.readingGuess ?? false)).toEqual([false, false, false, true, true, true, true, true]);
+    // every slice off: as written, and sung
+    setJeongeumMarks(0);
+    const off = lyricsToSyllables("雪の華");
+    expect(off.map((x) => x.text)).toEqual(["雪", "~", "の", "華", "~"]);
+    expect(off.every((x) => x.nucleus.ipa !== "")).toBe(true);
   });
 });

@@ -71,10 +71,13 @@ function Lyrics() {
         {syllables.map((s, i) => (
           <span key={i} className={`syl-wrap${s.wordEnd ? " word-end" : ""}`}>
             <button
-              className={`syl${!demo && i === cursor ? " next" : ""}${i === at ? " now" : ""}${i < done ? " sung" : ""}${s.melisma ? " held" : ""}`}
+              className={`syl${!demo && i === cursor ? " next" : ""}${i === at ? " now" : ""}${i < done ? " sung" : ""}${s.melisma ? " held" : ""}${s.readingGuess ? " guess" : ""}`}
               onClick={() => setCursor(i)}
               aria-current={!demo && i === cursor ? "step" : undefined}
-              title={s.melisma ? "Held vowel: carries the previous syllable onto this note" : `Sing from “${lyricOf(s, quick[i])}”`}
+              title={
+                (s.melisma ? "Held vowel: carries the previous syllable onto this note" : `Sing from “${lyricOf(s, quick[i])}”`) +
+                (s.readingGuess ? ". The dictionary's reading (JMdict, EDRDG licence), one of several: write the one you want after the kanji, 明日(asu)" : "")
+              }
             >
               <JeongeumText text={lyricOf(s, quick[i])} />
             </button>

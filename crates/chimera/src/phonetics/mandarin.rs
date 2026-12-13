@@ -52,6 +52,9 @@ pub struct MandarinLexicon {
     /// 正音: the French pronouncing dictionary (french.rs; public/data/french.txt.gz). It rides here as the
     /// Arabic table does, read when the 正音 switch's left and right slices are both on.
     pub french: super::french::FrenchLexicon,
+    /// 正音: the Japanese readings of kanji in kana lyrics (jeongeum_kana.rs; public/data/japanese.txt.gz). It
+    /// rides here as the Arabic table does, read when the lyrics have kana and kanji.
+    pub japanese: super::jeongeum_kana::JapaneseLexicon,
 }
 
 impl MandarinLexicon {

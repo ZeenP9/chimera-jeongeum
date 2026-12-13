@@ -66,8 +66,10 @@ export function JeongeumText({ text }: { text: string }) {
     };
   }, [text, drawn]);
   // 正音: a Han character with its reading in a Mandarin region after it in IPA, 念(niã) (jeongeum_guan.rs):
-  // the IPA is not capitals (x is not X, ɤ has no capital) and is set in a face that has its letters
-  const ipa = /^(\p{Script=Han})\((.+)\)$/u.exec(text);
+  // the IPA is not capitals (x is not X, ɤ has no capital) and is set in a face that has its letters.
+  // A Japanese kanji word with its Hepburn, 今日(kyō), 引き出し(hikidashi) (jeongeum_kana.rs), is set the same
+  // way, one word or one kanji alike
+  const ipa = /^((?:\p{Script=Han}|[々〆ヶ])[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}々〆ヶ]*)\((.+)\)$/u.exec(text);
   if (ipa) {
     return (
       <span aria-label={text}>

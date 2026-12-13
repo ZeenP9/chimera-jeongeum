@@ -2215,6 +2215,11 @@ input[type="range"]::-moz-range-thumb {
   opacity: 0.8;
 }
 
+/* 正音: a kanji reading the dictionary chose among others (明日 ashita / asu): dimmed until the lyrics say */
+.syl.guess {
+  opacity: 0.55;
+}
+
 .syl.next {
   background: transparent;
   color: var(--green);

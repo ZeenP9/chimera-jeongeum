@@ -5,7 +5,7 @@
 import { create } from "zustand";
 import { inPlugin } from "../audio/pluginBridge.ts";
 import type { BodyMix } from "../wasm/types.ts";
-import { ArabicLexicon, EnglishG2P, FrenchLexicon, MandarinLexicon, turkishPhrases, type Lang, type Phrase } from "../wasm/engine.ts";
+import { ArabicLexicon, EnglishG2P, FrenchLexicon, JapaneseLexicon, MandarinLexicon, turkishPhrases, type Lang, type Phrase } from "../wasm/engine.ts";
 import { tokenizeIpa } from "../wasm/engine.ts";
 import { planPhrases, type Plan, type Segment } from "../wasm/engine.ts";
 import { engine } from "../audio/AudioEngine.ts";
@@ -20,6 +20,8 @@ export const zh = new MandarinLexicon();
 export const ar = new ArabicLexicon();
 /** 正音: the French dictionary (fetched when the 正音 switch's left and right slices are both on) */
 export const fr = new FrenchLexicon();
+/** 正音: the Japanese readings of kanji (fetched when the lyrics have kana and kanji) */
+export const ja = new JapaneseLexicon();
 
 interface SpeechState {
   text: string;

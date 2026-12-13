@@ -120,6 +120,14 @@ pub fn sung_lyrics(text: &str, lang: Lang) -> Result<Vec<Syllable>, String> {
         flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut table).map_err(|e| format!("{path}: {e}"))?;
         lex.french.load(&table);
     }
+    // 正音: the Japanese readings of kanji (tools/build-japanese.py), when the lyrics have kana and kanji
+    if text.chars().any(chimera::phonetics::jeongeum_kana::is_kana) && text.chars().any(chimera::phonetics::jeongeum_kana::is_kanji) {
+        let path = repo_path("public/data/japanese.txt.gz");
+        let gz = std::fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
+        let mut table = String::new();
+        flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut table).map_err(|e| format!("{path}: {e}"))?;
+        lex.japanese.load(&table);
+    }
     Ok(lyrics_in(text, &g, &lex, lang))
 }
 
