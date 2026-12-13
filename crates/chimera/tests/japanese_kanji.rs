@@ -114,7 +114,7 @@ fn a_kanji_word_is_shown_whole_on_its_first_note_with_its_reading() {
         let s = read("雪の華", marks);
         // ゆ·き の は·な
         assert_eq!(s.len(), 5, "{s:?}");
-        assert_eq!(layer(&s, |x| x.roman.as_deref()), ["雪(yuki)", "~", "no", "華(hana)", "~"]);
+        assert_eq!(layer(&s, |x| x.roman.as_deref()), ["雪(yuki)", "•", "no", "華(hana)", "•"]);
         // a reading with another beside it (華 はな, か, け) is a guess; 雪 is not
         assert_eq!(s.iter().map(|x| x.reading_guess).collect::<Vec<_>>(), [false, false, false, true, true]);
         // the layer the 正音 slice shows: the kanji word in Latin letters, the kana in 正音
@@ -124,7 +124,7 @@ fn a_kanji_word_is_shown_whole_on_its_first_note_with_its_reading() {
     assert_eq!(read("雪の華", MARK_ARAE)[2].jeongeum.as_deref(), Some("노"));
     // every slice off: the lyrics as written
     let off = read("雪の華", 0);
-    assert_eq!(off.iter().map(|x| x.text.as_str()).collect::<Vec<_>>(), ["雪", "~", "の", "華", "~"]);
+    assert_eq!(off.iter().map(|x| x.text.as_str()).collect::<Vec<_>>(), ["雪", "•", "の", "華", "•"]);
     // and the kanji are sung: ゆき, はな
     assert!(off.iter().all(|x| !silent(x)), "{off:?}");
 }
@@ -132,7 +132,7 @@ fn a_kanji_word_is_shown_whole_on_its_first_note_with_its_reading() {
 #[test]
 fn a_reading_in_the_lyrics_comes_before_the_dictionary() {
     let s = read("宇宙(sora)へ 今日(こんにち)", MARK_ARAE);
-    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["宇宙(sora)", "~", "헤", "今日(konnichi)", "~", "~"]);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["宇宙(sora)", "•", "헤", "今日(konnichi)", "•", "•"]);
     assert!(s.iter().all(|x| !x.reading_guess));
     // the reading is what is sung: そ ら (こん に ち: ん closes こ's note under ⊙)
     assert_eq!(s[0].onset[0].ipa, "s");
@@ -153,7 +153,7 @@ fn a_kanji_nothing_reads_is_a_silent_note_asking_for_its_reading() {
 fn kana_after_a_kanji_are_not_a_words_first() {
     // 上がる: が after 上; 歩く: く (ㄲ, not ㅋ)
     let s = read("歩く", MARK_ARAE);
-    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["歩(aru)", "~", "ᄁᆕ"]);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["歩(aru)", "•", "ᄁᆕ"]);
     // a space: か is a word's first again (歩 alone is ほ)
     assert_eq!(layer(&read("歩 かさ", MARK_ARAE), |x| x.jeongeum.as_deref()), ["歩(ho)", "카", "사"]);
     // っ after a kanji closes the kanji's last note (行って: い + ʔ, then て)
@@ -179,7 +179,7 @@ fn a_vowel_after_a_word_piece_is_not_a_long_vowel() {
 #[test]
 fn kanji_side_by_side_are_shown_as_one_word() {
     let s = read("夕闇の", MARK_ARAE);
-    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["夕闇(yūyami)", "~", "~", "~", "노"]);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["夕闇(yūyami)", "•", "•", "•", "노"]);
     // one of the parts is a guess (夕 ゆう, せき): the word is
     assert!(s[..4].iter().all(|x| x.reading_guess));
 }
@@ -190,7 +190,7 @@ fn kanji_side_by_side_are_shown_as_one_word() {
 fn chinese_forms_are_read_as_the_japanese_kanji() {
     assert_eq!(readings("步いて"), "あるいて");
     let s = read("氣の步いて", MARK_ARAE);
-    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["氣(ki)", "노", "步(aru)", "~", "이", "떼"]);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["氣(ki)", "노", "步(aru)", "•", "이", "떼"]);
 }
 
 /// Without kana, Han characters are Chinese, as before.

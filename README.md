@@ -84,7 +84,8 @@ sound of its own, so its reading comes from, in this order:
    in the pieces' displays, asking for its reading.
 
 The reading is sung through the kana reader. With ⊙ or another piece on, the word shows whole on its
-first chip, the kanji with its Hepburn, `今日(kyō)`, and its other notes as `~`: one word, because a
+first chip, the kanji with its Hepburn, `今日(kyō)`, and its other notes as a filled dot `•` (not `~`, which
+is a held vowel): one word, because a
 reading such as 今日 kyō belongs to the two characters together. With ⊙ on, the kana around it are
 正音, so a reader needs neither hiragana nor katakana. With every piece off, the chips are the lyrics
 as written. A chip is dimmed, rarely, where the dictionary had to choose between words written alike (何 nani or

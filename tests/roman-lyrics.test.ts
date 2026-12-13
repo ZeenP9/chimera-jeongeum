@@ -96,7 +96,7 @@ describe("the Latin-letter layer in the web app", () => {
     expect(s[0].jeongeum).toBe("君(?)");
     // a reading written after the kanji is sung, and shown in Hepburn
     const r = lyricsToSyllables("君(kimi)の");
-    expect(r.map((x) => x.roman ?? x.text)).toEqual(["君(kimi)", "~", "no"]);
+    expect(r.map((x) => x.roman ?? x.text)).toEqual(["君(kimi)", "•", "no"]);
     // without kana the same characters are Chinese, and sung
     expect(lyricsToSyllables("君名").every((x) => x.nucleus.ipa !== "")).toBe(true);
   });
@@ -106,13 +106,13 @@ describe("the Latin-letter layer in the web app", () => {
     // the top slice ⊙ (MARK_ARAE): kana in 正音
     setJeongeumMarks(4);
     const s = lyricsToSyllables("雪の華 明日");
-    expect(s.map((x) => x.jeongeum ?? x.text)).toEqual(["雪(yuki)", "~", "노", "華(hana)", "~", "明日(ashita)", "~", "~"]);
+    expect(s.map((x) => x.jeongeum ?? x.text)).toEqual(["雪(yuki)", "•", "노", "華(hana)", "•", "明日(ashita)", "•", "•"]);
     // grey only where a singer must choose (明日 ashita / asu); 華 (also か, a lone kanji's on reading) is not
     expect(s.map((x) => x.readingGuess ?? false)).toEqual([false, false, false, false, false, true, true, true]);
     // every slice off: as written, and sung
     setJeongeumMarks(0);
     const off = lyricsToSyllables("雪の華");
-    expect(off.map((x) => x.text)).toEqual(["雪", "~", "の", "華", "~"]);
+    expect(off.map((x) => x.text)).toEqual(["雪", "•", "の", "華", "•"]);
     expect(off.every((x) => x.nucleus.ipa !== "")).toBe(true);
   });
 });

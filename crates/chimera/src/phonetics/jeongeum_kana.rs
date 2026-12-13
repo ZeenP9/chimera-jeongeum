@@ -358,9 +358,14 @@ impl JeongeumKana {
 /// 3. 둘 다 없으면 지금처럼 글자마다 소리 없는 칸, 화면에는 `舗(?)` — 여기에 읽기를 적어 달라는 표시.
 ///
 /// 화면: 북쪽 조각이 켜지면 가나는 正音, 한자 낱말은 `今日(kyō)` (낱말 단위: 숙자훈은 글자로 나눌 수 없다). 첫 음표
-/// 칸에 한자와 헵번식 로마자 (장음은 ō), 나머지 박의 칸은 `~`. 다른 조각만 켜지면 가나는 헵번식, 한자는 같은
-/// `今日(kyō)`. 모두 꺼지면 원문 그대로 (`今日`, `~`). 사전이 고른 읽기에 다른 읽기도 있으면 (明日 ashita / asu)
+/// 칸에 한자와 헵번식 로마자 (장음은 ō), 나머지 박의 칸은 채움 점 [`FILL`] `•`. 다른 조각만 켜지면 가나는 헵번식,
+/// 한자는 같은 `今日(kyō)`. 모두 꺼지면 원문 그대로 (`今日`, `•`). 사전이 고른 읽기에 다른 읽기도 있으면 (明日 ashita / asu)
 /// 그 칸을 흐리게 보인다 ([`Syllable::reading_guess`]). 소리는 그 읽기의 가나를 가나 처리기가 낸다.
+
+/// The chip of a kanji word's note after its first (사용자 지정 2026-12-14): a filled dot in the middle of the
+/// chip, `鋪道(hodō)` `•` `•`. Not `~`, which upstream writes for a held vowel (a melisma) and lyrics type
+/// for one.
+pub const FILL: &str = "•";
 
 /// The private-use marks [`mark_ruby`] puts around a reading written in the lyrics.
 pub const RUBY_OPEN: char = '\u{E000}';
@@ -833,9 +838,9 @@ impl<'a> KanaReader<'a> {
                     let (written, latin, guess) = shown_word(w);
                     s.reading_guess = guess;
                     if seen[w] {
-                        s.text = "~".into();
-                        s.jeongeum = Some("~".into());
-                        s.roman = Some("~".into());
+                        s.text = FILL.into();
+                        s.jeongeum = Some(FILL.into());
+                        s.roman = Some(FILL.into());
                     } else {
                         let shown = format!("{written}{latin}");
                         s.text = written;
