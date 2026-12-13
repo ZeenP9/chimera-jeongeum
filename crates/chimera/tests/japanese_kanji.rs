@@ -15,7 +15,7 @@ use chimera::phonetics::syllables::lyrics_to_syllables_with;
 const TABLE: &str = "W\t今日\tきょう\t?\nW\t明日\tあした\t?\nW\t東京\tとうきょう\nW\t雪\tゆき\nW\t華\tはな\t?\nW\t舗道\tほどう\n\
 W\t夕\tゆう\t?\nW\t闇\tやみ\nW\t歩\tほ\t?\nW\t話\tはなし\t?\nW\t上\tうえ\t?\nW\t山桜\tやまざくら\nW\t山\tやま\t?\nW\t桜\tさくら\nW\t私\tわたし\t?\nW\t歌\tうた\n\
 S\t歩\tある\tく\t5\nS\t話\tはな\tす\t5\nS\t行\tい\tく\t5\nS\t行\tおこな\tう\t5\nS\t思\tおも\tう\t5\nS\t生\tい\tきる\t1\n\
-S\t見\tみ\tる\t1\nS\t高\tたか\tい\ta\nS\t来\tく\tる\tk\nS\t上\tあ\tがる\t5\n";
+V\t步\t歩\nV\t氣\t気\nW\t気\tき\t?\nS\t見\tみ\tる\t1\nS\t高\tたか\tい\ta\nS\t来\tく\tる\tk\nS\t上\tあ\tがる\t5\n";
 
 fn lexicon() -> MandarinLexicon {
     let mut l = MandarinLexicon::new();
@@ -184,6 +184,15 @@ fn kanji_side_by_side_are_shown_as_one_word() {
     assert!(s[..4].iter().all(|x| x.reading_guess));
 }
 
+/// A character a lyric copied from a Chinese site carries (氣, 步) is read as the Japanese kanji, and shown
+/// as it was written: 步いて is 步(aru) + いて, 氣 is 氣(ki).
+#[test]
+fn chinese_forms_are_read_as_the_japanese_kanji() {
+    assert_eq!(readings("步いて"), "あるいて");
+    let s = read("氣の步いて", MARK_ARAE);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["氣(ki)", "노", "步(aru)", "~", "이", "떼"]);
+}
+
 /// Without kana, Han characters are Chinese, as before.
 #[test]
 fn han_without_kana_stays_chinese() {
@@ -235,6 +244,9 @@ fn the_built_dictionary_reads_common_lyrics() {
         ("人", "ひと"),
         ("空", "そら"),
         ("前", "まえ"),
+        // Chinese forms (OpenCC): 步 歩, 來 来, 氣 気
+        ("步いて來た", "あるいてきた"),
+        ("氣持ち", "きもち"),
     ] {
         assert_eq!(read(lyric), reading, "{lyric}");
     }

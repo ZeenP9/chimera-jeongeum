@@ -14,3 +14,9 @@ out.
 
 This file is an adaptation of JMdict and is licensed under the same licence, CC BY-SA 4.0. The licence binds
 this data file, not the program that reads it.
+
+The file's V lines (a character a lyric copied from a Chinese site may carry, and the Japanese kanji it is
+read as) come from OpenCC's tables JPShinjitaiCharactersRev and STCharacters (https://github.com/BYVoid/OpenCC),
+as published in the npm package opencc-js 1.4.2 (from opencc-data), under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). Changed here: only single characters, and only those the
+JMdict part lacks while it has their Japanese form.

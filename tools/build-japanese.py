@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """正音: build the Japanese reading dictionary for the kanji in kana lyrics (jeongeum_kana.rs).
 
-Usage: python3 -I tools/build-japanese.py [path/to/package]
-       (the unpacked npm package @johnmorrisdotca/jisho; `npm pack` fetches the pinned version when no path
-       is given. Its data files are read as data: the JSON string literals of their `rows`, never run.)
+Usage: python3 -I tools/build-japanese.py [path/to/jisho-package [path/to/opencc-js-package]]
+       (the unpacked npm packages @johnmorrisdotca/jisho and opencc-js; `npm pack` fetches the pinned versions
+       when no path is given. Their data files are read as data, JSON string literals, never run.)
 Output: public/data/japanese.txt.gz, two kinds of line:
 
   W<TAB>舗道<TAB>ほどう[<TAB>?]      a written form and the one reading it is sung with ("?": the form has
                                        another reading too, so the page marks this one as a guess)
+  V<TAB>氣<TAB>気                      a character a lyric copied from a Chinese site may carry, read as the
+                                       Japanese kanji (OpenCC's tables; only where the dictionary lacks it)
   S<TAB>歩<TAB>ある<TAB>く<TAB>5      a verb's or adjective's kanji stem, its reading, the kana its dictionary
                                        form ends in, and its class (1 ichidan, 5 godan, a adjective, k 来る):
                                        歩いて is read from it, which no written form spells
@@ -35,6 +37,8 @@ import gzip, json, os, re, subprocess, sys, tempfile
 from collections import defaultdict
 
 PACKAGE = "@johnmorrisdotca/jisho@2.12.0"
+# the character variants: OpenCC's tables as opencc-js ships them (Apache-2.0)
+OPENCC = "opencc-js@1.4.2"
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 
 HAN = r"㐀-䶿一-鿿豈-﫿々〆ヶ"
@@ -158,15 +162,49 @@ def choose(w, i, has, reading_of, longest, stem_list):
     return form
 
 
+def unpack(spec):
+    tmp = tempfile.mkdtemp()
+    subprocess.run(["npm", "pack", spec, "--pack-destination", tmp, "-q"], check=True)
+    tgz = [f for f in os.listdir(tmp) if f.endswith(".tgz")][0]
+    subprocess.run(["tar", "xzf", os.path.join(tmp, tgz), "-C", tmp], check=True)
+    return os.path.join(tmp, "package")
+
+
+def opencc_table(pkg, name):
+    """An OpenCC character table as opencc-js ships it (a JS string literal "from to …|…"), read as data."""
+    s = open(os.path.join(pkg, "dist", "esm-lib", "dict", name + ".js"), encoding="utf-8").read()
+    text, _ = json.JSONDecoder().raw_decode(s, s.index('"'))
+    out = {}
+    for pair in text.split("|"):
+        k, _, vals = pair.partition(" ")
+        if len(k) == 1 and vals:
+            out[k] = vals.split(" ")
+    return out
+
+
+def variants(opencc, known):
+    """Characters lyrics copied from a Chinese site may carry for a Japanese kanji: an older or Chinese
+    traditional form (氣 for 気, 步 for 歩, 來 for 来: OpenCC's JPShinjitaiCharactersRev) or a simplified one
+    (见 for 見: STCharacters, then the first table), each mapped only when the dictionary has no word with the
+    character itself and has one with the Japanese form (恋 is Japanese too: it is not read as 戀)."""
+    jp = {k: v[0] for k, v in opencc_table(opencc, "JPShinjitaiCharactersRev").items()}
+    st = opencc_table(opencc, "STCharacters")
+    out = {}
+    for c, to in jp.items():
+        if c not in known and to in known:
+            out[c] = to
+    for c, tos in st.items():
+        if c in known or c in out or len(tos) != 1:
+            continue
+        to = jp.get(tos[0], tos[0])
+        if to in known and to != c:
+            out[c] = to
+    return out
+
+
 def main():
-    if len(sys.argv) > 1:
-        pkg = sys.argv[1]
-    else:
-        tmp = tempfile.mkdtemp()
-        subprocess.run(["npm", "pack", PACKAGE, "--pack-destination", tmp, "-q"], check=True)
-        tgz = [f for f in os.listdir(tmp) if f.endswith(".tgz")][0]
-        subprocess.run(["tar", "xzf", os.path.join(tmp, tgz), "-C", tmp], check=True)
-        pkg = os.path.join(tmp, "package")
+    pkg = sys.argv[1] if len(sys.argv) > 1 else unpack(PACKAGE)
+    opencc = sys.argv[2] if len(sys.argv) > 2 else unpack(OPENCC)
     words = os.path.join(pkg, "dist", "data", "words")
     data = rows(words)
 
@@ -294,7 +332,12 @@ def main():
             table[f] = best[f]
     lost = sum(1 for f in best if read(f, None) != best[f][0])
 
-    lines = [f"# JMdict {release(words)} (EDRDG, CC BY-SA 4.0): readings for kanji in Japanese lyrics. tools/build-japanese.py"]
+    known = {c for f in list(table) + list(stem_list) for c in f if HAS_HAN.match(c)}
+    var = variants(opencc, known)
+
+    lines = [f"# JMdict {release(words)} (EDRDG, CC BY-SA 4.0): readings for kanji in Japanese lyrics; V lines from OpenCC (Apache-2.0). tools/build-japanese.py"]
+    for c in sorted(var):
+        lines.append(f"V\t{c}\t{var[c]}")
     for form in sorted(table):
         reading, guess = table[form]
         lines.append(f"W\t{form}\t{reading}" + ("\t?" if guess else ""))
@@ -308,7 +351,7 @@ def main():
     n_w = sum(1 for l in lines if l.startswith("W"))
     n_g = sum(1 for l in lines if l.startswith("W") and l.endswith("?"))
     n_s = sum(1 for l in lines if l.startswith("S"))
-    print(f"{dest}: {n_w} forms ({n_g} marked ?) of {len(best)}, {n_s} stems, {os.path.getsize(dest)} bytes; {lost} forms read otherwise")
+    print(f"{dest}: {n_w} forms ({n_g} marked ?) of {len(best)}, {n_s} stems, {len(var)} variants, {os.path.getsize(dest)} bytes; {lost} forms read otherwise")
 
 
 if __name__ == "__main__":

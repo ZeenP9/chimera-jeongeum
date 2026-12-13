@@ -381,6 +381,9 @@ pub struct JapaneseLexicon {
     /// kanji stem → (its reading, the kana its dictionary form ends in, class: 1 ichidan, 5 godan, a adjective,
     /// k 来る), in the order they are tried
     stems: HashMap<String, Vec<(String, String, char)>>,
+    /// a character lyrics copied from a Chinese site may carry → the Japanese kanji it is read as (氣 気, 步 歩,
+    /// 來 来, 见 見: OpenCC's tables, only for characters the dictionary itself lacks)
+    variants: HashMap<char, char>,
     longest: usize,
 }
 
@@ -389,7 +392,7 @@ impl JapaneseLexicon {
         Self::default()
     }
 
-    /// Lines `W<TAB>form<TAB>reading[<TAB>?]` and `S<TAB>stem<TAB>reading<TAB>tail<TAB>class`.
+    /// Lines `W<TAB>form<TAB>reading[<TAB>?]`, `S<TAB>stem<TAB>reading<TAB>tail<TAB>class` and `V<TAB>氣<TAB>気`.
     pub fn load(&mut self, text: &str) {
         for line in text.lines() {
             let p: Vec<&str> = line.split('\t').collect();
@@ -397,6 +400,11 @@ impl JapaneseLexicon {
                 ["W", form, reading, rest @ ..] => {
                     self.longest = self.longest.max(form.chars().count());
                     self.words.insert((*form).to_string(), ((*reading).to_string(), rest.first() == Some(&"?")));
+                }
+                ["V", from, to] => {
+                    if let (Some(f), Some(t)) = (from.chars().next(), to.chars().next()) {
+                        self.variants.insert(f, t);
+                    }
                 }
                 ["S", han, stem, tail, cls, ..] => {
                     let cls = cls.chars().next().unwrap_or('5');
@@ -416,6 +424,9 @@ impl JapaneseLexicon {
     /// kanji go on as a verb or adjective of the same stem (歩いて: 歩 alone is ほ, 歩 + いて is ある + いて).
     /// tools/build-japanese.py `choose` is the same rule (it leaves out the forms this reads from their parts).
     pub fn at(&self, w: &[char], i: usize) -> Option<(usize, String, bool)> {
+        // read as the Japanese kanji a Chinese form stands for (氣 as 気); the page still shows 氣
+        let w: Vec<char> = w[i..].iter().map(|c| *self.variants.get(c).unwrap_or(c)).collect();
+        let (w, i) = (&w[..], 0);
         let h = w[i..].iter().take_while(|c| is_kanji(**c)).count();
         let mut form = None;
         for n in (1..=self.longest.min(w.len() - i)).rev() {
