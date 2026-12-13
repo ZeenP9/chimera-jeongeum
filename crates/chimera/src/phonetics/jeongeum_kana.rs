@@ -973,5 +973,6 @@ fn roman_of(syls: &[Syllable], i: usize) -> String {
         "ɰ" => "w",
         other => other,
     };
-    if palatal && !c.is_empty() { format!("{c}y{v}") } else { format!("{c}{v}") }
+    // や ゆ よ: the y is the onset itself, not a palatal after one (でかけよう was ka·ke·yyo·o)
+    if palatal && !base.is_empty() { format!("{c}y{v}") } else { format!("{c}{v}") }
 }

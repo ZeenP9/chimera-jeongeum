@@ -94,6 +94,7 @@ fn kana_are_spelled_in_hepburn() {
     assert_eq!(roman(&read("にほん")), ["ni", "ho", "n"], "ん is a note of its own");
     assert_eq!(roman(&read("コーヒー")), ["ko", "o", "hi", "i"]);
     assert_eq!(roman(&read("を")), ["o"]);
+    assert_eq!(roman(&read("でかけよう やゆよ")), ["de", "ka", "ke", "yo", "o", "ya", "yu", "yo"], "y alone: not yyo (07fb9c3)");
     assert_eq!(roman(&read("ファイト")), ["fa", "i", "to"]);
     let s = read("さくら");
     assert_eq!(s.iter().map(|s| s.text.as_str()).collect::<Vec<_>>(), ["さ", "く", "ら"]);
