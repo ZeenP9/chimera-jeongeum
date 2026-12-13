@@ -247,6 +247,10 @@ fn the_built_dictionary_reads_common_lyrics() {
         // Chinese forms (OpenCC): 步 歩, 來 来, 氣 気
         ("步いて來た", "あるいてきた"),
         ("氣持ち", "きもち"),
+        // an ichidan stem's kana before another kanji (溢れ出す), and 降り by hand (降り止む, not くだり)
+        ("溢れ出す", "あふれだす"),
+        ("降り止む", "ふりやむ"),
+        ("華", "はな"),
     ] {
         assert_eq!(read(lyric), reading, "{lyric}");
     }

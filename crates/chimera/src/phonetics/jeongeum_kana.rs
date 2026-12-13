@@ -462,9 +462,13 @@ fn conjugates(han: &str, tail: &str, cls: char, rest: &str) -> bool {
     let Some((&last, prefix)) = tail.split_last() else { return false };
     let prefix: String = prefix.iter().collect();
     let Some(after) = rest.strip_prefix(prefix.as_str()) else { return false };
+    // an ichidan verb's kana may end its word's kana before another kanji (溢れ出す: 溢 + れ, then 出)
+    if cls == '1' && !prefix.is_empty() {
+        return true;
+    }
     let Some(next) = after.chars().next() else { return false };
     match cls {
-        '1' => !prefix.is_empty() || "るれろよたてなまずさらぬ".contains(next),
+        '1' => "るれろよたてなまずさらぬ".contains(next),
         'a' => "いくかけさそすみげ".contains(next),
         'k' => true,
         _ => {

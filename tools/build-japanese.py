@@ -20,7 +20,7 @@ What is kept (사용자 지정 2026-12-13: one dictionary, a reading per word, n
   (ご飯). Not phrases and greetings (今日は is こんにちは as an interjection, but kyō wa in a lyric), not
   forms or readings JMdict marks search-only or outdated.
 - A form's reading: its entry's first reading that may be written with it; a common entry's before a rare
-  one, an entry whose usual spelling it is before one it is a rare spelling of (中 なか, not うち), a word
+  one, an entry whose usual spelling it is before one it is another spelling of (中 なか, not うち), a word
   before a bound morpheme (人 ひと, not the suffix じん), then the higher frequency band; a few by hand
   (tools/japanese-extra.tsv: 空 そら, not から). The form is marked "?" when another reading fits it too (明日 あした,
   あす; 今日 きょう, こんにち).
@@ -263,8 +263,10 @@ def main():
             for k, reading, only in readings:
                 if only and text not in only:
                     continue
-                # a common word's, where this form is its usual spelling (中 is なか's headword, a rare spelling
-                # of うち), not a bound morpheme, the higher frequency band, the entry's first reading
+                # a common word's, where this form is the entry's usual spelling (中 is なか's headword, a rare
+                # spelling of うち), not a bound morpheme, the higher frequency band, the entry's first reading
+                # (降り is ふり's headword and a second spelling of common くだり, but 華 too is か's headword and a
+                # second spelling of common はな: commonness first, and 降り ふり by hand)
                 rank = (0 if common.get(ident) else 1, 1 if "rK" in marks else 0, 1 if fi else 0, 1 if affix else 0, band.get(ident, 99), k, ident)
                 cand[text].append((rank, reading))
                 if okuri and cls and simple_tail(okuri.group(2), cls):
