@@ -274,6 +274,10 @@ fn the_built_dictionary_reads_common_lyrics() {
         ("溢れ出す", "あふれだす"),
         ("降り止む", "ふりやむ"),
         ("華", "はな"),
+        // rare entries JMdict lists on reading first, kun chosen by hand (사용자 지정 2026-12-14): 月影 is read from its parts
+        ("月影の", "つきかげの"),
+        ("夜雨", "よさめ"),
+        ("風波", "かざなみ"),
     ] {
         assert_eq!(read(lyric), reading, "{lyric}");
     }
@@ -288,7 +292,7 @@ fn the_built_dictionary_reads_common_lyrics() {
     }
     // a verb's stem with another common reading, or on the hand list, is grey too (사용자 지정 2026-12-14): 弄って
     // ijitte / masagutte, 行って itte / yutte, 抱いて daite / idaite; 歩いて, 思って have one
-    for (lyric, grey) in [("弄って", true), ("行って", true), ("抱いて", true), ("辛い", true), ("歩いて", false), ("思って", false), ("躓いて", false)] {
+    for (lyric, grey) in [("弄って", true), ("行って", true), ("抱いて", true), ("辛い", true), ("春夏", true), ("秋冬", true), ("夜雨", false), ("歩いて", false), ("思って", false), ("躓いて", false)] {
         assert_eq!(guess(lyric), Some(grey), "{lyric}");
     }
     // words of kanji read from their parts are still words, shown as one (사용자 지정 2026-12-14)

@@ -8,6 +8,11 @@
 街	まち	がい (street, as in 商店街)
 背	せ	せい (height)
 降り	ふり	くだり (descent; 降り止む 降り積もる are ふり)
+# rare entries whose readings JMdict lists without frequency, the first an on reading, where a lyric means the
+# kun one (사용자 지정 2026-12-14; tools/build-japanese.py found 886 such forms, these the poetic ones)
+月影	つきかげ	げつえい (JMdict lists it first; the entry has no frequency marks)
+夜雨	よさめ	やう (the same)
+風波	かざなみ	ふうは (the same)
 # "?" lines: forms always marked a guess, where one word's readings differ for a singer (the note count)
 ?	明日	あした (3 notes) or あす (2)
 # 義訓 (gikun) lyrics often give these words, in furigana a copied lyric loses (사용자 지정 2026-12-14: 「雪の華」
@@ -26,3 +31,6 @@
 # a verb whose other reading is a rare word's, so JMdict's marks leave it plain (사용자 지정 2026-12-14: 「森の小さなレストラン」 弄って is
 # masagutte); a "?" line for kanji + kana greys the verb's stem
 ?	弄る	いじる (ijiru) or まさぐる (masaguru)
+# the same kind, where a lyric may mean either (사용자 지정 2026-12-14)
+?	秋冬	しゅうとう (shūtō) or あきふゆ (akifuyu)
+?	春夏	しゅんか (shunka) or はるなつ (harunatsu)
