@@ -363,11 +363,12 @@ for i in feat('tjmo').LookupListIndex:
 # 4. the final under ㆍㅐ, moved left (trial, 2026-12-01). Noto sets one final for every jamo-built block of a class, flush with the
 #    vowel's right edge and well inside the initial's left edge: under ᄒᆞᅢ its centre is 66 units right of the centre of what is above.
 #    Copies of that class's finals, FINAL_SHIFT units to the left, after ㆍㅐ only.
-def shift_finals(vjj, amount, only=None):          # only: these finals (code points), not all of them
+def shift_finals(vjj, amount, only=None, only_glyphs=None):   # only: these finals (code points), not all of them; only_glyphs: double finals (new_t[...])
     (k,) = [k for k, st in enumerate(tj_chain) if vjj in st.BacktrackCoverage[0].glyphs]
     global gid
     moved = {}
     pick = set(tvar[k].values()) | {made[k] for made in new_t.values()} if only is None else {tvar[k][cm[u]] for u in only}
+    if only_glyphs is not None: pick = {made[k] for made in only_glyphs}
     for v in sorted(pick, key=gid.__getitem__):
         cs_ = contours(v) if v in gs else None
         if not cs_: continue
@@ -409,6 +410,11 @@ if IEU_U_FINALS_SHIFT: shift_finals(new_v['ieu_u']['jj'], IEU_U_FINALS_SHIFT, on
 #     치우쳤어. 0.15em 만큼 왼쪽으로"): every final, as ordered; the final ㅇ's centre then on the initial's (310 under ㅎ's 313).
 AE_EU_FINAL_SHIFT = int(os.environ.get('JG_AE_EU_FINAL', 150))
 if AE_EU_FINAL_SHIFT: shift_finals(new_v['ae_eu']['jj'], AE_EU_FINAL_SHIFT)
+# 4f. the double final ㄴㆆ under ㅏ (Japanese 漢字 칸ᇹ지, Polish), 0.15 em left (user, 2026-12-14, on the real screen: 「라+종성ㄴㆆ
+#     낱글자에서 '종성ㄴㆆ'이 우측으로 너무 치우쳐」, the 0.15 em of 4d–4e). The cluster stood 174–754 (a lone ㄴ under ㅏ in 란: 194–793),
+#     after it 24–604. Only under ㅏ, as ordered. The shipped face got it by shift_final.py 150 1161 --only 11AB+11F9.
+A_NQ_SHIFT = int(os.environ.get('JG_A_NQ', 150))
+if A_NQ_SHIFT: shift_finals(vform['jj'][cm[0x1161]], A_NQ_SHIFT, only_glyphs=[new_t['ㄴㆆ']])
 # 5. ᄋᆞ and ㅐ further apart (user, 2026-12-01: first about 0.2 em more than the 97 units between ㅇ and ㅐ, NARROW 0.5; the initial then looked elongated, so a gap of about 0.09 em on the 12 px chips, NARROW 0.8). There is no room in the cell
 #    but the initial's: before ㆍㅐ without a final the initial is NARROW of its width, from its left edge, and its uprights are
 #    brought back to weight by laying the outline over itself shifted left and right (a horizontal smear; plain letters only:

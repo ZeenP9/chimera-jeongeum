@@ -11,6 +11,9 @@ usage: shift_final.py in.woff2 out.woff2 AMOUNT VOWEL_JAMO... [--only FINAL_JAMO
        (ᆜ+ㅜ, the finals ㅁ ㄴ ㄹ ㅋ, 0.15 em: user, 2026-12-09, Turkish Dalmışım ᄉᆜᅮᆷ "종성ㅁ이 우측으로 쏠려있다"; 0.25 em went too far)
        shift_final.py jeongeum-hangul.woff2 new.woff2 150 119C 116E --only 11C1 11C0 D7DD
        (the same for ㅍ ㅌ and the light ㄹ ퟝ, on the face the run above made: user, later that day)
+       shift_final.py jeongeum-hangul.woff2 new.woff2 150 1161 --only 11AB+11F9
+       (ㅏ, the double final ㄴㆆ, 0.15 em: user, 2026-12-14, 「라+종성ㄴㆆ … 우측으로 너무 치우쳐」; a double final is
+       its two jamo joined by +)
   Run it on a face without the shift (the one before), or the moves add up. Another final under the same vowel
   (--only) is a separate run on the face as it is: each run moves only the finals it names.
 """
@@ -23,7 +26,8 @@ from fontTools.pens.t2CharStringPen import T2CharStringPen
 
 src, dst, amount = sys.argv[1], sys.argv[2], int(sys.argv[3])
 rest = sys.argv[4:]
-only = [int(x, 16) for x in rest[rest.index('--only') + 1:]] if '--only' in rest else None
+# a final: one jamo (11BC) or a double final, its two jamo joined by + (11AB+11F9, build_blocks.py's ㄴㆆ)
+only = [[int(y, 16) for y in x.split('+')] for x in rest[rest.index('--only') + 1:]] if '--only' in rest else None
 vowel = [int(x, 16) for x in (rest[:rest.index('--only')] if only else rest)]
 f = TTFont(src)
 order = list(f.getGlyphOrder())
@@ -51,7 +55,7 @@ shape = shaper()
 vjj = None
 finals = set()
 for ini in INITIALS:
-    for t in ([[c] for c in only] if only else [[c] for c in FINALS] + [list(p) for p in PAIRS]):
+    for t in (only if only else [[c] for c in FINALS] + [list(p) for p in PAIRS]):
         out = shape([ini] + vowel + t)
         if len(out) != 3: continue
         if vjj is None: vjj = out[1]
@@ -98,7 +102,7 @@ cc.LookupListIndex.append(add_lookup(6, st)); cc.LookupCount = len(cc.LookupList
 f.flavor = 'woff2'; f.save(dst)
 # check: the final under the vowel is a moved copy; other vowels' finals are not
 f = TTFont(dst); shape = shaper()
-probe = only[0] if only else 0x11BC                    # a final this run moved
-after = shape([0x1106] + vowel + [probe])
+probe = only[0] if only else [0x11BC]                  # a final this run moved
+after = shape([0x1106] + vowel + probe)
 assert after[2] in moved.values(), after
-print('ᄆ + vowel + %s ->' % chr(probe), after, '; ᄆ + vowel + ㄴ ->', shape([0x1106] + vowel + [0x11AB]), '; ᄆᆗᆼ ->', shape([0x1106, 0x1197, 0x11BC]), '; saved', dst)
+print('ᄆ + vowel + %s ->' % ''.join(map(chr, probe)), after, '; ᄆ + vowel + ㄴ ->', shape([0x1106] + vowel + [0x11AB]), '; ᄆᆗᆼ ->', shape([0x1106, 0x1197, 0x11BC]), '; saved', dst)
