@@ -349,7 +349,8 @@ def main():
         return out
 
     for form in sorted(best, key=len, reverse=True):
-        if len(form) > 1 and read(form, form) == best[form][0]:
+        # a form always marked a guess keeps its line, else the mark goes with it (地球 = 地 + 球, but ? hoshi)
+        if len(form) > 1 and form not in always and read(form, form) == best[form][0]:
             del table[form]
     # a form the smaller table reads otherwise than before goes back in (removals can interact)
     for _ in range(20):

@@ -185,6 +185,17 @@ fn kanji_side_by_side_are_shown_as_one_word() {
     assert!(s[..4].iter().all(|x| x.reading_guess));
 }
 
+/// A gikun written after the word wins, in romaji too: この瞬間(toki)に is to·ki, a white chip.
+#[test]
+fn a_reading_written_in_romaji_wins_over_the_dictionary() {
+    let mut l = MandarinLexicon::new();
+    l.japanese.load("W\t瞬間\tしゅんかん\t?\n");
+    let s = lyrics_to_syllables_with("この瞬間(toki)に", &EnglishG2P::new(), &l);
+    let s: Vec<_> = s.into_iter().filter(|x| !silent(x)).collect();
+    assert_eq!(s.iter().map(|x| x.roman.as_deref().unwrap_or("")).collect::<Vec<_>>(), ["ko", "no", "瞬間(toki)", "•", "ni"]);
+    assert!(s.iter().all(|x| !x.reading_guess));
+}
+
 /// Two words side by side stay two (사용자 지정 2026-12-14): 今年最初 is 今年(kotoshi) 最初(saisho), not one
 /// chip over six notes (6650fa3 joined every kanji neighbour).
 #[test]
@@ -270,6 +281,10 @@ fn the_built_dictionary_reads_common_lyrics() {
     let guess = |s: &str| l.at(&s.chars().collect::<Vec<_>>(), 0).map(|x| x.2);
     for (form, grey) in [("明日", true), ("何", true), ("今日", false), ("君", false), ("中", false), ("風", false), ("心", false), ("華", false)] {
         assert_eq!(guess(form), Some(grey), "{form}");
+    }
+    // gikun lyrics often give (사용자 지정 2026-12-14: 「雪の華」 この瞬間に is toki): grey, though 地球 is read from its parts
+    for form in ["瞬間", "宇宙", "地球", "運命", "未来", "永遠", "理由", "本気", "強敵", "現在"] {
+        assert_eq!(guess(form), Some(true), "{form}");
     }
     // words of kanji read from their parts are still words, shown as one (사용자 지정 2026-12-14)
     assert!(l.is_word("夕闇") && l.is_word("経済政策") && l.is_word("今年"));
