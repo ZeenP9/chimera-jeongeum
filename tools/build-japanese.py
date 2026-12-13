@@ -158,14 +158,16 @@ def choose(w, i, has, reading_of, longest, stem_list):
         if has(w[i : i + n]):
             form = (n, reading_of(w[i : i + n]))
             break
-    if form and form[0] > h:
+    # a form with kana before て た で だ is a verb's (向いて mui·te, not 向い むかい): jeongeum_kana.rs the same
+    te = bool(form) and form[0] > h and i + form[0] < len(w) and w[i + form[0]] in "てたでだ"
+    if form and form[0] > h and not te:
         return form
     j = i + h
     while j < len(w) and not HAS_HAN.match(w[j]):
         j += 1
     rest = w[i + h : j]
     for k in range(h, 0, -1):
-        if form and k < form[0]:
+        if form and k < form[0] and not te:
             break
         stem_han = w[i : i + k]
         for st, tail, cls in stem_list.get(stem_han, []):

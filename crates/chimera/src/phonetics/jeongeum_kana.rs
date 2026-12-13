@@ -499,11 +499,14 @@ impl JapaneseLexicon {
                 break;
             }
         }
-        if form.as_ref().is_some_and(|f| f.0 > h) {
+        // a form with kana that ends where て た で だ follow is a verb's, not a noun's (사용자 지정 2026-12-14:
+        // 上を向いて is mui·te, though 向い is むかい "the opposite side", from another verb, 向かう)
+        let te = form.as_ref().is_some_and(|f| f.0 > h && matches!(w.get(i + f.0), Some('て' | 'た' | 'で' | 'だ')));
+        if form.as_ref().is_some_and(|f| f.0 > h) && !te {
             return form;
         }
         let rest: String = w[i + h..].iter().take_while(|c| !is_kanji(**c)).collect();
-        if h > 0 && !rest.is_empty() && form.as_ref().is_none_or(|f| h >= f.0) {
+        if h > 0 && !rest.is_empty() && (te || form.as_ref().is_none_or(|f| h >= f.0)) {
             let han: String = w[i..i + h].iter().collect();
             for (stem, tail, cls, guess) in self.stems.get(&han).into_iter().flatten() {
                 if conjugates(&han, tail, *cls, &rest) {

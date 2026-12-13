@@ -276,6 +276,9 @@ fn the_built_dictionary_reads_common_lyrics() {
         ("華", "はな"),
         // rare entries JMdict lists on reading first, kun chosen by hand (사용자 지정 2026-12-14): 月影 is read from its parts
         ("月影の", "つきかげの"),
+        // a kana form before て た is a verb's (사용자 지정 2026-12-14, 「上を向いて歩こう」): 向いて mui·te, the noun 向い むかい
+        ("上を向いて", "うえをむいて"),
+        ("向いの家", "むかいのいえ"),
         ("夜雨", "よさめ"),
         ("風波", "かざなみ"),
     ] {
