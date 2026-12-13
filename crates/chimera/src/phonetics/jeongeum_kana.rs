@@ -412,6 +412,45 @@ pub const FILL: &str = "•";
 /// first mora, its 청음 ㅋ even after the devoiced chi (사용자 지정 2026-12-14: 합성어 뒷부분 첫소리는 ㅋㅌㅍㅊ).
 pub const WORD_START: char = '\u{E002}';
 
+/// The particles は and へ, read wa and e (사용자 지정 2026-12-14): with the north slice on, [`KanaReader`] marks
+/// them in a run, and sings わ え while the page shows は へ (north off, upstream reads them as written). A は or へ right after a kanji word (幸せは, 空へ), or ending the run (ぼくは,
+/// こんにちは) — not in ははは, へへ.
+const PARTICLE_WA: char = '\u{E003}';
+const PARTICLE_E: char = '\u{E004}';
+
+fn particle_read(c: char) -> char {
+    match c {
+        PARTICLE_WA => 'わ',
+        PARTICLE_E => 'え',
+        c => c,
+    }
+}
+
+fn particle_shown(c: char) -> char {
+    match c {
+        PARTICLE_WA => 'は',
+        PARTICLE_E => 'へ',
+        c => c,
+    }
+}
+
+fn particle_mark(c: char) -> char {
+    match c {
+        'は' => PARTICLE_WA,
+        'へ' => PARTICLE_E,
+        c => c,
+    }
+}
+
+/// Whether a run's kana end in the particle は or へ (ぼくは, そらへ, は alone), not a laugh (ははは, へへ).
+fn ends_in_particle(w: &[char]) -> bool {
+    match w {
+        [.., a, b] => matches!(b, 'は' | 'へ') && a != b,
+        [b] => matches!(b, 'は' | 'へ'),
+        [] => false,
+    }
+}
+
 /// The private-use marks [`mark_ruby`] puts around a reading written in the lyrics.
 pub const RUBY_OPEN: char = '\u{E000}';
 pub const RUBY_CLOSE: char = '\u{E001}';
@@ -808,6 +847,23 @@ impl<'a> KanaReader<'a> {
                 _ => pieces.push(Piece::Kana(c.to_string())),
             }
         }
+        // the particles は へ: right after a kanji word, or ending the run. North on only: with every slice
+        // off the reading is upstream's, which reads は へ as written ([`PARTICLE_WA`])
+        let last = pieces.len().saturating_sub(1);
+        for k in (0..pieces.len()).filter(|_| self.north) {
+            let after_kanji = k > 0 && matches!(pieces[k - 1], Piece::Kanji { .. });
+            if let Piece::Kana(text) = &mut pieces[k] {
+                let mut cs: Vec<char> = text.chars().collect();
+                if after_kanji && matches!(cs.first(), Some('は' | 'へ')) {
+                    cs[0] = particle_mark(cs[0]);
+                }
+                if k == last && ends_in_particle(&cs) {
+                    let e = cs.len() - 1;
+                    cs[e] = particle_mark(cs[e]);
+                }
+                *text = cs.into_iter().collect();
+            }
+        }
         let mut out = Vec::new();
         // the pieces between silent kanji are sung as one: the kana of the readings and as written
         let mut at_start = true;
@@ -833,12 +889,19 @@ impl<'a> KanaReader<'a> {
             return Vec::new();
         }
         let mut kana = String::new();
+        // the same kana as written: the particles' は へ where わ え are sung, one char for one
+        let mut shown = String::new();
         // each piece's first char index in `kana`
         let mut bounds: Vec<usize> = Vec::new();
         for (k, p) in pieces.iter().enumerate() {
             bounds.push(kana.chars().count());
+            // the particles は へ are sung わ え ([`PARTICLE_WA`]); the page's text puts は へ back
+            let read: String;
             let piece = match p {
-                Piece::Kana(k) => k.as_str(),
+                Piece::Kana(k) => {
+                    read = k.chars().map(particle_read).collect();
+                    read.as_str()
+                }
                 Piece::Kanji { reading, .. } => reading.as_str(),
                 Piece::Unknown(_) => "",
             };
@@ -846,14 +909,21 @@ impl<'a> KanaReader<'a> {
             // 思う omo·u, は明日 ha·a·shi·ta). A hyphen breaks it, as a typed one does for both readers
             if k > 0 && piece.starts_with(['あ', 'い', 'う', 'え', 'お', 'ア', 'イ', 'ウ', 'エ', 'オ']) {
                 kana.push('-');
+                shown.push('-');
             } else if k > 0 && self.north && matches!(p, Piece::Kanji { .. }) {
                 // a kanji word starts here: its 청음 is a word's first (ㅋ), not the ㄲ after a devoiced vowel
                 kana.push(WORD_START);
+                shown.push(WORD_START);
             }
             kana.push_str(piece);
+            match p {
+                Piece::Kana(k) => shown.extend(k.chars().map(particle_shown)),
+                _ => shown.push_str(piece),
+            }
         }
         let n = kana.chars().count();
         let kana_chars: Vec<char> = kana.chars().collect();
+        let shown_chars: Vec<char> = shown.chars().collect();
         let mut spans: Vec<(Syllable, usize)> = if self.north {
             JeongeumKana.word_spans(&kana, at_start)
         } else {
@@ -868,6 +938,10 @@ impl<'a> KanaReader<'a> {
                     let t: Vec<char> = s.text.chars().collect();
                     let found = (at..n).find(|&k| kana_chars[k..].starts_with(&t)).unwrap_or(at.min(n));
                     at = (found + t.len()).min(n);
+                    // the kana as written (は, not the わ sung)
+                    if found + t.len() <= n {
+                        s.text = shown_chars[found..found + t.len()].iter().collect();
+                    }
                     (s, found)
                 })
                 .collect()
@@ -936,7 +1010,7 @@ impl<'a> KanaReader<'a> {
                         // the 正音 spelling is the 正音 layer, the kana as written the text
                         let end = ends[k].min(bounds.get(p + 1).copied().unwrap_or(n)).max(*start);
                         s.jeongeum = Some(std::mem::take(&mut s.text));
-                        s.text = kana_chars[*start..end].iter().collect();
+                        s.text = shown_chars[*start..end].iter().collect();
                     }
                 }
             }
@@ -952,6 +1026,7 @@ impl FrontEnd for KanaReader<'_> {
     }
     fn keeps_written(&self, word: &str) -> bool {
         word.chars().any(|c| is_kanji(c) || c == RUBY_OPEN)
+            || (self.north && ends_in_particle(&word.chars().collect::<Vec<_>>()))
     }
     fn starts(&self, c: char) -> bool {
         (self.japanese && is_kanji(c)) || if self.north { JeongeumKana.starts(c) } else { super::japanese::Japanese.starts(c) }

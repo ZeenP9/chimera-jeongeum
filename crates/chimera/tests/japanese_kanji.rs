@@ -133,7 +133,7 @@ fn a_kanji_word_is_shown_whole_on_its_first_note_with_its_reading() {
 #[test]
 fn a_reading_in_the_lyrics_comes_before_the_dictionary() {
     let s = read("宇宙(sora)へ 今日(こんにち)", MARK_ARAE);
-    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["宇宙(sora)", "•", "헤", "今日(konnichi)", "•", "•"]);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["宇宙(sora)", "•", "에", "今日(konnichi)", "•", "•"]);
     assert!(s.iter().all(|x| !x.reading_guess));
     // the reading is what is sung: そ ら (こん に ち: ん closes こ's note under ⊙)
     assert_eq!(s[0].onset[0].ipa, "s");
@@ -324,4 +324,28 @@ fn voiceless_stops_are_tense_only_after_a_geminate_or_a_devoiced_vowel() {
     ] {
         assert_eq!(shown(lyric), want, "{lyric}");
     }
+}
+
+/// The particles は へ are sung wa e (사용자 지정 2026-12-14): right after a kanji word (幸せは, 桜へ) or ending a run
+/// (ぼくは, そらへ); the page's text keeps は へ, the 正音 and Hepburn are the sound. Not inside a word (はな), nor a
+/// laugh (ははは).
+#[test]
+fn the_particles_ha_and_he_are_sung_wa_and_e() {
+    let shown = |t: &str, marks: u8, f: fn(&Syllable) -> Option<&str>| layer(&read(t, marks), f).join("|");
+    // after a kanji word, between kanji words
+    assert_eq!(shown("雪は桜へ", MARK_ARAE, |x| x.jeongeum.as_deref()), "雪(yuki)|•|와|桜(sakura)|•|•|에");
+    assert_eq!(shown("雪は桜へ", MARK_ARAE, |x| x.roman.as_deref()), "雪(yuki)|•|wa|桜(sakura)|•|•|e");
+    // the written text keeps は へ
+    let s = read("雪は桜へ", MARK_ARAE);
+    assert_eq!(s.iter().map(|x| x.text.as_str()).collect::<Vec<_>>(), ["雪", "•", "は", "桜", "•", "•", "へ"]);
+    // ending a run of kana: sung わ, its text は
+    let s = read("ぼくは", MARK_ARAE);
+    assert_eq!(s.last().map(|x| (x.text.as_str(), x.roman.as_deref())), Some(("は", Some("wa"))));
+    // with every slice off, upstream's reading: は as written
+    assert_eq!(shown("ぼくは", 0, |x| x.roman.as_deref()), "bo|ku|ha");
+    assert_eq!(shown("雪は", 0, |x| x.roman.as_deref()), "雪(yuki)|•|ha");
+    assert_eq!(shown("ぼくは", MARK_ARAE, |x| x.jeongeum.as_deref()), "보|ᄏᆕ|와");
+    // a word's own は, a laugh: ha
+    assert_eq!(shown("はな", MARK_ARAE, |x| x.jeongeum.as_deref()), "하|나");
+    assert_eq!(shown("ははは", MARK_ARAE, |x| x.roman.as_deref()), "ha|ha|ha");
 }
