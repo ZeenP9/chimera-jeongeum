@@ -413,8 +413,8 @@ pub const FILL: &str = "•";
 pub const WORD_START: char = '\u{E002}';
 
 /// The particles は and へ, read wa and e (사용자 지정 2026-12-14): with the north slice on, [`KanaReader`] marks
-/// them in a run, and sings わ え while the page shows は へ (north off, upstream reads them as written). A は or へ right after a kanji word (幸せは, 空へ), or ending the run (ぼくは,
-/// こんにちは) — not in ははは, へへ.
+/// them in a run, and sings わ え while the page shows は へ (north off, upstream reads them as written). A は or へ right after a kanji
+/// word (幸せは, 空へ), right before one (悲しみは星), or ending the run (ぼくは, こんにちは) — not in ははは, へへ.
 const PARTICLE_WA: char = '\u{E003}';
 const PARTICLE_E: char = '\u{E004}';
 
@@ -847,17 +847,18 @@ impl<'a> KanaReader<'a> {
                 _ => pieces.push(Piece::Kana(c.to_string())),
             }
         }
-        // the particles は へ: right after a kanji word, or ending the run. North on only: with every slice
+        // the particles は へ: right after a kanji word, right before one, or ending the run. North on only: with every slice
         // off the reading is upstream's, which reads は へ as written ([`PARTICLE_WA`])
         let last = pieces.len().saturating_sub(1);
         for k in (0..pieces.len()).filter(|_| self.north) {
             let after_kanji = k > 0 && matches!(pieces[k - 1], Piece::Kanji { .. });
+            let before_kanji = matches!(pieces.get(k + 1), Some(Piece::Kanji { .. }));
             if let Piece::Kana(text) = &mut pieces[k] {
                 let mut cs: Vec<char> = text.chars().collect();
                 if after_kanji && matches!(cs.first(), Some('は' | 'へ')) {
                     cs[0] = particle_mark(cs[0]);
                 }
-                if k == last && ends_in_particle(&cs) {
+                if (k == last || before_kanji) && ends_in_particle(&cs) {
                     let e = cs.len() - 1;
                     cs[e] = particle_mark(cs[e]);
                 }

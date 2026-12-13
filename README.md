@@ -94,7 +94,7 @@ nan, 開く hiraku or aku, a verb such as 行く iku or yuku) or a singer must c
 reading you want after the kanji. Kana voiceless stops are 正音's ㅋ ㅌ ㅍ ㅊ (lightly breathed), and ㄲ ㄸ ㅃ ㅉ
 only after っ and after a devoiced vowel (ちから chi·kka·ra, した shi·tta), not after つ (つき 츻키); a kanji word's first note is a word's
 first (地球 chi·kyū), and a space starts a word again. The particles は and へ are sung wa and e, where they follow a kanji
-word (雪は yuki wa, 空へ sora e) or end a run of kana (ぼくは boku wa); the chip still shows は へ. With every piece off,
+word (雪は yuki wa, 空へ sora e), come right before one (悲しみは星 kanashimi wa hoshi) or end a run of kana (ぼくは boku wa); the chip still shows は へ. With every piece off,
 upstream reads them as written.
 
 ### The ㅣ button: Polish lyrics in 正音

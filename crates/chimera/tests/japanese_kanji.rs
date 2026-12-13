@@ -338,6 +338,8 @@ fn the_particles_ha_and_he_are_sung_wa_and_e() {
     // the written text keeps は へ
     let s = read("雪は桜へ", MARK_ARAE);
     assert_eq!(s.iter().map(|x| x.text.as_str()).collect::<Vec<_>>(), ["雪", "•", "は", "桜", "•", "•", "へ"]);
+    // right before a kanji word: the particle ending the kana (悲しみは星)
+    assert_eq!(shown("ゆきは桜", MARK_ARAE, |x| x.roman.as_deref()), "yu|ki|wa|桜(sakura)|•|•");
     // ending a run of kana: sung わ, its text は
     let s = read("ぼくは", MARK_ARAE);
     assert_eq!(s.last().map(|x| (x.text.as_str(), x.roman.as_deref())), Some(("は", Some("wa"))));
