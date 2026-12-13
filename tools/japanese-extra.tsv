@@ -1,0 +1,9 @@
+# 正音: readings chosen by hand where JMdict's frequency marks pick another reading of a form, for the word
+# lyrics mean (tools/build-japanese.py reads this; each reading must be one JMdict gives the form). The form
+# keeps its "?" mark: the other reading is still possible (空 から "empty").
+# form	reading	the reading JMdict's marks would choose
+空	そら	から (empty)
+下	した	もと (under someone's guidance)
+前	まえ	ぜん (former)
+街	まち	がい (street, as in 商店街)
+背	せ	せい (height)

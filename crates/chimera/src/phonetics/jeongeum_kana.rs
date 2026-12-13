@@ -790,22 +790,45 @@ impl<'a> KanaReader<'a> {
         };
         let piece_of = |start: usize| bounds.iter().rposition(|b| *b <= start).unwrap_or(0);
         let ends: Vec<usize> = spans.iter().skip(1).map(|(_, st)| *st).chain(std::iter::once(n)).collect();
+        // kanji pieces side by side are shown as one word: the dictionary keeps 夕闇 as 夕 + 闇 (its parts read
+        // it), and the page shows 夕闇(yūyami), not 夕(yū) 闇(yami). Each piece is still sung as its own
+        let mut word_of: Vec<usize> = (0..pieces.len()).collect();
+        for p in 1..pieces.len() {
+            if matches!(pieces[p], Piece::Kanji { .. }) && matches!(pieces[p - 1], Piece::Kanji { .. }) {
+                word_of[p] = word_of[p - 1];
+            }
+        }
+        let shown_word = |w: usize| {
+            let (mut written_all, mut reading_all, mut guess_all) = (String::new(), String::new(), false);
+            for q in (w..pieces.len()).take_while(|q| word_of[*q] == w) {
+                if let Piece::Kanji { written, reading, guess } = pieces[q] {
+                    written_all.push_str(written);
+                    reading_all.push_str(reading);
+                    guess_all |= *guess;
+                }
+            }
+            (written_all, format!("({})", romaji(&reading_all)), guess_all)
+        };
         let mut seen: Vec<bool> = vec![false; pieces.len()];
         for (k, (s, start)) in spans.iter_mut().enumerate() {
             let p = piece_of(*start);
             match pieces[p] {
-                Piece::Kanji { written, reading, guess } => {
-                    s.reading_guess = *guess;
-                    if seen[p] {
+                Piece::Kanji { .. } => {
+                    let w = word_of[p];
+                    let (written, latin, guess) = shown_word(w);
+                    s.reading_guess = guess;
+                    if seen[w] {
                         s.text = "~".into();
                         s.jeongeum = Some("~".into());
                         s.roman = Some("~".into());
                     } else {
-                        let shown = format!("{written}({})", romaji(reading));
-                        s.text = written.clone();
+                        let shown = format!("{written}{latin}");
+                        s.text = written;
                         s.jeongeum = Some(shown.clone());
                         s.roman = Some(shown);
                     }
+                    seen[w] = true;
+                    continue;
                 }
                 _ => {
                     if self.north {

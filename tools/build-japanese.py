@@ -18,7 +18,9 @@ What is kept (사용자 지정 2026-12-13: one dictionary, a reading per word, n
   (ご飯). Not phrases and greetings (今日は is こんにちは as an interjection, but kyō wa in a lyric), not
   forms or readings JMdict marks search-only or outdated.
 - A form's reading: its entry's first reading that may be written with it; a common entry's before a rare
-  one, then the higher frequency band. The form is marked "?" when another reading fits it too (明日 あした,
+  one, an entry whose usual spelling it is before one it is a rare spelling of (中 なか, not うち), a word
+  before a bound morpheme (人 ひと, not the suffix じん), then the higher frequency band; a few by hand
+  (tools/japanese-extra.tsv: 空 そら, not から). The form is marked "?" when another reading fits it too (明日 あした,
   あす; 今日 きょう, こんにち).
 - A form of kanji only whose reading is its parts' readings joined (経済政策 = 経済 + 政策, read the same
   way this table is read: longest form first) is left out: the reader finds it from its parts. That halves
@@ -204,8 +206,9 @@ def main():
                 continue
             readings.append((k, text, set(o for o in only.split(",") if o)))
         cls = verb_class(pos)
-        rank0 = (0 if common.get(ident) else 1, band.get(ident, 99))
-        for form in p[1].split("|"):
+        # a bound morpheme (人 じん as in 日本人, 中 じゅう as in 一日中) after a word that stands alone
+        affix = bool(pos) and pos <= {"suf", "pref", "ctr", "n-suf", "n-pref"}
+        for fi, form in enumerate(p[1].split("|")):
             text, _, marks = form.partition("~")
             marks = set(m for m in marks.split(",") if m)
             if marks & {"sK", "oK"} or not HAS_HAN.search(text):
@@ -222,7 +225,9 @@ def main():
             for k, reading, only in readings:
                 if only and text not in only:
                     continue
-                rank = rank0 + (1 if "rK" in marks else 0, k, ident)
+                # a common word's, where this form is its usual spelling (中 is なか's headword, a rare spelling
+                # of うち), not a bound morpheme, the higher frequency band, the entry's first reading
+                rank = (0 if common.get(ident) else 1, 1 if "rK" in marks else 0, 1 if fi else 0, 1 if affix else 0, band.get(ident, 99), k, ident)
                 cand[text].append((rank, reading))
                 if okuri and cls and simple_tail(okuri.group(2), cls):
                     han, tail = okuri.groups()
@@ -232,10 +237,20 @@ def main():
                         # いって before おこなって), the higher frequency band
                         stems[han].append((rank[:1] + (len(stem),) + rank[1:], stem, tail, cls))
 
+    # readings chosen by hand for what a lyric means (tools/japanese-extra.tsv: 空 そら, not から)
+    chosen = {}
+    for line in open(os.path.join(ROOT, "tools", "japanese-extra.tsv"), encoding="utf-8"):
+        if line.strip() and not line.startswith("#"):
+            form, reading = line.rstrip("\n").split("\t")[:2]
+            chosen[form] = reading
+
     best = {}
     for form, cs in cand.items():
         cs.sort()
         reading = cs[0][1]
+        if form in chosen:
+            assert any(r == chosen[form] for _, r in cs), f"japanese-extra.tsv: JMdict has no {chosen[form]} for {form}"
+            reading = chosen[form]
         others = {r for _, r in cs if r != reading}
         best[form] = (reading, bool(others))
 

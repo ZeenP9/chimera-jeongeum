@@ -13,7 +13,7 @@ use chimera::phonetics::syllables::lyrics_to_syllables_with;
 
 /// Lines of public/data/japanese.txt.gz that these tests read (the file's own lines).
 const TABLE: &str = "W\t今日\tきょう\t?\nW\t明日\tあした\t?\nW\t東京\tとうきょう\nW\t雪\tゆき\nW\t華\tはな\t?\nW\t舗道\tほどう\n\
-W\t歩\tほ\t?\nW\t話\tはなし\t?\nW\t上\tうえ\t?\nW\t山桜\tやまざくら\nW\t山\tやま\t?\nW\t桜\tさくら\nW\t私\tわたし\t?\nW\t歌\tうた\n\
+W\t夕\tゆう\t?\nW\t闇\tやみ\nW\t歩\tほ\t?\nW\t話\tはなし\t?\nW\t上\tうえ\t?\nW\t山桜\tやまざくら\nW\t山\tやま\t?\nW\t桜\tさくら\nW\t私\tわたし\t?\nW\t歌\tうた\n\
 S\t歩\tある\tく\t5\nS\t話\tはな\tす\t5\nS\t行\tい\tく\t5\nS\t行\tおこな\tう\t5\nS\t思\tおも\tう\t5\nS\t生\tい\tきる\t1\n\
 S\t見\tみ\tる\t1\nS\t高\tたか\tい\ta\nS\t来\tく\tる\tk\nS\t上\tあ\tがる\t5\n";
 
@@ -174,6 +174,16 @@ fn a_vowel_after_a_word_piece_is_not_a_long_vowel() {
     }
 }
 
+/// Kanji side by side are one word on the page, though the dictionary keeps only the parts (夕闇 = 夕 + 闇):
+/// 夕闇(yūyami), not 夕(yū) 闇(yami).
+#[test]
+fn kanji_side_by_side_are_shown_as_one_word() {
+    let s = read("夕闇の", MARK_ARAE);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["夕闇(yūyami)", "~", "~", "~", "노"]);
+    // one of the parts is a guess (夕 ゆう, せき): the word is
+    assert!(s[..4].iter().all(|x| x.reading_guess));
+}
+
 /// Without kana, Han characters are Chinese, as before.
 #[test]
 fn han_without_kana_stays_chinese() {
@@ -219,6 +229,12 @@ fn the_built_dictionary_reads_common_lyrics() {
         ("経済政策", "けいざいせいさく"),
         ("山桜", "やまざくら"),
         ("来ない", "こない"),
+        // a word before a bound morpheme, a form's usual word before a rare spelling, and the hand list
+        // (tools/japanese-extra.tsv): 夕闇の中を, 人, 空, 前 (rank bug of 3e321ee: うち, じん, から, ぜん)
+        ("夕闇の中を", "ゆうやみのなかを"),
+        ("人", "ひと"),
+        ("空", "そら"),
+        ("前", "まえ"),
     ] {
         assert_eq!(read(lyric), reading, "{lyric}");
     }
