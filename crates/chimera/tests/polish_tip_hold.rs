@@ -72,3 +72,23 @@ fn polish_voiceless_stops_keep_the_engines_aspiration() {
         assert_eq!((x.aspirated, x.vot), (None, None), "{}", x.ipa);
     }
 }
+
+/// With the east slice on, Polish p t k (pie's [pʲ], tie's t, kie's [c] too) take a 30 ms aspiration,
+/// shorter than the engine's English one (the user, 2026-12-13); the affricates keep the engine's.
+#[test]
+fn east_slice_gives_polish_stops_a_short_aspiration() {
+    set_marks(MARK_I);
+    let text = "kiedy tak, pies, tie, proszę cię, czy";
+    let pl = JeongeumPolish::for_lyrics(text, true);
+    let syl = read_lyrics(text, &[&pl]);
+    set_marks(0);
+    let segs: Vec<_> = syl.iter().flat_map(|s| s.onset.iter().chain(s.coda.iter())).collect();
+    let stops: Vec<_> = segs.iter().filter(|x| matches!(x.ipa.as_str(), "p" | "t" | "k" | "c")).collect();
+    assert!(stops.len() >= 6, "{}", stops.len());
+    for x in &stops {
+        assert_eq!((x.aspirated, x.vot), (Some(true), Some(0.03)), "{}", x.ipa);
+    }
+    for x in segs.iter().filter(|x| matches!(x.ipa.as_str(), "ts" | "tʃ" | "tɕ")) {
+        assert_eq!((x.aspirated, x.vot), (None, None), "{}", x.ipa);
+    }
+}
