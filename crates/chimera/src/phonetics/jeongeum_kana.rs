@@ -410,8 +410,8 @@ pub struct JapaneseLexicon {
     /// written form → (reading, another reading fits it too)
     words: HashMap<String, (String, bool)>,
     /// kanji stem → (its reading, the kana its dictionary form ends in, class: 1 ichidan, 5 godan, a adjective,
-    /// k 来る), in the order they are tried
-    stems: HashMap<String, Vec<(String, String, char)>>,
+    /// k 来る, another reading fits it too: 行く iku / yuku), in the order they are tried
+    stems: HashMap<String, Vec<(String, String, char, bool)>>,
     /// a character lyrics copied from a Chinese site may carry → the Japanese kanji it is read as (氣 気, 步 歩,
     /// 來 来, 见 見: OpenCC's tables, only for characters the dictionary itself lacks)
     variants: HashMap<char, char>,
@@ -425,7 +425,7 @@ impl JapaneseLexicon {
         Self::default()
     }
 
-    /// Lines `W<TAB>form<TAB>reading[<TAB>?]`, `S<TAB>stem<TAB>reading<TAB>tail<TAB>class`, `V<TAB>氣<TAB>気` and
+    /// Lines `W<TAB>form<TAB>reading[<TAB>?]`, `S<TAB>stem<TAB>reading<TAB>tail<TAB>class[<TAB>?]`, `V<TAB>氣<TAB>気` and
     /// `J<TAB>夕闇`.
     pub fn load(&mut self, text: &str) {
         for line in text.lines() {
@@ -443,9 +443,10 @@ impl JapaneseLexicon {
                         self.variants.insert(f, t);
                     }
                 }
-                ["S", han, stem, tail, cls, ..] => {
+                ["S", han, stem, tail, cls, rest @ ..] => {
                     let cls = cls.chars().next().unwrap_or('5');
-                    self.stems.entry((*han).to_string()).or_default().push(((*stem).to_string(), (*tail).to_string(), cls));
+                    let guess = rest.first() == Some(&"?");
+                    self.stems.entry((*han).to_string()).or_default().push(((*stem).to_string(), (*tail).to_string(), cls, guess));
                 }
                 _ => {}
             }
@@ -485,10 +486,10 @@ impl JapaneseLexicon {
         let rest: String = w[i + h..].iter().take_while(|c| !is_kanji(**c)).collect();
         if h > 0 && !rest.is_empty() && form.as_ref().is_none_or(|f| h >= f.0) {
             let han: String = w[i..i + h].iter().collect();
-            for (stem, tail, cls) in self.stems.get(&han).into_iter().flatten() {
+            for (stem, tail, cls, guess) in self.stems.get(&han).into_iter().flatten() {
                 if conjugates(&han, tail, *cls, &rest) {
                     let reading = if *cls == 'k' { kuru(&rest).to_string() } else { stem.clone() };
-                    return Some((h, reading, false));
+                    return Some((h, reading, *guess));
                 }
             }
         }

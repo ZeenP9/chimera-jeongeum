@@ -23,3 +23,6 @@
 ?	本気	ほんき or maji
 ?	強敵	きょうてき or tomo
 ?	現在	げんざい or ima
+# a verb whose other reading is a rare word's, so JMdict's marks leave it plain (사용자 지정 2026-12-14: 「森の小さなレストラン」 弄って is
+# masagutte); a "?" line for kanji + kana greys the verb's stem
+?	弄る	いじる (ijiru) or まさぐる (masaguru)

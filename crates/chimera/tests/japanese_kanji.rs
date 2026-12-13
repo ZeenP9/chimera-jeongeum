@@ -286,6 +286,11 @@ fn the_built_dictionary_reads_common_lyrics() {
     for form in ["瞬間", "宇宙", "地球", "運命", "未来", "永遠", "理由", "本気", "強敵", "現在"] {
         assert_eq!(guess(form), Some(true), "{form}");
     }
+    // a verb's stem with another common reading, or on the hand list, is grey too (사용자 지정 2026-12-14): 弄って
+    // ijitte / masagutte, 行って itte / yutte, 抱いて daite / idaite; 歩いて, 思って have one
+    for (lyric, grey) in [("弄って", true), ("行って", true), ("抱いて", true), ("辛い", true), ("歩いて", false), ("思って", false), ("躓いて", false)] {
+        assert_eq!(guess(lyric), Some(grey), "{lyric}");
+    }
     // words of kanji read from their parts are still words, shown as one (사용자 지정 2026-12-14)
     assert!(l.is_word("夕闇") && l.is_word("経済政策") && l.is_word("今年"));
     assert!(!l.is_word("今年最初"));

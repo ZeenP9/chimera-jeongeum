@@ -90,7 +90,7 @@ reading such as 今日 kyō belongs to the two characters together. Kanji side b
 the dictionary has them as one word: 夕闇(yūyami), but 今年(kotoshi) 最初(saisho). With ⊙ on, the kana around it are
 正音, so a reader needs neither hiragana nor katakana. With every piece off, the chips are the lyrics
 as written. A chip is dimmed, rarely, where the dictionary had to choose between words written alike (何 nani or
-nan, 開く hiraku or aku) or a singer must choose (明日 ashita or asu; 瞬間 shunkan, which a lyric may give as toki in furigana a copied lyric loses: a hand-kept list): write the
+nan, 開く hiraku or aku, a verb such as 行く iku or yuku) or a singer must choose (明日 ashita or asu; 瞬間 shunkan, which a lyric may give as toki in furigana a copied lyric loses: a hand-kept list): write the
 reading you want after the kanji. Kana after a kanji go on in its word, so their voiceless
 stops are 正音's ㄲ ㄸ ㅃ ㅉ, not the ㅋ ㅌ ㅍ ㅊ of a word's start; a space starts a word again.
 

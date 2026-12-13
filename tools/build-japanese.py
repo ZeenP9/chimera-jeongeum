@@ -329,6 +329,29 @@ def main():
                 out.append((st, tail, cls))
         stem_list[han] = out
 
+    # a verb's or adjective's stem is marked "?" (사용자 지정 2026-12-14: 弄って is ijitte in the dictionary, masagutte in
+    # 「森の小さなレストラン」) where the same kanji and kana have another reading of a common word: 行く iku / yuku, 抱く daku /
+    # idaku, 辛い karai / tsurai. Not a rare or dialect reading (寒い さぶい, 弄る まさぐる: the hand list's "?" lines add the
+    # few a lyric uses), nor a kana spelling of one sound (躓く つまずく / つまづく). The form of kanji and kana (行く) too.
+    norm = str.maketrans("づぢ", "ずじ")
+    grey_stems = set()
+    groups = defaultdict(set)
+    for han, v in stems.items():
+        for rank, st, tail, cls in v:
+            if rank[0] == 0 and rank[2] == 0 and rank[3] == 0 and rank[4] == 0:
+                groups[(han, tail, cls)].add(st.translate(norm))
+    for key, sts in groups.items():
+        if len(sts) > 1:
+            grey_stems.add(key)
+    for han, v in stem_list.items():
+        for st, tail, cls in v:
+            if han + tail in always:
+                grey_stems.add((han, tail, cls))
+    for key in list(grey_stems):
+        form = key[0] + key[1]
+        if form in best:
+            best[form] = (best[form][0], True)
+
     # leave out a form its parts read the same way, read as the reader reads (jeongeum_kana.rs), longest
     # first: 経済政策 = 経済 + 政策, 歩く = 歩 (stem ある) + く. 山桜 やまざくら stays (its parts: やまさくら)
     table = dict(best)
@@ -374,7 +397,7 @@ def main():
         lines.append(f"J\t{form}")
     for han in sorted(stem_list):
         for reading, tail, cls in stem_list[han]:
-            lines.append(f"S\t{han}\t{reading}\t{tail}\t{cls}")
+            lines.append(f"S\t{han}\t{reading}\t{tail}\t{cls}" + ("\t?" if (han, tail, cls) in grey_stems else ""))
     raw = ("\n".join(lines) + "\n").encode("utf-8")
     dest = os.path.join(ROOT, "public", "data", "japanese.txt.gz")
     with open(dest, "wb") as f:
@@ -382,8 +405,9 @@ def main():
     n_w = sum(1 for l in lines if l.startswith("W"))
     n_g = sum(1 for l in lines if l.startswith("W") and l.endswith("?"))
     n_s = sum(1 for l in lines if l.startswith("S"))
+    n_sg = len({tuple(l.split("\t")[1:5:2]) for l in lines if l.startswith("S") and l.endswith("?")})
     n_j = sum(1 for l in lines if l.startswith("J"))
-    print(f"{dest}: {n_w} forms ({n_g} marked ?) of {len(best)}, {n_j} words read from their parts, {n_s} stems, {len(var)} variants, {os.path.getsize(dest)} bytes; {lost} forms read otherwise")
+    print(f"{dest}: {n_w} forms ({n_g} marked ?) of {len(best)}, {n_j} words read from their parts, {n_s} stems ({n_sg} kanji + kana marked ?), {len(var)} variants, {os.path.getsize(dest)} bytes; {lost} forms read otherwise")
 
 
 if __name__ == "__main__":
