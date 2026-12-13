@@ -6,7 +6,7 @@
 //!
 //! 표기 규칙 (책):
 //! - 청음 k t p ch 는 ㅋ ㅌ ㅍ ㅊ (가볍게 기식), 다만 촉음 っ 뒤와 무성화 모음 (무성 자음 뒤의 i u: ちから きく した)
-//!   뒤는 ㄲ ㄸ ㅃ ㅉ (무기). 한자 낱말의 첫 박은 낱말 첫머리라 ㅋ (地球 chi·kyū). 사용자 지정 2026-12-14, 귀로 들어
+//!   뒤는 ㄲ ㄸ ㅃ ㅉ (무기), 그러나 つ 뒤는 ㅋ (츻 의 ㅎ 이 숨을 넘긴다: つき 츻키). 한자 낱말의 첫 박은 낱말 첫머리라 ㅋ (地球 chi·kyū). 사용자 지정 2026-12-14, 귀로 들어
 //!   보고 (ㅋ 가 더 잦다; ちから きく した 의 ka ku ta 는 까 꾸 따). 그 전에는 단어 첫머리만 ㅋ, 그 밖 모두 ㄲ.
 //! - 탁음: が행·だ행은 책의 표기대로 붙은 ㅡ결합 모음 (ㅡ = 유성 표지): ᄀힹ 긔 ᄀᆕ ᄀힻ ᄀힼ / ᄃힹ ᄃힻ ᄃힼ.
 //!   (2026-11-22 에는 ᄀ+붙은 결합모음이 목젖음이라 ㅡ 를 떼어 썼으나, 2026-11-24 에 사용자 지정으로 맞바꿨다:
@@ -362,7 +362,9 @@ impl JeongeumKana {
             // 청음 ㅋㅌㅍㅊ, but ㄲㄸㅃㅉ after っ and after a devoiced vowel (a voiceless consonant's i u: ちから chi̥·kka,
             // きく ki̥·kku, した shi̥·tta) — 사용자 지정 2026-12-14, by ear: medial 청음 is more often ㅋ than ㄲ
             let after_sokuon = geminate.is_some();
-            let after_devoiced = prev.is_some_and(|(c, v)| matches!(c, "k" | "s" | "t" | "h" | "p") && matches!(v, 'i' | 'u'));
+            // but not after つ (사용자 지정 2026-12-14, by ear: つき tsu·ki is 츻키): its 츻 ends in ㅎ, which breathes into
+            // the 청음 after it as a final ㅎ does in Korean (좋고 조코)
+            let after_devoiced = prev.is_some_and(|(c, v)| matches!(c, "k" | "s" | "t" | "h" | "p") && matches!(v, 'i' | 'u') && (c, v) != ("t", 'u'));
             let first = !(after_sokuon || after_devoiced);
             let _ = at_start;
             let (onset, nucleus) = sound(&m, first);

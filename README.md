@@ -92,7 +92,7 @@ the dictionary has them as one word: 夕闇(yūyami), but 今年(kotoshi) 最初
 as written. A chip is dimmed, rarely, where the dictionary had to choose between words written alike (何 nani or
 nan, 開く hiraku or aku, a verb such as 行く iku or yuku) or a singer must choose (明日 ashita or asu; 瞬間 shunkan, which a lyric may give as toki in furigana a copied lyric loses: a hand-kept list): write the
 reading you want after the kanji. Kana voiceless stops are 正音's ㅋ ㅌ ㅍ ㅊ (lightly breathed), and ㄲ ㄸ ㅃ ㅉ
-only after っ and after a devoiced vowel (ちから chi·kka·ra, した shi·tta); a kanji word's first note is a word's
+only after っ and after a devoiced vowel (ちから chi·kka·ra, した shi·tta), not after つ (つき 츻키); a kanji word's first note is a word's
 first (地球 chi·kyū), and a space starts a word again.
 
 ### The ㅣ button: Polish lyrics in 正音

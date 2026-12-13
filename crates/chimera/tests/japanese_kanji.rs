@@ -314,6 +314,10 @@ fn voiceless_stops_are_tense_only_after_a_geminate_or_a_devoiced_vowel() {
         ("した", "ᄉᆜ|따"),
         ("きって", "키ᇹ|떼"),
         ("まっか", "마ᇹ|까"),
+        // after つ ㅋ (사용자 지정 2026-12-14): its 츻 's ㅎ breathes into the next 청음
+        ("つき", "츻|키"),
+        ("つくえ", "츻|ᄏᆕ|에"),
+        ("ふたつ", "ᄒᆕ|따|츻"),
     ] {
         assert_eq!(shown(lyric), want, "{lyric}");
     }
