@@ -13,7 +13,7 @@ usage: shift_final.py in.woff2 out.woff2 AMOUNT VOWEL_JAMO... [--only FINAL_JAMO
        (the same for ㅍ ㅌ and the light ㄹ ퟝ, on the face the run above made: user, later that day)
        shift_final.py jeongeum-hangul.woff2 new.woff2 150 1161 --only 11AB+11F9
        (ㅏ, the double final ㄴㆆ, 0.15 em: user, 2026-12-14, 「라+종성ㄴㆆ … 우측으로 너무 치우쳐」; a double final is
-       its two jamo joined by +)
+       its two jamo joined by +; then 1166, 1169, 1162 the same, one run each: 렌ᇹ 콘ᇹ 앤ᇹ, the user the same day)
   Run it on a face without the shift (the one before), or the moves add up. Another final under the same vowel
   (--only) is a separate run on the face as it is: each run moves only the finals it names.
 """
