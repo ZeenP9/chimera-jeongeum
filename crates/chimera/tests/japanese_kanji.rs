@@ -142,19 +142,19 @@ fn a_reading_in_the_lyrics_comes_before_the_dictionary() {
 #[test]
 fn a_kanji_nothing_reads_is_a_silent_note_asking_for_its_reading() {
     let s = read("さ鬱く", MARK_ARAE);
-    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["사", "鬱(?)", "ᄁᆕ"]);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["사", "鬱(?)", "ᄏᆕ"]);
     assert!(silent(&s[1]));
     // with every slice off the character itself, as written
     assert_eq!(read("さ鬱く", 0)[1].text, "鬱");
 }
 
-/// 사용자 지정 2026-12-13: kana after a kanji go on in the word, so their 청음 is ㄲㄸㅃㅉ, not the word-initial
-/// ㅋㅌㅍㅊ; a space starts a word again.
+/// 사용자 지정 2026-12-13: kana after a kanji go on in the word; their 청음 follows the medial rule (2026-12-14:
+/// ㅋㅌㅍㅊ, ㄲㄸㅃㅉ only after っ and a devoiced vowel); a space starts a word again.
 #[test]
 fn kana_after_a_kanji_are_not_a_words_first() {
-    // 上がる: が after 上; 歩く: く (ㄲ, not ㅋ)
+    // 歩く: く after る (not devoiced): ㅋ
     let s = read("歩く", MARK_ARAE);
-    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["歩(aru)", "•", "ᄁᆕ"]);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["歩(aru)", "•", "ᄏᆕ"]);
     // a space: か is a word's first again (歩 alone is ほ)
     assert_eq!(layer(&read("歩 かさ", MARK_ARAE), |x| x.jeongeum.as_deref()), ["歩(ho)", "카", "사"]);
     // っ after a kanji closes the kanji's last note (行って: い + ʔ, then て)
@@ -212,7 +212,7 @@ fn two_words_of_kanji_side_by_side_stay_two() {
 fn chinese_forms_are_read_as_the_japanese_kanji() {
     assert_eq!(readings("步いて"), "あるいて");
     let s = read("氣の步いて", MARK_ARAE);
-    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["氣(ki)", "노", "步(aru)", "•", "이", "떼"]);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["氣(ki)", "노", "步(aru)", "•", "이", "테"]);
 }
 
 /// Without kana, Han characters are Chinese, as before.
@@ -294,4 +294,23 @@ fn the_built_dictionary_reads_common_lyrics() {
     // words of kanji read from their parts are still words, shown as one (사용자 지정 2026-12-14)
     assert!(l.is_word("夕闇") && l.is_word("経済政策") && l.is_word("今年"));
     assert!(!l.is_word("今年最初"));
+}
+
+/// 청음 (사용자 지정 2026-12-14, by ear): ㅋㅌㅍㅊ at a word's start and medially; ㄲㄸㅃㅉ after っ and after a devoiced
+/// vowel (a voiceless consonant's i u: ちから chi̥·kka, きく ki̥·kku, した shi̥·tta); a kanji word's first mora is a word's
+/// first, ㅋ, even after a devoiced vowel (地球 chi·kyū).
+#[test]
+fn voiceless_stops_are_tense_only_after_a_geminate_or_a_devoiced_vowel() {
+    let shown = |t: &str| layer(&read(t, MARK_ARAE), |x| x.jeongeum.as_deref()).join("|");
+    for (lyric, want) in [
+        ("さくら", "사|ᄏᆕ|라"),
+        ("わたし", "와|타|ᄉᆜ"),
+        ("ちから", "치|까|라"),
+        ("きく", "키|ᄁᆕ"),
+        ("した", "ᄉᆜ|따"),
+        ("きって", "키ᇹ|떼"),
+        ("まっか", "마ᇹ|까"),
+    ] {
+        assert_eq!(shown(lyric), want, "{lyric}");
+    }
 }

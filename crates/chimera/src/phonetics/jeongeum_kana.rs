@@ -5,7 +5,9 @@
 //! 쓰였으므로, 正音 처리기에 넘기지 않고 여기서 바로 음가를 매긴다).
 //!
 //! 표기 규칙 (책):
-//! - 청음 k t p ch 는 단어 첫머리 ㅋ ㅌ ㅍ ㅊ, 그 밖 ㄲ ㄸ ㅃ ㅉ (카·까, 타·따; 일본어 귀에는 같은 소리).
+//! - 청음 k t p ch 는 ㅋ ㅌ ㅍ ㅊ (가볍게 기식), 다만 촉음 っ 뒤와 무성화 모음 (무성 자음 뒤의 i u: ちから きく した)
+//!   뒤는 ㄲ ㄸ ㅃ ㅉ (무기). 한자 낱말의 첫 박은 낱말 첫머리라 ㅋ (地球 chi·kyū). 사용자 지정 2026-12-14, 귀로 들어
+//!   보고 (ㅋ 가 더 잦다; ちから きく した 의 ka ku ta 는 까 꾸 따). 그 전에는 단어 첫머리만 ㅋ, 그 밖 모두 ㄲ.
 //! - 탁음: が행·だ행은 책의 표기대로 붙은 ㅡ결합 모음 (ㅡ = 유성 표지): ᄀힹ 긔 ᄀᆕ ᄀힻ ᄀힼ / ᄃힹ ᄃힻ ᄃힼ.
 //!   (2026-11-22 에는 ᄀ+붙은 결합모음이 목젖음이라 ㅡ 를 떼어 썼으나, 2026-11-24 에 사용자 지정으로 맞바꿨다:
 //!   붙은 ᄀힹ = [ga], 떨어진 그ㅏ = [ɢa].)
@@ -90,7 +92,7 @@ fn base(c: char) -> Option<(&'static str, char)> {
 /// 종성 ㆁ (소리는 None: 앞 모음을 비음으로).
 fn n_before(rest: &[char]) -> (&'static str, Option<&'static str>) {
     // the kanji reader's hyphen before a piece's vowel: a vowel follows
-    let rest = if rest.first() == Some(&'-') { &rest[1..] } else { rest };
+    let rest = if matches!(rest.first(), Some(&'-' | &WORD_START)) { &rest[1..] } else { rest };
     let Some(&next) = rest.first() else { return ("ᆭ", Some("ɴ")) };
     let Some((cons, vowel)) = base(next) else { return ("ᆭ", Some("ɴ")) };
     match cons {
@@ -112,7 +114,7 @@ fn small_y(c: char) -> Option<char> {
     }
 }
 
-/// 한 박의 正音 표기 (초성 + 중성 블록). `first`: 단어 첫머리 (청음 ㅋㅌㅍㅊ / 그 밖 ㄲㄸㅃㅉ).
+/// 한 박의 正音 표기 (초성 + 중성 블록). `first`: 청음이 ㅋㅌㅍㅊ 인 자리 (false 는 っ·무성화 모음 뒤: ㄲㄸㅃㅉ).
 fn spell(m: &Mora, first: bool) -> String {
     let (c, v, y) = (m.cons, m.vowel, m.yoon);
     // 모음 자모: 요음이면 ㅑ ㅠ ㅛ
@@ -285,17 +287,21 @@ impl JeongeumKana {
         let mut last_vowel: Option<char> = None;
         // 촉음을 받침으로 받은 음절: 뒤 박의 자음 글자를 로마자 끝에 받는다
         let mut geminate: Option<usize> = None;
+        // the mora before (consonant row, vowel): whether its vowel is devoiced; none after ん っ
+        let mut prev: Option<(&str, char)> = None;
         let mut i = 0;
         while i < cs.len() {
             let c = cs[i];
             // a hyphen (the kanji reader's, between a word's pieces): the vowel after it is not a long one
-            if c == '-' {
+            if c == '-' || c == WORD_START {
                 last_vowel = None;
+                prev = None;
                 i += 1;
                 continue;
             }
             // 촉음 っ: 앞 음절의 받침 ㆆ [ʔ]
             if c == 'っ' {
+                prev = None;
                 if let Some(prev) = out.last_mut() {
                     prev.text.push('ᇹ');
                     prev.coda.push(Segment::new("ʔ"));
@@ -309,6 +315,7 @@ impl JeongeumKana {
             // y w s sh h f 앞 종성 ㆁ (비모음: 앞 모음이 콧소리, IPA 의 임시 기호 [ɰ̃] 자리). 낱말 끝은 가나의 ん 처럼
             // 자리가 정해지지 않은 ㄶ [ɴ] (홀로면 ᅙᆞᆭ 처럼 한 박)
             if c == 'ん' {
+                prev = None;
                 let (tail, coda) = n_before(&cs[i + 1..]);
                 if let Some(prev) = out.last_mut() {
                     // つん 은 츻 의 받침 ㅎ 에 ㄴ 을 얹어 츠ᇵ (책: tsundere 츠ᇵ데레), p b m 앞은 ㅎ 에 ㅁ: 츠ᇷ
@@ -352,7 +359,12 @@ impl JeongeumKana {
                 i += 1;
                 continue;
             };
-            let first = at_start && out.is_empty();
+            // 청음 ㅋㅌㅍㅊ, but ㄲㄸㅃㅉ after っ and after a devoiced vowel (a voiceless consonant's i u: ちから chi̥·kka,
+            // きく ki̥·kku, した shi̥·tta) — 사용자 지정 2026-12-14, by ear: medial 청음 is more often ㅋ than ㄲ
+            let after_sokuon = geminate.is_some();
+            let after_devoiced = prev.is_some_and(|(c, v)| matches!(c, "k" | "s" | "t" | "h" | "p") && matches!(v, 'i' | 'u'));
+            let first = !(after_sokuon || after_devoiced);
+            let _ = at_start;
             let (onset, nucleus) = sound(&m, first);
             // し 는 ᄉᆜ: ㅅ 뒤 짧은 숨 [ɕʰi] — 正音 처리기의 ᄉᆜ 와 같은 소리 (책; 일본어 고모음 무성화)
             let mut onset = onset;
@@ -368,6 +380,7 @@ impl JeongeumKana {
             out.push(Syllable { text: spell(&m, first), roman: Some(latin), onset, nucleus: Segment::new(nucleus), ..Default::default() });
             starts.push(start);
             last_vowel = Some(m.vowel);
+            prev = Some((m.cons, m.vowel));
             i += 1;
         }
         out.into_iter().zip(starts).collect()
@@ -392,6 +405,10 @@ impl JeongeumKana {
 /// chip, `鋪道(hodō)` `•` `•`. Not `~`, which upstream writes for a held vowel (a melisma) and lyrics type
 /// for one.
 pub const FILL: &str = "•";
+
+/// Where a kanji word starts inside a run of kana (the kanji reader's, north on): 地球 chi·kyū, the kyū a word's
+/// first mora, its 청음 ㅋ even after the devoiced chi (사용자 지정 2026-12-14: 합성어 뒷부분 첫소리는 ㅋㅌㅍㅊ).
+pub const WORD_START: char = '\u{E002}';
 
 /// The private-use marks [`mark_ruby`] puts around a reading written in the lyrics.
 pub const RUBY_OPEN: char = '\u{E000}';
@@ -824,6 +841,9 @@ impl<'a> KanaReader<'a> {
             // 思う omo·u, は明日 ha·a·shi·ta). A hyphen breaks it, as a typed one does for both readers
             if k > 0 && piece.starts_with(['あ', 'い', 'う', 'え', 'お', 'ア', 'イ', 'ウ', 'エ', 'オ']) {
                 kana.push('-');
+            } else if k > 0 && self.north && matches!(p, Piece::Kanji { .. }) {
+                // a kanji word starts here: its 청음 is a word's first (ㅋ), not the ㄲ after a devoiced vowel
+                kana.push(WORD_START);
             }
             kana.push_str(piece);
         }
