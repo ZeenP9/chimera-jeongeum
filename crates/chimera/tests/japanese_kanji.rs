@@ -15,7 +15,8 @@ use chimera::phonetics::syllables::lyrics_to_syllables_with;
 const TABLE: &str = "W\t今日\tきょう\t?\nW\t明日\tあした\t?\nW\t東京\tとうきょう\nW\t雪\tゆき\nW\t華\tはな\t?\nW\t舗道\tほどう\n\
 W\t夕\tゆう\t?\nW\t闇\tやみ\nW\t歩\tほ\t?\nW\t話\tはなし\t?\nW\t上\tうえ\t?\nW\t山桜\tやまざくら\nW\t山\tやま\t?\nW\t桜\tさくら\nW\t私\tわたし\t?\nW\t歌\tうた\n\
 S\t歩\tある\tく\t5\nS\t話\tはな\tす\t5\nS\t行\tい\tく\t5\nS\t行\tおこな\tう\t5\nS\t思\tおも\tう\t5\nS\t生\tい\tきる\t1\n\
-V\t步\t歩\nV\t氣\t気\nW\t気\tき\t?\nS\t見\tみ\tる\t1\nS\t高\tたか\tい\ta\nS\t来\tく\tる\tk\nS\t上\tあ\tがる\t5\n";
+V\t步\t歩\nV\t氣\t気\nW\t気\tき\t?\nS\t見\tみ\tる\t1\nS\t高\tたか\tい\ta\nS\t来\tく\tる\tk\nS\t上\tあ\tがる\t5\n\
+J\t夕闇\nW\t今年\tことし\nW\t最初\tさいしょ\n";
 
 fn lexicon() -> MandarinLexicon {
     let mut l = MandarinLexicon::new();
@@ -174,14 +175,24 @@ fn a_vowel_after_a_word_piece_is_not_a_long_vowel() {
     }
 }
 
-/// Kanji side by side are one word on the page, though the dictionary keeps only the parts (夕闇 = 夕 + 闇):
-/// 夕闇(yūyami), not 夕(yū) 闇(yami).
+/// Kanji side by side are one word on the page when the dictionary has the word, though it keeps only the
+/// parts' readings (夕闇 = 夕 + 闇, a `J` line): 夕闇(yūyami), not 夕(yū) 闇(yami).
 #[test]
 fn kanji_side_by_side_are_shown_as_one_word() {
     let s = read("夕闇の", MARK_ARAE);
     assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["夕闇(yūyami)", "•", "•", "•", "노"]);
     // one of the parts is a guess (夕 ゆう, せき): the word is
     assert!(s[..4].iter().all(|x| x.reading_guess));
+}
+
+/// Two words side by side stay two (사용자 지정 2026-12-14): 今年最初 is 今年(kotoshi) 最初(saisho), not one
+/// chip over six notes (6650fa3 joined every kanji neighbour).
+#[test]
+fn two_words_of_kanji_side_by_side_stay_two() {
+    let s = read("今年最初の", MARK_ARAE);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["今年(kotoshi)", "•", "•", "最初(saisho)", "•", "•", "노"]);
+    let s = read("今年最初の", 0);
+    assert_eq!(layer(&s, |x| x.roman.as_deref()), ["今年(kotoshi)", "•", "•", "最初(saisho)", "•", "•", "no"]);
 }
 
 /// A character a lyric copied from a Chinese site carries (氣, 步) is read as the Japanese kanji, and shown
@@ -260,4 +271,7 @@ fn the_built_dictionary_reads_common_lyrics() {
     for (form, grey) in [("明日", true), ("何", true), ("今日", false), ("君", false), ("中", false), ("風", false), ("心", false), ("華", false)] {
         assert_eq!(guess(form), Some(grey), "{form}");
     }
+    // words of kanji read from their parts are still words, shown as one (사용자 지정 2026-12-14)
+    assert!(l.is_word("夕闇") && l.is_word("経済政策") && l.is_word("今年"));
+    assert!(!l.is_word("今年最初"));
 }

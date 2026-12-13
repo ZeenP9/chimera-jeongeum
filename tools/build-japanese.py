@@ -28,7 +28,9 @@ What is kept (사용자 지정 2026-12-13: one dictionary, a reading per word, n
   own other readings (今日 こんにち), but always for the few in tools/japanese-extra.tsv (明日 あした / あす).
 - A form of kanji only whose reading is its parts' readings joined (経済政策 = 経済 + 政策, read the same
   way this table is read: longest form first) is left out: the reader finds it from its parts. That halves
-  the table. A form the parts would read otherwise (山桜 やまざくら) stays.
+  the table. A form the parts would read otherwise (山桜 やまざくら) stays. A left-out form is still listed
+  as a word, without its reading (`J` lines): the page shows 夕闇(yūyami) as one word, but 今年最初 as
+  今年(kotoshi) 最初(saisho), two (사용자 지정 2026-12-14).
 
 Source: JMdict (the Electronic Dictionary Research and Development Group, EDRDG), CC BY-SA 4.0 under the
 Group's licence (https://www.edrdg.org/edrdg/licence.html), as published in @johnmorrisdotca/jisho
@@ -367,6 +369,8 @@ def main():
     for form in sorted(table):
         reading, guess = table[form]
         lines.append(f"W\t{form}\t{reading}" + ("\t?" if guess else ""))
+    for form in sorted(f for f in best if f not in table and all(HAS_HAN.match(c) for c in f)):
+        lines.append(f"J\t{form}")
     for han in sorted(stem_list):
         for reading, tail, cls in stem_list[han]:
             lines.append(f"S\t{han}\t{reading}\t{tail}\t{cls}")
@@ -377,7 +381,8 @@ def main():
     n_w = sum(1 for l in lines if l.startswith("W"))
     n_g = sum(1 for l in lines if l.startswith("W") and l.endswith("?"))
     n_s = sum(1 for l in lines if l.startswith("S"))
-    print(f"{dest}: {n_w} forms ({n_g} marked ?) of {len(best)}, {n_s} stems, {len(var)} variants, {os.path.getsize(dest)} bytes; {lost} forms read otherwise")
+    n_j = sum(1 for l in lines if l.startswith("J"))
+    print(f"{dest}: {n_w} forms ({n_g} marked ?) of {len(best)}, {n_j} words read from their parts, {n_s} stems, {len(var)} variants, {os.path.getsize(dest)} bytes; {lost} forms read otherwise")
 
 
 if __name__ == "__main__":

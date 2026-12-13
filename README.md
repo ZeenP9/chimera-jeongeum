@@ -86,7 +86,8 @@ sound of its own, so its reading comes from, in this order:
 The reading is sung through the kana reader. With ⊙ or another piece on, the word shows whole on its
 first chip, the kanji with its Hepburn, `今日(kyō)`, and its other notes as a filled dot `•` (not `~`, which
 is a held vowel): one word, because a
-reading such as 今日 kyō belongs to the two characters together. With ⊙ on, the kana around it are
+reading such as 今日 kyō belongs to the two characters together. Kanji side by side are one chip only when
+the dictionary has them as one word: 夕闇(yūyami), but 今年(kotoshi) 最初(saisho). With ⊙ on, the kana around it are
 正音, so a reader needs neither hiragana nor katakana. With every piece off, the chips are the lyrics
 as written. A chip is dimmed, rarely, where the dictionary had to choose between words written alike (何 nani or
 nan, 開く hiraku or aku) or a singer must choose (明日 ashita or asu, a hand-kept list): write the
@@ -387,7 +388,7 @@ All of them may be redistributed: their licenses are permissive and ship beside 
 | `hakka.txt.gz` | `build-hakka.py` | 漢字音典 MCPDict: its 梅縣 table (《梅县话音档》, 《梅县方言词典》) and 臺灣四縣腔 table (《臺灣客語辭典》) | MIT | yes, with the notice: `HAKKA-LICENSE.txt` |
 | `arabic.txt.gz` | `build-arabic.py` | CAMeL Lab's Arabic ALA-LC romanization data (its word table of Library of Congress catalogue romanizations), with a short list of our own (`tools/arabic-extra.tsv`) | BSD 3-Clause | yes, with the notice: `ARABIC-LICENSE.txt` |
 | `french.txt.gz` | `build-french.py` | Montreal Forced Aligner's French MFA dictionary v3.0.0 (McAuliffe & Sonderegger 2024): one pronunciation a word | CC BY 4.0 | yes, with attribution: `FRENCH-LICENSE.txt` |
-| `japanese.txt.gz` | `build-japanese.py` | JMdict (EDRDG; release named in the file), as published in `@johnmorrisdotca/jisho` 2.12.0: written forms with a kanji and the reading each is sung with, verb and adjective stems; forms whose parts read the same way left out; a few readings by hand (`tools/japanese-extra.tsv`). Its V lines: OpenCC's character tables (opencc-js 1.4.2), Chinese forms read as the Japanese kanji (氣 気, 步 歩) | CC BY-SA 4.0 (the EDRDG licence); the V lines Apache-2.0 | yes, with attribution; this file stays CC BY-SA 4.0: `JAPANESE-LICENSE.txt` |
+| `japanese.txt.gz` | `build-japanese.py` | JMdict (EDRDG; release named in the file), as published in `@johnmorrisdotca/jisho` 2.12.0: written forms with a kanji and the reading each is sung with, verb and adjective stems; forms whose parts read the same way kept only as words, without a reading (J lines: 夕闇 one word, 今年最初 two); a few readings by hand (`tools/japanese-extra.tsv`). Its V lines: OpenCC's character tables (opencc-js 1.4.2), Chinese forms read as the Japanese kanji (氣 気, 步 歩) | CC BY-SA 4.0 (the EDRDG licence); the V lines Apache-2.0 | yes, with attribution; this file stays CC BY-SA 4.0: `JAPANESE-LICENSE.txt` |
 | `crates/chimera/src/phonetics/french_ant.txt` | `build-french-ant.py` | Lexique 3.83 (New, Pallier et al.; lexique.org): which -ant words are participles or adjectives, for French liaison | CC BY-SA 4.0 | yes, with attribution; this list stays CC BY-SA 4.0 |
 
 Not used, because their licenses would bind this project's: CC-CEDICT (CC BY-SA), and with it

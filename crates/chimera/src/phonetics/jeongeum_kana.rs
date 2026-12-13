@@ -26,7 +26,7 @@
 
 use super::syllables::FrontEnd;
 use super::{Segment, Syllable};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 pub fn is_kana(c: char) -> bool {
     matches!(c, '\u{3041}'..='\u{3096}' | '\u{30A1}'..='\u{30FA}' | 'ー')
@@ -389,6 +389,8 @@ pub struct JapaneseLexicon {
     /// a character lyrics copied from a Chinese site may carry → the Japanese kanji it is read as (氣 気, 步 歩,
     /// 來 来, 见 見: OpenCC's tables, only for characters the dictionary itself lacks)
     variants: HashMap<char, char>,
+    /// words of kanji only the table reads from their parts (夕闇 = 夕 + 闇): only to show them as one word
+    joined: HashSet<String>,
     longest: usize,
 }
 
@@ -397,7 +399,8 @@ impl JapaneseLexicon {
         Self::default()
     }
 
-    /// Lines `W<TAB>form<TAB>reading[<TAB>?]`, `S<TAB>stem<TAB>reading<TAB>tail<TAB>class` and `V<TAB>氣<TAB>気`.
+    /// Lines `W<TAB>form<TAB>reading[<TAB>?]`, `S<TAB>stem<TAB>reading<TAB>tail<TAB>class`, `V<TAB>氣<TAB>気` and
+    /// `J<TAB>夕闇`.
     pub fn load(&mut self, text: &str) {
         for line in text.lines() {
             let p: Vec<&str> = line.split('\t').collect();
@@ -405,6 +408,9 @@ impl JapaneseLexicon {
                 ["W", form, reading, rest @ ..] => {
                     self.longest = self.longest.max(form.chars().count());
                     self.words.insert((*form).to_string(), ((*reading).to_string(), rest.first() == Some(&"?")));
+                }
+                ["J", form] => {
+                    self.joined.insert((*form).to_string());
                 }
                 ["V", from, to] => {
                     if let (Some(f), Some(t)) = (from.chars().next(), to.chars().next()) {
@@ -422,6 +428,12 @@ impl JapaneseLexicon {
 
     pub fn is_empty(&self) -> bool {
         self.words.is_empty()
+    }
+
+    /// Whether kanji written side by side are one word of the dictionary (夕闇 yes, 今年最初 no: 今年 + 最初).
+    pub fn is_word(&self, written: &str) -> bool {
+        let w: String = written.chars().map(|c| *self.variants.get(&c).unwrap_or(&c)).collect();
+        self.joined.contains(&w) || self.words.contains_key(&w)
     }
 
     /// The reading of the kanji at `w[i]`: (how many characters it reads, the reading, whether another reading
@@ -810,13 +822,30 @@ impl<'a> KanaReader<'a> {
         };
         let piece_of = |start: usize| bounds.iter().rposition(|b| *b <= start).unwrap_or(0);
         let ends: Vec<usize> = spans.iter().skip(1).map(|(_, st)| *st).chain(std::iter::once(n)).collect();
-        // kanji pieces side by side are shown as one word: the dictionary keeps 夕闇 as 夕 + 闇 (its parts read
-        // it), and the page shows 夕闇(yūyami), not 夕(yū) 闇(yami). Each piece is still sung as its own
+        // kanji pieces side by side are shown as one word when the dictionary has it as one: it keeps 夕闇 as
+        // 夕 + 闇 (its parts read it), and the page shows 夕闇(yūyami), not 夕(yū) 闇(yami); but 今年最初 is
+        // 今年(kotoshi) 最初(saisho) (사용자 지정 2026-12-14: six notes in one chip is too many). The longest
+        // word first. Each piece is still sung as its own
+        let written_of = |q: usize| match pieces[q] {
+            Piece::Kanji { written, .. } => Some(written.as_str()),
+            _ => None,
+        };
         let mut word_of: Vec<usize> = (0..pieces.len()).collect();
-        for p in 1..pieces.len() {
-            if matches!(pieces[p], Piece::Kanji { .. }) && matches!(pieces[p - 1], Piece::Kanji { .. }) {
-                word_of[p] = word_of[p - 1];
+        let mut p = 0;
+        while p < pieces.len() {
+            let run = (p..pieces.len()).take_while(|q| written_of(*q).is_some()).count();
+            let mut take = 1;
+            for k in (2..=run).rev() {
+                let joined: String = (p..p + k).filter_map(written_of).collect();
+                if self.lexicon.is_word(&joined) {
+                    take = k;
+                    break;
+                }
             }
+            for q in p..p + take {
+                word_of[q] = p;
+            }
+            p += take;
         }
         let shown_word = |w: usize| {
             let (mut written_all, mut reading_all, mut guess_all) = (String::new(), String::new(), false);
