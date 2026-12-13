@@ -87,8 +87,9 @@ The reading is sung through the kana reader. With ⊙ or another piece on, the w
 first chip, the kanji with its Hepburn, `今日(kyō)`, and its other notes as `~`: one word, because a
 reading such as 今日 kyō belongs to the two characters together. With ⊙ on, the kana around it are
 正音, so a reader needs neither hiragana nor katakana. With every piece off, the chips are the lyrics
-as written. A chip is dimmed when the dictionary chose its reading among others (明日 ashita or asu):
-write the reading you want after the kanji. Kana after a kanji go on in its word, so their voiceless
+as written. A chip is dimmed, rarely, where the dictionary had to choose between words written alike (何 nani or
+nan, 開く hiraku or aku) or a singer must choose (明日 ashita or asu, a hand-kept list): write the
+reading you want after the kanji. Kana after a kanji go on in its word, so their voiceless
 stops are 正音's ㄲ ㄸ ㅃ ㅉ, not the ㅋ ㅌ ㅍ ㅊ of a word's start; a space starts a word again.
 
 ### The ㅣ button: Polish lyrics in 正音

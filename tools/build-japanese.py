@@ -6,8 +6,8 @@ Usage: python3 -I tools/build-japanese.py [path/to/jisho-package [path/to/opencc
        when no path is given. Their data files are read as data, JSON string literals, never run.)
 Output: public/data/japanese.txt.gz, two kinds of line:
 
-  W<TAB>舗道<TAB>ほどう[<TAB>?]      a written form and the one reading it is sung with ("?": the form has
-                                       another reading too, so the page marks this one as a guess)
+  W<TAB>舗道<TAB>ほどう[<TAB>?]      a written form and the one reading it is sung with ("?": another common
+                                       word is written the same way, so the page marks this one as a guess)
   V<TAB>氣<TAB>気                      a character a lyric copied from a Chinese site may carry, read as the
                                        Japanese kanji (OpenCC's tables; only where the dictionary lacks it)
   S<TAB>歩<TAB>ある<TAB>く<TAB>5      a verb's or adjective's kanji stem, its reading, the kana its dictionary
@@ -22,8 +22,10 @@ What is kept (사용자 지정 2026-12-13: one dictionary, a reading per word, n
 - A form's reading: its entry's first reading that may be written with it; a common entry's before a rare
   one, an entry whose usual spelling it is before one it is another spelling of (中 なか, not うち), a word
   before a bound morpheme (人 ひと, not the suffix じん), then the higher frequency band; a few by hand
-  (tools/japanese-extra.tsv: 空 そら, not から). The form is marked "?" when another reading fits it too (明日 あした,
-  あす; 今日 きょう, こんにち).
+  (tools/japanese-extra.tsv: 空 そら, not から). The form is marked "?" (a grey chip) only when another
+  common word, whose usual spelling it is too, reads it otherwise (何 なに / なん, 開く ひらく / あく); not for a
+  suffix (君 くん), another word's rare spelling (中 うち), a lone kanji's on reading (風 ふう) or the word's
+  own other readings (今日 こんにち), but always for the few in tools/japanese-extra.tsv (明日 あした / あす).
 - A form of kanji only whose reading is its parts' readings joined (経済政策 = 経済 + 政策, read the same
   way this table is read: longest form first) is left out: the reader finds it from its parts. That halves
   the table. A form the parts would read otherwise (山桜 やまざくら) stays.
@@ -127,6 +129,14 @@ def kuru(rest):
     """来る's stem before its kana: き before た て ま (来た, 来て, 来ます), こ before な よ い さ ら (来ない, 来よう,
     来い), く before る れ (来る, 来れば)."""
     return "き" if rest[0] in "たてまち" else "こ" if rest[0] in "なよいさら" else "く"
+
+
+def on_readings(pkg):
+    """Each kanji's on (Sino-Japanese) readings in hiragana, from the package's KANJIDIC2 table (as data)."""
+    s = open(os.path.join(pkg, "dist", "data", "kanji.data.js"), encoding="utf-8").read()
+    rows, _ = json.JSONDecoder().raw_decode(s, s.index("[", s.index("rows:")))
+    hira = lambda t: "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in t)
+    return {r[0]: {hira(x).replace("-", "") for x in r[5]} for r in rows if isinstance(r, list) and len(r) > 5}
 
 
 def han_run(w, i):
@@ -277,12 +287,17 @@ def main():
                         # いって before おこなって), the higher frequency band
                         stems[han].append((rank[:1] + (len(stem),) + rank[1:], stem, tail, cls))
 
-    # readings chosen by hand for what a lyric means (tools/japanese-extra.tsv: 空 そら, not から)
-    chosen = {}
+    # readings chosen by hand for what a lyric means (tools/japanese-extra.tsv: 空 そら, not から), and forms
+    # always marked a guess ("?" lines: 明日 ashita or asu, one word's two readings)
+    chosen, always = {}, set()
     for line in open(os.path.join(ROOT, "tools", "japanese-extra.tsv"), encoding="utf-8"):
         if line.strip() and not line.startswith("#"):
-            form, reading = line.rstrip("\n").split("\t")[:2]
-            chosen[form] = reading
+            first, second = line.rstrip("\n").split("\t")[:2]
+            if first == "?":
+                always.add(second)
+            else:
+                chosen[first] = second
+    on = on_readings(pkg)
 
     best = {}
     for form, cs in cand.items():
@@ -291,8 +306,17 @@ def main():
         if form in chosen:
             assert any(r == chosen[form] for _, r in cs), f"japanese-extra.tsv: JMdict has no {chosen[form]} for {form}"
             reading = chosen[form]
-        others = {r for _, r in cs if r != reading}
-        best[form] = (reading, bool(others))
+        # "?" only when another word is written the same way and is as much this form's own (사용자 지정
+        # 2026-12-14: on the page's black, grey chips must be few and mean something): a different entry,
+        # common, the form its usual spelling, not a bound morpheme, and for a lone kanji not one of its on
+        # readings (風 ふう, 中 ちゅう, 心 しん live in compounds). 何 なに / なん is one. A word's own other
+        # readings (今日 こんにち, 夜 よ) are not: the hand list marks the few a singer must choose (明日)
+        ident = next(rank[-1] for rank, r in cs if r == reading)
+        others = {
+            r for rank, r in cs
+            if r != reading and rank[-1] != ident and rank[:4] == (0, 0, 0, 0) and not (len(form) == 1 and r in on.get(form, ()))
+        }
+        best[form] = (reading, bool(others) or form in always)
 
     stem_list = {}
     for han, v in stems.items():

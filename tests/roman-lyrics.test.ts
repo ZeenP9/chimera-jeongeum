@@ -107,8 +107,8 @@ describe("the Latin-letter layer in the web app", () => {
     setJeongeumMarks(4);
     const s = lyricsToSyllables("雪の華 明日");
     expect(s.map((x) => x.jeongeum ?? x.text)).toEqual(["雪(yuki)", "~", "노", "華(hana)", "~", "明日(ashita)", "~", "~"]);
-    // a reading the dictionary chose among others is a guess (華 hana / ka, 明日 ashita / asu)
-    expect(s.map((x) => x.readingGuess ?? false)).toEqual([false, false, false, true, true, true, true, true]);
+    // grey only where a singer must choose (明日 ashita / asu); 華 (also か, a lone kanji's on reading) is not
+    expect(s.map((x) => x.readingGuess ?? false)).toEqual([false, false, false, false, false, true, true, true]);
     // every slice off: as written, and sung
     setJeongeumMarks(0);
     const off = lyricsToSyllables("雪の華");

@@ -238,6 +238,7 @@ fn the_built_dictionary_reads_common_lyrics() {
         ("経済政策", "けいざいせいさく"),
         ("山桜", "やまざくら"),
         ("来ない", "こない"),
+        // 何 is grey (なに, なん), 君 中 風 今日 are not (사용자 지정 2026-12-14)
         // a word before a bound morpheme, a form's usual word before a rare spelling, and the hand list
         // (tools/japanese-extra.tsv): 夕闇の中を, 人, 空, 前 (rank bug of 3e321ee: うち, じん, から, ぜん)
         ("夕闇の中を", "ゆうやみのなかを"),
@@ -253,5 +254,10 @@ fn the_built_dictionary_reads_common_lyrics() {
         ("華", "はな"),
     ] {
         assert_eq!(read(lyric), reading, "{lyric}");
+    }
+    // grey chips are few (사용자 지정 2026-12-14): where another common word is written the same, or the hand list
+    let guess = |s: &str| l.at(&s.chars().collect::<Vec<_>>(), 0).map(|x| x.2);
+    for (form, grey) in [("明日", true), ("何", true), ("今日", false), ("君", false), ("中", false), ("風", false), ("心", false), ("華", false)] {
+        assert_eq!(guess(form), Some(grey), "{form}");
     }
 }
