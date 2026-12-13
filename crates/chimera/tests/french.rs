@@ -139,6 +139,27 @@ fn a_sentence_with_its_schwas_and_no_liaison() {
 }
 
 #[test]
+fn a_sung_e_muet_is_offered_before_a_consonant_only() {
+    // 사용자 지정 2026-12-13: 작시법의 e caduc. 자음 앞의 끝 e 만 후보 (곡조에 음표가 남으면 화면이 넣는다)
+    let e = |text: &str| -> Vec<Option<(String, String)>> {
+        syllables(text, MARK_FR).iter().map(|s| s.mute_e.as_ref().map(|e| (e.onset.iter().map(|o| o.ipa.as_str()).collect::<String>(), e.jeongeum.clone().unwrap_or_default()))).collect()
+    };
+    let some = |o: &str, j: &str| Some((o.to_string(), j.to_string()));
+    // comme les: m + ə, 正音 믜 (앞 음절은 ᄁᆟᆷ 그대로); autres 는 줄 끝이라 없다
+    assert_eq!(e("comme les autres"), vec![some("m", "믜"), None, None, None]);
+    // 모음 앞 (comme un) 은 앙셰느망, 줄 끝은 셈하지 않는다
+    assert!(e("comme un").iter().all(Option::is_none));
+    assert!(e("comme").iter().all(Option::is_none));
+    // 자음 무리: reste là 는 t 만 넘어가고 앞 음절은 ㅎ래스 로 다시 적는다
+    let s = syllables("reste là", MARK_FR);
+    let r = s[0].mute_e.as_ref().unwrap();
+    assert_eq!(r.onset.iter().map(|o| o.ipa.as_str()).collect::<String>(), "t");
+    assert_eq!(r.mute_host.as_deref().map(jamo), Some(jamo("ㅎ래스")));
+    // 동사 -ent (chantent [ʃɑ̃t]) 도 e muet
+    assert!(syllables("elles chantent toujours", MARK_FR).iter().filter(|s| s.mute_e.is_some()).count() == 2);
+}
+
+#[test]
 fn jeongeum_tj_s_qu_and_zj() {
     // 사용자 지정 2026-12-13: t+j = ㅊ + y계 (춍), 자음 앞 s = 스 블록, qu + ɛ = 퀘, z+j = ㅿ + y계 한 블록
     assert_eq!(jeongeum("question"), jamo("퀘스·쵸ᇰ"));

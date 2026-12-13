@@ -104,11 +104,39 @@ export function fitLine(line: Syllable[], phrase: readonly [number, number][]): 
 export function fitSong(tune: Tune, syls: Syllable[], shift = 0): { notes: SungNote[]; from: number[] } {
   const notes: SungNote[] = [], from: number[] = [];
   lines(syls, phraseSize(tune)).forEach((line, k) => {
-    const f = fitLine(line.map((i) => syls[i]), tune.phrases[k % tune.phrases.length]);
+    const phrase = tune.phrases[k % tune.phrases.length];
+    const sung = withMuteE(line.map((i) => syls[i]), line, phrase.length);
+    const f = fitLine(sung.syls, phrase);
     for (const n of f.notes) notes.push({ ...n, midi: n.midi + shift });
-    for (const j of f.from) from.push(line[j]);
+    for (const j of f.from) from.push(sung.index[j]);
   });
   return { notes, from };
+}
+
+/**
+ * 正音 (프랑스어): 줄에 음표가 남으면, 남는 만큼 낱말 끝 e muet (`muteE`) 를 앞에서부터 차례로 음절로 넣는다
+ * (사용자 지정 2026-12-13: (나) 음표가 남을 때만, 작시법의 e caduc 규칙). 앞 음절의 끝 받침 (첫소리가 될 수 있는 무리) 이 그 첫소리로 가고,
+ * 앞 음절의 표기 (正音) 는 그대로 둔다 (ᄁᆟᆷ믜). 그래도 남는 음표는 전처럼 멜리스마. `index`: 각 음절의 `syls` 자리
+ * (넣은 e 는 앞 음절의 자리).
+ */
+export function withMuteE(line: Syllable[], index: number[], noteCount: number): { syls: Syllable[]; index: number[] } {
+  let spare = noteCount - line.length;
+  if (spare <= 0 || !line.some((s) => s.muteE?.length)) return { syls: line, index };
+  const syls: Syllable[] = [], at: number[] = [];
+  line.forEach((s, i) => {
+    const e = s.muteE?.[0];
+    if (e && spare > 0 && s.coda.length) {
+      spare--;
+      const text = s.text.endsWith(e.text) && s.text.length > e.text.length ? s.text.slice(0, s.text.length - e.text.length) : s.text;
+      syls.push({ ...s, text, coda: s.coda.slice(0, s.coda.length - e.onset.length), wordEnd: false, phraseEnd: false, muteE: undefined, ...(e.muteHost ? { jeongeum: e.muteHost, jeongeumQuick: undefined } : {}) });
+      syls.push({ ...e, wordEnd: s.wordEnd, phraseEnd: s.phraseEnd });
+      at.push(index[i], index[i]);
+    } else {
+      syls.push(s);
+      at.push(index[i]);
+    }
+  });
+  return { syls, index: at };
 }
 
 /** 읽기용 곡에서 자음 묶음으로 세지 않는 소리: 반모음과, 된소리·모음 첫머리의 성문 폐쇄 (까 [k ʔ], 과 [k w]) */

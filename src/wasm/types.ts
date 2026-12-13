@@ -223,6 +223,13 @@ export interface Syllable {
    * the 正音 switch's top slice is off and another is on (see `lyricOf`); unset: `text` is drawn there
    */
   roman?: string;
+  /**
+   * fork (正音, French): the sung e muet that may follow this syllable (comme → com·me): one syllable, put in by
+   * `fitSong` only where the tune's line has a note to spare (작시법의 e caduc 규칙; crates/chimera/src/phonetics/french.rs `mute_e`)
+   */
+  muteE?: Syllable[];
+  /** fork (正音): on a `muteE` syllable only: the 正音 of the syllable before it while the e is sung (reste ㅎ래스 + 띄); unset: as written */
+  muteHost?: string;
   onset: Segment[];
   nucleus: Segment;
   coda: Segment[];

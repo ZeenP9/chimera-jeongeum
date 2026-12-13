@@ -10,6 +10,7 @@ await initEngine();
 const { lyricsToSyllables, setJeongeumMarks, hasLatin } = await import("../src/wasm/engine.ts");
 const { call } = await import("../src/wasm/chimera.ts");
 const { readingBits, READ_ARAE, READ_FR, READ_I, READ_EU } = await import("../src/mood/store.ts");
+const { fitSong } = await import("../src/song/fit.ts");
 
 const table = () => gunzipSync(readFileSync(fileURLToPath(new URL("../public/data/french.txt.gz", import.meta.url)))).toString("utf8");
 const sounds = (s: ReturnType<typeof lyricsToSyllables>) =>
@@ -43,5 +44,25 @@ describe("French lyrics in the web app", () => {
     expect(s.map((x) => x.text)).toEqual(["Les", "en", "fants", "ont", "un", "a", "mi", "il", "ar", "rive"]);
     // without the French bit the same words are English, as before
     expect(read(0, "les amis").some((x) => x.nucleus.ipa.includes("ᶠ"))).toBe(false);
+  });
+
+  test("a sung e muet takes a spare note, before a consonant only (작시법의 e caduc, 2026-12-13)", () => {
+    call("frLoad", { text: table() });
+    const s = read(READ_FR | READ_ARAE, "comme les autres");
+    // comme 는 les (자음) 앞이라 e muet 후보, autres 는 줄 끝이라 아니다
+    expect(s[0].muteE?.[0].jeongeum).toBe("믜");
+    expect(s.at(-1)?.muteE).toBeUndefined();
+    const tune = (n: number) => ({ id: "t", name: "t", bpm: 100, octave: { male: 0, female: 0, child: 0 }, phrases: [Array.from({ length: n }, () => [60, 1] as [number, number])] });
+    // 음표가 음절 수만큼: e 를 부르지 않는다
+    const tight = fitSong(tune(s.length), s);
+    expect(tight.notes.map((n) => n.syl.jeongeum)).toEqual(s.map((x) => x.jeongeum));
+    // 음표가 하나 남으면: comme 의 e 가 그 음표를 가진다 (앞 음절의 표기는 ᄁᆟᆷ 그대로, 소리는 [kɔ.mə])
+    const loose = fitSong(tune(s.length + 1), s);
+    expect(loose.notes.map((n) => n.syl.jeongeum).slice(0, 2)).toEqual(["ᄁᆟᆷ", "믜"]);
+    expect(loose.notes[0].syl.coda).toEqual([]);
+    expect(loose.notes[1].syl.onset.map((o) => o.ipa)).toEqual(["m"]);
+    expect(loose.from.slice(0, 2)).toEqual([0, 0]);
+    // 모음 앞 (comme un) 은 앙셰느망: e 후보가 없다
+    expect(read(READ_FR | READ_ARAE, "comme un fou")[0].muteE).toBeUndefined();
   });
 });

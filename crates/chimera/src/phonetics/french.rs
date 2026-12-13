@@ -541,6 +541,74 @@ impl<'a> French<'a> {
         spell(word)
     }
 
+    /// 이 낱말 끝에서 노래로 부를 수 있는 e muet 음절 (사용자 지정 2026-12-13, 작시법의 e caduc 규칙): 적힌 끝이
+    /// -e -es 또는 소리 없는 동사 -ent 이고, 그 앞이 자음 소리 (낱말의 마지막 소리가 자음) 이며, 바로 뒤 낱말이 같은 줄에서
+    /// 자음 (h aspiré 포함) 으로 시작할 때. 모음 앞에서는 앙셰느망으로 사라지고 줄 끝은 셈하지 않는다. 이미 schwa
+    /// 음절로 읽은 낱말 (autre 의 -tre, le je) 은 넣지 않는다. 낱말의 마지막 받침이 그 음절의 첫소리가 된다.
+    fn mute_e(&self, word: &str, syls: &[Syllable]) -> Option<Syllable> {
+        let lower = word.to_lowercase();
+        let last = syls.last()?;
+        let c = last.coda.last()?;
+        if last.nucleus.ipa == SCHWA || matches!(c.ipa.as_str(), "j" | "w" | "ɥ") {
+            return None;
+        }
+        let w: Vec<char> = lower.chars().collect();
+        // 소리 없는 동사 -ent (chantent [ʃɑ̃t]): 받침이 있으면 (seulement [sœl.mɑ̃] 은 받침이 없어 위에서 걸렀다)
+        let ending = if lower.ends_with("ent") {
+            3
+        } else if lower.ends_with("es") {
+            2
+        } else if lower.ends_with('e') {
+            1
+        } else {
+            return None;
+        };
+        // 끝 e 앞의 글자: 자음 글자 (qu gu 의 u 도 자음 글자의 일부)
+        let before = w.len().checked_sub(ending + 1).map(|i| (i, w[i]))?;
+        let consonant_letter = !SPELL_VOWELS.contains(before.1) || (before.1 == 'u' && before.0 > 0 && matches!(w[before.0 - 1], 'q' | 'g'));
+        if !consonant_letter {
+            return None;
+        }
+        // 뒤 낱말: 같은 줄 (구두점·줄바꿈 없이), 자음 소리로 시작
+        let here = self.at.get().checked_sub(1).and_then(|i| self.units.get(i))?;
+        if here.pause || here.joined {
+            return None;
+        }
+        let next = self.units.get(self.at.get())?;
+        if french_liaison::takes_liaison(&next.word) {
+            return None;
+        }
+        // 화면에 보일 글자: 낱말 끝의 자음 글자 무리 + e (comme → me)
+        let nasal = last.nucleus.ipa.ends_with('ⁿ') || last.nucleus.ipa == "ɒᶠ";
+        let mut k = w.len() - ending;
+        while k > 0 && !SPELL_VOWELS.contains(w[k - 1]) && !(nasal && matches!(w[k - 1], 'n' | 'm') && k >= 2 && SPELL_VOWELS.contains(w[k - 2])) {
+            k -= 1;
+        }
+        // qu gu 의 u 도 (langue → gue)
+        if k >= 2 && w[k - 1] == 'u' && matches!(w[k - 2], 'q' | 'g') {
+            k -= 2;
+        }
+        let text: String = word.chars().skip(k).collect();
+        // 첫소리: 받침 끝에서 첫소리가 될 수 있는 가장 긴 무리 (chambre [ʃɑ̃.bʁə], reste [ʁɛs.tə])
+        let n = (1..=last.coda.len().min(2)).rev().find(|&k| legal_onset(&last.coda[last.coda.len() - k..].iter().map(|x| x.ipa.as_str()).collect::<Vec<_>>())).unwrap_or(1);
+        let onset: Vec<Segment> = last.coda[last.coda.len() - n..].to_vec();
+        let mut e = Syllable { text, onset, nucleus: Segment::new(SCHWA), closing: Some(1.0), ..Default::default() };
+        // 正音: e 를 부를 때의 낱말 전체를 다시 적는다 (뒤 음절이 자음으로 시작하는 s 는 스, r 은 앞 음절의 받침 ㅎ).
+        // 받침 하나가 넘어간 앞 음절은 표기를 그대로 둔다 (comme ᄁᆟᆷ믜, 사용자 지정 2026-12-13)
+        let mut sung: Vec<Syllable> = syls.to_vec();
+        if let Some(h) = sung.last_mut() {
+            h.coda.truncate(h.coda.len() - n);
+        }
+        sung.push(e.clone());
+        super::french_jeongeum::spell_word(word, &mut sung);
+        e.jeongeum = sung.last().and_then(|x| x.jeongeum.clone());
+        // 받침으로 적히지 않은 자음 (자음 무리의 끝, 비모음 뒤의 ㅡ 블록) 이 넘어가면 앞 음절을 다시 적는다
+        if last.coda.len() > n || n > 1 || nasal {
+            e.mute_host = sung.get(sung.len() - 2).and_then(|x| x.jeongeum.clone());
+        }
+        Some(e)
+    }
+
     /// 이 조각의 리에종 판정: 미리 읽어 둔 차례에서 같은 낱말을 찾는다.
     fn unit(&self, part: &str) -> Unit {
         let want = part.to_lowercase();
@@ -671,6 +739,12 @@ impl FrontEnd for French<'_> {
         self.last.replace(left);
         // 정간보의 正音 (북쪽 조각이 켜졌을 때 화면이 보인다; 소리는 그대로)
         super::french_jeongeum::spell_word(word, &mut out);
+        // 노래로 부를 수 있는 끝 e muet (작시법의 e caduc): 곡조에 음표가 남으면 화면이 넣는다
+        if let Some(e) = self.mute_e(word, &out)
+            && let Some(last) = out.last_mut()
+        {
+            last.mute_e = Some(Box::new(e));
+        }
         out
     }
     /// 뒤 낱말을 읽으며 정한 앞 낱말의 끝 (넘어간 받침, 풀린 비모음) 을 앞 낱말의 마지막 음절에 넣는다.

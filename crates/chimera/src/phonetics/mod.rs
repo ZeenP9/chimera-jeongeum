@@ -139,8 +139,19 @@ impl Serialize for ForPage<'_> {
             jeongeum_quick: Option<&'a str>,
             #[serde(skip_serializing_if = "Option::is_none")]
             roman: Option<&'a str>,
+            #[serde(rename = "muteE", skip_serializing_if = "Option::is_none")]
+            mute_e: Option<ForPage<'a>>,
+            #[serde(rename = "muteHost", skip_serializing_if = "Option::is_none")]
+            mute_host: Option<&'a str>,
         }
-        ser.collect_seq(self.0.iter().map(|s| One { syllable: s, jeongeum: s.jeongeum.as_deref(), jeongeum_quick: s.jeongeum_quick.as_deref(), roman: s.roman.as_deref() }))
+        ser.collect_seq(self.0.iter().map(|s| One {
+            syllable: s,
+            jeongeum: s.jeongeum.as_deref(),
+            jeongeum_quick: s.jeongeum_quick.as_deref(),
+            roman: s.roman.as_deref(),
+            mute_e: s.mute_e.as_deref().map(|e| ForPage(std::slice::from_ref(e))),
+            mute_host: s.mute_host.as_deref(),
+        }))
     }
 }
 
@@ -171,6 +182,16 @@ pub struct Syllable {
     /// spelled). Like `jeongeum`, it reaches the page through `ForPage` only
     #[serde(default, skip_serializing)]
     pub roman: Option<String>,
+    /// fork (正音, 프랑스어): 이 낱말 끝에서 노래로 부를 수 있는 e muet 음절 (comme → com·me). 곡조의 줄에 음표가
+    /// 남을 때만 화면 (src/song/fit.ts `fitSong`) 이 이 음절 뒤에 넣는다: 이 음절의 마지막 받침이 그 첫소리가 된다.
+    /// 작시법의 e caduc 규칙 (사용자 지정 2026-12-13): 자음 소리 뒤의 끝 e (-e -es, 동사 -ent) 가 자음 (h aspiré
+    /// 포함) 으로 시작하는 뒤 낱말 앞에 올 때만. 모음 앞 (앙셰느망) 과 줄 끝은 셈하지 않는다. `ForPage` 로만 간다
+    #[serde(default, skip_serializing)]
+    pub mute_e: Option<Box<Syllable>>,
+    /// fork (正音): `mute_e` 음절에만: 그 e 를 부를 때 앞 음절의 正音 (reste: ㅎ래스트 → ㅎ래스 + 띄). None: 앞 음절의
+    /// 표기 그대로 (받침 하나가 넘어간 comme 는 ᄁᆟᆷ + 믜)
+    #[serde(default, skip_serializing)]
+    pub mute_host: Option<String>,
     pub onset: Vec<Segment>,
     /// vowel (a diphthong stays one nucleus: "aɪ")
     pub nucleus: Segment,
