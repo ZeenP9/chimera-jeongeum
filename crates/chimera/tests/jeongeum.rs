@@ -978,3 +978,32 @@ fn the_fork_readers_keep_the_written_word_and_put_jeongeum_beside_it() {
     let small = written("きょう");
     assert_eq!(small[0].0, "きょ", "a small kana stays with its kana");
 }
+
+/// 발음 ん 의 받침 (사용자 지정 2026-12-14): 낱말 안에서는 뒤 박을 따라 ㅁ [m] · ㄴ [n] · ㄴㆆ [ɲ] · ㅇ [ŋ] ·
+/// 종성 ㆁ (비모음: 앞 모음이 콧소리), 낱말 끝은 자리가 정해지지 않은 ㄶ [ɴ] (新聞 ᄉᆜᆷᄇᆕᆭ; 그 전에는 늘 ㄶ).
+#[test]
+fn the_moraic_nasal_takes_the_place_of_the_kana_after_it() {
+    use chimera::phonetics::jeongeum_kana::JeongeumKana;
+    use chimera::phonetics::syllables::FrontEnd;
+    let read = |w: &str| JeongeumKana.word(w);
+    let shown = |w: &str| read(w).into_iter().map(|s| s.text).collect::<Vec<_>>().join("");
+    assert_eq!(shown("しんぶん"), "ᄉᆜᆷᄇᆕᆭ");
+    let n = read("しんぶん");
+    assert_eq!(n[0].coda.iter().map(|c| c.ipa.as_str()).collect::<Vec<_>>(), ["m"]);
+    assert_eq!(n[1].coda.iter().map(|c| c.ipa.as_str()).collect::<Vec<_>>(), ["ɴ"]);
+    // ㅁ ㄴ ㄴㆆ ㅇ: the nasal sounds where the next consonant is made
+    for (w, tail, ipa) in [("さんぽ", "ᆷ", "m"), ("ほんだ", "ᆫ", "n"), ("かんじ", "ᆫᇹ", "ɲ"), ("こんにちは", "ᆫᇹ", "ɲ"), ("りんご", "ᆼ", "ŋ")] {
+        let s = read(w);
+        assert!(s[0].text.ends_with(tail), "{w}: {}", s[0].text);
+        assert_eq!(s[0].coda.last().map(|c| c.ipa.as_str()), Some(ipa), "{w}");
+    }
+    // before a vowel, y, w, s, sh, h, f: 종성 ㆁ, the vowel before it nasal, no consonant
+    for w in ["れんあい", "ほんや", "でんわ", "あんしん", "せんせい", "ほんふう", "ほんひ"] {
+        let s = read(w);
+        assert!(s[0].text.ends_with('ᇰ'), "{w}: {}", s[0].text);
+        assert!(s[0].coda.is_empty() && s[0].nucleus.nasalized == Some(true), "{w}: {:?}", s[0]);
+    }
+    // つん: the book's 츠ᇵ (tsundere), and 츠ᇷ before p b m
+    assert!(shown("つんでれ").starts_with("츠ᇵ"));
+    assert!(shown("つんば").starts_with("츠ᇷ"));
+}

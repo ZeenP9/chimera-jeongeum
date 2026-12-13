@@ -11,7 +11,8 @@
 //!   붙은 ᄀힹ = [ga], 떨어진 그ㅏ = [ɢa].)
 //!   ぐ 는 ᄀᆕ, ぢ 지, づ ᅀᅴ, ざ행 ᅀᅡ 지 ᅀᅴ ᅀᅦ ᅀᅩ, ば행 바 비 ᄇᆕ 베 보.
 //! - う단은 ㅜ 대신 ᅟᆕ [ʉ] (ᄏᆕ ᄉᆕ ᄂᆕ ᄆᆕ ᄅᆕ ᄒᆕ ᄇᆕ ᄑᆕ, う 단독 ᄋᆕ); し ᄉᆜ, つ 츻 (ᄎᆕᇹ 의 줄인 꼴).
-//! - 촉음 っ = 받침 ㆆ [ʔ] (나ᅙᅡ떼 처럼 다음 음절 첫소리로 적은 곳도 있지만 받침으로 통일), 발음 ん = 받침 ㄶ [ɴ].
+//! - 촉음 っ = 받침 ㆆ [ʔ] (나ᅙᅡ떼 처럼 다음 음절 첫소리로 적은 곳도 있지만 받침으로 통일), 발음 ん = 받침: 낱말 안에서는
+//!   뒤 박을 따라 ㅁ ㄴ ㄴㆆ ㅇ 종성ㆁ(비모음), 낱말 끝은 ㄶ [ɴ] (사용자 지정 2026-12-14).
 //! - 장음 ー 와 おう 의 う 는 모음을 한 박 더 (호도오).
 //! 소리: a i ʉ e̞ o̞, 청음은 첫머리만 가볍게 기식, 탁음은 유성 g d b z dʑ, し ɕ ち tɕ つ ts ひ ç ふ ɸ.
 //! 아직: 조사 は·へ 를 wa·e 로 읽는 일(형태소 분석이 필요), 문장 속 한자의 일본어 독음(사전이 필요).
@@ -81,6 +82,24 @@ fn base(c: char) -> Option<(&'static str, char)> {
         'ぇ' => Some(("", 'e')),
         'ぉ' => Some(("", 'o')),
         _ => None,
+    }
+}
+
+/// ん 의 받침 글자와 소리, 뒤의 가나 `rest` 로 (사용자 지정 2026-12-14): 낱말 끝 ㄶ [ɴ], p b m 앞 ㅁ [m],
+/// t d n ts z r 앞 ㄴ [n], ch j ni ny 앞 ㄴㆆ [ɲ] (폴란드어의 앤ᇹ 와 같은 겹받침), k g 앞 ㅇ [ŋ], 모음 y w s sh h f 앞
+/// 종성 ㆁ (소리는 None: 앞 모음을 비음으로).
+fn n_before(rest: &[char]) -> (&'static str, Option<&'static str>) {
+    // the kanji reader's hyphen before a piece's vowel: a vowel follows
+    let rest = if rest.first() == Some(&'-') { &rest[1..] } else { rest };
+    let Some(&next) = rest.first() else { return ("ᆭ", Some("ɴ")) };
+    let Some((cons, vowel)) = base(next) else { return ("ᆭ", Some("ɴ")) };
+    match cons {
+        "p" | "b" | "m" => ("ᆷ", Some("m")),
+        // ち ぢ じ に (and their ゃ ゅ ょ) begin [tɕ dʑ ɲ]
+        "t" | "d" | "z" | "n" if vowel == 'i' => ("ᆫᇹ", Some("ɲ")),
+        "t" | "d" | "n" | "z" | "r" => ("ᆫ", Some("n")),
+        "k" | "g" => ("ᆼ", Some("ŋ")),
+        _ => ("ᇰ", None),
     }
 }
 
@@ -285,16 +304,23 @@ impl JeongeumKana {
                 i += 1;
                 continue;
             }
-            // 발음 ん: 앞 음절의 받침 ㄶ [ɴ] (홀로면 ᅙᆞᆭ 처럼 한 박)
+            // 발음 ん: 앞 음절의 받침. 낱말 안에서 뒤 박이 정해지면 그 자리의 소리 (사용자 지정 2026-12-14: 新聞
+            // ᄉᆜᆷᄇᆕᆭ): p b m 앞 ㅁ [m], t d n ts z r 앞 ㄴ [n], ch j ny 앞 겹받침 ㄴㆆ [ɲ], k g 앞 ㅇ [ŋ], 모음
+            // y w s sh h f 앞 종성 ㆁ (비모음: 앞 모음이 콧소리, IPA 의 임시 기호 [ɰ̃] 자리). 낱말 끝은 가나의 ん 처럼
+            // 자리가 정해지지 않은 ㄶ [ɴ] (홀로면 ᅙᆞᆭ 처럼 한 박)
             if c == 'ん' {
+                let (tail, coda) = n_before(&cs[i + 1..]);
                 if let Some(prev) = out.last_mut() {
-                    // つん 은 츻 의 받침 ㅎ 에 ㄴ 을 얹어 츠ᇵ (책: tsundere 츠ᇵ데레)
+                    // つん 은 츻 의 받침 ㅎ 에 ㄴ 을 얹어 츠ᇵ (책: tsundere 츠ᇵ데레), p b m 앞은 ㅎ 에 ㅁ: 츠ᇷ
                     if prev.text == "츻" {
-                        prev.text = "츠ᇵ".into();
+                        prev.text = if tail == "ᆷ" { "츠ᇷ" } else { "츠ᇵ" }.into();
                     } else {
-                        prev.text.push('ᆭ');
+                        prev.text.push_str(tail);
                     }
-                    prev.coda.push(Segment::new("ɴ"));
+                    match coda {
+                        Some(k) => prev.coda.push(Segment::new(k)),
+                        None => prev.nucleus.nasalized = Some(true),
+                    }
                     if let Some(r) = prev.roman.as_mut() {
                         r.push('n');
                     }
