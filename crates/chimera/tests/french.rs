@@ -118,9 +118,9 @@ fn jeongeum_follows_the_users_french_table() {
     // r: 낱말 안 모음 뒤는 받침 ㅎ + ㄹ, 자음 뒤는 그 자음 블록의 받침 ㅎ, 첫머리는 ㅎ + ㄹ, 받침은 ᇶ
     assert_eq!(jeongeum("Je voudrais trouver l'amour"), jamo("ᅀᅴ ᄫᅮ·듷래 틓루·ᄫᅦ 라·무ᇶ"));
     assert_eq!(jeongeum("Car rien n'est gratuit"), jamo("까ᇶ ㅎ리야ᇰ 내 긓라·ᄐᆔ"));
-    // l: 낱말 안 모음 사이는 받침 ㄹ + ㄹ, 받침 [j] 는 ᇙ
+    // l: 낱말 안 모음 사이는 받침 ㄹ + ㄹ, 모음 뒤 [j] 는 ᄋᆜ 블록
     assert_eq!(jeongeum("Caramels, bonbons et chocolats"), jamo("깧·라·맬 보ᇰ·보ᇰ 에 쇼·ᄁᆟᆯ·라"));
-    assert_eq!(jeongeum("le soleil, la fille"), jamo("릐 ᄊᆟᆯ·래ᇙ 라 ᅗᆜ"));
+    assert_eq!(jeongeum("le soleil, la fille"), jamo("릐 ᄊᆟᆯ·래ᄋᆜ 라 ᅗᆜ"));
     // 반모음: 자음 + w 는 ㅡ 블록 + w계, ɥi 는 ㆌ
     assert_eq!(jeongeum("la première fois"), jamo("라 픟릐·미얘ᇶ ㆄ와"));
     assert_eq!(jeongeum("Je suis une femme"), jamo("ᅀᅴ ᄉᆔ ᅀᆛᆫ ᅗᅡᆷ"));
@@ -167,9 +167,14 @@ fn jeongeum_tj_s_qu_and_zj() {
     assert_eq!(jeongeum("tiens"), jamo("챠ᇰ"));
     assert_eq!(jeongeum("reste"), jamo("ㅎ래스트"));
     assert_eq!(jeongeum("les yeux bleus"), jamo("레 ᅀퟂ 블ᄅᆚ"));
-    // 철자 -il -ill 의 [ij] 는 ᆜ (사용자 지정 2026-12-13), -eil 의 [ɛj] 는 받침 ㅭ 그대로
+    // 철자 -il -ill 의 [ij] 는 ᆜ (사용자 지정 2026-12-13); -eil -ail -euil 의 [ɛj] [aj] [œj] 는 뒤에 ᄋᆜ
+    // 블록 (사용자 지정 2026-12-14)
     assert_eq!(jeongeum("la fille"), jamo("라 ᅗᆜ"));
     assert_eq!(jeongeum("famille"), jamo("ᅗᅡ·ᄆᆜ"));
+    assert_eq!(jeongeum("bataille"), jamo("바·따ᄋᆜ"));
+    assert_eq!(jeongeum("feuille"), jamo("ᅗᆈᄋᆜ"));
+    assert_eq!(jeongeum("fauteuil"), jamo("ᅗᅩ·ᄄᆈᄋᆜ"));
+    assert_eq!(jeongeum("travail"), jamo("틓라·ᄫᅡᄋᆜ"));
     // font 은 t 로 잇는다
     assert_eq!(read("font un"), "fɔ\u{303}.tœ\u{303}");
 }

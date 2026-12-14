@@ -15,7 +15,7 @@
 //! l: 낱말 안 모음 사이에서는 앞 음절 받침 ㄹ + 초성 ㄹ (Hélène 엘렌), 자음 뒤면 그 자음의 ㅡ 블록에 받침 ㄹ
 //!   (plus 쁠ᄅᆛ).
 //! 반모음: 자음 + [j] 는 그 자음의 ㅣ 블록 + y계 (bien 비야ᇰ, premier ㅍ희미예), 자음 + [w] 는 그 자음의
-//!   ㅡ 블록 + w계 (moi 므와, fois ㆄ와), [ɥi] 는 ㆌ (suis ᄉᆔ, nuit ᄂᆔ). 받침 [j] (-il -ill) 는 ㅭ (soleil ᄉᆟᆯ래ᇙ).
+//!   ㅡ 블록 + w계 (moi 므와, fois ㆄ와), [ɥi] 는 ㆌ (suis ᄉᆔ, nuit ᄂᆔ). 모음 뒤 [j] (-eil -ail -euil) 는 ᄋᆜ 블록 (soleil ᄊᆟᆯ래ᄋᆜ).
 //! 받침이 될 글자가 없거나 받침이 둘째인 자음은 ㅡ 블록으로 (rose 로ᅀᅳ, autre 오트흐).
 //!
 //! 정한 것 (곡마다 흔들리던 곳): 모음 앞 p t k 는 ㅃ ㄸ ㄲ, 자음 앞은 ㅍ ㅌ ㅋ (빠, 프). 모음 앞 s 는 ㅆ.
@@ -285,9 +285,14 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
     // (reste ㅎ래스트) 이든 (사용자 지정 2026-12-13)
     let s_block = rest.first() == Some(&"s") && (before_consonant || rest.len() > 1);
     // 철자 -il -ill 의 [ij] 는 중성 ᆜ 하나 (fille ᅗᆜ, famille ᅗᅡ믜; 사용자 지정 2026-12-13). 받침 [j] 는 적지 않는다.
-    // -eil -ail -euil ([ɛj] [aj] [œj]) 은 그대로 받침 ㅭ (soleil ᄊᆟᆯ래ᇙ)
     if ill && v2 == 'ᅵ' && rest.first() == Some(&"j") {
         v2 = 'ᆜ';
+        rest.remove(0);
+    }
+    // 다른 모음 뒤의 [j] (-eil -ail -euil: [ɛj] [aj] [œj]) 는 받침 ㅭ 대신 뒤에 ᄋᆜ 블록 (soleil ᄊᆟᆯ래ᄋᆜ,
+    // bataille 바따ᄋᆜ, feuille ᅗᆈᄋᆜ; 사용자 지정 2026-12-14). 적는 법만이고 소리는 [j] 그대로.
+    let yod = rest.first() == Some(&"j");
+    if yod {
         rest.remove(0);
     }
     let t = if nasal {
@@ -303,6 +308,9 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         None
     };
     out.push_str(&block(l, v2, t));
+    if yod {
+        out.push_str("\u{110B}\u{119C}");
+    }
     for k in rest {
         out.push_str(&alone(k));
     }
