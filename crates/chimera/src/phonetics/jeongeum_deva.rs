@@ -9,7 +9,10 @@
 //! - 권설음은 받침 ㅿ (ट 떠ᇫ, ष 셔ᇫ), ś 셔, s 써, h ㅎ, 비음 ङ ㆁ · ञ ㄴ · ण ㄴ+ᇫ · न ㄴ · म ㅁ, y ㅇ+j, r ㄹ, l ㄹ, v ㅸ.
 //! - 모음: a ㅓ, ā ㅏ, i·ī ㅣ, u·ū ㅜ, e ㅔ, o ㅗ, ai ㆎ, au ᆠ, ṛ 리 — 책의 실제 표기(간ᄃᆜ, 써마ᄃᆜ, 빠러미ᇹ따)대로
 //!   길이는 적지 않는다 (ퟅ ퟄ ᆍ 로 장단을 기계적으로 가르는 표기도 책에 있으나 쓰지 않음, 사용자 지정).
-//! - anusvāra ं 는 받침 ㆁ/ㄴ/ㅁ (뒤 자음의 자리에 맞춰), visarga ः 는 받침 ㅎ, candrabindu ँ 는 비모음.
+//! - anusvāra ं 는 뒤 초성의 계열에 맞춘 받침 (책 105–108쪽): 연구개 ㅇ (책은 ㆁ, 2026-12-14 규정으로 종성 [ŋ] = ㅇ),
+//!   구개 ㄴㆆ, 권설 ㄴㅿ, 치 ㄴ, 순 ㅁ. 마찰음·ह·r l v y·낱말 끝 앞은 비모음 (받침 ㆁ). 앞의 a 는 ㅓ 대신 ㆍ (ᄊᆞᆫ, ᄊᆞᇰ).
+//!   visarga ः 는 받침 ㅎ. candrabindu ँ 는 비모음: 산스크리트는 받침 ㅎㄴ (책: 종성 ㅎㄴ 또는 다음 음절 초성 ㆁ),
+//!   힌디어는 아래 힌디어 읽기.
 //! - 자음 연결(virāma ्): 앞 음절이 있으면 그 받침으로, 아니면 ㅡ 를 붙인 한 음절(끄).
 //!
 //! 소리: a [ɐ], ā [aː], i, ī [iː], u, ū [uː], e [eː], o [oː], ai [ɐi], au [ɐu]; 무기 파열음은 기식 없음,
@@ -23,6 +26,8 @@
 //   h 는 a ā 뒤에서 가로지른ㅡ (मल्लाह 멀ᄅᆣ), 그 밖에는 흐. y 로 끝나는 낱말과 낱말 안의 v y h 는 탈락시키지 않는다.
 // - ai = ㅐ [ɛ], au = ᆟ [ɔ] (유성 유기음 뒤에는 ㅡ 를 따로: ओघैः 오개ㅡ해), 짧은 i [ɪ], 짧은 u = ᆗ [ʊ], a [ə], ṛ = 리 [ɾɪ],
 //   비모음이 된 a 는 ㆍ (संस्कृत ᄊᆞᇰ쓰끄리ᇹ뜨).
+// - candrabindu (사용자 지정 2026-12-15): 긴 ī ū 는 다음 블록의 초성 ㆁ 으로 (पूँछ 뿌ᅌᅮ츠), 그 밖의 모음은 받침 ㆁ
+//   (साँस 싸ᇰ쓰).
 // - ड़ ढ़ 는 앞 음절의 받침 ퟛ ᆶ, 제 모음은 ㅇ 음절 (बड़ा 버ퟛ아, बढ़िया 벓이야). 모음 사이의 l 은 ㄹㄹ (भला ᄇᅼᆯ라),
 //   권설 음절 아래에서는 ᇗ (कुण्डलिनी ᄁᆗᇈ더ᇗ리니). 받침 ṇ 은 ᇈ, 받침 r 은 '르' (कर्म 꺼르므).
 // - 짧은 a 는 책에 ㅓ (벌 멀) 와 ㅏ (라쓰 랏씨) 가 섞여 있어 ㅓ 로 통일했다 (Claude 판단, 사용자에게 알림).
@@ -251,12 +256,16 @@ struct Syl {
     h_cross: bool,
     /// 힌디어: ड़ ढ़ 가 앞 음절의 받침으로 적혀 이 블록의 초성은 ㅇ (버ퟛ아)
     hide_lead: bool,
+    /// anusvāra 가 붙었다 (앞의 a 는 ㆍ)
+    anusvara: bool,
+    /// candrabindu 가 붙었다
+    candrabindu: bool,
 }
 
 impl Syl {
     fn new(onset: Vec<Cons>, vowel: (char, &'static str, bool), roman: String, hindi: bool, inherent: bool) -> Syl {
         let vowel = if hindi { hindi_vowel(vowel) } else { vowel };
-        Syl { onset, vowel, tail: Vec::new(), nasal_vowel: false, visarga: false, short_i_inside: false, roman, hindi, inherent, after: String::new(), h_cross: false, hide_lead: false }
+        Syl { onset, vowel, tail: Vec::new(), nasal_vowel: false, visarga: false, short_i_inside: false, roman, hindi, inherent, after: String::new(), h_cross: false, hide_lead: false, anusvara: false, candrabindu: false }
     }
     /// 받침도, 뒤에 붙은 블록도 없다
     fn open(&self) -> bool {
@@ -451,14 +460,22 @@ impl FrontEnd for JeongeumDeva {
                 syls.push(Syl::new(std::mem::take(&mut pending), v, roman, hindi, false));
             } else if c == ANUSVARA {
                 i += 1;
-                // 뒤 자음의 자리에 맞춘 비음 받침 (ङ्क 류), 마찰음·ह·끝 앞은 비모음
+                // 뒤 초성의 계열에 맞춘 비음 받침 (책 105–108쪽): 연구개 ㅇ (책 고호ᇰᄀᆣ 의 ㆁ 을 2026-12-14 규정의
+                // 종성 [ŋ] = ㅇ 으로), 구개 ㄴㆆ, 권설 ㄴㅿ, 치 ㄴ, 순 ㅁ. 마찰음·ह·끝 앞은 비모음. 소리는 전과 같다
+                // (구개·권설 앞도 [n])
                 let next = cs.get(i).copied().and_then(cons);
                 if let Some(prev) = syls.last_mut() {
                     prev.roman.push('ṃ');
+                    prev.anusvara = true;
                     match next.as_ref().map(|n| n.ipa) {
-                        Some("k" | "g" | "ŋ") => prev.tail.push((Some('ᇰ'), Segment::new("ŋ"))), // 책: 고호ᇰᄀᆣ
+                        Some("k" | "g" | "ŋ") => prev.tail.push((Some('ᆼ'), Segment::new("ŋ"))),
                         Some("p" | "b" | "m") => prev.tail.push((Some('ᆷ'), Segment::new("m"))),
-                        Some("tɕ" | "dʑ" | "ɲ" | "ʈ" | "ɖ" | "ɳ" | "t" | "d" | "n") => prev.tail.push((Some('ᆫ'), Segment::new("n"))),
+                        Some("tɕ" | "dʑ" | "ɲ") => {
+                            prev.tail.push((Some('ᆫ'), Segment::new("n")));
+                            prev.tail.push((Some('ᇹ'), Segment::new("")));
+                        }
+                        Some("ʈ" | "ɖ" | "ɳ") => prev.tail.push((Some('ᇈ'), Segment::new("n"))),
+                        Some("t" | "d" | "n") => prev.tail.push((Some('ᆫ'), Segment::new("n"))),
                         _ => {
                             prev.tail.push((Some('ᇰ'), Segment::new("")));
                             prev.nasal_vowel = true;
@@ -476,6 +493,7 @@ impl FrontEnd for JeongeumDeva {
                 i += 1;
                 if let Some(prev) = syls.last_mut() {
                     prev.nasal_vowel = true;
+                    prev.candrabindu = true;
                     prev.roman.push_str("m\u{310}");
                 }
             } else {
@@ -555,13 +573,18 @@ fn render(s: Syl) -> Syllable {
         if s.h_cross {
             vj = murmur_vowel(vj);
         }
-        if s.nasal_vowel && vj == 'ᅥ' {
-            vj = '\u{119E}'; // 비모음이 된 a 는 ㆍ (ᄊᆞᇰ)
-        }
         if vj == 'ᅮ' && !long {
             vj = '\u{1197}'; // 짧은 u [ʊ] = ᆗ
         }
     }
+    // anusvāra·candrabindu 앞의 짧은 a 는 ㅓ 대신 ㆍ: 받침을 비음 자음으로 만들거나 모음을 비음화하므로 (책: ᄊᆞᆫ쓰까르,
+    // ᄊᆞᇰ쓰끄리ᇹ뜨). 힌디어에서만 하던 것을 산스크리트에도 (사용자 지정 2026-12-15). 소리는 그대로
+    if (s.anusvara || s.nasal_vowel) && vj == 'ᅥ' {
+        vj = '\u{119E}';
+    }
+    // 힌디어 candrabindu + 긴 ī ū: 비음 성분을 다음 블록의 초성 ㆁ 으로 (पूँछ 뿌ᅌᅮ츠; 사용자 지정 2026-12-15).
+    // 받침은 그 블록에 붙는다. 소리는 비모음 하나 그대로
+    let nasal_block = s.hindi && s.candrabindu && long && matches!(vj, 'ᅵ' | 'ᅮ');
     // 正音 글자: 겹자음 초성은 앞 자음마다 ㅡ 를 붙인 블록 (끄셔ᇫ), 마지막 자음 + 모음 + 받침
     let mut text = String::new();
     // s + y (स्य) 는 한 블록: 초성 ㅅ + y 계열 모음 (णस्य 너ᇫ.셔; 사용자 지정 2026-12-12). 소리는 [s j] 그대로
@@ -621,6 +644,14 @@ fn render(s: Syl) -> Syllable {
             tails.push(t);
         }
     }
+    // candrabindu: 산스크리트는 받침 ㅎㄴ (책 105–108쪽), 힌디어는 받침 ㆁ 이나 다음 블록의 초성 ㆁ (사용자 지정 2026-12-15)
+    if s.candrabindu && !nasal_block {
+        tails.insert(0, if s.hindi { 'ᇰ' } else { 'ᇵ' });
+    }
+    // 권설 음절 + 권설 앞 anusvāra (ㄴㅿ): 블록의 ㅿ 은 ᇈ 에 든다
+    if retro && tails.first() == Some(&'ᇈ') {
+        block.pop();
+    }
     // 권설 받침 ㅿ 뒤의 anusvāra 는 ㆁ(ᇰ) 이 아니라 ㅇ(ᆼ): ᇫᆼ 은 글꼴에서 한 받침으로 그려지고 ᇫᇰ 은 깨진다
     // (षां 샤ᇫᆼ; 사용자 지정 2026-12-12, 폴란드어 ᄌᆜᇫᆼ 과 같은 짝). 소리는 그대로
     if retro && tails.first() == Some(&'ᇰ') {
@@ -643,6 +674,12 @@ fn render(s: Syl) -> Syllable {
         }
         None => block,
     };
+    if nasal_block {
+        // 뒤 블록의 모음은 앞 블록과 같은 모음 (ᅌᅮ, ᅌᅵ)
+        let v = last_block.chars().nth(1).unwrap_or(vj);
+        text.push_str(&compose(&last_block));
+        last_block = format!("ᅌ{v}");
+    }
     last_block.extend(tails);
     // 짧은 i 의 ㆆ 이 다른 받침(권설 ㅿ)과 겹치면 ㆆ 을 뺀다. 초성이 ㅅ 이면 ㆆ 대신 ㅆ (षितं 씨ᇫ.떠ᇰ); ㄱ ㄷ ㅂ ㅈ 은 된소리로
     // 바꾸지 않는다 (पीडित 삐.디ᇫ.떠, मणि 머.니ᇫ; 사용자 지정 2026-12-12). ᇫᇹ 는 글꼴에서 깨진다

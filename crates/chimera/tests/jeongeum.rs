@@ -34,7 +34,7 @@ fn a_lone_consonant_letter_is_read_with_the_vowel_of_heu_arae_a() {
 fn sanskrit_follows_the_books_spellings() {
     north(0);
     let text: Vec<String> = read("गांधी पारमिता भूमि विभेद घोंघा").into_iter().map(|s| s.0).collect();
-    assert_eq!(jamo(&text.concat()), jamo("간ᄃᆜ빠러미ᇹ따부후미ᄫᅵ베ㅡ더고호ᇰᄀᆣ"));
+    assert_eq!(jamo(&text.concat()), jamo("간ᄃᆜ빠러미ᇹ따부후미ᄫᅵ베ㅡ더고홍ᄀᆣ"));
 }
 
 /// 겹자음 사이(사용자 지정 2026-12-12): 받침은 virāma 자음의 첫째 하나만(같은 자음 겹침은 함께), 나머지는 뒤 음절
@@ -45,7 +45,7 @@ fn sanskrit_clusters_split_one_coda_consonant() {
     let spell = |w: &str| -> Vec<String> { read(w).into_iter().map(|s| jamo(&s.0)).collect() };
     let want = |v: &[&str]| -> Vec<String> { v.iter().map(|s| jamo(s)).collect() };
     assert_eq!(spell("आङ्ग्लेय"), want(&["앙", "그레", "여"]));
-    assert_eq!(spell("संस्कृत"), want(&["써ᇰ", "쓰끄ᇹᆯ", "떠"]));
+    assert_eq!(spell("संस्कृत"), want(&["ᄊᆞᇰ", "쓰끄ᇹᆯ", "떠"]));
     assert_eq!(spell("चन्द्र"), want(&["쩐", "드러"]));
     assert_eq!(spell("बोधिसत्त्व"), want(&["보", "ᄃᆜᇹ", "썯", "ᄫᅥ"]));
     assert_eq!(spell("लक्ष्मी"), want(&["럭", "싀미"]), "ʂ without a vowel is 싀");
@@ -59,7 +59,23 @@ fn sanskrit_retroflex_then_anusvara_writes_pansios_ieung() {
     north(0);
     let r = read("षां");
     assert_eq!(jamo(&r[0].0), jamo("샤ᇫᆼ"));
-    assert_eq!(jamo(&read("घोंघा")[0].0), jamo("고호ᇰ"), "without a retroflex the anusvāra stays ㆁ");
+    assert_eq!(jamo(&read("घोंघा")[0].0), jamo("고홍"), "before a velar the anusvāra is ㅇ (2026-12-14: coda [ŋ] = ㅇ)");
+}
+
+/// anusvāra 와 candrabindu (책 105–108쪽, 사용자 지정 2026-12-15): anusvāra 는 뒤 초성의 계열에 맞춘 받침 — 연구개 ㅇ
+/// (2026-12-14 규정으로 종성 [ŋ] = ㅇ), 구개 ㄴㆆ, 권설 ㄴㅿ, 치 ㄴ, 순 ㅁ, 마찰음 앞은 비모음 ㆁ. 앞의 짧은 a 는 ㆍ.
+/// candrabindu 는 산스크리트에서 받침 ㅎㄴ. 그 전에는 a 가 ㅓ, 구개·권설 앞이 모두 ㄴ, 연구개 앞이 ㆁ, candrabindu 가 받침 없음
+#[test]
+fn sanskrit_anusvara_follows_the_next_consonant_and_candrabindu_is_hieuh_nieun() {
+    north(0);
+    let first = |w: &str| -> String { jamo(&read(w)[0].0) };
+    assert_eq!(first("शंकर"), jamo("셩"), "velar: ㅇ (the vowel of ś stays y-row)");
+    assert_eq!(first("संज्ञा"), jamo("ᄊᆞᆫᇹ"), "palatal: ㄴㆆ");
+    assert_eq!(first("कंठ"), jamo("ᄁᆞᇈ"), "retroflex: ㄴㅿ");
+    assert_eq!(first("गांधी"), jamo("간"), "dental: ㄴ, a long ā stays ㅏ");
+    assert_eq!(first("संभव"), jamo("ᄊᆞᆷ"), "labial: ㅁ");
+    assert_eq!(first("हँस"), jamo("ᄒᆞᇵ"), "candrabindu: ㅎㄴ");
+    assert_eq!(read("संज्ञा")[0].2, "ɐ", "the sound is unchanged");
 }
 
 /// 권설 음절 뒤의 virāma 자음 (사용자 지정 2026-12-12): 받침 ㅿ 음절에는 받침을 더 붙이지 않고 뒤 음절 초성으로
@@ -152,6 +168,9 @@ fn hindi_is_read_with_the_top_and_right_slices() {
         ("ओघैः", "오.개ㅡ해", "o.gɛh"),
         ("संस्कृत", "ᄊᆞᇰ.쓰끄리ᇹ뜨", "sə.skɾɪt"),
         ("कुण्डलिनी", "ᄁᆗᇈ.더ᇗ.리.니", "kʊɳ.ɖə.lɪ.ni"),
+        // candrabindu (사용자 지정 2026-12-15): 긴 ī ū 는 다음 블록의 초성 ㆁ, 그 밖은 받침 ㆁ
+        ("पूँछ", "뿌ᅌᅮ츠", "putɕ"),
+        ("साँस", "싸ᇰ쓰", "sas"),
         // y 로 끝나는 낱말은 a 를 남긴다 (그 앞 음절도 탈락시키지 않는다)
         ("समय", "써.머.여", "sə.mə.jə"),
     ] {
