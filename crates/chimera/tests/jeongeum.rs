@@ -53,12 +53,14 @@ fn sanskrit_clusters_split_one_coda_consonant() {
     assert_eq!(onsets[1], ["g", "l"]);
 }
 
-/// 권설음 + anusvāra (사용자 지정 2026-12-12): 받침 ㅿ 뒤에는 ㆁ 이 아니라 ㅇ (ᇫᆼ 은 한 받침 글리프, ᇫᇰ 은 깨졌다)
+/// 권설 음절의 비모음 anusvāra (사용자 지정 2026-12-15): 받침 ㆁ 과 ㅿ 를 한 글자 ᇲ 로 (폴란드어 쇼ᇲ 와 같은 꼴).
+/// 2026-12-12 에는 글꼴에서 깨지는 ᇫᇰ 을 피해 ᇫᆼ 으로 적었으나 2026-12-14 규정으로 ᆼ 은 [ŋ] 이다
 #[test]
-fn sanskrit_retroflex_then_anusvara_writes_pansios_ieung() {
+fn sanskrit_retroflex_nasal_vowel_writes_yesieung_pansios() {
     north(0);
     let r = read("षां");
-    assert_eq!(jamo(&r[0].0), jamo("샤ᇫᆼ"));
+    assert_eq!(jamo(&r[0].0), jamo("샤ᇲ"));
+    assert!(read("षां")[0].0.contains('ᇲ'));
     assert_eq!(jamo(&read("घोंघा")[0].0), jamo("고홍"), "before a velar the anusvāra is ㅇ (2026-12-14: coda [ŋ] = ㅇ)");
 }
 
@@ -168,8 +170,11 @@ fn hindi_is_read_with_the_top_and_right_slices() {
         ("ओघैः", "오.개ㅡ해", "o.gɛh"),
         ("संस्कृत", "ᄊᆞᇰ.쓰끄리ᇹ뜨", "sə.skɾɪt"),
         ("कुण्डलिनी", "ᄁᆗᇈ.더ᇗ.리.니", "kʊɳ.ɖə.lɪ.ni"),
-        // candrabindu (사용자 지정 2026-12-15): 긴 ī ū 는 다음 블록의 초성 ㆁ, 그 밖은 받침 ㆁ
+        // candrabindu (사용자 지정 2026-12-15): 긴 ū 는 다음 블록의 초성 ㆁ, 그 밖은 받침 ㆁ
         ("पूँछ", "뿌ᅌᅮ츠", "putɕ"),
+        // 긴 ū 는 'ㅇ' 블록을 더한다 (사용자 지정 2026-12-15), 받침은 뒤 블록에
+        ("पूछ", "뿌우츠", "putɕ"),
+        ("मूढ़", "무욿", "muɽ"),
         ("साँस", "싸ᇰ쓰", "sas"),
         // y 로 끝나는 낱말은 a 를 남긴다 (그 앞 음절도 탈락시키지 않는다)
         ("समय", "써.머.여", "sə.mə.jə"),
