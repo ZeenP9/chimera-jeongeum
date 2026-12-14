@@ -34,7 +34,7 @@ fn a_lone_consonant_letter_is_read_with_the_vowel_of_heu_arae_a() {
 fn sanskrit_follows_the_books_spellings() {
     north(0);
     let text: Vec<String> = read("गांधी पारमिता भूमि विभेद घोंघा").into_iter().map(|s| s.0).collect();
-    assert_eq!(jamo(&text.concat()), jamo("간ᄃᆜ빠러미ᇹ따부후미ᄫᅵ베ㅡ더고홍ᄀᆣ"));
+    assert_eq!(jamo(&text.concat()), jamo("ᄀퟅᆫᄃᆜ빠러미ᇹ따부후미ᄫᅵ베ㅡ더고홍ᄀᆣ"));
 }
 
 /// 겹자음 사이(사용자 지정 2026-12-12): 받침은 virāma 자음의 첫째 하나만(같은 자음 겹침은 함께), 나머지는 뒤 음절
@@ -66,7 +66,7 @@ fn sanskrit_retroflex_nasal_vowel_writes_yesieung_pansios() {
 
 /// anusvāra 와 candrabindu (책 105–108쪽, 사용자 지정 2026-12-15): anusvāra 는 뒤 초성의 계열에 맞춘 받침 — 연구개 ㅇ
 /// (2026-12-14 규정으로 종성 [ŋ] = ㅇ), 구개 ㄴㆆ, 권설 ㄴㅿ, 치 ㄴ, 순 ㅁ, 마찰음 앞은 비모음 ㆁ. 앞의 짧은 a 는 ㆍ.
-/// candrabindu 는 산스크리트에서 받침 ㅎㄴ. 그 전에는 a 가 ㅓ, 구개·권설 앞이 모두 ㄴ, 연구개 앞이 ㆁ, candrabindu 가 받침 없음
+/// 긴 ā 는 ᅟퟅ. candrabindu 는 산스크리트에서 받침 ㅎㄴ, 모음은 그대로. 그 전에는 a 가 ㅓ, 구개·권설 앞이 모두 ㄴ, 연구개 앞이 ㆁ, candrabindu 가 받침 없음
 #[test]
 fn sanskrit_anusvara_follows_the_next_consonant_and_candrabindu_is_hieuh_nieun() {
     north(0);
@@ -74,9 +74,12 @@ fn sanskrit_anusvara_follows_the_next_consonant_and_candrabindu_is_hieuh_nieun()
     assert_eq!(first("शंकर"), jamo("셩"), "velar: ㅇ (the vowel of ś stays y-row)");
     assert_eq!(first("संज्ञा"), jamo("ᄊᆞᆫᇹ"), "palatal: ㄴㆆ");
     assert_eq!(first("कंठ"), jamo("ᄁᆞᇈ"), "retroflex: ㄴㅿ");
-    assert_eq!(first("गांधी"), jamo("간"), "dental: ㄴ, a long ā stays ㅏ");
+    assert_eq!(first("गांधी"), jamo("ᄀퟅᆫ"), "dental: ㄴ, a long ā is ᅟퟅ");
+    assert_eq!(first("मांस"), jamo("ᄆퟅᇰ"), "before s: a nasal vowel");
+    assert_eq!(first("शांति"), jamo("샨"), "after ś the y-row vowel stays");
     assert_eq!(first("संभव"), jamo("ᄊᆞᆷ"), "labial: ㅁ");
-    assert_eq!(first("हँस"), jamo("ᄒᆞᇵ"), "candrabindu: ㅎㄴ");
+    assert_eq!(first("हँस"), jamo("허ᇵ"), "candrabindu: ㅎㄴ, the a stays ㅓ");
+    assert_eq!(first("आँख"), jamo("아ᇵ"), "candrabindu: the ā stays ㅏ");
     assert_eq!(read("संज्ञा")[0].2, "ɐ", "the sound is unchanged");
 }
 
@@ -176,6 +179,9 @@ fn hindi_is_read_with_the_top_and_right_slices() {
         ("पूछ", "뿌우츠", "putɕ"),
         ("मूढ़", "무욿", "muɽ"),
         ("साँस", "싸ᇰ쓰", "sas"),
+        ("हाँ", "하ᇰ", "ɦa"),
+        ("आँख", "아ᇰ크", "ak"),
+        ("गांधी", "ᄀퟅᆫ.ᄃᆜ", "gan.di"),
         // y 로 끝나는 낱말은 a 를 남긴다 (그 앞 음절도 탈락시키지 않는다)
         ("समय", "써.머.여", "sə.mə.jə"),
     ] {
