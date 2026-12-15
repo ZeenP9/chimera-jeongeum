@@ -9,8 +9,8 @@
 //!
 //! Rules (as decided with the notation's author, 2026-11):
 //! - The vowel after a 정음 sonorant onset (ㄴ ㄹ ㅁ ㅿ ㆁ ᄛ, and no onset at all) sits one step lower:
-//!   ㅡ ɯ → ɤ, ㅓ ɤ̞ → ʌ, ㅔ e → e̞, ㆍ ə → ɑ. ㆆ is the glottal stop [ʔ] and is not a sonorant.
-//! - ㅔ e̞, ㅚ ø̞, ㅗ o̞ (true-mid vowels); ᆜ = ㅣ then a weak breath (ᄉᆜ ɕih; ᅙᆜ = ʔɨ); ㅢ after ㅈ ㅊ ㅅ is ʅ and turns the
+//!   ㅡ ɯ → ɤ, ㅓ ɤ̞ → ʌ, ㅔ e → e̞, ㆍ ə → ɐ (2026-11-27; [ɑ] before). ㆆ is the glottal stop [ʔ] and is not a sonorant.
+//! - ㅔ e̞, ㅚ ø̞, ㅗ o̞ (true-mid vowels); ᆜ = [iɯ] (2026-11-26); ㅣ then a weak breath (ᄉᆜ ɕih) is the Sanskrit reading under MARK_EU and Japanese し in jeongeum_kana.rs; ᅙᆜ = ʔɨ; ㅢ after ㅈ ㅊ ㅅ is ʅ and turns the
 //!   onset retroflex (즤 [tʂʅ]); a coda ㅿ there only confirms it. ᅟᅥᇫ is ɝ. ᅟᆕ ʉ, ᅟힼ ɵ.
 //! - Vowel values: the Seeing Speech cardinal vowels (Janet Beck) measured and calibrated as the
 //!   back keys ɯ ɤ ʌ ɑ and the midpoints ɤ̞ e̞ ø̞ o̞ (vowel_data.rs).
