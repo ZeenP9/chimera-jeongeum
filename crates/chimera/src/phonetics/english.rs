@@ -207,6 +207,13 @@ impl EnglishG2P {
         phrases
     }
 
+    /// fork (正音 키보드, jeongeum_text.rs): the word is in the dictionary (not guessed from its spelling).
+    pub fn knows(&self, w: &str) -> bool {
+        let lower = w.to_lowercase();
+        let clean = lower.trim_matches('\'');
+        self.dict.as_ref().is_some_and(|d| d.contains_key(clean))
+    }
+
     /// One word → segments with lexical stress. `reduce`: weak forms of function words (speech).
     pub fn word(&self, w: &str, reduce: bool) -> Vec<Segment> {
         let lower = w.to_lowercase();

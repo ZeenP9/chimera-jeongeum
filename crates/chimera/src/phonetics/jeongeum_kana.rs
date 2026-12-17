@@ -993,6 +993,13 @@ impl<'a> KanaReader<'a> {
                     let w = word_of[p];
                     let (written, latin, guess) = shown_word(w);
                     s.reading_guess = guess;
+                    if super::jeongeum_text::on() {
+                        // 正音 키보드 (jeongeum_text.rs): 한자도 제 독음의 正音 으로. 원문은 키보드가 따로 둔다
+                        s.jeongeum = Some(std::mem::take(&mut s.text));
+                        s.text = if seen[w] { String::new() } else { written };
+                        seen[w] = true;
+                        continue;
+                    }
                     if seen[w] {
                         s.text = FILL.into();
                         s.jeongeum = Some(FILL.into());
