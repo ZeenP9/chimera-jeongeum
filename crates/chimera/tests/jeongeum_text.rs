@@ -64,6 +64,16 @@ const CASES: &[(&str, &str)] = &[
 ];
 
 #[test]
+fn a_sentence_ends_at_its_stop() {
+    // c'est la vie 는 프랑스어, 마침표 뒤 breathe 는 영어: 한 문장으로 묶으면 둘이 비겨 영어가 된다
+    let (en, zh) = dicts();
+    let p = annotate("c'est la vie! breathe", en, zh);
+    let fr = annotate("c'est la vie", en, zh);
+    assert_eq!(p[0].jeongeum, fr[0].jeongeum);
+    assert_eq!(p.last().unwrap().jeongeum, annotate("breathe", en, zh)[0].jeongeum);
+}
+
+#[test]
 fn messages() {
     for (text, want) in CASES {
         assert_eq!(show(text), *want, "{text}");

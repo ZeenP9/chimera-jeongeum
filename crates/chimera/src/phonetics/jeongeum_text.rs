@@ -4,7 +4,7 @@
 //! 외국어 낱말 옆에 正音 만 붙여야 하므로, 글을 조각(run)으로 나눠 외국어 조각만 읽고 나머지는 손대지 않는다.
 //!
 //! - 로마자 낱말: 영어 또는 프랑스어 (키보드가 받는 언어는 이 셋뿐, 사용자 지정 2026-12-17). 한글·가나·한자가
-//!   끼지 않고 이어진 로마자 낱말들(한 문장)을 함께 가른다: 악센트 글자가 있거나, 프랑스어 사전에만 있는 낱말이
+//!   끼지 않고 . ! ? 줄바꿈으로 끊기지 않은 로마자 낱말들(한 문장)을 함께 가른다: 악센트 글자가 있거나, 프랑스어 사전에만 있는 낱말이
 //!   영어 사전에만 있는 낱말보다 많으면 그 문장은 프랑스어 (je t'aime 의 je 처럼 영어 사전에도 있는 낱말이 혼자
 //!   영어로 읽히지 않게). 그 밖에는 영어 (양쪽에 다 있는 table message croissant 만 있으면 영어).
 //!   영어는 ⊙ 를 켠 정키처럼 영국식 사전 (Britfone) 먼저.
@@ -124,7 +124,7 @@ pub fn annotate(text: &str, en: &EnglishG2P, zh: &MandarinLexicon) -> Vec<Piece>
     let was_marks = marks();
     ON.with(|c| c.set(true));
     let runs = runs(text);
-    // 로마자 낱말마다 그 문장이 프랑스어인가: 한글·가나·한자 조각이 문장을 끊는다 (띄어쓰기·문장부호·숫자는 안 끊음)
+    // 로마자 낱말마다 그 문장이 프랑스어인가: 한글·가나·한자 조각과 . ! ? 줄바꿈이 문장을 끊는다 (띄어쓰기·쉼표·숫자는 안 끊음)
     let mut french = vec![false; runs.len()];
     let mut i = 0;
     while i < runs.len() {
@@ -133,7 +133,7 @@ pub fn annotate(text: &str, en: &EnglishG2P, zh: &MandarinLexicon) -> Vec<Piece>
             continue;
         }
         let mut j = i;
-        while j < runs.len() && (runs[j].0 == Kind::Latin || (runs[j].0 == Kind::Other && !runs[j].1.chars().any(|c| c.is_alphabetic()))) {
+        while j < runs.len() && (runs[j].0 == Kind::Latin || (runs[j].0 == Kind::Other && !runs[j].1.chars().any(|c| c.is_alphabetic() || matches!(c, '.' | '!' | '?' | '\n' | '。' | '！' | '？')))) {
             j += 1;
         }
         let words: Vec<&str> = runs[i..j].iter().filter(|r| r.0 == Kind::Latin).map(|r| r.1.as_str()).collect();
