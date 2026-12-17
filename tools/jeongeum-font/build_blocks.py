@@ -1,6 +1,7 @@
 """Second step for the 正音 face: on top of build.py's output, blocks that Unicode has no single letter for.
 
-Finals (two conjoining finals typed one after the other):  ㅿㄴ ㅿㄹ ㅿㅁ ㅿㅇ ㅿㄷ ㅿㅌ  ㅎㄱ  ㄴㆆ  ㆆㄴ ㆆㄹ
+Finals (two conjoining finals typed one after the other):  ㅿㄴ ㅿㄹ ㅿㅁ ㅿㅇ ㅿㄷ ㅿㅌ  ㅎㄱ  ㄴㆆ  ㆆㄴ ㆆㄹ  ㅎㅎ
+  (ㅎㅎ = the final ㆅ, which Unicode has no conjoining letter for: ᇂ+ᇂ typed. User, 2026-12-17)
 Vowels (conjoining vowels typed one after the other):
   ㅡ+ㅐ            ㅐ to the right of ㅡ, as in ㅢ and ힻ (ㅡㅔ)
   ㅔ+ㅡ ㅐ+ㅡ      ㅡ under the vowel, as in ᅼ (ㅓㅡ) and ᆜ (ㅣㅡ)
@@ -218,10 +219,10 @@ def ring_stroke(pick):                        # how thick Noto draws a half-widt
     r = [c for c in halves(pick(cm[0x11D9]))[1] if curved(c)]; o = box([max(r, key=lambda c: box([c])[2] - box([c])[0])]); i = box([min(r, key=lambda c: box([c])[2] - box([c])[0])])
     return (i[0] - o[0] + o[2] - i[2]) / 2, (i[1] - o[1] + o[3] - i[3]) / 2
 LEFT = {'ㅿ': (0xD7F3, None), 'ㅎ': (0x11F5, None), 'ㄴ': (0x11AD, None), 'ㆆ': (0x11F5, None)}
-RIGHT = {'ㄴ': 0xD7DE, 'ㄹ': 0x11F6, 'ㅁ': 0x11B1, 'ㅇ': 0x11EE, 'ㄱ': 0x11B0, 'ㆆ': 0x11D9, 'ㄷ': 0x11CE, 'ㅌ': 0x11B4}   # (ㅅ+letter donors are drawn joined)
+RIGHT = {'ㅎ': 0x11AD, 'ㄴ': 0xD7DE, 'ㄹ': 0x11F6, 'ㅁ': 0x11B1, 'ㅇ': 0x11EE, 'ㄱ': 0x11B0, 'ㆆ': 0x11D9, 'ㄷ': 0x11CE, 'ㅌ': 0x11B4}   # (ㅅ+letter donors are drawn joined)
 RIGHT_AFTER = {'ㆆ': {'ㄴ': 0x11F5, 'ㄹ': 0x11F6}}     # a nearer neighbour, where there is one
 T_OF = {'ㅿ': 0x11EB, 'ㅎ': 0x11C2, 'ㄴ': 0x11AB, 'ㆆ': 0x11F9, 'ㄹ': 0x11AF, 'ㅁ': 0x11B7, 'ㅇ': 0x11BC, 'ㄱ': 0x11A8, 'ㄷ': 0x11AE, 'ㅌ': 0x11C0}
-CLUSTERS = ['ㅿㄴ', 'ㅿㄹ', 'ㅿㅁ', 'ㅿㅇ', 'ㅎㄱ', 'ㄴㆆ', 'ㆆㄴ', 'ㆆㄹ', 'ㅿㄷ', 'ㅿㅌ']
+CLUSTERS = ['ㅿㄴ', 'ㅿㄹ', 'ㅿㅁ', 'ㅿㅇ', 'ㅎㄱ', 'ㄴㆆ', 'ㆆㄴ', 'ㆆㄹ', 'ㅿㄷ', 'ㅿㅌ', 'ㅎㅎ']   # ㅎㅎ: the left ㅎ of ㅎㄴ, the right ㅎ of ㄴㅎ
 GAP = 26
 def cluster_shape(a, b, pick):
     du, fix = LEFT[a]; ru = RIGHT_AFTER.get(a, {}).get(b, RIGHT[b])
@@ -347,7 +348,7 @@ for name, (seqs, model_u, _) in VOWELS.items():
             chain([list(syls), [cm[s[1]]], [cm[s[2]]]], [(1, ligature(cm[s[1]], [cm[s[2]]], made['jj' if final else 'vn'])), (0, single(syls))],
                   ahead=[all_finals] if final else [])
 # 2. a modern syllable with a final, and a second final: 갛 + ㄱ -> the jamo forms of ㄱ and ㅏ, and the cluster
-for name in ('ㅎㄱ', 'ㄴㆆ'):
+for name in ('ㅎㄱ', 'ㄴㆆ', 'ㅎㅎ'):
     t1 = T_OF[name[0]] - 0x11A7; second = cm[T_OF[name[1]]]; made = new_t[name]
     multi = {}; by_var = {}
     for v in range(21):
@@ -481,6 +482,6 @@ nm = f['name']
 for r in list(nm.names):
     if r.nameID == 0:
         t = r.toUnicode()
-        if 'compound vowels' not in t: nm.setName(t.replace('). Based on Noto Sans CJK KR.', '') + '; seven compound vowels and ten double finals added). Based on Noto Sans CJK KR.', 0, r.platformID, r.platEncID, r.langID)
+        if 'compound vowels' not in t: nm.setName(t.replace('). Based on Noto Sans CJK KR.', '') + '; seven compound vowels and eleven double finals added). Based on Noto Sans CJK KR.', 0, r.platformID, r.platEncID, r.langID)
 f.save(dst)
 print('saved', dst, len(order), 'glyphs;', len(new_v), 'vowels,', len(new_t), 'finals,', len(extra), 'closing lookups')
