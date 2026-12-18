@@ -53,6 +53,12 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     ("I love you, my friend.", 0, 1, "/aɪ lʌv ju/, /maɪ fɹɛnd/."),
     ("Bonjour, ça va?", N | E | W, 1, "보ᇰᅀᅲᇶ, 싸 ᄫᅡ?"),
     ("Bonjour, ça va?", E | W, 1, "/bɔ̃ʒuʁ/, /sa va/?"),
+    // 프랑스어 리에종: 띄어 쓴 낱말들을 한 번에 읽는다 (낱말마다 읽으면 les amis 가 레 아미 였다)
+    ("les amis", N | E | W, 1, "레 ᅀᅡ미"),
+    ("les amis", E | W, 1, "/le zami/"),
+    ("C'est un ami", N | E | W, 1, "쌔 ᄄᆟᇰ 나미"),
+    ("les enfants, ils ont", E | W, 1, "/le zɑ̃fɑ̃/, /il zɔ̃/"),
+    ("les héros", E | W, 1, "/le eʁo/"),
     ("Bonjour, ça va?", N, 1, "븐ᅀᅲ어ᇫ, ᅙᆞ ᄫᆞᅢ?"),
     ("Dzień dobry", N, 1, "졘ᇹ ᄃᆟ브ᄛᆜ"),
     ("Dzień dobry", 0, 1, "/dʑɛɲ dɔbɾɨ/"),
@@ -106,3 +112,4 @@ fn nothing_to_read_stays() {
         assert_eq!(conv(t, N, 1), t);
     }
 }
+

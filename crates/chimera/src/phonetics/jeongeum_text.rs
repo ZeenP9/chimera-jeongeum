@@ -14,7 +14,8 @@
 //!   글자가 있거나 동쪽이 켜졌으면 폴란드어 (정키의 자동 인식), 그 밖에는 영어. 데바나가리는 서(+북 = 힌디어),
 //!   아랍 문자는 북·남 대로.
 //!
-//! 낱말마다 따로 읽으므로 프랑스어 리에종 같은 낱말 사이의 소리 이음은 없다.
+//! 띄어쓰기·문장부호로만 떨어진 로마자 낱말들은 한 번에 읽어 정키 가사 경로와 같이 낱말 사이의 소리 이음
+//! (프랑스어 리에종 les‿amis) 이 난다 (사용자 지정 2026-12-18).
 
 use super::Syllable;
 use super::english::EnglishG2P;
@@ -99,6 +100,28 @@ fn runs(text: &str, japanese: bool) -> Vec<(Kind, String)> {
     out
 }
 
+/// 로마자 낱말 사이에 와도 한 번에 읽을 조각: 띄어쓰기 (줄바꿈 말고) 와 문장부호만.
+fn separator(s: &str) -> bool {
+    s.chars().all(|c| (c.is_whitespace() && c != '\n' && c != '\r') || c.is_ascii_punctuation() || matches!(c, '«' | '»' | '…' | '’' | '‘' | '“' | '”' | '–' | '—' | '\u{a0}' | '\u{202f}'))
+}
+
+/// 음절들을 낱말마다 (`word_end` 로) 나눈다.
+fn by_word(syls: Vec<Syllable>) -> Vec<Vec<Syllable>> {
+    let mut out = Vec::new();
+    let mut cur = Vec::new();
+    for x in syls {
+        let end = x.word_end;
+        cur.push(x);
+        if end {
+            out.push(std::mem::take(&mut cur));
+        }
+    }
+    if !cur.is_empty() {
+        out.push(cur);
+    }
+    out
+}
+
 fn sung(syls: &[Syllable]) -> impl Iterator<Item = &Syllable> {
     syls.iter().filter(|x| x.melisma != Some(true))
 }
@@ -150,18 +173,50 @@ pub fn convert(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, regi
     set_han_tones(region);
     let mut out = String::new();
     let mut latin_ipa: Vec<(usize, usize)> = Vec::new();
-    for (kind, run) in runs(text, japanese) {
+    let lang = if tr { Lang::Tr } else { Lang::En };
+    let pieces = runs(text, japanese);
+    let latin_as_is = !north && !french && bits & (MARK_EU | MARK_AIN) != 0;
+    // 띄어쓰기·문장부호로만 떨어진 로마자 낱말들은 한 번에 읽는다: 정키 가사 경로처럼 낱말 사이의 소리 이음
+    // (프랑스어 리에종 les‿amis) 이 난다. 낱말 수가 맞지 않으면 낱말마다 따로 읽는다
+    let mut words: Vec<Option<Vec<Syllable>>> = vec![None; pieces.len()];
+    if !latin_as_is {
+        let mut i = 0;
+        while i < pieces.len() {
+            if pieces[i].0 != Kind::Latin {
+                i += 1;
+                continue;
+            }
+            let mut idx = vec![i];
+            let mut j = i;
+            while j + 2 < pieces.len() && pieces[j + 1].0 == Kind::Other && separator(&pieces[j + 1].1) && pieces[j + 2].0 == Kind::Latin {
+                j += 2;
+                idx.push(j);
+            }
+            if idx.len() > 1 {
+                let group: String = pieces[i..=j].iter().map(|p| p.1.as_str()).collect();
+                set_marks(latin_marks);
+                let split = by_word(lyrics_in(&group, en, zh, lang));
+                if split.len() == idx.len() {
+                    for (k, w) in idx.iter().zip(split) {
+                        words[*k] = Some(w);
+                    }
+                }
+            }
+            i = j + 1;
+        }
+    }
+    for (n, (kind, run)) in pieces.into_iter().enumerate() {
         let read = |m: u8| {
             set_marks(m);
-            lyrics_in(&run, en, zh, if tr { Lang::Tr } else { Lang::En })
+            lyrics_in(&run, en, zh, lang)
         };
         let said = match kind {
             Kind::Other => None,
             // 북쪽 끔 + 서쪽 또는 남쪽 켬 (프랑스어 아닌): 로마자는 Hinglish·아랍식 영어(Arabizi)일 테니 IPA 없이 그대로
             // (사용자 지정 2026-12-18)
-            Kind::Latin if !north && !french && bits & (MARK_EU | MARK_AIN) != 0 => None,
+            Kind::Latin if latin_as_is => None,
             Kind::Latin => {
-                let syls = read(latin_marks);
+                let syls = words[n].take().unwrap_or_else(|| read(latin_marks));
                 if north {
                     layer(&syls, true, "")
                 } else {
