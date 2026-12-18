@@ -83,6 +83,7 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     ("Bonjour حبيبي", N | E | W | S, 1, "보ᇰᅀᅲᇶ ᄒퟅᇹ비이비이"),
     ("aap kaise ho भारत", W, 1, "aap kaise ho bhārata"),
     ("hat", W | S, 1, "hat"),
+    ("habibi حبيبي", S, 1, "habibi ḥabībī"),
     ("안녕 hat 123", N, 1, "안녕 ᄒᆞᅢᇀ 123"),
 ];
 
