@@ -328,7 +328,7 @@ fn the_jeongeum_layer_rides_beside_the_spelling_and_only_to_the_page() {
 fn english_tton_holds_the_t_in_the_throat() {
     // fork (正音), user 2026-12-01: a vowel + tton is [ˈbʌʔn̩]: ᇹ under the vowel's block, then ㅌ + ㆍ + ㄴ
     // (button 버ᇹᄐᆞᆫ, cotton ᄏᆟᇹᄐᆞᆫ the British way, ᄏퟅᇹᄐᆞᆫ the American); told by the spelling, so
-    // kitten and certain stay as they were
+    // kitten and certain stay as they were. buttons' z before kitten's k is the small ᅀᅠ (user 2026-12-19)
     use chimera::phonetics::jeongeum::{MARK_ARAE, set_marks};
     let path = format!("{}/../../public/data/cmudict.txt.gz", env!("CARGO_MANIFEST_DIR"));
     let mut dict = String::new();
@@ -343,7 +343,7 @@ fn english_tton_holds_the_t_in_the_throat() {
     let tn = "\u{1110}\u{119e}\u{11ab}"; // ᄐᆞᆫ
     assert_eq!(
         us,
-        ["\u{1107}\u{1165}\u{11f9}", tn, "\u{110f}\u{d7c5}\u{11f9}", tn, "\u{1106}\u{1165}\u{11f9}", tn, "\u{1107}\u{1165}\u{11f9}", "\u{1110}\u{119e}\u{11ab}\u{1140}\u{1173}", "\u{110f}\u{1175}\u{11f9}", "\u{b978}", "\u{110a}\u{1165}\u{11eb}", "\u{b978}"]
+        ["\u{1107}\u{1165}\u{11f9}", tn, "\u{110f}\u{d7c5}\u{11f9}", tn, "\u{1106}\u{1165}\u{11f9}", tn, "\u{1107}\u{1165}\u{11f9}", "\u{1110}\u{119e}\u{11ab}\u{1140}\u{1160}", "\u{110f}\u{1175}\u{11f9}", "\u{b978}", "\u{110a}\u{1165}\u{11eb}", "\u{b978}"]
     );
     assert_eq!(uk, ["\u{1107}\u{1165}\u{11f9}", tn, "\u{110f}\u{119f}\u{11f9}", tn]);
 }
