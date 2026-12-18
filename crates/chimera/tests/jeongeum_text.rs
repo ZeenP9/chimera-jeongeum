@@ -1,6 +1,6 @@
-//! 正音 키보드의 글 → 글 변환 (jeongeum_text.rs): 원문은 그대로 두고 외국어 조각에만 正音.
+//! 正音 키보드의 글 → 글 변환 (jeongeum_text.rs): 입력창 글의 소리를 적은 글. 키보드가 원문 뒤에 붙인다.
 use chimera::phonetics::english::EnglishG2P;
-use chimera::phonetics::jeongeum_text::{Piece, annotate};
+use chimera::phonetics::jeongeum_text::convert;
 use chimera::phonetics::mandarin::MandarinLexicon;
 use std::io::Read;
 use std::sync::OnceLock;
@@ -19,72 +19,87 @@ fn dicts() -> &'static (EnglishG2P, MandarinLexicon) {
         en.load_dict(&data("cmudict.txt.gz"));
         en.load_british(&data("britfone.txt.gz"));
         let mut zh = MandarinLexicon::new();
+        zh.load(&data("mandarin.txt.gz"));
         zh.french.load(&data("french.txt.gz"));
         zh.japanese.load(&data("japanese.txt.gz"));
+        zh.arabic.load(&data("arabic.txt.gz"));
+        zh.cantonese.load(&data("cantonese.txt.gz"));
+        zh.minnan.load(&data("minnan.txt.gz"));
+        zh.hakka.load(&data("hakka.txt.gz"));
+        for (r, n) in [(2, "xinan"), (3, "zhongyuan"), (4, "dongbei")] {
+            zh.guan.entry(r).or_default().load(&data(&format!("guan-{n}.txt.gz")));
+            zh.load_region(r, &data(&format!("han-{n}.txt.gz")));
+        }
         (en, zh)
     })
 }
 
-fn show(text: &str) -> String {
+const N: u8 = 4; // 북 ⊙
+const E: u8 = 1; // 동 ɨ
+const W: u8 = 2; // 서 ḥ
+const S: u8 = 8; // 남 ع
+
+fn conv(text: &str, marks: u8, region: u8) -> String {
     let (en, zh) = dicts();
-    let pieces = annotate(text, en, zh);
-    assert_eq!(pieces.iter().map(|p| p.text.as_str()).collect::<String>(), text, "원문이 그대로 남아야 한다");
-    pieces.iter().map(|Piece { text, jeongeum }| match jeongeum {
-        Some(j) => format!("{text}({j})"),
-        None => text.clone(),
-    }).collect()
+    convert(text, en, zh, marks, region)
 }
 
-// 2026-12-17 의 正音 (정키와 같은 읽기: ⊙ 켬, 영국식 영어). 읽기 규칙을 일부러 바꿀 때만 고친다.
-const CASES: &[(&str, &str)] = &[
-    // 영어 (키보드 예제의 breathe·think)
-    ("breathe", "breathe(\u{be0c}\u{111b}\u{1175}\u{b4dc}\u{11eb})"),
-    ("think", "think(\u{d2b8}\u{11eb}\u{115f}\u{1175}\u{11bc}\u{314b})"),
-    ("I love you", "I(\u{c544}\u{c774}) love(\u{b7ec}\u{3178}) you(\u{c720})"),
-    ("don\'t", "don\'t(\u{b3c4}\u{110b}\u{1197}\u{11ab}\u{314c})"),
-    ("self-made", "self-made(\u{c38c}\u{3184}\u{ba54}\u{c774}\u{b4dc})"),
-    // 양쪽 사전에 다 있는 낱말만 있으면 영어
-    ("croissant", "croissant(\u{d06c}\u{111b}\u{1165}\u{1109}\u{119f}\u{11bc})"),
-    ("table", "table(\u{d14c}\u{c774}\u{be14})"),
-    // 프랑스어: 악센트, 프랑스어에만 있는 낱말, c' j' 로 줄어든 낱말이 문장 전체를 프랑스어로
-    ("Bonjour, \u{e7}a va?", "Bonjour(\u{1107}\u{1169}\u{11f0}\u{1140}\u{1172}\u{11f6}), \u{e7}a(\u{c2f8}) va(\u{112b}\u{1161})?"),
-    ("je t\'aime", "je(\u{1140}\u{1174}) t\'aime(\u{b55c})"),
-    ("Je suis l\u{e0}", "Je(\u{1140}\u{1174}) suis(\u{1109}\u{1194}) l\u{e0}(\u{b77c})"),
-    ("C\'est la vie", "C\'est(\u{c314}) la(\u{b77c}) vie(\u{112b}\u{1175})"),
-    // 일본어: 가나, 가나 속 한자, 한자만
-    ("\u{3055}\u{304f}\u{3089}", "\u{3055}\u{304f}\u{3089}(\u{c0ac}\u{110f}\u{1195}\u{b77c})"),
-    ("\u{685c}\u{304c}\u{54b2}\u{3044}\u{305f}", "\u{685c}\u{304c}\u{54b2}\u{3044}\u{305f}(\u{c0ac}\u{110f}\u{1195}\u{b77c}\u{1100}\u{d7b9}\u{c0ac}\u{c774}\u{d0c0})"),
-    ("\u{6771}\u{4eac}\u{306b}\u{884c}\u{304d}\u{307e}\u{3059}", "\u{6771}\u{4eac}\u{306b}\u{884c}\u{304d}\u{307e}\u{3059}(\u{d1a0}\u{c624}\u{cfc4}\u{c624}\u{b2c8}\u{c774}\u{d0a4}\u{b9c8}\u{1109}\u{1195})"),
-    ("\u{6708}\u{5f71}", "\u{6708}\u{5f71}(\u{ce3b}\u{d0a4}\u{ce74}\u{1100}\u{d7bb})"),
-    // 한글·숫자·띄어쓰기·문장부호는 그대로, 섞인 글
-    ("\u{c624}\u{b298} meeting \u{c740} 3\u{c2dc}\u{c608}\u{c694}", "\u{c624}\u{b298} meeting(\u{bbf8}\u{d305}) \u{c740} 3\u{c2dc}\u{c608}\u{c694}"),
-    ("Hello, world! 3\u{6642}", "Hello(\u{d5ec}\u{b85c}), world(\u{c6d4}\u{b4dc})! 3\u{6642}(\u{d1a0}\u{d0a4})"),
-    ("\u{314b}\u{314b} 123 :) \n", "\u{314b}\u{314b} 123 :) \n"),
-    ("", ""),
+// 2026-12-18 의 읽기 (정키 처리기 그대로, DECISIONS_keyboard_2026-12-18.md 의 층). 읽기 규칙을 일부러 바꿀 때만 고친다.
+// (글, 네 조각, Tone 셀렉터, 소리를 적은 글)
+const CASES: &[(&str, u8, u8, &str)] = &[
+    ("hat", N, 1, "ᄒᆞᅢᇀ"),
+    ("hat", 0, 1, "/hæt/"),
+    ("I love you, my friend.", N, 1, "아이 러ㅸ 유, 마이 ᅗᅳᄛᅦᆫ드."),
+    ("I love you, my friend.", 0, 1, "/aɪ lʌv ju/, /maɪ fɹɛnd/."),
+    ("Bonjour, ça va?", N | E | W, 1, "보ᇰᅀᅲᇶ, 싸 ᄫᅡ?"),
+    ("Bonjour, ça va?", E | W, 1, "/bɔ̃ʒuʁ/, /sa va/?"),
+    ("Bonjour, ça va?", N, 1, "븐ᅀᅲ어ᇫ, ᅙᆞ ᄫᆞᅢ?"),
+    ("Dzień dobry", N, 1, "졘ᇹ ᄃᆟ브ᄛᆜ"),
+    ("Dzień dobry", 0, 1, "/dʑɛɲ dɔbɾɨ/"),
+    ("dobry", N | E, 1, "ᄃᆟ브ᄛᆜ"),
+    ("Merhaba, nasılsın?", N, 1, "매ퟝ하바, 나쓸쓴?"),
+    ("sahne bir", N, 1, "ᄊᆞᅢㄴ 버"),
+    ("Merhaba, nasılsın?", 0, 1, "/ˈmeɾhaba/, /ˈnasɯɫsɯn/?"),
+    ("Şu sahne bir", N, 1, "슈 쌓네 비ퟝ"),
+    ("你好，世界", N, 1, "니ᅌᅵᄒힹ오，싀졔"),
+    ("你好，世界", 0, 1, "nǐ hǎo，shì jiè"),
+    ("你好", N, 5, "ᄂힻᅌᅵᄒᆟᅌᅮ"),
+    ("你好", 0, 5, "nei5 hou2"),
+    ("你好", N, 6, "你好"),
+    ("你好", 0, 6, "li2 ho2"),
+    ("你好", 0, 7, "你(ni) 好(hau)"),
+    ("你好", N, 4, "니ᅌᅵᄒힹ오"),
+    ("你好", 0, 4, "nǐ hǎo"),
+    ("東京に行きます", N, 1, "토오쿄오니이키마ᄉᆕ"),
+    ("東京に行きます", 0, 1, "tokyoniikimasu"),
+    ("भारत", N | W, 1, "ᄇᆣ러뜨"),
+    ("भारत", W, 1, "bhārata"),
+    ("भारत", 0, 1, "bhārata"),
+    ("नमस्ते", N, 1, "너멋떼"),
+    ("حبيبي", N, 1, "ᄒퟅᇹ비이비"),
+    ("حبيبي", N | S, 1, "ᄒퟅᇹ비이비이"),
+    ("حبيبي", 0, 1, "ḥabībī"),
+    ("حبيبي", S, 1, "ḥabībī"),
+    ("Bonjour حبيبي", N | E | W | S, 1, "보ᇰᅀᅲᇶ ᄒퟅᇹ비이비이"),
+    ("안녕 hat 123", N, 1, "안녕 ᄒᆞᅢᇀ 123"),
 ];
 
 #[test]
-fn a_sentence_ends_at_its_stop() {
-    // c'est la vie 는 프랑스어, 마침표 뒤 breathe 는 영어: 한 문장으로 묶으면 둘이 비겨 영어가 된다
-    let (en, zh) = dicts();
-    let p = annotate("c'est la vie! breathe", en, zh);
-    let fr = annotate("c'est la vie", en, zh);
-    assert_eq!(p[0].jeongeum, fr[0].jeongeum);
-    assert_eq!(p.last().unwrap().jeongeum, annotate("breathe", en, zh)[0].jeongeum);
+fn keyboard_readings() {
+    let mut bad = Vec::new();
+    for &(t, m, r, want) in CASES {
+        let got = conv(t, m, r);
+        if got != want {
+            bad.push(format!("{t} [{m} {r}]: {got} (기대 {want})"));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
 }
 
+/// 바꿀 것이 없으면 원문 그대로 (키보드는 그때 아무것도 붙이지 않는다)
 #[test]
-fn messages() {
-    for (text, want) in CASES {
-        assert_eq!(show(text), *want, "{text}");
+fn nothing_to_read_stays() {
+    for t in ["안녕하세요", "123, ㅎㅎ", ""] {
+        assert_eq!(conv(t, N, 1), t);
     }
 }
-
-#[test]
-fn leaves_the_reading_switches_as_they_were() {
-    use chimera::phonetics::jeongeum::{marks, set_marks};
-    set_marks(1);
-    show("Bonjour hello さくら");
-    assert_eq!(marks(), 1);
-}
-

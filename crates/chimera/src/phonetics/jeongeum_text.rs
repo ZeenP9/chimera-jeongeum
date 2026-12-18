@@ -1,24 +1,27 @@
-//! 正音 키보드: 메신저 입력창의 글 → 원문 조각마다 그 소리의 正音 (사용자 지정 2026-12-17).
+//! 正音 키보드: 메신저 입력창의 글 → 그 글의 소리를 적은 글 (사용자 지정 2026-12-17 ~ 18,
+//! DECISIONS_keyboard_2026-12-18.md). 키보드는 원문 뒤에 이 글을 붙인다 (`hat` → `hat ᄒᆞᅟᅢᇀ`).
 //!
-//! 노래 가사용 `lyrics_in` 은 글을 음절로 쪼개면서 띄어쓰기·문장부호·숫자를 버린다. 키보드는 입력창 글을 그대로 두고
-//! 외국어 낱말 옆에 正音 만 붙여야 하므로, 글을 조각(run)으로 나눠 외국어 조각만 읽고 나머지는 손대지 않는다.
+//! 노래 가사용 `lyrics_in` 은 글을 음절로 쪼개면서 띄어쓰기·문장부호·숫자를 버린다. 그래서 글을 조각(run)으로 나눠
+//! 외국어 조각만 정키의 처리기로 읽고 그 조각 자리에 소리를 넣는다. 띄어쓰기·문장부호·숫자·한글은 그대로 둔다.
 //!
-//! - 로마자 낱말: 영어 또는 프랑스어 (키보드가 받는 언어는 이 셋뿐, 사용자 지정 2026-12-17). 한글·가나·한자가
-//!   끼지 않고 . ! ? 줄바꿈으로 끊기지 않은 로마자 낱말들(한 문장)을 함께 가른다: 악센트 글자가 있거나, 프랑스어 사전에만 있는 낱말이
-//!   영어 사전에만 있는 낱말보다 많으면 그 문장은 프랑스어 (je t'aime 의 je 처럼 영어 사전에도 있는 낱말이 혼자
-//!   영어로 읽히지 않게). 그 밖에는 영어 (양쪽에 다 있는 table message croissant 만 있으면 영어).
-//!   영어는 ⊙ 를 켠 정키처럼 영국식 사전 (Britfone) 먼저.
-//! - 가나·한자 조각: 일본어. 가나 없이 한자만 있어도 일본어로 읽는다 (중국어는 키보드에서 뺐다). 한자는 사전 독음의 正音.
-//! - 한글, 숫자, 기호, 띄어쓰기: 그대로.
+//! 무엇으로 적나는 정키의 네 조각과 Tone 셀렉터를 따르되 키보드의 결정대로 (소리 없는 키보드라 표기만):
+//! - 북쪽(⊙) 켬: 正音. 영어는 영국식.
+//! - 북쪽 끔: 로마자 아닌 문자는 로마자 (한자 병음·윳핑·臺羅·한자+(IPA), 가나 헵번, 데바나가리 IAST, 아랍 문자
+//!   ALA-LC; 모두 꺼져 있어도 아랍 문자는 읽는다), 로마자 글은 IPA (영어는 미국식, `/…/` 로 감싼다).
+//! - 언어는 글자로 가린다 (낱말마다 가리지 않고 글 전체로): 가나가 한 자라도 있으면 가나·한자는 일본어, 가나가
+//!   없으면 한자는 셀렉터의 지역 말. 로마자는 동+서면 프랑스어, 터키어 글자(ğ ı ş İ)가 있으면 터키어, 폴란드어
+//!   글자가 있거나 동쪽이 켜졌으면 폴란드어 (정키의 자동 인식), 그 밖에는 영어. 데바나가리는 서(+북 = 힌디어),
+//!   아랍 문자는 북·남 대로.
 //!
 //! 낱말마다 따로 읽으므로 프랑스어 리에종 같은 낱말 사이의 소리 이음은 없다.
 
+use super::Syllable;
 use super::english::EnglishG2P;
-use super::jeongeum::{MARK_ARAE, MARK_FR, marks, set_marks};
+use super::jeongeum::{MARK_AIN, MARK_ARAE, MARK_EU, MARK_FR, MARK_I, marks, set_han_tones, set_marks, han_tones};
 use super::jeongeum_kana::{KanaReader, is_kana, is_kanji, mark_ruby};
+use super::jeongeum_pl::is_polish_signal;
 use super::mandarin::MandarinLexicon;
 use super::syllables::{Lang, lyrics_in, read_lyrics};
-use serde::Serialize;
 use std::cell::Cell;
 
 thread_local! {
@@ -29,140 +32,179 @@ pub fn on() -> bool {
     ON.with(|c| c.get())
 }
 
-/// 원문 한 조각과, 외국어 조각이면 그 正音.
-#[derive(Clone, Debug, PartialEq, Serialize)]
-pub struct Piece {
-    pub text: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub jeongeum: Option<String>,
-}
-
 #[derive(Clone, Copy, PartialEq)]
 enum Kind {
     Latin,
-    Japanese,
+    Kana,
+    Han,
+    Deva,
+    Arabic,
     Other,
 }
 
 fn latin(c: char) -> bool {
     c.is_alphabetic() && (c as u32) < 0x250
 }
-fn japanese(c: char) -> bool {
-    is_kana(c) || is_kanji(c)
+fn deva(c: char) -> bool {
+    ('\u{0900}'..='\u{097F}').contains(&c) || ('\u{A8E0}'..='\u{A8FF}').contains(&c)
 }
-/// 프랑스어에만 쓰는 악센트 글자 (영어 사전 낱말에는 없다)
-fn french_mark(c: char) -> bool {
-    matches!(c.to_lowercase().next().unwrap_or(c), 'à' | 'â' | 'ç' | 'é' | 'è' | 'ê' | 'ë' | 'î' | 'ï' | 'ô' | 'ù' | 'û' | 'ü' | 'ÿ' | 'œ' | 'æ')
+fn arabic(c: char) -> bool {
+    matches!(c as u32, 0x0600..=0x06FF | 0x0750..=0x077F | 0x08A0..=0x08FF | 0xFB50..=0xFDFF | 0xFE70..=0xFEFF)
+        && !matches!(c, '،' | '؛' | '؟' | '٪')
+}
+/// 터키어에만 쓰는 글자 (사용자 지정 2026-12-18: 터키어는 자동 인식)
+fn turkish(c: char) -> bool {
+    matches!(c, 'ğ' | 'Ğ' | 'ı' | 'İ' | 'ş' | 'Ş')
 }
 
-/// 글을 조각으로: 로마자 낱말 (안의 ' - 포함), 가나·한자 조각, 나머지 한 글자씩 이어 붙인 것.
-fn runs(text: &str) -> Vec<(Kind, String)> {
+fn kind(c: char, japanese: bool) -> Kind {
+    if latin(c) {
+        Kind::Latin
+    } else if is_kana(c) || (japanese && is_kanji(c)) {
+        Kind::Kana
+    } else if is_kanji(c) {
+        Kind::Han
+    } else if deva(c) {
+        Kind::Deva
+    } else if arabic(c) {
+        Kind::Arabic
+    } else {
+        Kind::Other
+    }
+}
+
+/// 글을 조각으로: 로마자 낱말 (안의 ' - 포함), 가나(+한자) 조각, 한자 조각, 데바나가리·아랍 낱말, 나머지.
+fn runs(text: &str, japanese: bool) -> Vec<(Kind, String)> {
     let s: Vec<char> = text.chars().collect();
     let mut out: Vec<(Kind, String)> = Vec::new();
     let mut i = 0;
     while i < s.len() {
-        let c = s[i];
-        let kind = if latin(c) {
-            Kind::Latin
-        } else if japanese(c) {
-            Kind::Japanese
-        } else {
-            Kind::Other
-        };
+        let k = kind(s[i], japanese);
         let mut j = i + 1;
         while j < s.len() {
             let d = s[j];
-            let keep = match kind {
-                Kind::Latin => latin(d) || (matches!(d, '\'' | '’' | '-') && s.get(j + 1).is_some_and(|x| latin(*x))),
-                Kind::Japanese => japanese(d),
-                Kind::Other => !latin(d) && !japanese(d),
-            };
-            if !keep {
+            let same = kind(d, japanese) == k
+                // 데바나가리·아랍 낱말 안의 결합 부호 (ZWJ·ZWNJ 등)
+                || (matches!(k, Kind::Deva | Kind::Arabic) && matches!(d, '\u{200C}' | '\u{200D}'))
+                || (k == Kind::Latin && matches!(d, '\'' | '’' | '-') && s.get(j + 1).is_some_and(|x| latin(*x)));
+            if !same {
                 break;
             }
             j += 1;
         }
-        out.push((kind, s[i..j].iter().collect()));
+        out.push((k, s[i..j].iter().collect()));
         i = j;
     }
     out
 }
 
-fn spelt(syls: &[super::Syllable]) -> Option<String> {
-    let s: String = syls.iter().filter(|x| x.melisma != Some(true)).filter_map(|x| x.jeongeum.as_deref()).collect();
-    (!s.is_empty()).then_some(s)
+fn sung(syls: &[Syllable]) -> impl Iterator<Item = &Syllable> {
+    syls.iter().filter(|x| x.melisma != Some(true))
 }
 
-/// 낱말 하나가 어느 쪽 사전에만 있나: 프랑스어만 1, 영어만 -1, 둘 다·둘 다 아님 0. 악센트 글자는 프랑스어로 친다.
-fn leaning(word: &str, en: &EnglishG2P, zh: &MandarinLexicon) -> i32 {
-    if word.chars().any(french_mark) {
-        return 1;
+/// 음절들의 IPA: 낱말 안 음절은 붙이고, 둘 이상 음절 낱말의 제1 강세 앞에 ˈ.
+fn ipa(syls: &[Syllable]) -> Option<String> {
+    let syls: Vec<&Syllable> = sung(syls).collect();
+    if syls.is_empty() {
+        return None;
     }
-    let lower = word.to_lowercase().replace('’', "'");
-    // c' d' j' l' m' n' qu' s' t' 로 줄어든 낱말 (c'est l'amour) 은 프랑스어에만 있다
-    if let Some((h, t)) = lower.split_once('\'')
-        && ["c", "d", "j", "l", "m", "n", "qu", "s", "t"].contains(&h)
-        && !t.is_empty()
-    {
-        return 1;
+    let many = syls.len() > 1;
+    let mut s = String::new();
+    for x in &syls {
+        if many && x.nucleus.stress == Some(1) {
+            s.push('ˈ');
+        }
+        for seg in x.onset.iter().chain(std::iter::once(&x.nucleus)).chain(x.coda.iter()) {
+            // 프랑스어 처리기의 소리 이름 (french.rs `sounds`) → IPA
+            let p = seg.ipa.replace("ɵø\u{31e}", "ə").replace("ɒᶠ", "ɑ\u{303}").replace("ᶠⁿ", "\u{303}").replace('ᶠ', "");
+            s.push_str(&p);
+        }
     }
-    let (f, e) = (zh.french.knows(&lower), en.knows(&lower));
-    match (f, e) {
-        (true, false) => 1,
-        (false, true) => -1,
-        _ => 0,
-    }
+    Some(s)
 }
 
-/// 이어진 로마자 낱말들(한 문장)을 프랑스어로 읽을까: 악센트가 있거나, 프랑스어에만 있는 낱말이 더 많으면.
-pub fn is_french(words: &[&str], en: &EnglishG2P, zh: &MandarinLexicon) -> bool {
-    words.iter().any(|w| w.chars().any(french_mark)) || words.iter().map(|w| leaning(w, en, zh)).sum::<i32>() > 0
-}
-
-/// 입력창의 글 → 조각들. 이어 붙이면 원문 그대로다.
-pub fn annotate(text: &str, en: &EnglishG2P, zh: &MandarinLexicon) -> Vec<Piece> {
-    let was_marks = marks();
-    ON.with(|c| c.set(true));
-    let runs = runs(text);
-    // 로마자 낱말마다 그 문장이 프랑스어인가: 한글·가나·한자 조각과 . ! ? 줄바꿈이 문장을 끊는다 (띄어쓰기·쉼표·숫자는 안 끊음)
-    let mut french = vec![false; runs.len()];
-    let mut i = 0;
-    while i < runs.len() {
-        if runs[i].0 != Kind::Latin {
-            i += 1;
-            continue;
-        }
-        let mut j = i;
-        while j < runs.len() && (runs[j].0 == Kind::Latin || (runs[j].0 == Kind::Other && !runs[j].1.chars().any(|c| c.is_alphabetic() || matches!(c, '.' | '!' | '?' | '\n' | '。' | '！' | '？')))) {
-            j += 1;
-        }
-        let words: Vec<&str> = runs[i..j].iter().filter(|r| r.0 == Kind::Latin).map(|r| r.1.as_str()).collect();
-        let fr = is_french(&words, en, zh);
-        for f in &mut french[i..j] {
-            *f = fr;
-        }
-        i = j;
-    }
-    let out = runs
-        .into_iter()
-        .zip(french)
-        .map(|((kind, run), fr)| {
-            let jeongeum = match kind {
-                Kind::Other => None,
-                Kind::Latin => {
-                    set_marks(MARK_ARAE | if fr { MARK_FR } else { 0 });
-                    spelt(&lyrics_in(&run, en, zh, Lang::En))
-                }
-                Kind::Japanese => {
-                    set_marks(MARK_ARAE);
-                    let kana = KanaReader { north: true, japanese: true, lexicon: &zh.japanese };
-                    spelt(&read_lyrics(&mark_ruby(&run), &[&kana]))
-                }
-            };
-            Piece { text: run, jeongeum }
-        })
+/// 한 조각의 소리: 正音 층 또는 로마자 층 (한자 낱자 사이는 띄어 쓴다: nǐ hǎo). 正音 은 받침에 넣는 짧은 꼴이 있으면
+/// 그것 (터키어 sahne 쌓네·받침 r ퟝ: 키보드에는 박자가 없어 받침 수납 꼴 하나, 사용자 지정 2026-12-18).
+fn layer(syls: &[Syllable], north: bool, sep: &str) -> Option<String> {
+    let parts: Vec<String> = sung(syls)
+        .filter_map(|x| if north { x.jeongeum_quick.clone().or_else(|| x.jeongeum.clone()) } else { x.roman.clone().or_else(|| Some(x.text.clone())) })
+        .filter(|p| !p.is_empty())
         .collect();
+    (!parts.is_empty()).then(|| parts.join(sep))
+}
+
+/// 입력창의 글 → 소리를 적은 글. `bits`: 네 조각 (jeongeum::MARK_I | MARK_EU | MARK_ARAE | MARK_AIN),
+/// `region`: Tone 셀렉터 (jeongeum::HAN_TONES_*, 키보드에는 mute 가 없다). 바꿀 것이 없으면 원문 그대로.
+pub fn convert(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, region: u8) -> String {
+    let (was_marks, was_tones) = (marks(), han_tones());
+    ON.with(|c| c.set(true));
+    let north = bits & MARK_ARAE != 0;
+    let french = bits & MARK_I != 0 && bits & MARK_EU != 0;
+    let japanese = text.chars().any(is_kana);
+    let tr = !french && text.chars().any(turkish);
+    // 폴란드어 글자(ą ć ę ł ń ś ź ż)가 한 자라도 있으면 글 전체의 로마자를 폴란드어로 (정키의 자동 인식을 낱말이 아니라 글 전체로)
+    let polish = !french && !tr && text.chars().any(is_polish_signal);
+    let base = if french { (bits & !(MARK_I | MARK_EU)) | MARK_FR } else { bits };
+    let latin_marks = if polish { base | MARK_I } else { base };
+    set_han_tones(region);
+    let mut out = String::new();
+    let mut latin_ipa: Vec<(usize, usize)> = Vec::new();
+    for (kind, run) in runs(text, japanese) {
+        let read = |m: u8| {
+            set_marks(m);
+            lyrics_in(&run, en, zh, if tr { Lang::Tr } else { Lang::En })
+        };
+        let said = match kind {
+            Kind::Other => None,
+            Kind::Latin => {
+                let syls = read(latin_marks);
+                if north {
+                    layer(&syls, true, "")
+                } else {
+                    let at = out.len();
+                    let s = ipa(&syls);
+                    if let Some(s) = &s {
+                        latin_ipa.push((at, at + s.len()));
+                    }
+                    s
+                }
+            }
+            Kind::Kana => {
+                set_marks(base);
+                let kana = KanaReader { north, japanese: true, lexicon: &zh.japanese };
+                layer(&read_lyrics(&mark_ruby(&run), &[&kana]), north, "")
+            }
+            Kind::Han => layer(&read(base), north, if north { "" } else { " " }),
+            Kind::Deva => layer(&read(base), north, ""),
+            // 모두 꺼져 있어도 아랍 문자는 ALA-LC 로 (정키는 북·남이 다 꺼지면 읽지 않는다)
+            Kind::Arabic => layer(&read(if north { base } else { base | MARK_AIN }), north, ""),
+        };
+        out.push_str(said.as_deref().unwrap_or(&run));
+    }
     ON.with(|c| c.set(false));
     set_marks(was_marks);
-    out
+    set_han_tones(was_tones);
+    if latin_ipa.is_empty() {
+        return out;
+    }
+    // 로마자 글의 IPA 는 이어진 것끼리 /…/ 로 감싼다: 사이에 띄어쓰기·쉼표만 있으면 한 묶음
+    let mut wrapped = String::new();
+    let mut k = 0;
+    let mut last = 0;
+    while k < latin_ipa.len() {
+        let (a, mut b) = latin_ipa[k];
+        let mut m = k + 1;
+        while m < latin_ipa.len() && out[b..latin_ipa[m].0].chars().all(|c| c == ' ') {
+            b = latin_ipa[m].1;
+            m += 1;
+        }
+        wrapped.push_str(&out[last..a]);
+        wrapped.push('/');
+        wrapped.push_str(&out[a..b]);
+        wrapped.push('/');
+        last = b;
+        k = m;
+    }
+    wrapped.push_str(&out[last..]);
+    wrapped
 }
