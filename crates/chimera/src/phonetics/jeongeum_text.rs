@@ -6,7 +6,8 @@
 //!
 //! 무엇으로 적나는 정키의 네 조각과 Tone 셀렉터를 따르되 키보드의 결정대로 (소리 없는 키보드라 표기만):
 //! - 북쪽(⊙) 켬: 正音. 영어는 영국식.
-//! - 북쪽 끔: 로마자 아닌 문자는 로마자 (한자 병음·윳핑·臺羅·한자+(IPA), 가나 헵번, 데바나가리 IAST, 아랍 문자
+//! - 북쪽 끔: 로마자 아닌 문자는 로마자 (한자 병음·윳핑·臺羅·한자+(IPA), 가나 헵번 = 정키 화면의 칸 그대로: 가나는 박마다
+//!   (긴소리 koohii, 촉음 futte), 한자 낱말은 정키가 옆에 적는 읽기 (東京 tōkyō); 데바나가리 IAST, 아랍 문자
 //!   ALA-LC; 모두 꺼져 있어도 아랍 문자는 읽는다), 로마자 글은 IPA (영어는 미국식, `/…/` 로 감싼다). 단 서쪽이나 남쪽이 켜졌으면
 //!   (동+서 프랑스어 말고) 로마자 글은 그대로 (Hinglish·아랍식 영어에 IPA 는 뜻이 없다, 사용자 지정 2026-12-18).
 //! - 언어는 글자로 가린다 (낱말마다 가리지 않고 글 전체로): 가나가 한 자라도 있으면 가나·한자는 일본어, 가나가
@@ -123,31 +124,36 @@ fn by_word(syls: Vec<Syllable>) -> Vec<Vec<Syllable>> {
 }
 
 /// 정키가 읽은 낱말들을 로마자 조각 (`idx`) 에 맞춘다: 낱말마다 (첫 조각, 끝 조각) 의 `idx` 안 자리. 낱말의 철자 (음절
-/// `text` 의 글자) 가 조각들의 글자와 차례로 맞아야 한다 (대소문자·' - 는 보지 않는다). 한 글자 조각이 맞지 않으면 그
-/// 낱말에 붙은 것으로 본다 (정키는 폴란드어 w z 를 뒤 낱말의 첫소리로 읽고 철자에는 적지 않는다). 안 맞으면 None.
+/// `text` 의 글자) 가 조각들의 글자와 차례로 맞아야 한다 (대소문자·' - 는 보지 않는다). 한 글자 조각은 낱말의 글자로 맞출
+/// 수도, 철자에 없이 그 낱말에 붙은 것으로 넘길 수도 있다 (정키는 폴란드어 w z 를 뒤 낱말의 첫소리로 읽고 철자에는 적지
+/// 않는다). 앞의 것으로 막히면 뒤의 것으로 다시 본다: `w Warszawie` 의 w 를 Warszawie 의 첫 글자로 맞추면 다음 조각이
+/// 맞지 않아, 전에는 줄 전체를 낱말마다 따로 읽었고 홀로 선 w 가 로마자로 남았다 (2026-12-18). 안 맞으면 None.
 fn align(words: &[Vec<Syllable>], idx: &[usize], pieces: &[(Kind, String)]) -> Option<Vec<(usize, usize)>> {
     let letters = |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
-    let mut spans = Vec::new();
-    let mut k = 0;
-    for w in words {
-        let want = letters(&w.iter().map(|x| x.text.as_str()).collect::<String>());
-        let a = k;
-        let mut got = String::new();
-        while got.len() < want.len() && k < idx.len() {
-            let r = letters(&pieces[idx[k]].1);
-            if want[got.len()..].starts_with(&r) {
-                got.push_str(&r);
-            } else if r.chars().count() != 1 {
-                return None;
-            }
-            k += 1;
-        }
-        if want.is_empty() || got != want {
-            return None;
-        }
-        spans.push((a, k - 1));
+    let want: Vec<String> = words.iter().map(|w| letters(&w.iter().map(|x| x.text.as_str()).collect::<String>())).collect();
+    let have: Vec<String> = idx.iter().map(|i| letters(&pieces[*i].1)).collect();
+    if want.iter().any(String::is_empty) {
+        return None;
     }
-    (k == idx.len()).then_some(spans)
+    // 낱말 `w` 의 `got` 바이트까지 맞춘 채 조각 `k` 를 본다. `start`: 이 낱말의 첫 조각
+    fn go(w: usize, k: usize, got: usize, start: usize, want: &[String], have: &[String], spans: &mut Vec<(usize, usize)>) -> bool {
+        if w == want.len() {
+            return k == have.len();
+        }
+        if got == want[w].len() {
+            spans.push((start, k - 1));
+            if go(w + 1, k, 0, k, want, have, spans) {
+                return true;
+            }
+            spans.pop();
+            return false;
+        }
+        let Some(r) = have.get(k) else { return false };
+        (!r.is_empty() && want[w][got..].starts_with(r.as_str()) && go(w, k + 1, got + r.len(), start, want, have, spans))
+            || (r.chars().count() == 1 && go(w, k + 1, got, start, want, have, spans))
+    }
+    let mut spans = Vec::new();
+    go(0, 0, 0, 0, &want, &have, &mut spans).then_some(spans)
 }
 
 fn sung(syls: &[Syllable]) -> impl Iterator<Item = &Syllable> {
@@ -179,7 +185,17 @@ fn ipa(syls: &[Syllable]) -> Option<String> {
 /// 한 조각의 소리: 正音 층 또는 로마자 층 (한자 낱자 사이는 띄어 쓴다: nǐ hǎo). 正音 은 받침에 넣는 짧은 꼴이 있으면
 /// 그것 (터키어 sahne 쌓네·받침 r ퟝ: 키보드에는 박자가 없어 받침 수납 꼴 하나, 사용자 지정 2026-12-18).
 fn layer(syls: &[Syllable], north: bool, sep: &str) -> Option<String> {
-    let parts: Vec<String> = sung(syls)
+    layer_of(sung(syls), north, sep)
+}
+
+/// 가나의 로마자 층: 정키 화면이 칸마다 보이는 그대로, 긴소리의 둘째 박(コーヒー ko·o·hi·i)과 촉음(降って fu·t·te)의 칸도
+/// 적는다. 이 칸들은 앞 음절을 끄는 음(melisma)이라 `layer` 가 버렸고 kohi·fute 가 됐다 (2026-12-18 정키와 대조하다 찾음).
+fn kana_roman(syls: &[Syllable]) -> Option<String> {
+    layer_of(syls.iter(), false, "")
+}
+
+fn layer_of<'a>(syls: impl Iterator<Item = &'a Syllable>, north: bool, sep: &str) -> Option<String> {
+    let parts: Vec<String> = syls
         .filter_map(|x| if north { x.jeongeum_quick.clone().or_else(|| x.jeongeum.clone()) } else { x.roman.clone().or_else(|| Some(x.text.clone())) })
         .filter(|p| !p.is_empty())
         .collect();
@@ -266,7 +282,8 @@ pub fn convert(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, regi
             Kind::Kana => {
                 set_marks(base);
                 let kana = KanaReader { north, japanese: true, lexicon: &zh.japanese };
-                layer(&read_lyrics(&mark_ruby(&run), &[&kana]), north, "")
+                let syls = read_lyrics(&mark_ruby(&run), &[&kana]);
+                if north { layer(&syls, true, "") } else { kana_roman(&syls) }
             }
             Kind::Han => layer(&read(base), north, if north { "" } else { " " }),
             Kind::Deva => layer(&read(base), north, ""),
