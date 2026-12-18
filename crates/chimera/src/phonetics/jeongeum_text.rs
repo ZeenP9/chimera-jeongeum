@@ -122,6 +122,34 @@ fn by_word(syls: Vec<Syllable>) -> Vec<Vec<Syllable>> {
     out
 }
 
+/// 정키가 읽은 낱말들을 로마자 조각 (`idx`) 에 맞춘다: 낱말마다 (첫 조각, 끝 조각) 의 `idx` 안 자리. 낱말의 철자 (음절
+/// `text` 의 글자) 가 조각들의 글자와 차례로 맞아야 한다 (대소문자·' - 는 보지 않는다). 한 글자 조각이 맞지 않으면 그
+/// 낱말에 붙은 것으로 본다 (정키는 폴란드어 w z 를 뒤 낱말의 첫소리로 읽고 철자에는 적지 않는다). 안 맞으면 None.
+fn align(words: &[Vec<Syllable>], idx: &[usize], pieces: &[(Kind, String)]) -> Option<Vec<(usize, usize)>> {
+    let letters = |s: &str| s.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect::<String>();
+    let mut spans = Vec::new();
+    let mut k = 0;
+    for w in words {
+        let want = letters(&w.iter().map(|x| x.text.as_str()).collect::<String>());
+        let a = k;
+        let mut got = String::new();
+        while got.len() < want.len() && k < idx.len() {
+            let r = letters(&pieces[idx[k]].1);
+            if want[got.len()..].starts_with(&r) {
+                got.push_str(&r);
+            } else if r.chars().count() != 1 {
+                return None;
+            }
+            k += 1;
+        }
+        if want.is_empty() || got != want {
+            return None;
+        }
+        spans.push((a, k - 1));
+    }
+    (k == idx.len()).then_some(spans)
+}
+
 fn sung(syls: &[Syllable]) -> impl Iterator<Item = &Syllable> {
     syls.iter().filter(|x| x.melisma != Some(true))
 }
@@ -140,7 +168,8 @@ fn ipa(syls: &[Syllable]) -> Option<String> {
         }
         for seg in x.onset.iter().chain(std::iter::once(&x.nucleus)).chain(x.coda.iter()) {
             // 프랑스어 처리기의 소리 이름 (french.rs `sounds`) → IPA
-            let p = seg.ipa.replace("ɵø\u{31e}", "ə").replace("ɒᶠ", "ɑ\u{303}").replace("ᶠⁿ", "\u{303}").replace('ᶠ', "");
+            // 폴란드어 ɨˢ ɨᶴ 는 소리 합성의 혀끝 표시 (jeongeum_pl.rs): IPA 로는 ɨ
+            let p = seg.ipa.replace("ɨˢ", "ɨ").replace("ɨᶴ", "ɨ").replace("ɵø\u{31e}", "ə").replace("ɒᶠ", "ɑ\u{303}").replace("ᶠⁿ", "\u{303}").replace('ᶠ', "");
             s.push_str(&p);
         }
     }
@@ -177,8 +206,10 @@ pub fn convert(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, regi
     let pieces = runs(text, japanese);
     let latin_as_is = !north && !french && bits & (MARK_EU | MARK_AIN) != 0;
     // 띄어쓰기·문장부호로만 떨어진 로마자 낱말들은 한 번에 읽는다: 정키 가사 경로처럼 낱말 사이의 소리 이음
-    // (프랑스어 리에종 les‿amis) 이 난다. 낱말 수가 맞지 않으면 낱말마다 따로 읽는다
+    // (프랑스어 리에종 les‿amis) 이 난다. 정키가 한 낱말로 읽은 조각들 (폴란드어 w dur ㅸ두ᄛᅳ: 홀로 선 전치사는 뒤
+    // 낱말에 붙는다) 은 그 낱말 하나로 적는다. 철자가 맞지 않으면 낱말마다 따로 읽는다
     let mut words: Vec<Option<Vec<Syllable>>> = vec![None; pieces.len()];
+    let mut absorbed = vec![false; pieces.len()];
     if !latin_as_is {
         let mut i = 0;
         while i < pieces.len() {
@@ -196,9 +227,10 @@ pub fn convert(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, regi
                 let group: String = pieces[i..=j].iter().map(|p| p.1.as_str()).collect();
                 set_marks(latin_marks);
                 let split = by_word(lyrics_in(&group, en, zh, lang));
-                if split.len() == idx.len() {
-                    for (k, w) in idx.iter().zip(split) {
-                        words[*k] = Some(w);
+                if let Some(spans) = align(&split, &idx, &pieces) {
+                    for (w, (a, b)) in split.into_iter().zip(spans) {
+                        words[idx[a]] = Some(w);
+                        absorbed[idx[a] + 1..=idx[b]].iter_mut().for_each(|x| *x = true);
                     }
                 }
             }
@@ -206,6 +238,9 @@ pub fn convert(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, regi
         }
     }
     for (n, (kind, run)) in pieces.into_iter().enumerate() {
+        if absorbed[n] {
+            continue;
+        }
         let read = |m: u8| {
             set_marks(m);
             lyrics_in(&run, en, zh, lang)

@@ -59,6 +59,10 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     ("C'est un ami", N | E | W, 1, "쌔 ᄄᆟᇰ 나미"),
     ("les enfants, ils ont", E | W, 1, "/le zɑ̃fɑ̃/, /il zɔ̃/"),
     ("les héros", E | W, 1, "/le eʁo/"),
+    // 정키는 폴란드어 홀로 선 w z 를 뒤 낱말의 첫소리로 읽는다: 그 낱말 하나로 적는다
+    ("Raz wyżej w dur", N, 1, "ᄛᅡ스 ᄫᆜᅀᅨᇫ이 ㅸ두ᄛᅳ"),
+    // 폴란드어 ɨˢ ɨᶴ (소리 합성의 혀끝 표시) 는 IPA 로 ɨ
+    ("Pan cieszył się", 0, 1, "/pan tɕɛʃɨw ɕɛ/"),
     ("Bonjour, ça va?", N, 1, "븐ᅀᅲ어ᇫ, ᅙᆞ ᄫᆞᅢ?"),
     ("Dzień dobry", N, 1, "졘ᇹ ᄃᆟ브ᄛᆜ"),
     ("Dzień dobry", 0, 1, "/dʑɛɲ dɔbɾɨ/"),
