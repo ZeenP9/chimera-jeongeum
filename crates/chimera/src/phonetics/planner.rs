@@ -205,6 +205,17 @@ pub fn expand(ipa: &str) -> Option<&'static [&'static str]> {
         "iəʊ̠" => &["i", "ə", "ʊ̠"],
         // a central start, Mandarin's ou ([əʊ], where English [oʊ] starts nearly at [u])
         "əʊ" => &["ə", "ʊ"],
+        // 正音 베트남어 (jeongeum_vi.rs, 하노이): 꼬리 모음 êu ôi ơi ưi ây, 가운데 모음 iê ươ (uô 는 위의 uə),
+        // 세 겹 ươi uôi
+        "eʊ" => &["e", "ʊ"],
+        "oɪ" => &["o", "ɪ"],
+        "ɤɪ" => &["ɤ", "ɪ"],
+        "ɯɪ" => &["ɯ", "ɪ"],
+        "əɪ" => &["ə", "ɪ"],
+        "iə" => &["i", "ə"],
+        "ɯə" => &["ɯ", "ə"],
+        "ɯəɪ" => &["ɯ", "ə", "ɪ"],
+        "uəɪ" => &["u", "ə", "ɪ"],
         // triphthongs: a glide into a falling diphthong (Mandarin iao, iou, uai, uei)
         "iaʊ" => &["i", "a", "ʊ"],
         "iəʊ" => &["i", "ə", "ʊ"],
@@ -216,7 +227,7 @@ pub fn expand(ipa: &str) -> Option<&'static [&'static str]> {
 
 /// A rising nucleus (a rising diphthong or a triphthong): its first part is a short glide.
 pub fn is_rising(ipa: &str) -> bool {
-    matches!(ipa, "ɨəɝ" | "ɨaɝ" | "ɨa" | "ɨɑ" | "ɨə" | "ɨɛ" | "ɨe" | "ɨi" | "ɨu̠" | "ɨu" | "ɨy" | "ɨʅ" | "ɨɿ" | "ɨɤ" | "ɨo" | "ɨɔ" | "ɨʊ̠" | "ia" | "iɛ" | "iɑ" | "iʊ" | "ua" | "uo" | "uɑ" | "uə" | "yɛ" | "uɔ" | "əɝ" | "aɝ" | "iaʊ" | "iəʊ" | "uaɪ" | "ueɪ" | "u̠a" | "u̠ɔ" | "u̠ɑ" | "u̠ə" | "u̠aɪ" | "u̠eɪ" | "iʊ̠" | "iaʊ̠" | "iəʊ̠")
+    matches!(ipa, "ɨəɝ" | "ɨaɝ" | "ɨa" | "ɨɑ" | "ɨə" | "ɨɛ" | "ɨe" | "ɨi" | "ɨu̠" | "ɨu" | "ɨy" | "ɨʅ" | "ɨɿ" | "ɨɤ" | "ɨo" | "ɨɔ" | "ɨʊ̠" | "ia" | "iɛ" | "iɑ" | "iʊ" | "ua" | "uo" | "uɑ" | "uə" | "yɛ" | "uɔ" | "əɝ" | "aɝ" | "iaʊ" | "iəʊ" | "uaɪ" | "ueɪ" | "u̠a" | "u̠ɔ" | "u̠ɑ" | "u̠ə" | "u̠aɪ" | "u̠eɪ" | "iʊ̠" | "iaʊ̠" | "iəʊ̠" | "iə" | "ɯə" | "ɯəɪ" | "uəɪ")
 }
 
 /// A rising nucleus's on-glide (its first part), sung short at the note's start.

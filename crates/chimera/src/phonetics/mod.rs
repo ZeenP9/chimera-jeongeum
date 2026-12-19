@@ -25,6 +25,7 @@ pub mod jeongeum_hak;
 pub mod jeongeum_min;
 pub mod jeongeum_pl;
 pub mod jeongeum_tr;
+pub mod jeongeum_vi;
 pub mod jeongeum_yue;
 pub mod korean;
 pub mod mandarin;

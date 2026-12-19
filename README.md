@@ -253,7 +253,15 @@ with the chosen region's readings and tones, and the chips show the pronunciatio
 
 ### Planned
 
-As more language front ends are added, 正音 display is planned for Vietnamese, Swedish and others.
+As more language front ends are added, 正音 display is planned for Swedish and others.
+
+### Vietnamese
+
+Lyrics with Vietnamese letters (ă đ ơ ư, or a vowel with a tone mark) are read as Vietnamese
+(Hanoi) on their own, as if upstream spoke it: ⊙ off shows the spelling, ⊙ on shows 正音 from the
+user's manuscript (MIN, 「Em Mới Là Người Yêu Anh」), without tones. An unmarked word is Vietnamese
+when a word next to it is, so English inside the song (`But I just can't say`) stays English.
+`crates/chimera/src/phonetics/jeongeum_vi.rs`.
 
 ## Vision & scope
 
