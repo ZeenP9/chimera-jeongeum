@@ -381,6 +381,7 @@ def shift_finals(vjj, amount, only=None, only_glyphs=None):   # only: these fina
     st.InputCoverage = [cov_of(moved)]; st.InputGlyphCount = 1; st.LookAheadCoverage = []; st.LookAheadGlyphCount = 0
     r = ot.SubstLookupRecord(); r.SequenceIndex = 0; r.LookupListIndex = ss; st.SubstLookupRecord = [r]; st.SubstCount = 1
     extra.append(add_lookup(6, st))
+    return moved
 if FINAL_SHIFT:
     ae_base = [x.LigGlyph for x in lig_st.ligatures[cm[0x119E]] if x.Component == [cm[0x1162]]][0]
     shift_finals(vform['jj'][ae_base], FINAL_SHIFT)
@@ -419,7 +420,18 @@ if AE_EU_FINAL_SHIFT: shift_finals(new_v['ae_eu']['jj'], AE_EU_FINAL_SHIFT)
 A_NQ_SHIFT = int(os.environ.get('JG_A_NQ', 150))
 if A_NQ_SHIFT:
     for vowel in (0x1161, 0x1166, 0x1169, 0x1162):
-        shift_finals(vform['jj'][cm[vowel]], A_NQ_SHIFT, only_glyphs=[new_t['ㄴㆆ']])
+        nq_moved = shift_finals(vform['jj'][cm[vowel]], A_NQ_SHIFT, only_glyphs=[new_t['ㄴㆆ']])
+        # 4f'. but under ㆄ+ㅔ back where Noto had it (user, 2026-12-19, on the real screen, Hungarian fénykép ᅗᅦᆫᇹ: 「종성이 왼쪽으로
+        #      치우쳐 있다. 우측으로 0.15em」): after ㆄ the moved copy goes back to the unmoved glyph, 212–814. 렌ᇹ and every other initial
+        #      keep the 12-14 move. The shipped face got it by shift_final.py -150 1166 --only 11AB+11F9 --after 1157.
+        if vowel == 0x1166:
+            e_jj = vform['jj'][cm[vowel]]
+            st = ot.ChainContextSubst(); st.Format = 3
+            st.BacktrackCoverage = [cov_of([e_jj]), cov_of([lead_form(cm[vowel], True)[cm[0x1157]]])]; st.BacktrackGlyphCount = 2
+            st.InputCoverage = [cov_of(nq_moved.values())]; st.InputGlyphCount = 1; st.LookAheadCoverage = []; st.LookAheadGlyphCount = 0
+            r = ot.SubstLookupRecord(); r.SequenceIndex = 0; r.LookupListIndex = single({v: k for k, v in nq_moved.items()})
+            st.SubstLookupRecord = [r]; st.SubstCount = 1
+            extra.append(add_lookup(6, st))
 # 5. ᄋᆞ and ㅐ further apart (user, 2026-12-01: first about 0.2 em more than the 97 units between ㅇ and ㅐ, NARROW 0.5; the initial then looked elongated, so a gap of about 0.09 em on the 12 px chips, NARROW 0.8). There is no room in the cell
 #    but the initial's: before ㆍㅐ without a final the initial is NARROW of its width, from its left edge, and its uprights are
 #    brought back to weight by laying the outline over itself shifted left and right (a horizontal smear; plain letters only:

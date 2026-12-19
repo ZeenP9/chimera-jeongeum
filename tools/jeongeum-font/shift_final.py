@@ -4,7 +4,8 @@ The same step as build_blocks.py's shift_finals (4b–4d): copies of the finals 
 AMOUNT units to the left, chosen by a ccmp lookup with that vowel form as backtrack. build_blocks.py does it when the
 face is rebuilt from Noto; this script does it on public/fonts/jeongeum-hangul.woff2 when Noto can't be fetched.
 
-usage: shift_final.py in.woff2 out.woff2 AMOUNT VOWEL_JAMO... [--only FINAL_JAMO...]
+usage: shift_final.py in.woff2 out.woff2 AMOUNT VOWEL_JAMO... [--only FINAL_JAMO...] [--after INITIAL_JAMO...]
+  A negative AMOUNT moves right. --after: only under these initials (the backtrack is then initial + vowel).
   e.g. shift_final.py jeongeum-hangul.woff2 new.woff2 150 119C 116E --only 11BC
        (ᆜ+ㅜ, the final ㅇ only, 0.15 em: user, 2026-12-03, ᄆᆜᅮᆼ "받침ㅇ이 너무 우측"; 0.25 em went too far)
        shift_final.py jeongeum-hangul.woff2 new.woff2 150 119C 116E --only 11B7 11AB 11AF 11BF
@@ -14,6 +15,9 @@ usage: shift_final.py in.woff2 out.woff2 AMOUNT VOWEL_JAMO... [--only FINAL_JAMO
        shift_final.py jeongeum-hangul.woff2 new.woff2 150 1161 --only 11AB+11F9
        (ㅏ, the double final ㄴㆆ, 0.15 em: user, 2026-12-14, 「라+종성ㄴㆆ … 우측으로 너무 치우쳐」; a double final is
        its two jamo joined by +; then 1166, 1169, 1162 the same, one run each: 렌ᇹ 콘ᇹ 앤ᇹ, the user the same day)
+       shift_final.py jeongeum-hangul.woff2 new.woff2 -150 1166 --only 11AB+11F9 --after 1157
+       (ㆄ+ㅔ, the double final ㄴㆆ back 0.15 em to the right: user, 2026-12-19, Hungarian fénykép ᅗᅦᆫᇹ 「종성이 왼쪽으로
+       치우쳐 있다. 우측으로 0.15em」; the 12-14 move under ㅔ stays for every other initial, 렌ᇹ)
   Run it on a face without the shift (the one before), or the moves add up. Another final under the same vowel
   (--only) is a separate run on the face as it is: each run moves only the finals it names.
 """
@@ -26,6 +30,9 @@ from fontTools.pens.t2CharStringPen import T2CharStringPen
 
 src, dst, amount = sys.argv[1], sys.argv[2], int(sys.argv[3])
 rest = sys.argv[4:]
+after = None
+if '--after' in rest:
+    after = [int(x, 16) for x in rest[rest.index('--after') + 1:]]; rest = rest[:rest.index('--after')]
 # a final: one jamo (11BC) or a double final, its two jamo joined by + (11AB+11F9, build_blocks.py's ㄴㆆ)
 only = [[int(y, 16) for y in x.split('+')] for x in rest[rest.index('--only') + 1:]] if '--only' in rest else None
 vowel = [int(x, 16) for x in (rest[:rest.index('--only')] if only else rest)]
@@ -54,12 +61,15 @@ INITIALS = [0x1106, 0x1100, 0x110B, 0x1112, 0x110A]                             
 shape = shaper()
 vjj = None
 finals = set()
-for ini in INITIALS:
+lead = set()                                                                          # --after: the initials' forms here
+for ini in (after or INITIALS):
     for t in (only if only else [[c] for c in FINALS] + [list(p) for p in PAIRS]):
         out = shape([ini] + vowel + t)
         if len(out) != 3: continue
         if vjj is None: vjj = out[1]
-        if out[1] == vjj: finals.add(out[2])
+        if out[1] == vjj:
+            finals.add(out[2])
+            if after: lead.add(out[0])
 assert vjj, 'the vowel did not shape as one glyph over a final'
 print('vowel form', vjj, '; finals after it:', len(finals))
 
@@ -93,7 +103,7 @@ def add_lookup(kind, sub):
     L.append(l); g.LookupList.LookupCount = len(L); return len(L) - 1
 ss = ot.SingleSubst(); ss.mapping = dict(moved); k = add_lookup(1, ss)
 st = ot.ChainContextSubst(); st.Format = 3
-st.BacktrackCoverage = [cov([vjj])]; st.BacktrackGlyphCount = 1
+st.BacktrackCoverage = [cov([vjj])] + ([cov(lead)] if after else []); st.BacktrackGlyphCount = len(st.BacktrackCoverage)
 st.InputCoverage = [cov(moved)]; st.InputGlyphCount = 1; st.LookAheadCoverage = []; st.LookAheadGlyphCount = 0
 rec = ot.SubstLookupRecord(); rec.SequenceIndex = 0; rec.LookupListIndex = k; st.SubstLookupRecord = [rec]; st.SubstCount = 1
 cc = [fr for fr in g.FeatureList.FeatureRecord if fr.FeatureTag == 'ccmp'][0].Feature
@@ -103,6 +113,8 @@ f.flavor = 'woff2'; f.save(dst)
 # check: the final under the vowel is a moved copy; other vowels' finals are not
 f = TTFont(dst); shape = shaper()
 probe = only[0] if only else [0x11BC]                  # a final this run moved
-after = shape([0x1106] + vowel + probe)
-assert after[2] in moved.values(), after
-print('ᄆ + vowel + %s ->' % ''.join(map(chr, probe)), after, '; ᄆ + vowel + ㄴ ->', shape([0x1106] + vowel + [0x11AB]), '; ᄆᆗᆼ ->', shape([0x1106, 0x1197, 0x11BC]), '; saved', dst)
+ini = (after or [0x1106])[0]
+got = shape([ini] + vowel + probe)
+assert got[2] in moved.values(), got
+if after: assert shape([0x1106] + vowel + probe)[2] not in moved.values()   # not under another initial
+print('%s + vowel + %s ->' % (chr(ini), ''.join(map(chr, probe))), got, '; ᄆ + vowel + same ->', shape([0x1106] + vowel + probe), '; ᄆᆗᆼ ->', shape([0x1106, 0x1197, 0x11BC]), '; saved', dst)
