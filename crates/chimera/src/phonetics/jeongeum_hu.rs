@@ -662,7 +662,7 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
             }
             // L-vocalization (책 189쪽, 저자 2026-12-19): 장모음 á ó ú 뒤, 자음 앞의 l 은 ᅌ 으로. 초성 없는 음절은 ㅇ 자리에 ᅌ 을
             // 쓰고 ㄹ 받침은 남긴다 (álmot ᅌᅡᆯ모트), 초성이 있으면 l 이 ᅌ + 같은 모음 블록이 되고 뒤 받침은 그 블록에 (múlt 무ᅌᅮᇀ)
-            if k == "l" && j == 0 && v.long && matches!(v.k, "a" | "o" | "u") && follows.is_some_and(|f| !is_vowel(f)) {
+            if k == "l" && j == 0 && v.long && matches!(v.k, "a" | "o" | "u") && (j + 1 < coda_list.len() || !last) && follows.is_some_and(|f| !is_vowel(f)) {
                 if let Piece::Blk(lead @ 'ᄋ', _, t) = &mut nucleus {
                     *lead = '\u{114c}';
                     t.push('ᆯ');
@@ -764,7 +764,54 @@ fn read(prefix: Option<&str>, word: &str, next: Option<&str>) -> Vec<Syllable> {
     let pre = ps.len();
     ps.extend(phonemes(word));
     assimilate(&mut ps, next);
-    syllables(&ps, next, pre)
+    let mut out = syllables(&ps, next, pre);
+    egy(word, &mut out);
+    out
+}
+
+/// 관사·수사 egy 는 책대로 늘 받침 ㄱ (egy csók 액쵹, egy kert 액컈ᄛ트, bezár egy 배ᅀᅡᄛᅢᆨ: 저자 2026-12-19) 이고
+/// 뒤 모음에 잇지 않는다. 소리는 동화를 따른다 ([ɛc] [ɛɟ])
+fn is_egy(word: &str) -> bool {
+    word.to_lowercase() == "egy"
+}
+
+fn egy(word: &str, syls: &mut [Syllable]) {
+    if !is_egy(word) {
+        return;
+    }
+    if let Some(s) = syls.last_mut() {
+        s.text = egy_text(&s.text);
+    }
+}
+
+/// '애기' '애티ᇹ' 'ᄛᅢ기' → 첫 블록의 초성 + ㅐ + 받침 ㄱ (액, ᄛᅢᆨ)
+fn egy_text(t: &str) -> String {
+    let Some(c) = t.chars().next() else { return t.to_string() };
+    let u = c as u32;
+    let lead = if (0xAC00..=0xD7A3).contains(&u) { char::from_u32(0x1100 + (u - 0xAC00) / 588).unwrap() } else { c };
+    let l = lead as u32;
+    if (0x1100..=0x1112).contains(&l) {
+        char::from_u32(0xAC00 + (l - 0x1100) * 588 + (0x1162 - 0x1161) * 28 + 1).unwrap().to_string()
+    } else {
+        format!("{lead}\u{1162}\u{11a8}")
+    }
+}
+
+/// 앞 낱말에서 이어 받은 첫소리 (`lead`) 를 앞에 두고 읽는다 (az idő 의 idő → ᅀᅵᄃᆚː)
+fn read_led(lead: &[Ph], word: &str, next: Option<&str>) -> Vec<Syllable> {
+    let mut ps = lead.to_vec();
+    ps.extend(phonemes(word));
+    assimilate(&mut ps, next);
+    let mut out = syllables(&ps, next, 0);
+    egy(word, &mut out);
+    out
+}
+
+/// 소리 (IPA) → 자음 (Ph): 앞 낱말에서 이어 받은 초성을 되찾는다
+fn con_of(ipa: &str) -> Option<Ph> {
+    const KS: [&str; 30] = ["p", "b", "t", "d", "c", "ɟ", "k", "g", "ts", "dz", "tʃ", "dʒ", "f", "v", "s", "z", "ʃ", "ʒ", "h", "m", "n", "ɲ", "ŋ", "l", "r", "j", "x", "w", "ʔ", "ɦ"];
+    let k = if ipa == "ɾ" { "r" } else { ipa };
+    KS.iter().find(|x| **x == k).map(|x| con(x))
 }
 
 fn vowelless(word: &str) -> bool {
@@ -794,18 +841,63 @@ impl FrontEnd for JeongeumHungarian {
     }
     /// 뒤 낱말의 첫소리에 따라 이 낱말의 끝 음절을 다시 읽는다: 유·무성 동화는 낱말 경계를 넘고
     /// (egy kert [c k]), 울림소리 앞의 p t k 는 ㅡ 블록이다 (hit remény 히트 ᄛᅦ…). 正音 층과 소리를 바꾸고,
-    /// 철자 (`text`) 와 앞 낱말 (s) 에서 붙은 글자는 그대로 둔다
-    fn leans_on(&self, prev: &str, word: &mut [Syllable], next: &[Syllable]) {
+    /// 철자 (`text`) 와 앞 낱말 (s) 에서 붙은 글자는 그대로 둔다.
+    /// 뒤 낱말이 모음으로 시작하면 이 낱말의 끝 자음을 그 모음에 이어 적는다 (연음, 책 189쪽, 저자 2026-12-19:
+    /// fogy az idő ᅗᅩ겨 ᅀᅵᄃᆚː, bezár egy 배ᅀᅡ ᄛᅢ…, ez a 애ᅀᆟ). 소리도 옮긴다: 그 자음은 뒤 낱말 첫 음절의 초성이다
+    fn leans_on(&self, prev: &str, word: &mut [Syllable], next: &mut [Syllable]) {
         let Some(first) = next.first() else { return };
-        let k = first.onset.first().map(|o| if o.ipa == "ɾ" { "r".to_string() } else { o.ipa.clone() });
-        let Some(k) = k else { return };
         let plain = read(None, prev, None);
-        let again = read(None, prev, Some(&k));
-        // `word` 뒤에는 이 낱말에 이어 부르는 멜리스마 (~) 가 붙어 있을 수 있다
-        if word.len() < again.len() || plain.len() != again.len() {
+        if plain.is_empty() || word.len() < plain.len() {
             return;
         }
-        for (s, (p, a)) in word.iter_mut().zip(plain.into_iter().zip(again)) {
+        // 앞 낱말에서 이어 받은 초성 (이 낱말이 모음으로 시작하는데 첫 음절에 초성이 있다)
+        let lead: Vec<Ph> = if plain[0].onset.is_empty() && !word[0].onset.is_empty() {
+            match word[0].onset.iter().map(|o| con_of(&o.ipa)).collect::<Option<Vec<Ph>>>() {
+                Some(l) => l,
+                None => return,
+            }
+        } else {
+            Vec::new()
+        };
+        let base = if lead.is_empty() { plain.clone() } else { read_led(&lead, prev, None) };
+        let vowel_next = first.onset.is_empty() && first.melisma.is_none();
+        let ends_in_consonant = phonemes(prev).last().is_some_and(|p| !p.vowel);
+        let melisma = word.len() > plain.len();
+        if vowel_next && ends_in_consonant && !melisma && !vowelless(prev) && !is_egy(prev) {
+            // 이 낱말 + 뒤 낱말을 한 줄로 읽고 다시 나눈다
+            let spelled: String = next.iter().map(|s| s.text.as_str()).collect();
+            let mut ps = lead.clone();
+            ps.extend(phonemes(prev));
+            let n_a = plain.len();
+            ps.extend(phonemes(&spelled));
+            assimilate(&mut ps, None);
+            let both = syllables(&ps, None, 0);
+            if both.len() <= n_a {
+                return;
+            }
+            for (i, (s, a)) in word.iter_mut().zip(both.iter()).enumerate().take(n_a) {
+                let shown = s.jeongeum.clone().unwrap_or_default();
+                let head = if lead.is_empty() && i == 0 { shown.strip_suffix(plain[0].text.as_str()).unwrap_or("") } else { "" };
+                s.jeongeum = Some(format!("{head}{}", a.text));
+                s.onset = a.onset.clone();
+                s.nucleus = a.nucleus.clone();
+                s.coda = a.coda.clone();
+            }
+            let b = &both[n_a];
+            next[0].jeongeum = Some(if is_egy(&spelled) && next.len() == 1 { egy_text(&b.text) } else { b.text.clone() });
+            next[0].onset = b.onset.clone();
+            next[0].nucleus = b.nucleus.clone();
+            next[0].coda = b.coda.clone();
+            return;
+        }
+        let k = first.onset.first().map(|o| if o.ipa == "ɾ" { "r".to_string() } else { o.ipa.clone() });
+        let Some(k) = k else { return };
+        let again = if lead.is_empty() { read(None, prev, Some(&k)) } else { read_led(&lead, prev, Some(&k)) };
+        // `word` 뒤에는 이 낱말에 이어 부르는 멜리스마 (~) 가 붙어 있을 수 있다
+        if word.len() < again.len() || base.len() != again.len() {
+            return;
+        }
+        for (s, (p, a)) in word.iter_mut().zip(base.into_iter().zip(again)) {
             if p.text == a.text && p.coda == a.coda && p.onset == a.onset {
                 continue;
             }

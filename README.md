@@ -151,7 +151,8 @@ for it. The voice sings Hungarian sounds, with long vowels held longer, and with
 | p t k are ㅍ ㅌ ㅋ with á é ó ő, ㅃ ㄸ ㄲ with a short vowel (a e too, even at a word's start), with the high long vowels í ú ű (sung short), or after c ty | széttép 셑텦 · titok 띠똨 · tehén 때헨 · tűz ᄄᆛːᅀᅳ |
 | Written as sounded: voicing (across words too), t d n l + j, t d + s sz, n before p b k g, final h | népdal 네브ᄃᆟᆯ · látja 랕텨ᇹ · barátság ᄇᆟᄛᅡᇀ챠그 · munka 뭉ᄁᆟ · méh 메 |
 | r is ퟛ as a final, a small ᄛ before a stop, or before an affricate or ny that opens the next syllable; a doubled consonant at a word's end is a final and ː | bárhol 바ퟛ홀 · kert 깨ᄛᅠ트 · szörnyű ᄉᆚᄛᅠ뉘ː · kell 깰ː |
-| l after á ó ú and before a consonant is ᅌ (L-vocalization); gy before a long vowel marked ː is on the ᅀ row | álmot ᅌᅡᆯ뫁 · múlt 무ᅌᅮᇀ · gyógyító ᅀᅭːᅀᅱː토ː |
+| l after á ó ú and before a consonant in the same word is ᅌ (L-vocalization); gy before a long vowel marked ː is on the ᅀ row | álmot ᅌᅡᆯ뫁 · múlt 무ᅌᅮᇀ · gyógyító ᅀᅭːᅀᅱː토ː |
+| A word's last consonant is sung and written as the first sound of a next word that starts with a vowel (not across a comma) | fogy az idő ᅗᅩ 겨 ᅀᅵᄃᆚː · ez a 애 ᅀᆟ |
 
 The full rules are in [docs/jeongeum/rulebook.md](docs/jeongeum/rulebook.md) 3.11.
 

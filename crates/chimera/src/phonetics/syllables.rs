@@ -278,8 +278,9 @@ pub trait FrontEnd {
     }
     /// fork (正音): a word may be read differently for the word that follows it in the phrase
     /// (English "the" before a vowel). `prev` is that earlier word, `word` its syllables, `next`
-    /// the following word's.
-    fn leans_on(&self, _prev: &str, _word: &mut [Syllable], _next: &[Syllable]) {}
+    /// the following word's. A front end may also change `next` (Hungarian links a final consonant
+    /// into the next word's vowel: az idő → ᄋᆟ ᅀᅵᄃᆚː).
+    fn leans_on(&self, _prev: &str, _word: &mut [Syllable], _next: &mut [Syllable]) {}
 }
 
 /// English, through a [`WordSource`] (the pronouncing dictionary, or letter-to-sound rules).
@@ -337,7 +338,7 @@ impl<W: WordSource> FrontEnd for English<'_, W> {
     /// passage from i or u to the vowel, which the tract makes by itself.
     /// With the top slice (⊙) on only, sound and 正音 both: with it off the engine is upstream's,
     /// which sings every word as the dictionary has it.
-    fn leans_on(&self, prev: &str, word: &mut [Syllable], next: &[Syllable]) {
+    fn leans_on(&self, prev: &str, word: &mut [Syllable], next: &mut [Syllable]) {
         if !super::jeongeum::mark(super::jeongeum::MARK_ARAE) {
             return;
         }
@@ -469,7 +470,7 @@ fn read_lyrics_inner(text: &str, front_ends: &[&dyn FrontEnd]) -> Vec<Syllable> 
                     last.word_end = true;
                 }
                 if let Some((_, p, at)) = prev.as_ref().filter(|(pk, _, _)| *pk == k) {
-                    front_ends[k].leans_on(p, &mut out[*at..], &syls);
+                    front_ends[k].leans_on(p, &mut out[*at..], &mut syls);
                 }
                 let at = out.len();
                 out.append(&mut syls);

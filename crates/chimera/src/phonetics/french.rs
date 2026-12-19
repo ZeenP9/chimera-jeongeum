@@ -748,7 +748,7 @@ impl FrontEnd for French<'_> {
         out
     }
     /// 뒤 낱말을 읽으며 정한 앞 낱말의 끝 (넘어간 받침, 풀린 비모음) 을 앞 낱말의 마지막 음절에 넣는다.
-    fn leans_on(&self, prev: &str, word: &mut [Syllable], _next: &[Syllable]) {
+    fn leans_on(&self, prev: &str, word: &mut [Syllable], _next: &mut [Syllable]) {
         if let Some(fixed) = self.fix.borrow_mut().take()
             && let Some(last) = word.iter_mut().rev().find(|s| s.melisma.is_none())
         {
