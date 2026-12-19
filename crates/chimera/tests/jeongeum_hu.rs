@@ -127,8 +127,8 @@ fn hungarian_writes_the_assimilated_sound() {
     ]);
     // 유·무성 동화는 낱말 경계를 넘는다: egy kert 의 gy 는 [c]
     assert_eq!(read_hu("egy kert").1, "ɛc kɛɾt");
-    // 모음 앞에서는 이어 읽는다 (연음): egy ajtó 의 gy 는 ajtó 의 첫 초성
-    assert_eq!(read_hu("egy ajtó").1, "ɛ ɟɒj toː");
+    // egy 는 모음 앞에서도 잇지 않는다 (책 ᄛᅢᆨᄋᆟᆯ토ː); 다른 낱말은 잇는다 (fogy az ᅗᅩ 겨)
+    assert_eq!(read_hu("egy ajtó").1, "ɛɟ ɒj toː");
     // 울림소리 앞의 t 는 터지므로 ㅡ 블록 (책: hit remény 히트ᄛᅦ…), 그 밖에는 받침
     assert_eq!(jamo(&read_hu("hit remény").0), jamo("히트ᄛᅢ멘ᇹ"));
     assert_eq!(read_hu("hit").0, "힡");
@@ -235,7 +235,10 @@ fn hungarian_links_across_words() {
         ("fogy az idő", "ᅗᅩ겨ᅀᅵᄃᆚː", "fo ɟɒ zi døː"),
         ("ez a", "애ᅀᆟ", "ɛ zɒ"),
         ("titok a", "띠또ᄁᆟ", "ti to kɒ"),
-        ("bezár egy", "배ᅀᅡᄛᅢ기", "bɛ zaː ɾɛɟ"),
+        // egy 는 늘 받침 ㄱ, 뒤에 잇지 않는다 (저자 2026-12-19 「배ᅀᅡᄛᅢ기 가 아니고 배ᅀᅡᄛᅢᆨ」)
+        ("bezár egy", "배ᅀᅡᄛᅢᆨ", "bɛ zaː ɾɛɟ"),
+        ("bezár egy ajtó", "배ᅀᅡᄛᅢᆨᄋᆟ이토ː", "bɛ zaː ɾɛɟ ɒj toː"),
+        ("egy csók, egy kert", "액춐ː액깨ᄛᅠ트", "ɛc tʃoːk ɛc kɛɾt"),
         // 이어 받은 초성은 다음 낱말의 동화에서도 남는다
         ("fogy az kert", "ᅗᅩ겨스깨ᄛᅠ트", "fo ɟɒs kɛɾt"),
         // 끝 h 는 소리가 없어 잇지 않는다; 겹자음은 하나만 넘어간다

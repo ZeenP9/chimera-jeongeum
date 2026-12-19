@@ -764,7 +764,37 @@ fn read(prefix: Option<&str>, word: &str, next: Option<&str>) -> Vec<Syllable> {
     let pre = ps.len();
     ps.extend(phonemes(word));
     assimilate(&mut ps, next);
-    syllables(&ps, next, pre)
+    let mut out = syllables(&ps, next, pre);
+    egy(word, &mut out);
+    out
+}
+
+/// 관사·수사 egy 는 책대로 늘 받침 ㄱ (egy csók 액쵹, egy kert 액컈ᄛ트, bezár egy 배ᅀᅡᄛᅢᆨ: 저자 2026-12-19) 이고
+/// 뒤 모음에 잇지 않는다. 소리는 동화를 따른다 ([ɛc] [ɛɟ])
+fn is_egy(word: &str) -> bool {
+    word.to_lowercase() == "egy"
+}
+
+fn egy(word: &str, syls: &mut [Syllable]) {
+    if !is_egy(word) {
+        return;
+    }
+    if let Some(s) = syls.last_mut() {
+        s.text = egy_text(&s.text);
+    }
+}
+
+/// '애기' '애티ᇹ' 'ᄛᅢ기' → 첫 블록의 초성 + ㅐ + 받침 ㄱ (액, ᄛᅢᆨ)
+fn egy_text(t: &str) -> String {
+    let Some(c) = t.chars().next() else { return t.to_string() };
+    let u = c as u32;
+    let lead = if (0xAC00..=0xD7A3).contains(&u) { char::from_u32(0x1100 + (u - 0xAC00) / 588).unwrap() } else { c };
+    let l = lead as u32;
+    if (0x1100..=0x1112).contains(&l) {
+        char::from_u32(0xAC00 + (l - 0x1100) * 588 + (0x1162 - 0x1161) * 28 + 1).unwrap().to_string()
+    } else {
+        format!("{lead}\u{1162}\u{11a8}")
+    }
 }
 
 /// 앞 낱말에서 이어 받은 첫소리 (`lead`) 를 앞에 두고 읽는다 (az idő 의 idő → ᅀᅵᄃᆚː)
@@ -772,7 +802,9 @@ fn read_led(lead: &[Ph], word: &str, next: Option<&str>) -> Vec<Syllable> {
     let mut ps = lead.to_vec();
     ps.extend(phonemes(word));
     assimilate(&mut ps, next);
-    syllables(&ps, next, 0)
+    let mut out = syllables(&ps, next, 0);
+    egy(word, &mut out);
+    out
 }
 
 /// 소리 (IPA) → 자음 (Ph): 앞 낱말에서 이어 받은 초성을 되찾는다
@@ -831,7 +863,7 @@ impl FrontEnd for JeongeumHungarian {
         let vowel_next = first.onset.is_empty() && first.melisma.is_none();
         let ends_in_consonant = phonemes(prev).last().is_some_and(|p| !p.vowel);
         let melisma = word.len() > plain.len();
-        if vowel_next && ends_in_consonant && !melisma && !vowelless(prev) {
+        if vowel_next && ends_in_consonant && !melisma && !vowelless(prev) && !is_egy(prev) {
             // 이 낱말 + 뒤 낱말을 한 줄로 읽고 다시 나눈다
             let spelled: String = next.iter().map(|s| s.text.as_str()).collect();
             let mut ps = lead.clone();
@@ -852,7 +884,7 @@ impl FrontEnd for JeongeumHungarian {
                 s.coda = a.coda.clone();
             }
             let b = &both[n_a];
-            next[0].jeongeum = Some(b.text.clone());
+            next[0].jeongeum = Some(if is_egy(&spelled) && next.len() == 1 { egy_text(&b.text) } else { b.text.clone() });
             next[0].onset = b.onset.clone();
             next[0].nucleus = b.nucleus.clone();
             next[0].coda = b.coda.clone();
