@@ -559,6 +559,8 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
     let mut open_end = false;
     // 앞 음절이 c ty 의 ᇹ 로 닫혔나 (2.3 의 0번; ny 의 ᆫᇹ 은 아니다)
     let mut glottal = false;
+    // 앞 음절이 받침 없는 장모음으로 끝났나 (장모음 + p t k + 단모음, 저자 2026-12-19 밤)
+    let mut long_open = false;
     let mut start = 0;
     for (n, &i) in vi.iter().enumerate() {
         let last = n + 1 == vi.len();
@@ -601,7 +603,16 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
         if main == Some("ɟ") && v.long && !matches!(v.k, "a" | "e") {
             (l, row) = ('\u{1140}', Row::Sib);
         }
-        if matches!(main, Some("p" | "t" | "k")) && tense(v, after_glottal) {
+        // 장모음과 단모음 사이의 p t k 는 ᄪ ㄷ ㄱ (저자 2026-12-19 밤: átok 아독, cápa 차ᄪᅡ, rákos 라고ᄉᆛ).
+        // 같은 낱말 안, 받침 없이 바로 이어질 때만
+        let lenis = long_open && !v.long && pre_n == 0 && onset.len() == 1 && !onset[0].brk;
+        if matches!(main, Some("p" | "t" | "k")) && lenis {
+            l = match l {
+                'ᄑ' => '\u{112a}',
+                'ᄐ' => 'ᄃ',
+                _ => 'ᄀ',
+            };
+        } else if matches!(main, Some("p" | "t" | "k")) && tense(v, after_glottal) {
             l = match l {
                 'ᄑ' => 'ᄈ',
                 'ᄐ' => 'ᄄ',
@@ -724,6 +735,7 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
             long_mark = true;
         }
         open_end = tail.is_empty() && !long_mark && nucleus.open();
+        long_open = v.long && coda.is_empty() && !glottal;
         pieces.push(nucleus);
         let mut text: String = pieces.iter().map(Piece::text).collect();
         if long_mark {

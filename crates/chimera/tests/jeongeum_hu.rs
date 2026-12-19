@@ -91,7 +91,8 @@ fn p_t_k_follow_the_vowel_they_are_sung_with() {
         ("talán", "ᄄᆟᆯ란", "tɒ laːn"),
         ("pár", "파ퟛ", "paːɾ"),
         ("tehén", "때헨", "tɛ heːn"),
-        ("étel", "에땔", "eː tɛl"),
+        // 장모음 뒤 단모음과 결합하면 ㄷ (아래 long_then_short)
+        ("étel", "에댈", "eː tɛl"),
         ("pityóka", "삐툐ᇹːᄁᆟ", "pi coː kɒ"),
         // ny 의 받침 ㄴㆆ 은 c ty 의 ᇹ 이 아니다 (fénykép 의 ké 는 장모음 é 라 ㅋ)
         ("fénykép", "ᅗᅦᆫᇹ켚", "feːɲ keːp"),
@@ -251,4 +252,25 @@ fn hungarian_links_across_words() {
     ]);
     // 쉼표 뒤로는 잇지 않는다
     assert_eq!(jamo(&read_hu("idő, ez").0), jamo("이ᄃᆚː애ᅀᅳ"));
+}
+
+/// 장모음과 단모음 사이의 p t k 는 ᄪ ㄷ ㄱ (저자 2026-12-19 밤). 뒤 모음이 장모음이면 그대로 ㅍ ㅌ ㅋ,
+/// 앞 음절이 c ty 의 ᇹ 으로 닫혔으면 ㅃ ㄸ ㄲ (cápa, pityóka)
+#[test]
+fn long_then_short_p_t_k() {
+    check(&[
+        ("átok", "아돜", "aː tok"),
+        ("rákos", "ᄛᅡ고ᄉᆛ", "ɾaː koʃ"),
+        ("kétes", "케대ᄉᆛ", "keː tɛʃ"),
+        ("kékes", "케개ᄉᆛ", "keː kɛʃ"),
+        ("székek", "세갴", "seː kɛk"),
+        ("szépen", "세ᄪᅢᆫ", "seː pɛn"),
+        ("ápol", "아ᄪᅩᆯ", "aː pol"),
+        ("szőke", "ᄉᆚː개", "søː kɛ"),
+        ("játék", "야텤", "jaː teːk"),
+        ("lépés", "레페ᄉᆛ", "leː peːʃ"),
+        ("csípős", "취ːᄑᆚːᄉᆛ", "tʃiː pøːʃ"),
+        ("cápa", "차ᇹᄈᆟ", "tsaː pɒ"),
+        ("pityóka", "삐툐ᇹːᄁᆟ", "pi coː kɒ"),
+    ]);
 }
