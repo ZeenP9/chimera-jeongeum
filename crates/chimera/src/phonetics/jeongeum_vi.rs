@@ -24,8 +24,8 @@
 //! - 이어 적기: 받침도 꼬리 모음도 없이 끝난 음절 뒤의 ng 는 앞 음절의 받침으로 넘어간다 (Ta ngồi 땅오이, là người
 //!   랑으ᄋힺ이). 모음으로 시작하는 낱말은 앞 받침을 받지 않는다 (하노이는 그 앞에 [ʔ] 를 넣는다). 구절 부호를 넘지 않는다.
 //!
-//! 소리 (하노이; Kirby 2011, JIPA "Vietnamese (Hanoi Vietnamese)"): 무기음 t k c(ch tr), 유기음 th; b đ 는 엔진에
-//! 내파음이 없어 [b d]; d gi r [z], s x [s], kh [x], g [ɣ], v [v]. 모음 앞 첫소리가 없으면 [ʔ]. anh ach [ăjŋ ăjk],
+//! 소리 (하노이; Kirby 2011, JIPA "Vietnamese (Hanoi Vietnamese)"): 무기음 t k c(ch tr), 유기음 th; b đ 는 내파음
+//! [ɓ ɗ] (닫힌 동안 후두를 1 cm 내린다: inventory.rs, 2026-12-20); d gi r [z], s x [s], kh [x], g [ɣ], v [v]. 모음 앞 첫소리가 없으면 [ʔ]. anh ach [ăjŋ ăjk],
 //! ênh êch [ə̆jŋ], inh ich [ɪŋ], ong [ăwŋ], ông [ə̆wŋ], ung [ʊŋ]; ưu ươu 는 하노이식 [iw iəw]. 성조는 노래가 곡조를
 //! 따르므로 소리에도 넣지 않는다 (중국어 처리기와 같은 판단).
 
@@ -336,8 +336,9 @@ fn plain(ipa: &str) -> Segment {
 
 fn sound(p: &Parts) -> (Vec<Segment>, Segment, Vec<Segment>) {
     let mut onset = match p.initial {
-        "b" => vec![seg("b")],
-        "đ" => vec![seg("d")],
+        // 내파음 (사용자 지정 2026-12-20): 닫힌 동안 후두가 내려간다 (inventory ɓ ɗ)
+        "b" => vec![seg("ɓ")],
+        "đ" => vec![seg("ɗ")],
         "c" | "k" | "qu" => vec![plain("k")],
         "t" => vec![plain("t")],
         "p" => vec![plain("p")],

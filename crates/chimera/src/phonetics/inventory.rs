@@ -148,6 +148,11 @@ const ALVPAL_FRIC: Tg = &[(TtX, 5.85), (TtY, 9.5), (TbX, 3.6), (TbY, 7.75), (Jaw
 const ALVPAL_STOP: Tg = &[(TtX, 5.85), (TtY, 10.0), (TbX, 3.6), (TbY, 8.1), (LipProt, 0.0), (LipWidth, 0.7)];
 
 const TIP_CURL: &[ArticKey] = &[TtX, TtY, TtCurl];
+/// fork (正音): how far the larynx drops for an implosive (cm; its range is ±1.6). It drops while the
+/// closure holds (`planner::oral_gestures_into`): the cavity behind the closure grows (the airway's
+/// moving-wall source, dV/dt), so the pressure the voice builds there falls instead of rising
+/// (docs/architecture.md, airstream mechanisms)
+const IMPLOSIVE_DROP: Tg = &[(Larynx, -1.0)];
 
 /// A dental closure: no phoneme of its own, the planner's stop-like /ð/.
 pub fn dental_closure() -> ArticPatch {
@@ -170,6 +175,9 @@ fn base() -> Vec<PhonemeDef> {
         c("g", "voiced velar stop", M::Stop, Voiced, "velar", t(VEL_STOP), &[TbY], 0.07),
         c("q", "voiceless uvular stop", M::Stop, Voiceless, "uvular", t(UVU_STOP), &BODY, 0.085),
         c("ɢ", "voiced uvular stop", M::Stop, Voiced, "uvular", t(UVU_STOP), &BODY, 0.075),
+        // fork (正音, 베트남어 b đ; 사용자 지정 2026-12-20): voiced implosives, the larynx lowered through the closure
+        c("ɓ", "voiced bilabial implosive", M::Stop, Voiced, "bilabial", tg(BILABIAL, IMPLOSIVE_DROP), &LIPS, 0.07),
+        c("ɗ", "voiced alveolar implosive", M::Stop, Voiced, "alveolar", tg(ALV_STOP, IMPLOSIVE_DROP), &TIP, 0.06),
         c("ʔ", "glottal stop", M::Glottal, Voiceless, "glottal", t(NONE), &[], 0.06).glot(Glottal::Stop),
         // nasals
         c("m", "bilabial nasal", M::Nasal, Voiced, "bilabial", t(BILABIAL), &LIPS, 0.075).nasal(),

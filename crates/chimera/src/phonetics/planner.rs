@@ -1036,12 +1036,20 @@ pub fn oral_gestures(def: &PhonemeDef, tg: &ArticPatch, a: f64, b: f64, speed: f
     out
 }
 
-/// [`oral_gestures`], appended to `out` (at most four gestures; no allocation when `out` has
-/// room for them).
+/// [`oral_gestures`], appended to `out` (at most four gestures, six for an implosive; no allocation
+/// when `out` has room for them).
 pub fn oral_gestures_into(def: &PhonemeDef, tg: &ArticPatch, a: f64, b: f64, speed: f64, label: &str, out: &mut Vec<Gesture>) {
     let mut dom = ArticPatch::default();
     let mut sec = ArticPatch::default();
+    // fork (正音): an implosive's larynx (inventory ɓ ɗ) drops while the closure holds, not on the way
+    // in: all at once it fell during the approach, with the mouth still open, and the pressure behind
+    // the closure rose as for [b] (0.73 of the lungs' for both). It drops in three steps across the
+    // closure, each reached within the articulator's ~20 ms, so the cavity keeps growing until release
+    let implosive = matches!(def.manner, Manner::Stop) && tg.get(ArticKey::Larynx).is_some() && !def.dominant.contains(&ArticKey::Larynx);
     for (k, v) in tg.iter() {
+        if implosive && k == ArticKey::Larynx {
+            continue;
+        }
         if def.dominant.contains(&k) {
             dom.set(k, v);
         } else {
@@ -1081,6 +1089,14 @@ pub fn oral_gestures_into(def: &PhonemeDef, tg: &ArticPatch, a: f64, b: f64, spe
         }
         if let Some(x) = place {
             out.push(Gesture::new(a, b, 0.05, 0.05, 0.25, one(ArticKey::TbX, x)).label(label));
+        }
+    }
+    if implosive && let Some(drop) = tg.get(ArticKey::Larynx) {
+        let span = js_max(0.02, b - a);
+        for (i, f) in [(0, 1.0 / 3.0), (1, 2.0 / 3.0), (2, 1.0)] {
+            let t = a + span * i as f64 / 3.0;
+            let end = if i == 2 { b } else { t + span / 3.0 };
+            out.push(Gesture::new(t, end, 0.004, if i == 2 { 0.03 } else { 0.004 }, 40.0, one(ArticKey::Larynx, drop * f)).label(label));
         }
     }
 }
