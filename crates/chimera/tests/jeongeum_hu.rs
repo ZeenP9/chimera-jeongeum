@@ -127,7 +127,8 @@ fn hungarian_writes_the_assimilated_sound() {
     ]);
     // 유·무성 동화는 낱말 경계를 넘는다: egy kert 의 gy 는 [c]
     assert_eq!(read_hu("egy kert").1, "ɛc kɛɾt");
-    assert_eq!(read_hu("egy ajtó").1, "ɛɟ ɒj toː");
+    // 모음 앞에서는 이어 읽는다 (연음): egy ajtó 의 gy 는 ajtó 의 첫 초성
+    assert_eq!(read_hu("egy ajtó").1, "ɛ ɟɒj toː");
     // 울림소리 앞의 t 는 터지므로 ㅡ 블록 (책: hit remény 히트ᄛᅦ…), 그 밖에는 받침
     assert_eq!(jamo(&read_hu("hit remény").0), jamo("히트ᄛᅢ멘ᇹ"));
     assert_eq!(read_hu("hit").0, "힡");
@@ -166,9 +167,10 @@ fn hungarian_is_found_by_its_letters() {
     assert_ne!(en[0].jeongeum.as_deref(), Some("섐"));
     let pl = lyrics_to_syllables("Szczebrzeszyn się", &EnglishG2P::new());
     assert!(pl.iter().all(|s| s.jeongeum.as_deref() != Some("섐")));
-    // én 은 성조 붙은 병음이 아니라 헝가리어 (헝가리어 처리기가 병음보다 먼저 읽는다)
+    // én 은 성조 붙은 병음이 아니라 헝가리어 (헝가리어 처리기가 병음보다 먼저 읽는다); n 은 és 에 이어 적는다
     let s = lyrics_to_syllables("én és ő", &EnglishG2P::new());
-    assert_eq!(s[0].jeongeum.as_deref(), Some("엔"));
+    assert_eq!(s[0].jeongeum.as_deref(), Some("에"));
+    assert_eq!(s[1].jeongeum.as_deref(), Some("네"));
 }
 
 /// 검토에서 찾은 것 (2026-12-19): 영어 가사의 é + ly·ty 는 헝가리어가 아니고, 모음 없는 낱말 s (= és) 는 뒤 낱말에
@@ -223,4 +225,25 @@ fn hungarian_after_the_author_listened() {
         ("gyógyító", "ᅀᅭːᅀᅱː토ː", "ɟoː ɟiː toː"),
         ("gyertya", "걔ᄛᅠ텨ᇹ", "ɟɛɾ cɒ"),
     ]);
+}
+
+/// 연음 (저자 2026-12-19 「이어 적기 (책처럼)」): 낱말 끝 자음은 모음으로 시작하는 뒤 낱말의 첫 초성이 된다.
+/// 소리도 옮긴다. 쉼표에서는 잇지 않고, 앞에서 이어 받은 초성은 다음 잇기에서도 남는다 (fogy az idő)
+#[test]
+fn hungarian_links_across_words() {
+    check(&[
+        ("fogy az idő", "ᅗᅩ겨ᅀᅵᄃᆚː", "fo ɟɒ zi døː"),
+        ("ez a", "애ᅀᆟ", "ɛ zɒ"),
+        ("titok a", "띠또ᄁᆟ", "ti to kɒ"),
+        ("bezár egy", "배ᅀᅡᄛᅢ기", "bɛ zaː ɾɛɟ"),
+        // 이어 받은 초성은 다음 낱말의 동화에서도 남는다
+        ("fogy az kert", "ᅗᅩ겨스깨ᄛᅠ트", "fo ɟɒs kɛɾt"),
+        // 끝 h 는 소리가 없어 잇지 않는다; 겹자음은 하나만 넘어간다
+        ("méh a", "메ᄋᆟ", "meː ɒ"),
+        ("kell a", "깰ᄅᆟ", "kɛl lɒ"),
+        // L-vocalization 은 낱말 안에서만 (másról szól 의 l 뒤 sz 는 뒤 낱말)
+        ("másról szól", "마ᄉᆛᄛᅩᆯː솔ː", "maːʃ ɾoːl soːl"),
+    ]);
+    // 쉼표 뒤로는 잇지 않는다
+    assert_eq!(jamo(&read_hu("idő, ez").0), jamo("이ᄃᆚː애ᅀᅳ"));
 }

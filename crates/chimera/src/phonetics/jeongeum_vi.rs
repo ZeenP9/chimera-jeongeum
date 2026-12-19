@@ -668,7 +668,7 @@ impl FrontEnd for JeongeumViet {
         read(word, liaison)
     }
     /// 이어 적기: 열린 음절 뒤의 ng 는 앞 음절의 받침 ᆼ 으로 (Ta ngồi 땅오이).
-    fn leans_on(&self, prev: &str, word: &mut [Syllable], next: &[Syllable]) {
+    fn leans_on(&self, prev: &str, word: &mut [Syllable], next: &mut [Syllable]) {
         let next_ng = next.first().and_then(|s| s.onset.first()).is_some_and(|s| s.ipa == "ŋ");
         if next_ng && parse(prev).is_some_and(|p| open_end(&p)) && let Some(last) = word.last_mut() && let Some(j) = last.jeongeum.as_mut() {
             *j = add_ng(j);
