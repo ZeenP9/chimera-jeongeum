@@ -1,0 +1,756 @@
+//! 헝가리어 → 正音 (《正音으로 듣고쓰다》 189–191쪽, hun-min.com/?p=464; 저자 결정 2026-12-19).
+//!
+//! 폴란드어 처리기 (jeongeum_pl.rs) 와 같은 방식: 철자 규칙으로 소리를 정하고, 음절 글자는 正音 표기로 보인다
+//! (화면은 북쪽 조각 ⊙ 이 켜졌을 때 正音, 꺼져 있으면 철자 그대로). 헝가리어는 철자와 소리가 거의 일대일이라
+//! 사전을 붙이지 않는다. 철자로 알 수 없는 합성어·접두사 경계만 줄기 목록 (`SPLIT`) 으로 가른다.
+//! 규정집 docs/jeongeum/rulebook.md 3.10 이 정본이다.
+//!
+//! 언제 쓰이는가 (`JeongeumHungarian::for_lyrics`): 가사에 ő ű 가 있거나, 헝가리어 모음 글자 (á é í ö ú ü) 와
+//! 헝가리어 겹글자 (sz zs cs gy ny ty ly) 낱말이 함께 있고 헝가리어가 쓰지 않는 라틴 글자 (ä ß ç ñ č …) 가 없을 때.
+//! ó 만으로는 신호로 삼지 않는다 (폴란드어·스페인어에도 있다).
+//!
+//! 표기 (책 190쪽 표):
+//! - 모음 a ᆟ [ɒ] · á ㅏ · e ㅐ · é ㅔ · i ㅣ · o ㅗ · ö ᆚ · u ㅜ · ü ᆛ. 장모음 í ó ő ú ű 는 뒤에 ː (ㅣː ㅗː ᆚː ㅜː ᆛː).
+//!   á é 는 소리 바탕이 다른 짝 (a/á, e/é) 이라 ː 를 붙이지 않는다. é 는 ㅔ/ㅣ 둘 다 허용 (저자) 이나 기계는 ㅔ 로 적는다.
+//! - 자음 b ㅂ · d ㄷ · g ㄱ · f ㆄ · v ㅸ · m ㅁ · n ㄴ · l ㄹ · h ㅎ · sz ㅅ · z ㅿ · c ᄎᆞᇹ · dz ㅈ.
+//!   gy ny ty ly·j 는 ㅣ 를 품은 자음이라 y 줄 모음으로 적는다 (gye 걔, nyá 냐, tyú 튜ᇹ, ja 여). ty 와 c 는 열린
+//!   음절에 ᇹ (티ᇹ, 치ᇹ). s zs cs dzs 도 y 줄이되 i 와 ü 앞은 ㅟ (si 쉬, csi 취), ö 앞은 ᆈ (csö ᄎᆈ).
+//! - p t k = ㅍ ㅌ ㅋ / ㅃ ㄸ ㄲ (저자 2026-12-19, 일본어 청음과 같은 현상): 결합한 모음이 정한다.
+//!   0. 앞 음절이 ᇹ 로 닫혔으면 (c, ty) ㅃ ㄸ ㄲ (cipó 치ᇹ뽀)
+//!   1. 장모음 é í ó ő ú ű 와 결합하면 ㅍ ㅌ ㅋ
+//!   2. 단모음 i o ö u ü 와 결합하면 ㅃ ㄸ ㄲ
+//!   3. a á e 와 결합하면 낱말 첫머리 ㅍ ㅌ ㅋ, 가운데·끝 ㅃ ㄸ ㄲ (저자 확인 전, 자리 기준으로 둔다)
+//!   받침과 모음 없는 p t k 는 ㅍ ㅌ ㅋ 이다: ㄲ ㄸ ㅃ 는 CODA 표 (책 275쪽) 에 없는 종성이다.
+//! - r: 초성 ᄛ, 종성 ퟛ (bárhol 바ퟛ홀). 뒤에 파열음이 오면 받침 없는 작은 ᄛ (kert 캐ᄛ트, gyertya 걔ᄛ텨ᇹ).
+//! - 음절을 닫는 무성 파열음 p t k 는 받침 (csak 쳨, itt 잍), 받침 자리가 찼으면 낱자 (szilánk 실랑ㅋ),
+//!   울림소리 l m n ny r 앞에서는 터지므로 ㅡ 블록 (hit remény 히트 ᄛᅦ…). 그 밖의 모음 없는 자음은 ㅡ 블록이나
+//!   제 꼴 (드 그 브 스 ᅀᅳ ᄉᆛ ᄎᆛ ᅀᆛ ᄌᆛ ᄎᆞᇹ 기 니 이, 낱자 ㆄ ㅸ). 종성 j·ly 는 제 블록 '이' (jajszó 여이소ː).
+//! - 겹자음 (tt ll ssz nny …) 은 모음 사이에서 앞 음절 받침 + 뒤 음절 초성 (fullaszt ㆄ울라스트), 낱말 끝에서는
+//!   받침 + ː (kell 캘ː, 저자 2026-12-19: ~ 는 비격식 표기). 모음 앞의 l 은 앞 블록에도 ㄹ (szilánk 실랑ㅋ).
+//!
+//! 동화 (正音은 바뀐 소리를 적는다, 책 191쪽 "실제발음 중에서"):
+//! 1. 유·무성 역행 동화: 장애음이 이어지면 앞 소리가 뒤 소리의 유·무성을 따른다. 낱말 경계도 넘는다 (`leans_on`).
+//!    v 는 무성음이 되지만 앞 소리를 유성음으로 만들지 않고, h 앞에서는 무성음이 된다.
+//! 2. 경구개 동화: t d n l (ty gy ny) + j → 긴 경구개음 (látja [laːcːɒ] 랕텨ᇹ, adja ᄋᆟᆮ겨, hallja ᄒᆟ이여).
+//! 3. 치찰음 동화: t d ty gy + s sz z zs → 긴 파찰음 (barátság [tʃː] ᄇᆟᄛᅡᇀ챠그, bújhatsz [tsː] …ᇀ쯔);
+//!    치찰음끼리는 뒤 소리로 (egészség [ʃː]).
+//! 4. n 의 위치 동화: p b 앞 [m] ㅁ, k g 앞 [ŋ] ㅇ (színpad 심ᄈᆟ드, munka 뭉꺼).
+//! 5. 낱말 끝 h 탈락 (méh 메, doh 도).
+//!
+//! 소리: 모음 [ɒ a ɛ e i o ø u y], 장모음은 1.7 배 길이; 자음은 철자의 IPA (r 은 [ɾ], 낱말 끝 겹자음은 1.6 배).
+//! 무성 파열음의 기식은 엔진 기본값 그대로다 (폴란드어와 같은 까닭: 기식을 빼면 [d] 처럼 들린다).
+
+use super::syllables::FrontEnd;
+use super::{Segment, Syllable};
+
+/// 긴 모음은 길이 규칙이 주는 것의 이만큼 (IPA 의 ː 와 같은 값, turkish.rs)
+const LONG_VOWEL: f64 = 1.7;
+/// 낱말 끝 겹자음 (kell) 은 홑자음의 이만큼 (turkish.rs 와 같은 값)
+const GEMINATE: f64 = 1.6;
+
+/// 헝가리어 알파벳의 발음 구별 글자
+pub fn is_hungarian_letter(c: char) -> bool {
+    "áéíóöőúüűÁÉÍÓÖŐÚÜŰ".contains(c)
+}
+
+/// 헝가리어에만 있는 글자 (이중 양음 부호)
+fn is_signal(c: char) -> bool {
+    matches!(c, 'ő' | 'ű' | 'Ő' | 'Ű')
+}
+
+/// 헝가리어가 쓰지 않는 라틴 글자 (라틴-1 보충, 확장 A·B 가운데)
+fn is_foreign_latin(c: char) -> bool {
+    matches!(c, '\u{C0}'..='\u{24F}') && c.is_alphabetic() && !is_hungarian_letter(c)
+}
+
+fn has_digraph(word: &str) -> bool {
+    let w = word.to_lowercase();
+    ["sz", "zs", "cs", "gy", "ny", "ty", "ly"].iter().any(|d| w.contains(d))
+}
+
+/// 이 가사를 읽을 헝가리어 처리기. `on` 이 아니면 아무 낱말도 받지 않는다.
+pub struct JeongeumHungarian {
+    pub on: bool,
+}
+
+impl JeongeumHungarian {
+    pub fn for_lyrics(text: &str) -> Self {
+        if text.chars().any(is_foreign_latin) {
+            return JeongeumHungarian { on: false };
+        }
+        let strong = text.chars().any(is_signal);
+        let accent = text.chars().any(|c| is_hungarian_letter(c) && !matches!(c, 'ó' | 'Ó'));
+        let digraph = text.split(|c: char| !c.is_alphabetic()).any(has_digraph);
+        JeongeumHungarian { on: strong || (accent && digraph) }
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Debug)]
+struct Ph {
+    /// 자음은 IPA (r 은 "r", 소리는 [ɾ]), 모음은 IPA 바탕 (ɒ a ɛ e i o ø u y)
+    k: &'static str,
+    vowel: bool,
+    /// 장모음 (á é 포함: 소리의 길이)
+    long: bool,
+    /// 이 소리 앞이 합성어·접두사 경계 (`SPLIT`)
+    brk: bool,
+}
+
+fn con(k: &'static str) -> Ph {
+    Ph { k, vowel: false, long: false, brk: false }
+}
+fn vow(k: &'static str, long: bool) -> Ph {
+    Ph { k, vowel: true, long, brk: false }
+}
+
+/// 합성어·접두사 줄기: '|' 가 경계 자리. 철자로는 알 수 없는 음절 경계 (meg|áll 은 me-gáll 이 아니다) 와
+/// 겹글자가 아닌 자리 (köz|ség 의 zs 는 z + s) 를 가른다. 사전 (Wiktionary) 의 음절 나눔이 기준이다
+/// (규정집 제10조). 지금은 손으로 넣은 씨앗 목록이며, Wiktionary 헝가리어에서 뽑은 목록으로 늘린다.
+const SPLIT: &[&str] = &[
+    "meg|áll", "meg|ad", "meg|ér", "meg|old", "meg|ism", "meg|egyez",
+    "el|ad", "el|ér", "el|indul", "el|alsz", "el|alud", "el|ültet",
+    "fel|ad", "fel|áll", "fel|ébr", "fel|ugr",
+    "át|ad", "át|alak", "át|ír",
+    "szét|tép",
+    "vas|út", "rend|őr", "kar|óra",
+    "kis|sz",
+];
+
+/// 낱말 → 소리 (동화 전)
+fn phonemes(word: &str) -> Vec<Ph> {
+    let mut cs: Vec<char> = word.chars().flat_map(|x| x.to_lowercase()).filter(|x| x.is_alphabetic()).collect();
+    for c in cs.iter_mut() {
+        // 라틴-1 글꼴로 친 ő ű
+        *c = match *c {
+            'õ' | 'ô' => 'ő',
+            'û' => 'ű',
+            o => o,
+        };
+    }
+    // 경계: cs 의 그 자리 앞에서 겹글자가 끊긴다
+    let mut cut = vec![false; cs.len() + 1];
+    for stem in SPLIT {
+        let at = stem.find('|').map(|b| stem[..b].chars().count()).unwrap_or(0);
+        let st: Vec<char> = stem.chars().filter(|&x| x != '|').collect();
+        if st.len() > cs.len() {
+            continue;
+        }
+        for (k, win) in cs.windows(st.len()).enumerate() {
+            if win == st.as_slice() {
+                cut[k + at] = true;
+            }
+        }
+    }
+    for k in 1..cs.len().saturating_sub(1) {
+        // zs 뒤에 z (tűzszerész: z + sz), 그리고 -ság -ség 앞의 z (község: köz + ség) 는 겹글자 zs 가 아니다
+        if cs[k] == 'z' && cs[k + 1] == 's' && k > 0 && !matches!(cs[k - 1], 's' | 'd') {
+            let tail: String = cs[k + 1..].iter().take(3).collect();
+            if cs.get(k + 2) == Some(&'z') || tail == "ség" || tail == "ság" {
+                cut[k + 1] = true;
+            }
+        }
+    }
+    let mut out = Vec::new();
+    let mut i = 0;
+    // `n` 글자가 i 에서 경계를 넘지 않고 `s` 인가
+    let at = |i: usize, s: &str| {
+        let n = s.chars().count();
+        s.chars().enumerate().all(|(j, x)| cs.get(i + j) == Some(&x)) && (i + 1..i + n).all(|j| !cut[j])
+    };
+    while i < cs.len() {
+        let brk = cut[i] && i > 0;
+        let start = out.len();
+        // 겹쳐 쓴 겹글자 (ssz = sz sz, nny = ny ny, ddzs = dzs dzs)
+        let doubled: &[(&str, &str)] = &[("ddzs", "dʒ"), ("ccs", "tʃ"), ("ssz", "s"), ("zzs", "ʒ"), ("ggy", "ɟ"), ("nny", "ɲ"), ("tty", "c"), ("lly", "j")];
+        if let Some((s, k)) = doubled.iter().find(|(s, _)| at(i, s)) {
+            out.push(con(k));
+            out.push(con(k));
+            i += s.chars().count();
+        } else if at(i, "dzs") {
+            out.push(con("dʒ"));
+            i += 3;
+        } else if let Some((s, k)) = [("cs", "tʃ"), ("dz", "dz"), ("gy", "ɟ"), ("ly", "j"), ("ny", "ɲ"), ("sz", "s"), ("ty", "c"), ("zs", "ʒ"), ("ch", "x")]
+            .iter()
+            .find(|(s, _)| at(i, s))
+        {
+            out.push(con(k));
+            i += s.chars().count();
+        } else {
+            match cs[i] {
+                'a' => out.push(vow("ɒ", false)),
+                'á' => out.push(vow("a", true)),
+                'e' => out.push(vow("ɛ", false)),
+                'é' => out.push(vow("e", true)),
+                'i' | 'y' => out.push(vow("i", false)),
+                'í' => out.push(vow("i", true)),
+                'o' => out.push(vow("o", false)),
+                'ó' => out.push(vow("o", true)),
+                'ö' => out.push(vow("ø", false)),
+                'ő' => out.push(vow("ø", true)),
+                'u' => out.push(vow("u", false)),
+                'ú' => out.push(vow("u", true)),
+                'ü' => out.push(vow("y", false)),
+                'ű' => out.push(vow("y", true)),
+                'b' => out.push(con("b")),
+                'c' => out.push(con("ts")),
+                'd' => out.push(con("d")),
+                'f' => out.push(con("f")),
+                'g' => out.push(con("g")),
+                'h' => out.push(con("h")),
+                'j' => out.push(con("j")),
+                'k' | 'q' => out.push(con("k")),
+                'l' => out.push(con("l")),
+                'm' => out.push(con("m")),
+                'n' => out.push(con("n")),
+                'p' => out.push(con("p")),
+                'r' => out.push(con("r")),
+                's' => out.push(con("ʃ")),
+                't' => out.push(con("t")),
+                'v' | 'w' => out.push(con("v")),
+                'x' => {
+                    out.push(con("k"));
+                    out.push(con("s"));
+                }
+                'z' => out.push(con("z")),
+                _ => {}
+            }
+            i += 1;
+        }
+        if brk && let Some(p) = out.get_mut(start) {
+            p.brk = true;
+        }
+    }
+    // 5. 낱말 끝 h 는 모음 뒤에서 소리 나지 않는다 (méh [meː])
+    if out.len() >= 2 && out.last().is_some_and(|p| p.k == "h") && out[out.len() - 2].vowel {
+        out.pop();
+    }
+    out
+}
+
+fn obstruent(k: &str) -> bool {
+    matches!(k, "p" | "b" | "t" | "d" | "k" | "g" | "c" | "ɟ" | "ts" | "dz" | "tʃ" | "dʒ" | "f" | "v" | "s" | "z" | "ʃ" | "ʒ" | "h" | "x")
+}
+
+fn voiced(k: &str) -> bool {
+    matches!(k, "b" | "d" | "g" | "ɟ" | "dz" | "dʒ" | "v" | "z" | "ʒ")
+}
+
+fn devoice(k: &'static str) -> &'static str {
+    match k {
+        "b" => "p",
+        "d" => "t",
+        "g" => "k",
+        "ɟ" => "c",
+        "dz" => "ts",
+        "dʒ" => "tʃ",
+        "v" => "f",
+        "z" => "s",
+        "ʒ" => "ʃ",
+        o => o,
+    }
+}
+
+fn voice(k: &'static str) -> &'static str {
+    match k {
+        "p" => "b",
+        "t" => "d",
+        "k" => "g",
+        "c" => "ɟ",
+        "ts" => "dz",
+        "tʃ" => "dʒ",
+        "f" => "v",
+        "s" => "z",
+        "ʃ" => "ʒ",
+        o => o,
+    }
+}
+
+/// 유·무성 동화에서 `k` 가 앞 장애음에 주는 것: Some(true) 유성, Some(false) 무성, None 아무것도.
+/// v 는 앞 소리를 유성음으로 만들지 않고, h 는 앞 소리를 무성음으로 만든다.
+fn voicing_of(k: &str) -> Option<bool> {
+    if !obstruent(k) || k == "v" {
+        return None;
+    }
+    Some(voiced(k))
+}
+
+/// 동화 1~4 (5 는 `phonemes`). `next`: 뒤 낱말의 첫 소리 (낱말 경계를 넘는 유·무성 동화)
+fn assimilate(ps: &mut Vec<Ph>, next: Option<&str>) {
+    // 2. 경구개 동화: t d n l (ty gy ny) + j → 긴 경구개음 (látja [cː], hallja [jː])
+    let mut i = 0;
+    while i + 1 < ps.len() {
+        let pal = match ps[i].k {
+            "t" | "c" => Some("c"),
+            "d" | "ɟ" => Some("ɟ"),
+            "n" | "ɲ" => Some("ɲ"),
+            "l" => Some("j"),
+            _ => None,
+        };
+        if !ps[i].vowel && ps[i + 1].k == "j" && !ps[i + 1].vowel && let Some(p) = pal {
+            let was = ps[i].k;
+            ps[i].k = p;
+            ps[i + 1].k = p;
+            // 겹자음 + j (hallja: ll + j) 는 긴 소리 하나
+            if i > 0 && ps[i - 1].k == was && !ps[i - 1].vowel {
+                ps.remove(i - 1);
+                continue;
+            }
+        }
+        i += 1;
+    }
+    // 3. 치찰음 동화: t d ty gy + s sz z zs → 긴 파찰음 (유·무성은 뒤 소리), 치찰음 + 치찰음 → 뒤 소리
+    for i in 0..ps.len().saturating_sub(1) {
+        let (a, b) = (ps[i], ps[i + 1]);
+        if a.vowel || b.vowel {
+            continue;
+        }
+        if matches!(a.k, "t" | "d" | "c" | "ɟ") {
+            if let Some(af) = match b.k {
+                "s" => Some("ts"),
+                "z" => Some("dz"),
+                "ʃ" => Some("tʃ"),
+                "ʒ" => Some("dʒ"),
+                _ => None,
+            } {
+                ps[i].k = af;
+                ps[i + 1].k = af;
+            }
+        } else if matches!(a.k, "s" | "z") && matches!(b.k, "ʃ" | "ʒ") || matches!(a.k, "ʃ" | "ʒ") && matches!(b.k, "s" | "z") {
+            ps[i].k = b.k;
+        }
+    }
+    // 1. 유·무성 역행 동화 (오른쪽에서 왼쪽으로: 무리 전체가 마지막 장애음을 따른다)
+    if let (Some(last), Some(n)) = (ps.last().copied(), next)
+        && !last.vowel
+        && obstruent(last.k)
+        && let Some(v) = voicing_of(n)
+    {
+        let l = ps.len() - 1;
+        ps[l].k = if v { voice(last.k) } else { devoice(last.k) };
+    }
+    for i in (0..ps.len().saturating_sub(1)).rev() {
+        let (a, b) = (ps[i], ps[i + 1]);
+        if a.vowel || b.vowel || !obstruent(a.k) {
+            continue;
+        }
+        if let Some(v) = voicing_of(b.k) {
+            ps[i].k = if v { voice(a.k) } else { devoice(a.k) };
+        }
+    }
+    // 4. n 의 위치 동화: p b 앞 [m], k g 앞 [ŋ]
+    for i in 0..ps.len().saturating_sub(1) {
+        if ps[i].k == "n" && !ps[i].vowel {
+            match ps[i + 1].k {
+                "p" | "b" => ps[i].k = "m",
+                "k" | "g" => ps[i].k = "ŋ",
+                _ => {}
+            }
+        }
+    }
+    // 겹자음은 다른 자음 곁에서 짧아진다 (folttal [foltɒl])
+    let mut i = 0;
+    while i + 1 < ps.len() {
+        let gem = !ps[i].vowel && ps[i].k == ps[i + 1].k && !ps[i + 1].vowel;
+        let before = i > 0 && !ps[i - 1].vowel;
+        let after = ps.get(i + 2).is_some_and(|p| !p.vowel);
+        if gem && (before || after) {
+            ps.remove(i);
+            continue;
+        }
+        i += 1;
+    }
+}
+
+/// 초성 글자가 모음을 받는 줄
+#[derive(Clone, Copy, PartialEq)]
+enum Row {
+    Plain,
+    /// gy ny ty ly·j: y 줄
+    Pal,
+    /// s zs cs dzs: y 줄, i ü 는 ㅟ
+    Sib,
+}
+
+fn lead(k: &str) -> (char, Row) {
+    match k {
+        "b" => ('ᄇ', Row::Plain),
+        "d" => ('ᄃ', Row::Plain),
+        "g" => ('ᄀ', Row::Plain),
+        "p" => ('ᄑ', Row::Plain),
+        "t" => ('ᄐ', Row::Plain),
+        "k" => ('ᄏ', Row::Plain),
+        "f" => ('\u{1157}', Row::Plain), // ᅗ
+        "v" => ('\u{112b}', Row::Plain), // ᄫ
+        "m" => ('ᄆ', Row::Plain),
+        "n" | "ŋ" => ('ᄂ', Row::Plain),
+        "l" => ('ᄅ', Row::Plain),
+        "r" => ('\u{111b}', Row::Plain), // ᄛ
+        "h" | "x" => ('ᄒ', Row::Plain),
+        "s" => ('ᄉ', Row::Plain),
+        "z" => ('\u{1140}', Row::Plain), // ᅀ
+        "ts" => ('ᄎ', Row::Plain),
+        "dz" => ('ᄌ', Row::Plain),
+        "ʃ" => ('ᄉ', Row::Sib),
+        "ʒ" => ('\u{1140}', Row::Sib),
+        "tʃ" => ('ᄎ', Row::Sib),
+        "dʒ" => ('ᄌ', Row::Sib),
+        "c" => ('ᄐ', Row::Pal),
+        "ɟ" => ('ᄀ', Row::Pal),
+        "ɲ" => ('ᄂ', Row::Pal),
+        "j" => ('ᄋ', Row::Pal),
+        _ => ('ᄋ', Row::Plain),
+    }
+}
+
+fn vowel(k: &str, row: Row) -> char {
+    match row {
+        Row::Plain => match k {
+            "ɒ" => '\u{119f}', // ᆟ
+            "a" => 'ᅡ',
+            "ɛ" => 'ᅢ',
+            "e" => 'ᅦ',
+            "i" => 'ᅵ',
+            "o" => 'ᅩ',
+            "ø" => '\u{119a}', // ᆚ
+            "u" => 'ᅮ',
+            _ => '\u{119b}', // ᆛ
+        },
+        _ => match k {
+            "ɒ" => 'ᅧ',
+            "a" => 'ᅣ',
+            "ɛ" => 'ᅤ',
+            "e" => 'ᅨ',
+            "i" if row == Row::Sib => 'ᅱ',
+            "i" => 'ᅵ',
+            "o" => 'ᅭ',
+            "ø" => '\u{1188}', // ᆈ (csönd ᄎᆈᆫ드)
+            "u" => 'ᅲ',
+            _ => 'ᅱ',
+        },
+    }
+}
+
+/// 한 블록 (초성, 중성, 종성들) 또는 낱자
+#[derive(Clone, PartialEq, Debug)]
+enum Piece {
+    Blk(char, char, Vec<char>),
+    Raw(String),
+}
+
+impl Piece {
+    fn blk(l: char, v: char) -> Piece {
+        Piece::Blk(l, v, Vec::new())
+    }
+    /// 받침을 받을 수 있는 열린 블록 (중성 채움 ᅠ·ㅡ 블록은 아니다)
+    fn open(&self) -> bool {
+        matches!(self, Piece::Blk(_, v, t) if t.is_empty() && *v != '\u{1160}' && *v != 'ᅳ')
+    }
+    fn text(&self) -> String {
+        match self {
+            Piece::Raw(s) => s.clone(),
+            Piece::Blk(l, v, t) => {
+                let (li, vi) = (*l as u32, *v as u32);
+                let modern = (0x1100..=0x1112).contains(&li) && (0x1161..=0x1175).contains(&vi);
+                let tj = match t.as_slice() {
+                    [] => Some(0),
+                    [x] if (0x11a8..=0x11c2).contains(&(*x as u32)) => Some(*x as u32 - 0x11a7),
+                    _ => None,
+                };
+                if modern && let Some(tj) = tj {
+                    return char::from_u32(0xac00 + (li - 0x1100) * 588 + (vi - 0x1161) * 28 + tj).map(String::from).unwrap_or_default();
+                }
+                let mut s = String::new();
+                s.push(*l);
+                s.push(*v);
+                s.extend(t.iter());
+                s
+            }
+        }
+    }
+}
+
+/// 모음 없이 적는 자음의 꼴
+fn bare(k: &str) -> Piece {
+    let b = |l: char| Piece::blk(l, 'ᅳ');
+    match k {
+        "f" => Piece::Raw("\u{3184}".into()), // ㆄ
+        "v" => Piece::Raw("\u{3178}".into()), // ㅸ
+        "r" => Piece::blk('\u{111b}', '\u{1160}'), // 작은 ᄛ (받침 없는 ᄛ)
+        "ʃ" | "ʒ" | "tʃ" | "dʒ" => Piece::blk(lead(k).0, '\u{119b}'), // ᄉᆛ ᅀᆛ ᄎᆛ ᄌᆛ
+        "ts" => Piece::Blk('ᄎ', '\u{119e}', vec!['\u{11f9}']), // ᄎᆞᇹ
+        "c" => Piece::Blk('ᄐ', 'ᅵ', vec!['\u{11f9}']),       // 티ᇹ
+        "ɟ" => Piece::blk('ᄀ', 'ᅵ'),
+        "ɲ" => Piece::blk('ᄂ', 'ᅵ'),
+        "j" => Piece::blk('ᄋ', 'ᅵ'),
+        "ŋ" => Piece::Raw("ㅇ".into()),
+        "m" => Piece::Raw("ㅁ".into()),
+        "n" => Piece::Raw("ㄴ".into()),
+        "l" => Piece::Raw("ㄹ".into()),
+        _ => b(lead(k).0),
+    }
+}
+
+/// 겹자음의 앞 절반이 앞 음절에서 받는 받침 (CODA 표, 책 275쪽에 있는 것만). None: 받침으로 못 적는다
+fn gem_jong(k: &str) -> Option<char> {
+    Some(match k {
+        "p" => 'ᇁ',
+        "b" => 'ᆸ',
+        "t" | "c" | "ts" | "tʃ" => 'ᇀ',
+        "d" | "ɟ" | "dz" | "dʒ" => 'ᆮ',
+        "k" => 'ᆿ',
+        "g" => 'ᆨ',
+        "s" | "ʃ" => 'ᆺ',
+        "f" => '\u{11f4}', // ㆄ
+        "v" => '\u{11e6}', // ㅸ
+        "m" => 'ᆷ',
+        "n" | "ɲ" => 'ᆫ',
+        "l" => 'ᆯ',
+        "r" => '\u{d7db}', // ퟛ
+        "h" => 'ᇂ',
+        _ => return None,
+    })
+}
+
+fn stop(k: &str) -> bool {
+    matches!(k, "p" | "b" | "t" | "d" | "k" | "g" | "c" | "ɟ")
+}
+
+fn sonorant(k: &str) -> bool {
+    matches!(k, "l" | "r" | "m" | "n" | "ɲ")
+}
+
+fn sound(k: &str) -> Segment {
+    Segment::new(if k == "r" { "ɾ" } else { k })
+}
+
+/// 낱말 첫머리가 아닌 자리의 p t k 를 ㅃ ㄸ ㄲ 로 적는가 (저자 2026-12-19, 2.3)
+fn tense(v: Ph, first: bool, after_glottal: bool) -> bool {
+    if after_glottal {
+        return true;
+    }
+    match v.k {
+        // a á e: 자리 기준 (저자 확인 전)
+        "ɒ" | "a" | "ɛ" => !first,
+        // é 와 장모음 í ó ő ú ű
+        _ if v.long => false,
+        // 단모음 i o ö u ü
+        _ => true,
+    }
+}
+
+fn syllables(ps: &[Ph], next: Option<&str>) -> Vec<Syllable> {
+    let vi: Vec<usize> = (0..ps.len()).filter(|&i| ps[i].vowel).collect();
+    let mut out: Vec<Syllable> = Vec::new();
+    // 앞 음절이 c ty 의 ᇹ 로 닫혔나 (2.3 의 0번; ny 의 ᆫᇹ 은 아니다)
+    let mut glottal = false;
+    let mut start = 0;
+    for (n, &i) in vi.iter().enumerate() {
+        let last = n + 1 == vi.len();
+        let end = vi.get(n + 1).copied().unwrap_or(ps.len());
+        let between = &ps[i + 1..end];
+        // 모음 사이의 자음은 마지막 하나가 뒤 음절의 초성 (ab-lak, csók-ja), 합성어 경계가 있으면 거기서 (meg|áll)
+        let coda_n = if last {
+            between.len()
+        } else if ps[end].brk {
+            between.len()
+        } else if let Some(b) = between.iter().position(|p| p.brk) {
+            b
+        } else {
+            between.len().saturating_sub(1)
+        };
+        let onset = &ps[start..i];
+        let coda = &between[..coda_n];
+        start = i + 1 + coda_n;
+        // 이 음절의 받침 뒤에 오는 소리 (같은 낱말의 다음 초성, 또는 뒤 낱말의 첫소리)
+        let after = if last { next } else { Some(ps[i + 1 + coda_n].k) };
+        let v = ps[i];
+
+        // ---- 글자
+        let mut pieces: Vec<Piece> = Vec::new();
+        let (main, rest) = match onset.split_last() {
+            Some((m, r)) => (Some(m.k), r),
+            None => (None, &onset[..0]),
+        };
+        for p in rest {
+            pieces.push(bare(p.k));
+        }
+        let first = n == 0 || onset.first().is_some_and(|p| p.brk) || v.brk;
+        let after_glottal = glottal;
+        let (mut l, row) = main.map(lead).unwrap_or(('ᄋ', Row::Plain));
+        if matches!(main, Some("p" | "t" | "k")) && tense(v, first, after_glottal) {
+            l = match l {
+                'ᄑ' => 'ᄈ',
+                'ᄐ' => 'ᄄ',
+                _ => 'ᄁ',
+            };
+        }
+        // 모음 앞의 l: 앞 블록이 열려 있으면 거기에도 ㄹ (szilánk 실랑ㅋ, világ ᄫᅵᆯ락)
+        if main == Some("l") && rest.is_empty() && onset.len() == 1 && !onset[0].brk {
+            if let Some(prev) = out.last_mut()
+                && let Some(t) = add_jong(&prev.text, 'ᆯ')
+            {
+                prev.text = t;
+            }
+        }
+        let mut nucleus = Piece::blk(l, vowel(v.k, row));
+        // 받침 (첫 받침 자음만 블록 밑에 들어간다)
+        let mut tail: Vec<Piece> = Vec::new();
+        let mut host_closed = false;
+        // 낱말 끝 겹자음 (kell, itt): 받침 + ː
+        let final_gem = last && coda.len() >= 2 && coda[coda.len() - 1].k == coda[coda.len() - 2].k;
+        let coda_list: &[Ph] = if final_gem { &coda[..coda.len() - 1] } else { coda };
+        let mut long_mark = v.long && !matches!(v.k, "a" | "e");
+        let mut final_affricate = false;
+        for (j, p) in coda_list.iter().enumerate() {
+            let k = p.k;
+            let follows = coda_list.get(j + 1).map(|x| x.k).or(after);
+            // 받침을 받을 블록: 모음 블록, 또는 바로 앞에 쓴 '이' 블록 (sújt 슈잍)
+            let host_open = if tail.is_empty() { nucleus.open() } else { tail.last().is_some_and(|t| *t == Piece::blk('ᄋ', 'ᅵ')) };
+            let put = |c: char, tail: &mut Vec<Piece>, nucleus: &mut Piece| {
+                let host = if tail.is_empty() { nucleus } else { tail.last_mut().unwrap() };
+                if let Piece::Blk(_, _, t) = host {
+                    t.push(c);
+                }
+            };
+            let gem_first = !last && j + 1 == coda_list.len() && after == Some(k) || final_gem && j + 1 == coda_list.len();
+            if gem_first && k != "j" {
+                if let Some(c) = gem_jong(k).filter(|_| host_open) {
+                    put(c, &mut tail, &mut nucleus);
+                    // 긴 ny 는 받침 ㄴㆆ (hányja 한ᇹ녀, könny ᄁᆚᆫᇹː)
+                    if k == "ɲ" {
+                        put('\u{11f9}', &mut tail, &mut nucleus);
+                    }
+                    host_closed = true;
+                } else {
+                    tail.push(bare(k));
+                }
+                // 낱말 끝의 긴 파찰음·경구개음은 ː 가 아니라 받침 (막는 소리) + 제 꼴 (bújhatsz …ᇀ쯔): 받침만으로는
+                // 터지는 소리 s ʃ 와 ㅣ 가 사라진다
+                if final_gem && matches!(k, "ts" | "dz" | "tʃ" | "dʒ" | "c" | "ɟ") {
+                    tail.push(if k == "ts" { Piece::blk('ᄍ', 'ᅳ') } else { bare(k) });
+                    final_affricate = true;
+                }
+                continue;
+            }
+            match k {
+                "r" if follows.is_some_and(stop) => tail.push(bare("r")),
+                "r" | "m" | "n" | "ŋ" | "l" if host_open => {
+                    let c = match k {
+                        "r" => '\u{d7db}', // ퟛ
+                        "m" => 'ᆷ',
+                        "n" => 'ᆫ',
+                        "ŋ" => 'ᆼ',
+                        _ => 'ᆯ',
+                    };
+                    put(c, &mut tail, &mut nucleus);
+                    host_closed = true;
+                }
+                "ɲ" if host_open => {
+                    put('ᆫ', &mut tail, &mut nucleus);
+                    put('\u{11f9}', &mut tail, &mut nucleus);
+                    host_closed = true;
+                }
+                "p" | "t" | "k" if follows.is_some_and(sonorant) => tail.push(bare(k)),
+                "p" | "t" | "k" if host_open => {
+                    let c = match k {
+                        "p" => 'ᇁ',
+                        "t" => 'ᇀ',
+                        _ => 'ᆿ',
+                    };
+                    put(c, &mut tail, &mut nucleus);
+                    host_closed = true;
+                }
+                // 받침 자리가 찬 뒤의 p t k 는 낱자 (szilánk 실랑ㅋ); ㅡ 블록 뒤에서는 ㅡ 블록 (kert 캐ᄛ트)
+                "p" | "t" | "k" if host_closed && tail.is_empty() => {
+                    tail.push(Piece::Raw(match k {
+                        "p" => "ㅍ",
+                        "t" => "ㅌ",
+                        _ => "ㅋ",
+                    }.into()));
+                }
+                _ => tail.push(bare(k)),
+            }
+        }
+        // ty c 의 받침 없는 음절은 ᇹ (티ᇹ, 치ᇹ, kutyus 꾸튜ᇹᄉᆛ; tyúk 튴 처럼 받침이 있으면 없다)
+        glottal = false;
+        if matches!(main, Some("c" | "ts")) && nucleus.open() {
+            if let Piece::Blk(_, _, t) = &mut nucleus {
+                t.push('\u{11f9}');
+            }
+            glottal = true;
+        }
+        if final_gem && !final_affricate {
+            long_mark = true;
+        }
+        pieces.push(nucleus);
+        let mut text: String = pieces.iter().map(Piece::text).collect();
+        if long_mark {
+            text.push('ː');
+        }
+        text.extend(tail.iter().map(Piece::text));
+
+        // ---- 소리
+        let onset_seg: Vec<Segment> = onset.iter().map(|p| sound(p.k)).collect();
+        let nucleus_seg = Segment { length: v.long.then_some(LONG_VOWEL), ..Segment::new(v.k) };
+        let mut coda_seg: Vec<Segment> = coda_list.iter().map(|p| sound(p.k)).collect();
+        if final_gem && let Some(c) = coda_seg.last_mut() {
+            c.length = Some(GEMINATE);
+        }
+        out.push(Syllable { text, onset: onset_seg, nucleus: nucleus_seg, coda: coda_seg, ..Default::default() });
+    }
+    out
+}
+
+/// 글자 `s` 의 마지막 블록이 열려 있으면 받침 `j` 를 더한 글자
+fn add_jong(s: &str, j: char) -> Option<String> {
+    let mut cs: Vec<char> = s.chars().collect();
+    let last = *cs.last()?;
+    let u = last as u32;
+    if (0xac00..=0xd7a3).contains(&u) && (u - 0xac00) % 28 == 0 {
+        *cs.last_mut()? = char::from_u32(u + (j as u32 - 0x11a7))?;
+    } else if (0x1161..=0x11a7).contains(&u) && last != '\u{1160}' && last != 'ᅳ' || (0xd7b0..=0xd7c6).contains(&u) {
+        cs.push(j);
+    } else {
+        return None;
+    }
+    Some(cs.into_iter().collect())
+}
+
+/// 낱말 하나를 읽는다. `next`: 뒤 낱말의 첫 소리 (IPA, r 은 "r")
+fn read(word: &str, next: Option<&str>) -> Vec<Syllable> {
+    let mut ps = phonemes(word);
+    assimilate(&mut ps, next);
+    syllables(&ps, next)
+}
+
+impl FrontEnd for JeongeumHungarian {
+    fn writes_jeongeum(&self) -> bool {
+        true
+    }
+    fn starts(&self, ch: char) -> bool {
+        ch.is_ascii_alphabetic() || is_hungarian_letter(ch) || matches!(ch, 'õ' | 'û' | 'ô' | 'Õ' | 'Û' | 'Ô')
+    }
+    fn claims(&self, _word: &str) -> bool {
+        self.on
+    }
+    fn word(&self, word: &str) -> Vec<Syllable> {
+        read(word, None)
+    }
+    /// 뒤 낱말의 첫소리에 따라 이 낱말을 다시 읽는다: 유·무성 동화는 낱말 경계를 넘고 (egy kert [c k]),
+    /// 울림소리 앞의 p t k 는 ㅡ 블록이다 (hit remény 히트 ᄛᅦ…). 글자 (`text`) 는 그대로 둔다
+    fn leans_on(&self, prev: &str, word: &mut [Syllable], next: &[Syllable]) {
+        let Some(first) = next.first() else { return };
+        let k = first.onset.first().map(|o| if o.ipa == "ɾ" { "r".to_string() } else { o.ipa.clone() });
+        let Some(k) = k else { return };
+        let again = read(prev, Some(&k));
+        if again.len() != word.len() {
+            return;
+        }
+        for (s, a) in word.iter_mut().zip(again) {
+            s.jeongeum = Some(a.text);
+            s.onset = a.onset;
+            s.nucleus = a.nucleus;
+            s.coda = a.coda;
+        }
+    }
+}

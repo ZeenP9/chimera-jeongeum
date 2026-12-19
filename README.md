@@ -136,6 +136,24 @@ The final-consonant rules for p t k are for Polish only. The full rules are in
 [docs/jeongeum/polish.md](docs/jeongeum/polish.md), and the book pages they come from are at
 [hun-min.com/?p=384](https://hun-min.com/?p=384).
 
+### Hungarian lyrics in 正音
+
+Hungarian is typed into the English lyric box (EN) and found by its spelling: a lyric with ő or ű,
+or with á é í ö ú ü and a word with sz zs cs gy ny ty or ly, is read as Hungarian throughout. A
+Latin letter that Hungarian doesn't use (ä ß ç ñ ł č …) means another language. There is no button
+for it. The voice sings Hungarian sounds, with long vowels held longer, and with ⊙ on the chips show
+正音 as the book writes it (pages 189–191, [hun-min.com/?p=464](https://hun-min.com/?p=464)):
+
+| Rule | Examples |
+|---|---|
+| Long í ó ő ú ű take ː; a is ᆟ [ɒ], á ㅏ, e ㅐ, é ㅔ | szív 시ːㅸ · erőd 애ᄛᆚː드 |
+| gy ny ty ly j take a y-vowel, ty and c a final ㆆ on an open syllable; s zs cs dzs too, with ㅟ for i ü | gyertya 걔ᄛᅠ텨ᇹ · cipó 치ᇹ뽀ː · csiga 취ᄀᆟ |
+| p t k are ㅍ ㅌ ㅋ with a long vowel, ㅃ ㄸ ㄲ with a short i o ö u ü or after c ty | széttép 셑텦 · titok 띠똨 |
+| Written as sounded: voicing (across words too), t d n l + j, t d + s sz, n before p b k g, final h | népdal 네브ᄃᆟᆯ · látja 랕텨ᇹ · barátság ᄇᆟᄛᅡᇀ챠그 · munka 뭉ᄁᆟ · méh 메 |
+| r is ퟛ as a final, a small ᄛ before a stop; a doubled consonant at a word's end is a final and ː | bárhol 바ퟛ홀 · kert 캐ᄛᅠ트 · kell 캘ː |
+
+The full rules are in [docs/jeongeum/rulebook.md](docs/jeongeum/rulebook.md) 3.11.
+
 ### The ㆆع button: Arabic script, romanized or in 正音
 
 Lyrics typed in Arabic script are read as the top (⊙) and bottom (ㆆع) pieces of the switch stand:
