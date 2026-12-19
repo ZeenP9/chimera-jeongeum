@@ -58,7 +58,7 @@ fn hungarian_is_written_as_the_book_writes_it() {
         ("szem", "샘", "sɛm"),
         ("gyümölcs", "귀ᄆᆚᆯᄎᆛ", "ɟy møltʃ"),
         // r: 파열음 앞은 받침 없는 작은 ᄛ, 그 밖의 종성은 ퟛ
-        ("kert", "캐ᄛᅠ트", "kɛɾt"),
+        ("kert", "깨ᄛᅠ트", "kɛɾt"),
         ("bárhol", "바ퟛ홀", "baːɾ hol"),
         ("már", "마ퟛ", "maːɾ"),
         // 받침 자리가 찬 뒤의 k 는 낱자, 모음 앞 l 은 앞 블록에도 ㄹ
@@ -73,7 +73,7 @@ fn hungarian_is_written_as_the_book_writes_it() {
     ]);
 }
 
-/// p t k = ㅍ ㅌ ㅋ / ㅃ ㄸ ㄲ (저자 2026-12-19): 결합한 모음이 정하고, a á e 는 자리가 정한다
+/// p t k = ㅍ ㅌ ㅋ / ㅃ ㄸ ㄲ (저자 2026-12-19): 결합한 모음이 정한다. 장모음은 ㅍ ㅌ ㅋ, 단모음 (a e 포함) 은 ㅃ ㄸ ㄲ
 #[test]
 fn p_t_k_follow_the_vowel_they_are_sung_with() {
     check(&[
@@ -83,8 +83,10 @@ fn p_t_k_follow_the_vowel_they_are_sung_with() {
         // 단모음 i ü u o ö 와 결합: ㅃ ㄸ ㄲ
         ("titok", "띠똨", "ti tok"),
         ("kutyus", "꾸튜ᇹᄉᆛ", "ku cuʃ"),
-        // a á e: 낱말 첫머리 ㅍ ㅌ ㅋ, 가운데·끝 ㅃ ㄸ ㄲ
-        ("tehén", "태헨", "tɛ heːn"),
+        // 단모음 a e 도 낱말 첫머리여도 ㅃ ㄸ ㄲ (저자 2026-12-19), 장모음 á 는 ㅍ ㅌ ㅋ (저자 확인 전)
+        ("talán", "ᄄᆟᆯ란", "tɒ laːn"),
+        ("pár", "파ퟛ", "paːɾ"),
+        ("tehén", "때헨", "tɛ heːn"),
         ("étel", "에땔", "eː tɛl"),
         ("pityóka", "삐툐ᇹːᄁᆟ", "pi coː kɒ"),
         // ny 의 받침 ㄴㆆ 은 c ty 의 ᇹ 이 아니다 (fénykép 의 ké 는 장모음 é 라 ㅋ)
@@ -132,7 +134,7 @@ fn hungarian_writes_the_assimilated_sound() {
 fn hungarian_long_consonants() {
     check(&[
         ("fullaszt", "ᅗᅮᆯᄅᆟ스트", "ful lɒst"),
-        ("kell", "캘ː", "kɛlː"),
+        ("kell", "깰ː", "kɛlː"),
         ("itt", "잍ː", "itː"),
         ("könny", "ᄁᆚᆫᇹː", "køɲː"),
         ("folttal", "ᅗᅩᆯᄄᆟᆯ", "fol tɒl"),
@@ -183,4 +185,17 @@ fn hungarian_review_findings() {
     // 멜리스마를 사이에 두어도 egy 는 뒤 ház 의 h 앞에서 무성음
     let s = lyrics_to_syllables("ő egy ~ ház", &g);
     assert_eq!(s[1].coda[0].ipa, "c");
+}
+
+/// 합성어·접두사 경계 (Wiktionary 의 음절 나눔, tools/build-hungarian-stems.py): 경계 앞 자음은 앞 음절에 남는다
+#[test]
+fn hungarian_compounds_break_where_the_dictionary_does() {
+    // meg|állok: me-gál-lok 이 아니다; vas|út: va-sút 이 아니다; leg|okosabb
+    assert_eq!(read_hu("megállok").1, "mɛg aːl lok");
+    assert_eq!(read_hu("vasút").1, "vɒʃ uːt");
+    assert_eq!(read_hu("rendőr").1, "rɛnd øːɾ".replace("rɛ", "ɾɛ"));
+    assert_eq!(read_hu("legokosabb").1, "lɛg o ko ʃɒbː");
+    // 경계가 없는 낱말은 그대로 (legelő, megy)
+    assert_eq!(read_hu("legelő").1, "lɛ gɛ løː");
+    assert_eq!(read_hu("megy").1, "mɛɟ");
 }

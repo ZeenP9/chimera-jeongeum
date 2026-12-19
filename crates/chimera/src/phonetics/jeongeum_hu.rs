@@ -2,7 +2,7 @@
 //!
 //! 폴란드어 처리기 (jeongeum_pl.rs) 와 같은 방식: 철자 규칙으로 소리를 정하고, 음절 글자는 正音 표기로 보인다
 //! (화면은 북쪽 조각 ⊙ 이 켜졌을 때 正音, 꺼져 있으면 철자 그대로). 헝가리어는 철자와 소리가 거의 일대일이라
-//! 사전을 붙이지 않는다. 철자로 알 수 없는 합성어·접두사 경계만 줄기 목록 (`SPLIT`) 으로 가른다.
+//! 사전을 붙이지 않는다. 철자로 알 수 없는 합성어·접두사 경계만 줄기 목록 (`stems`, Wiktionary) 으로 가른다.
 //! 규정집 docs/jeongeum/rulebook.md 3.10 이 정본이다.
 //!
 //! 언제 쓰이는가 (`JeongeumHungarian::for_lyrics`): 가사에 ő ű 가 있거나, 한 낱말 안에 헝가리어 모음 글자 (á é í ö ú ü) 와
@@ -17,16 +17,15 @@
 //!   음절에 ᇹ (티ᇹ, 치ᇹ). s zs cs dzs 도 y 줄이되 i 와 ü 앞은 ㅟ (si 쉬, csi 취), ö 앞은 ᆈ (csö ᄎᆈ).
 //! - p t k = ㅍ ㅌ ㅋ / ㅃ ㄸ ㄲ (저자 2026-12-19, 일본어 청음과 같은 현상): 결합한 모음이 정한다.
 //!   0. 앞 음절이 ᇹ 로 닫혔으면 (c, ty) ㅃ ㄸ ㄲ (cipó 치ᇹ뽀)
-//!   1. 장모음 é í ó ő ú ű 와 결합하면 ㅍ ㅌ ㅋ
-//!   2. 단모음 i o ö u ü 와 결합하면 ㅃ ㄸ ㄲ
-//!   3. a á e 와 결합하면 낱말 첫머리 ㅍ ㅌ ㅋ, 가운데·끝 ㅃ ㄸ ㄲ (저자 확인 전, 자리 기준으로 둔다)
+//!   1. 장모음 á é í ó ő ú ű 와 결합하면 ㅍ ㅌ ㅋ (á 는 저자 확인 전: a 의 긴 짝이라 여기에 둔다)
+//!   2. 단모음 a e i o ö u ü 와 결합하면 낱말 첫머리여도 ㅃ ㄸ ㄲ (저자 2026-12-19: e a 도 단모음)
 //!   받침과 모음 없는 p t k 는 ㅍ ㅌ ㅋ 이다: ㄲ ㄸ ㅃ 는 CODA 표 (책 275쪽) 에 없는 종성이다.
-//! - r: 초성 ᄛ, 종성 ퟛ (bárhol 바ퟛ홀). 뒤에 파열음이 오면 받침 없는 작은 ᄛ (kert 캐ᄛ트, gyertya 걔ᄛ텨ᇹ).
+//! - r: 초성 ᄛ, 종성 ퟛ (bárhol 바ퟛ홀). 뒤에 파열음이 오면 받침 없는 작은 ᄛ (kert 깨ᄛ트, gyertya 걔ᄛ텨ᇹ).
 //! - 음절을 닫는 무성 파열음 p t k 는 받침 (csak 쳨, itt 잍), 받침 자리가 찼으면 낱자 (szilánk 실랑ㅋ),
 //!   울림소리 l m n ny r 앞에서는 터지므로 ㅡ 블록 (hit remény 히트 ᄛᅦ…). 그 밖의 모음 없는 자음은 ㅡ 블록이나
 //!   제 꼴 (드 그 브 스 ᅀᅳ ᄉᆛ ᄎᆛ ᅀᆛ ᄌᆛ ᄎᆞᇹ 기 니 이, 낱자 ㆄ ㅸ). 종성 j·ly 는 제 블록 '이' (jajszó 여이소ː).
 //! - 겹자음 (tt ll ssz nny …) 은 모음 사이에서 앞 음절 받침 + 뒤 음절 초성 (fullaszt ㆄ울라스트), 낱말 끝에서는
-//!   받침 + ː (kell 캘ː, 저자 2026-12-19: ~ 는 비격식 표기). 모음 앞의 l 은 앞 블록에도 ㄹ (szilánk 실랑ㅋ).
+//!   받침 + ː (kell 깰ː, 저자 2026-12-19: ~ 는 비격식 표기). 모음 앞의 l 은 앞 블록에도 ㄹ (szilánk 실랑ㅋ).
 //!
 //! 동화 (正音은 바뀐 소리를 적는다, 책 191쪽 "실제발음 중에서"):
 //! 1. 유·무성 역행 동화: 장애음이 이어지면 앞 소리가 뒤 소리의 유·무성을 따른다. 낱말 경계도 넘는다 (`leans_on`).
@@ -92,7 +91,7 @@ struct Ph {
     vowel: bool,
     /// 장모음 (á é 포함: 소리의 길이)
     long: bool,
-    /// 이 소리 앞이 합성어·접두사 경계 (`SPLIT`)
+    /// 이 소리 앞이 합성어·접두사 경계 (`stems`)
     brk: bool,
 }
 
@@ -103,18 +102,25 @@ fn vow(k: &'static str, long: bool) -> Ph {
     Ph { k, vowel: true, long, brk: false }
 }
 
-/// 합성어·접두사 줄기: '|' 가 경계 자리. 철자로는 알 수 없는 음절 경계 (meg|áll 은 me-gáll 이 아니다) 와
-/// 겹글자가 아닌 자리 (köz|ség 의 zs 는 z + s) 를 가른다. 사전 (Wiktionary) 의 음절 나눔이 기준이다
-/// (규정집 제10조). 지금은 손으로 넣은 씨앗 목록이며, Wiktionary 헝가리어에서 뽑은 목록으로 늘린다.
-const SPLIT: &[&str] = &[
-    "meg|áll", "meg|ad", "meg|ér", "meg|old", "meg|ism", "meg|egyez",
-    "el|ad", "el|ér", "el|indul", "el|alsz", "el|alud", "el|ültet",
-    "fel|ad", "fel|áll", "fel|ébr", "fel|ugr",
-    "át|ad", "át|alak", "át|ír",
-    "szét|tép",
-    "vas|út", "rend|őr", "kar|óra",
-    "kis|sz",
-];
+/// 합성어·접두사 줄기: '|' 가 경계 자리, 낱말 첫머리에서 찾는다. 철자로는 알 수 없는 음절 경계 (meg|áll 은
+/// me-gáll 이 아니다) 와 겹글자가 아닌 자리 (vad|zab 의 dz 는 d + z) 를 가른다. 사전의 음절 나눔이 기준이다
+/// (규정집 제10조): Wiktionary (CC BY-SA 4.0) 에서 tools/build-hungarian-stems.py 가 뽑은 목록 (1146 줄).
+/// leg- 최상급 (leg|okosabb) 은 목록 대신 `phonemes` 의 규칙이 가른다
+const STEM_FILE: &str = include_str!("jeongeum_hu_stems.txt");
+
+fn stems() -> &'static [(Vec<char>, usize)] {
+    static STEMS: std::sync::OnceLock<Vec<(Vec<char>, usize)>> = std::sync::OnceLock::new();
+    STEMS.get_or_init(|| {
+        STEM_FILE
+            .lines()
+            .filter(|l| !l.starts_with('#') && l.contains('|'))
+            .map(|l| {
+                let at = l.find('|').map(|b| l[..b].chars().count()).unwrap_or(0);
+                (l.chars().filter(|&x| x != '|').collect(), at)
+            })
+            .collect()
+    })
+}
 
 /// 낱말 → 소리 (동화 전)
 fn phonemes(word: &str) -> Vec<Ph> {
@@ -129,16 +135,14 @@ fn phonemes(word: &str) -> Vec<Ph> {
     }
     // 경계: cs 의 그 자리 앞에서 겹글자가 끊긴다
     let mut cut = vec![false; cs.len() + 1];
-    for stem in SPLIT {
-        let at = stem.find('|').map(|b| stem[..b].chars().count()).unwrap_or(0);
-        let st: Vec<char> = stem.chars().filter(|&x| x != '|').collect();
-        if st.len() > cs.len() {
-            continue;
+    for (st, at) in stems() {
+        if cs.starts_with(st) {
+            cut[*at] = true;
         }
-        // 줄기는 낱말 첫머리에서만 (접두사와 합성어의 앞 요소)
-        if cs.starts_with(&st) {
-            cut[at] = true;
-        }
+    }
+    // leg- 최상급: leg + 모음 ... bb (legalább, legokosabb; legelő legény 은 아니다)
+    if cs.starts_with(&['l', 'e', 'g']) && cs.get(3).is_some_and(|c| "aáeéiíoóöőuúüű".contains(*c)) && cs.windows(2).any(|w| w == ['b', 'b']) {
+        cut[3] = true;
     }
     for k in 1..cs.len().saturating_sub(1) {
         // zs 뒤에 z (tűzszerész: z + sz), 그리고 -ság -ség 앞의 z (község: köz + ség) 는 겹글자 zs 가 아니다
@@ -522,19 +526,14 @@ fn sound(k: &str) -> Segment {
     Segment::new(if k == "r" { "ɾ" } else { k })
 }
 
-/// 낱말 첫머리가 아닌 자리의 p t k 를 ㅃ ㄸ ㄲ 로 적는가 (저자 2026-12-19, 2.3)
-fn tense(v: Ph, first: bool, after_glottal: bool) -> bool {
+/// p t k 를 ㅃ ㄸ ㄲ 로 적는가 (저자 2026-12-19, 2.3): 결합한 모음이 정한다
+fn tense(v: Ph, after_glottal: bool) -> bool {
     if after_glottal {
         return true;
     }
-    match v.k {
-        // a á e: 자리 기준 (저자 확인 전)
-        "ɒ" | "a" | "ɛ" => !first,
-        // é 와 장모음 í ó ő ú ű
-        _ if v.long => false,
-        // 단모음 i o ö u ü
-        _ => true,
-    }
+    // 장모음 á é í ó ő ú ű 는 ㅍ ㅌ ㅋ (á 는 저자 확인 전: a 의 긴 짝이라 장모음 쪽에 둔다),
+    // 단모음 a e i o ö u ü 는 낱말 첫머리여도 ㅃ ㄸ ㄲ (저자 2026-12-19: e a 도 단모음)
+    !v.long
 }
 
 /// `pre`: 앞의 모음 없는 낱말 (s = és) 에서 온 소리 수. 소리는 첫 음절의 초성이고 글자는 제 꼴 (s a ház ᄉᆛᄋᆟ…)
@@ -580,10 +579,9 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
         for p in rest {
             pieces.push(bare(p.k));
         }
-        let first = n == 0 || onset.first().is_some_and(|p| p.brk) || v.brk;
         let after_glottal = glottal;
         let (mut l, row) = main.map(lead).unwrap_or(('ᄋ', Row::Plain));
-        if matches!(main, Some("p" | "t" | "k")) && tense(v, first, after_glottal) {
+        if matches!(main, Some("p" | "t" | "k")) && tense(v, after_glottal) {
             l = match l {
                 'ᄑ' => 'ᄈ',
                 'ᄐ' => 'ᄄ',
@@ -666,7 +664,7 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                     put(c, &mut tail, &mut nucleus);
                     host_closed = true;
                 }
-                // 받침 자리가 찬 뒤의 p t k 는 낱자 (szilánk 실랑ㅋ); ㅡ 블록 뒤에서는 ㅡ 블록 (kert 캐ᄛ트)
+                // 받침 자리가 찬 뒤의 p t k 는 낱자 (szilánk 실랑ㅋ); ㅡ 블록 뒤에서는 ㅡ 블록 (kert 깨ᄛ트)
                 "p" | "t" | "k" if host_closed && tail.is_empty() => {
                     tail.push(Piece::Raw(match k {
                         "p" => "ㅍ",

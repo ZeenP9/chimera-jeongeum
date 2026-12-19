@@ -148,9 +148,9 @@ for it. The voice sings Hungarian sounds, with long vowels held longer, and with
 |---|---|
 | Long í ó ő ú ű take ː; a is ᆟ [ɒ], á ㅏ, e ㅐ, é ㅔ | szív 시ːㅸ · erőd 애ᄛᆚː드 |
 | gy ny ty ly j take a y-vowel, ty and c a final ㆆ on an open syllable; s zs cs dzs too, with ㅟ for i ü | gyertya 걔ᄛᅠ텨ᇹ · cipó 치ᇹ뽀ː · csiga 취ᄀᆟ |
-| p t k are ㅍ ㅌ ㅋ with a long vowel, ㅃ ㄸ ㄲ with a short i o ö u ü or after c ty | széttép 셑텦 · titok 띠똨 |
+| p t k are ㅍ ㅌ ㅋ with a long vowel, ㅃ ㄸ ㄲ with a short one (a e too, even at a word's start) or after c ty | széttép 셑텦 · titok 띠똨 · tehén 때헨 |
 | Written as sounded: voicing (across words too), t d n l + j, t d + s sz, n before p b k g, final h | népdal 네브ᄃᆟᆯ · látja 랕텨ᇹ · barátság ᄇᆟᄛᅡᇀ챠그 · munka 뭉ᄁᆟ · méh 메 |
-| r is ퟛ as a final, a small ᄛ before a stop; a doubled consonant at a word's end is a final and ː | bárhol 바ퟛ홀 · kert 캐ᄛᅠ트 · kell 캘ː |
+| r is ퟛ as a final, a small ᄛ before a stop; a doubled consonant at a word's end is a final and ː | bárhol 바ퟛ홀 · kert 깨ᄛᅠ트 · kell 깰ː |
 
 The full rules are in [docs/jeongeum/rulebook.md](docs/jeongeum/rulebook.md) 3.11.
 
