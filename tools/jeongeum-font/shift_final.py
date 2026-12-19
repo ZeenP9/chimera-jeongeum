@@ -18,6 +18,8 @@ usage: shift_final.py in.woff2 out.woff2 AMOUNT VOWEL_JAMO... [--only FINAL_JAMO
        shift_final.py jeongeum-hangul.woff2 new.woff2 -150 1166 --only 11AB+11F9 --after 1157
        (ㆄ+ㅔ, the double final ㄴㆆ back 0.15 em to the right: user, 2026-12-19, Hungarian fénykép ᅗᅦᆫᇹ 「종성이 왼쪽으로
        치우쳐 있다. 우측으로 0.15em」; the 12-14 move under ㅔ stays for every other initial, 렌ᇹ)
+       shift_final.py jeongeum-hangul.woff2 new.woff2 -150 1161 --only 11AB+11F9 --after 112B
+       (ㅸ+ㅏ the same, ᄫᅡᆫᇹ: user, the same evening)
   Run it on a face without the shift (the one before), or the moves add up. Another final under the same vowel
   (--only) is a separate run on the face as it is: each run moves only the finals it names.
 """

@@ -424,10 +424,13 @@ if A_NQ_SHIFT:
         # 4f'. but under ㆄ+ㅔ back where Noto had it (user, 2026-12-19, on the real screen, Hungarian fénykép ᅗᅦᆫᇹ: 「종성이 왼쪽으로
         #      치우쳐 있다. 우측으로 0.15em」): after ㆄ the moved copy goes back to the unmoved glyph, 212–814. 렌ᇹ and every other initial
         #      keep the 12-14 move. The shipped face got it by shift_final.py -150 1166 --only 11AB+11F9 --after 1157.
-        if vowel == 0x1166:
+        #      Then under ㅸ+ㅏ the same (user, 2026-12-19: 「ᄫᅡ+종성ㄴㆆ도 좌측으로 종성이 쏠려있다. 우측으로 0.15em」, 24–604 → 174–754;
+        #      shift_final.py -150 1161 --only 11AB+11F9 --after 112B).
+        back_after = {0x1166: 0x1157, 0x1161: 0x112B}
+        if vowel in back_after:
             e_jj = vform['jj'][cm[vowel]]
             st = ot.ChainContextSubst(); st.Format = 3
-            st.BacktrackCoverage = [cov_of([e_jj]), cov_of([lead_form(cm[vowel], True)[cm[0x1157]]])]; st.BacktrackGlyphCount = 2
+            st.BacktrackCoverage = [cov_of([e_jj]), cov_of([lead_form(cm[vowel], True)[cm[back_after[vowel]]]])]; st.BacktrackGlyphCount = 2
             st.InputCoverage = [cov_of(nq_moved.values())]; st.InputGlyphCount = 1; st.LookAheadCoverage = []; st.LookAheadGlyphCount = 0
             r = ot.SubstLookupRecord(); r.SequenceIndex = 0; r.LookupListIndex = single({v: k for k, v in nq_moved.items()})
             st.SubstLookupRecord = [r]; st.SubstCount = 1
