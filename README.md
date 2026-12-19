@@ -139,7 +139,7 @@ The final-consonant rules for p t k are for Polish only. The full rules are in
 ### Hungarian lyrics in 正音
 
 Hungarian is typed into the English lyric box (EN) and found by its spelling: a lyric with ő or ű,
-or with á é í ö ú ü and a word with sz zs cs gy ny ty or ly, is read as Hungarian throughout. A
+or with a word that has both one of á é í ö ú ü and one of sz zs cs gy ny ty ly (szép), is read as Hungarian throughout. A
 Latin letter that Hungarian doesn't use (ä ß ç ñ ł č …) means another language. There is no button
 for it. The voice sings Hungarian sounds, with long vowels held longer, and with ⊙ on the chips show
 正音 as the book writes it (pages 189–191, [hun-min.com/?p=464](https://hun-min.com/?p=464)):

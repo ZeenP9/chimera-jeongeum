@@ -164,3 +164,23 @@ fn hungarian_is_found_by_its_letters() {
     let s = lyrics_to_syllables("én és ő", &EnglishG2P::new());
     assert_eq!(s[0].jeongeum.as_deref(), Some("엔"));
 }
+
+/// 검토에서 찾은 것 (2026-12-19): 영어 가사의 é + ly·ty 는 헝가리어가 아니고, 모음 없는 낱말 s (= és) 는 뒤 낱말에
+/// 붙고, 겹ㄹ 은 모음 블록에만 붙고, 멜리스마 뒤에서도 낱말 경계의 동화가 된다
+#[test]
+fn hungarian_review_findings() {
+    let g = EnglishG2P::new();
+    for en in ["café really", "Beyoncé is pretty", "fiancé only"] {
+        assert!(lyrics_to_syllables(en, &g).iter().all(|s| s.jeongeum.as_deref() != Some("온ᇹː")), "{en}");
+        assert_ne!(lyrics_to_syllables(en, &g).last().unwrap().onset.first().map(|o| o.ipa.as_str()), Some("c"), "{en}");
+    }
+    let (t, i) = read_hu("s a ház");
+    assert_eq!(jamo(&t), jamo("ᄉᆛᄋᆟ하ᅀᅳ"));
+    assert_eq!(i, "ʃɒ haːz");
+    // 겹ㄹ 은 받침 없는 모음 블록에만 (bajla 의 '이', hagyla 의 '기' 는 아니다)
+    assert_eq!(jamo(&read_hu("bajla").0), jamo("ᄇᆟ이ᄅᆟ"));
+    assert_eq!(jamo(&read_hu("hagyla").0), jamo("ᄒᆟ기ᄅᆟ"));
+    // 멜리스마를 사이에 두어도 egy 는 뒤 ház 의 h 앞에서 무성음
+    let s = lyrics_to_syllables("ő egy ~ ház", &g);
+    assert_eq!(s[1].coda[0].ipa, "c");
+}

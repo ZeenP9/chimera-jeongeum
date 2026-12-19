@@ -5,7 +5,7 @@
 //! 사전을 붙이지 않는다. 철자로 알 수 없는 합성어·접두사 경계만 줄기 목록 (`SPLIT`) 으로 가른다.
 //! 규정집 docs/jeongeum/rulebook.md 3.10 이 정본이다.
 //!
-//! 언제 쓰이는가 (`JeongeumHungarian::for_lyrics`): 가사에 ő ű 가 있거나, 헝가리어 모음 글자 (á é í ö ú ü) 와
+//! 언제 쓰이는가 (`JeongeumHungarian::for_lyrics`): 가사에 ő ű 가 있거나, 한 낱말 안에 헝가리어 모음 글자 (á é í ö ú ü) 와
 //! 헝가리어 겹글자 (sz zs cs gy ny ty ly) 낱말이 함께 있고 헝가리어가 쓰지 않는 라틴 글자 (ä ß ç ñ č …) 가 없을 때.
 //! ó 만으로는 신호로 삼지 않는다 (폴란드어·스페인어에도 있다).
 //!
@@ -79,9 +79,9 @@ impl JeongeumHungarian {
             return JeongeumHungarian { on: false };
         }
         let strong = text.chars().any(is_signal);
-        let accent = text.chars().any(|c| is_hungarian_letter(c) && !matches!(c, 'ó' | 'Ó'));
-        let digraph = text.split(|c: char| !c.is_alphabetic()).any(has_digraph);
-        JeongeumHungarian { on: strong || (accent && digraph) }
+        // 악센트 글자와 겹글자가 한 낱말 안에 (szép, gyümölcs): 영어 café really, Beyoncé is pretty 는 아니다
+        let word = text.split(|c: char| !c.is_alphabetic()).any(|w| w.chars().any(|c| is_hungarian_letter(c) && !matches!(c, 'ó' | 'Ó')) && has_digraph(w));
+        JeongeumHungarian { on: strong || word }
     }
 }
 
@@ -135,10 +135,9 @@ fn phonemes(word: &str) -> Vec<Ph> {
         if st.len() > cs.len() {
             continue;
         }
-        for (k, win) in cs.windows(st.len()).enumerate() {
-            if win == st.as_slice() {
-                cut[k + at] = true;
-            }
+        // 줄기는 낱말 첫머리에서만 (접두사와 합성어의 앞 요소)
+        if cs.starts_with(&st) {
+            cut[at] = true;
         }
     }
     for k in 1..cs.len().saturating_sub(1) {
@@ -538,9 +537,12 @@ fn tense(v: Ph, first: bool, after_glottal: bool) -> bool {
     }
 }
 
-fn syllables(ps: &[Ph], next: Option<&str>) -> Vec<Syllable> {
+/// `pre`: 앞의 모음 없는 낱말 (s = és) 에서 온 소리 수. 소리는 첫 음절의 초성이고 글자는 제 꼴 (s a ház ᄉᆛᄋᆟ…)
+fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
     let vi: Vec<usize> = (0..ps.len()).filter(|&i| ps[i].vowel).collect();
     let mut out: Vec<Syllable> = Vec::new();
+    // 음절의 모음 블록이 받침 없이 글자 끝에 있나 (모음 앞 l 의 겹ㄹ 을 받을 수 있나)
+    let mut open_end = false;
     // 앞 음절이 c ty 의 ᇹ 로 닫혔나 (2.3 의 0번; ny 의 ᆫᇹ 은 아니다)
     let mut glottal = false;
     let mut start = 0;
@@ -567,7 +569,11 @@ fn syllables(ps: &[Ph], next: Option<&str>) -> Vec<Syllable> {
 
         // ---- 글자
         let mut pieces: Vec<Piece> = Vec::new();
-        let (main, rest) = match onset.split_last() {
+        let pre_n = if n == 0 { pre.min(onset.len()) } else { 0 };
+        for p in &onset[..pre_n] {
+            pieces.push(bare(p.k));
+        }
+        let (main, rest) = match onset[pre_n..].split_last() {
             Some((m, r)) => (Some(m.k), r),
             None => (None, &onset[..0]),
         };
@@ -585,7 +591,7 @@ fn syllables(ps: &[Ph], next: Option<&str>) -> Vec<Syllable> {
             };
         }
         // 모음 앞의 l: 앞 블록이 열려 있으면 거기에도 ㄹ (szilánk 실랑ㅋ, világ ᄫᅵᆯ락)
-        if main == Some("l") && rest.is_empty() && onset.len() == 1 && !onset[0].brk {
+        if main == Some("l") && rest.is_empty() && onset.len() == 1 && !onset[0].brk && open_end {
             if let Some(prev) = out.last_mut()
                 && let Some(t) = add_jong(&prev.text, 'ᆯ')
             {
@@ -682,6 +688,7 @@ fn syllables(ps: &[Ph], next: Option<&str>) -> Vec<Syllable> {
         if final_gem && !final_affricate {
             long_mark = true;
         }
+        open_end = tail.is_empty() && !long_mark && nucleus.open();
         pieces.push(nucleus);
         let mut text: String = pieces.iter().map(Piece::text).collect();
         if long_mark {
@@ -717,10 +724,16 @@ fn add_jong(s: &str, j: char) -> Option<String> {
 }
 
 /// 낱말 하나를 읽는다. `next`: 뒤 낱말의 첫 소리 (IPA, r 은 "r")
-fn read(word: &str, next: Option<&str>) -> Vec<Syllable> {
-    let mut ps = phonemes(word);
+fn read(prefix: Option<&str>, word: &str, next: Option<&str>) -> Vec<Syllable> {
+    let mut ps = prefix.map(phonemes).unwrap_or_default();
+    let pre = ps.len();
+    ps.extend(phonemes(word));
     assimilate(&mut ps, next);
-    syllables(&ps, next)
+    syllables(&ps, next, pre)
+}
+
+fn vowelless(word: &str) -> bool {
+    !phonemes(word).iter().any(|p| p.vowel)
 }
 
 impl FrontEnd for JeongeumHungarian {
@@ -734,20 +747,36 @@ impl FrontEnd for JeongeumHungarian {
         self.on
     }
     fn word(&self, word: &str) -> Vec<Syllable> {
-        read(word, None)
+        read(None, word, None)
     }
-    /// 뒤 낱말의 첫소리에 따라 이 낱말을 다시 읽는다: 유·무성 동화는 낱말 경계를 넘고 (egy kert [c k]),
-    /// 울림소리 앞의 p t k 는 ㅡ 블록이다 (hit remény 히트 ᄛᅦ…). 글자 (`text`) 는 그대로 둔다
+    /// 모음 없는 낱말 (s = és, 그리고 pszt 같은 감탄사): 제 음표가 없고, 뒤 낱말의 첫 음절 앞에 붙는다
+    /// (s a ház [ʃɒ …]). 구절 끝에 홀로 오면 소리 나지 않는다
+    fn word_after(&self, word: &str, prev: Option<&str>) -> Vec<Syllable> {
+        if vowelless(word) {
+            return Vec::new();
+        }
+        read(prev.filter(|p| vowelless(p)), word, None)
+    }
+    /// 뒤 낱말의 첫소리에 따라 이 낱말의 끝 음절을 다시 읽는다: 유·무성 동화는 낱말 경계를 넘고
+    /// (egy kert [c k]), 울림소리 앞의 p t k 는 ㅡ 블록이다 (hit remény 히트 ᄛᅦ…). 正音 층과 소리를 바꾸고,
+    /// 철자 (`text`) 와 앞 낱말 (s) 에서 붙은 글자는 그대로 둔다
     fn leans_on(&self, prev: &str, word: &mut [Syllable], next: &[Syllable]) {
         let Some(first) = next.first() else { return };
         let k = first.onset.first().map(|o| if o.ipa == "ɾ" { "r".to_string() } else { o.ipa.clone() });
         let Some(k) = k else { return };
-        let again = read(prev, Some(&k));
-        if again.len() != word.len() {
+        let plain = read(None, prev, None);
+        let again = read(None, prev, Some(&k));
+        // `word` 뒤에는 이 낱말에 이어 부르는 멜리스마 (~) 가 붙어 있을 수 있다
+        if word.len() < again.len() || plain.len() != again.len() {
             return;
         }
-        for (s, a) in word.iter_mut().zip(again) {
-            s.jeongeum = Some(a.text);
+        for (s, (p, a)) in word.iter_mut().zip(plain.into_iter().zip(again)) {
+            if p.text == a.text && p.coda == a.coda && p.onset == a.onset {
+                continue;
+            }
+            let shown = s.jeongeum.clone().unwrap_or_default();
+            let head = shown.strip_suffix(p.text.as_str()).unwrap_or("");
+            s.jeongeum = Some(format!("{head}{}", a.text));
             s.onset = a.onset;
             s.nucleus = a.nucleus;
             s.coda = a.coda;
