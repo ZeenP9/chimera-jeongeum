@@ -56,7 +56,12 @@ and the CLI) under a React UI. See the README.
 - **Voice tuning follows `docs/hill-climb/README.md`** and never edits its judges.
 - **A 正音 font edit changes only the syllables it means to** (fork). The ᅗᅦᆫᇹ/ᄫᅡᆫᇹ edit shipped a face that also moved
   the final ㄴㆆ of 400 other syllables (2026-12-20). Check: `python3 tools/jeongeum-font/diff_faces.py <previous face> public/fonts/jeongeum-hangul.woff2`
-  lists exactly the syllables intended, and the commit names them.
+  lists exactly the syllables intended, and the commit names them. The deploy enforces it
+  (`tools/jeongeum-font/check_face_change.py` in `pages.yml`): every syllable the pushed face redraws must be named in a
+  commit message of the push, or nothing deploys. A push that restores an earlier face says `face-base: <commit>`.
+- **The test suites stay green** (fork, 2026-12-20). Five tests failed for weeks and every change was waved through as
+  "the same failures as before", so a new failure in them could not be seen. A failure is a new problem: fix it, or,
+  for an intended divergence from upstream, update the expectation with the reason in a comment.
 
 ## Checks
 
