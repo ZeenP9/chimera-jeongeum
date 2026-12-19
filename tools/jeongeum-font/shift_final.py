@@ -20,6 +20,8 @@ usage: shift_final.py in.woff2 out.woff2 AMOUNT VOWEL_JAMO... [--only FINAL_JAMO
        치우쳐 있다. 우측으로 0.15em」; the 12-14 move under ㅔ stays for every other initial, 렌ᇹ)
        shift_final.py jeongeum-hangul.woff2 new.woff2 -150 1161 --only 11AB+11F9 --after 112B
        (ㅸ+ㅏ the same, ᄫᅡᆫᇹ: user, the same evening)
+  (2026-12-20: the face fb979bb shipped for the two runs above also moved ㄴㆆ under 16 vowels after every initial, 400
+  syllables; they were redone on 99e2528's face, and diff_faces.py checks that only ᅗᅦᆫᇹ ᄫᅡᆫᇹ moved.)
   Run it on a face without the shift (the one before), or the moves add up. Another final under the same vowel
   (--only) is a separate run on the face as it is: each run moves only the finals it names.
 """

@@ -54,6 +54,9 @@ and the CLI) under a React UI. See the README.
 - **Nothing copyrighted goes in git.** `public/shows/` is gitignored; never ship CSD audio or
   anything derived from it.
 - **Voice tuning follows `docs/hill-climb/README.md`** and never edits its judges.
+- **A 正音 font edit changes only the syllables it means to** (fork). The ᅗᅦᆫᇹ/ᄫᅡᆫᇹ edit shipped a face that also moved
+  the final ㄴㆆ of 400 other syllables (2026-12-20). Check: `python3 tools/jeongeum-font/diff_faces.py <previous face> public/fonts/jeongeum-hangul.woff2`
+  lists exactly the syllables intended, and the commit names them.
 
 ## Checks
 
