@@ -243,6 +243,8 @@ fn hungarian_links_across_words() {
         ("fogy az kert", "ᅗᅩ겨스깨ᄛᅠ트", "fo ɟɒs kɛɾt"),
         // 끝 h 는 소리가 없어 잇지 않는다; 겹자음은 하나만 넘어간다
         ("méh a", "메ᄋᆟ", "meː ɒ"),
+        // L-vocalization 의 ᅌ 에는 잇지 않는다 (저자 2026-12-19 「파ᅌᅡ 모트」 → 책 ᅗᅵᆫㆆ킾 ᅌᅡ모트)
+        ("fénykép álmot", "ᅗᅦᆫᇹ켚ᅌᅡᆯ뫁", "feːɲ keːp aːl mot"),
         ("kell a", "깰ᄅᆟ", "kɛl lɒ"),
         // L-vocalization 은 낱말 안에서만 (másról szól 의 l 뒤 sz 는 뒤 낱말)
         ("másról szól", "마ᄉᆛᄛᅩᆯː솔ː", "maːʃ ɾoːl soːl"),

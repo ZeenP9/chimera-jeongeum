@@ -863,7 +863,10 @@ impl FrontEnd for JeongeumHungarian {
         let vowel_next = first.onset.is_empty() && first.melisma.is_none();
         let ends_in_consonant = phonemes(prev).last().is_some_and(|p| !p.vowel);
         let melisma = word.len() > plain.len();
-        if vowel_next && ends_in_consonant && !melisma && !vowelless(prev) && !is_egy(prev) {
+        // L-vocalization 으로 ᅌ 이 첫소리 자리에 선 낱말 (álmot ᅌᅡᆯ모트) 에는 잇지 않는다: 책 ᅗᅵᆫㆆ킾 ᅌᅡ모트
+        // (저자 2026-12-19: 이어 적으면 파ᅌᅡ 모트 가 됐다)
+        let lvoc_next = first.jeongeum.as_deref().is_some_and(|j| j.starts_with('\u{114c}'));
+        if vowel_next && ends_in_consonant && !melisma && !vowelless(prev) && !is_egy(prev) && !lvoc_next {
             // 이 낱말 + 뒤 낱말을 한 줄로 읽고 다시 나눈다
             let spelled: String = next.iter().map(|s| s.text.as_str()).collect();
             let mut ps = lead.clone();
