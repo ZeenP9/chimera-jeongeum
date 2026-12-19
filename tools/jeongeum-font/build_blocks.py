@@ -417,24 +417,19 @@ if AE_EU_FINAL_SHIFT: shift_finals(new_v['ae_eu']['jj'], AE_EU_FINAL_SHIFT)
 #     after it 24–604. Only under ㅏ, as ordered. The shipped face got it by shift_final.py 150 1161 --only 11AB+11F9.
 #     Then (user, 2026-12-14) under ㅔ ㅗ ㅐ too: 「렌ᇹ, 콘ᇹ, 앤ᇹ 3개 모두 종성을 좌측으로 0.15em」 — ㅔ ㅐ 212–814 → 62–664,
 #     ㅗ 170–769 → 20–619 (shift_final.py 150 1166 / 1169 / 1162 --only 11AB+11F9, one run each on the face before).
-A_NQ_SHIFT = int(os.environ.get('JG_A_NQ', 150))
-if A_NQ_SHIFT:
-    for vowel in (0x1161, 0x1166, 0x1169, 0x1162):
-        nq_moved = shift_finals(vform['jj'][cm[vowel]], A_NQ_SHIFT, only_glyphs=[new_t['ㄴㆆ']])
-        # 4f'. but under ㆄ+ㅔ back where Noto had it (user, 2026-12-19, on the real screen, Hungarian fénykép ᅗᅦᆫᇹ: 「종성이 왼쪽으로
-        #      치우쳐 있다. 우측으로 0.15em」): after ㆄ the moved copy goes back to the unmoved glyph, 212–814. 렌ᇹ and every other initial
-        #      keep the 12-14 move. The shipped face got it by shift_final.py -150 1166 --only 11AB+11F9 --after 1157.
-        #      Then under ㅸ+ㅏ the same (user, 2026-12-19: 「ᄫᅡ+종성ㄴㆆ도 좌측으로 종성이 쏠려있다. 우측으로 0.15em」, 24–604 → 174–754;
-        #      shift_final.py -150 1161 --only 11AB+11F9 --after 112B).
-        back_after = {0x1166: 0x1157, 0x1161: 0x112B}
-        if vowel in back_after:
-            e_jj = vform['jj'][cm[vowel]]
-            st = ot.ChainContextSubst(); st.Format = 3
-            st.BacktrackCoverage = [cov_of([e_jj]), cov_of([lead_form(cm[vowel], True)[cm[back_after[vowel]]]])]; st.BacktrackGlyphCount = 2
-            st.InputCoverage = [cov_of(nq_moved.values())]; st.InputGlyphCount = 1; st.LookAheadCoverage = []; st.LookAheadGlyphCount = 0
-            r = ot.SubstLookupRecord(); r.SequenceIndex = 0; r.LookupListIndex = single({v: k for k, v in nq_moved.items()})
-            st.SubstLookupRecord = [r]; st.SubstCount = 1
-            extra.append(add_lookup(6, st))
+#     (Its code is folded into 4g below, with the ㆄ+ㅔ and ㅸ+ㅏ moves back of 2026-12-19.)
+# 4g. ...and then every vowel's ㄴㆆ centred (user, 2026-12-19: a test sheet of all 520 initial × vowel blocks with ㄴㆆ showed 110
+#     leaning, all under ㅏ ㅗ ㅐ ㅔ (the 4f moves, 0.08–0.17 em left) and ㅙ ㅞ (Noto, 0.085 em right); 「모든 중성에서 가운데로 맞추기」).
+#     Each vowel's ㄴㆆ moves by the median distance between its centre and the centre of the initial + vowel above (HarfBuzz, 20
+#     initials), so the net move from Noto is this table (units left; 4f's 150 and its ㆄ+ㅔ / ㅸ+ㅏ exceptions are folded in:
+#     those two are within 10 units of their vowel's line once it is centred). After it every block is within −22..+26.
+#     The shipped face got it by shift_final.py on the face with 4f: AMOUNT = the median offset, one run per vowel, then
+#     65 1166 --after 1157 (ᅗᅦ, which 4f' had moved back).
+NQ_CENTRE = {0x1161: -12, 0x1169: 10, 0x1166: 68, 0x1162: 69, 0x119F: 49, 0x11A1: 49, 0x1165: 58, 0x1167: 58, 0x1175: 58,
+             0x1168: 68, 0x1164: 69, 0x116C: 70, 0x116F: 70, 0x1171: 70, 0x1174: 70, 0x116B: 84, 0x1170: 86}
+if os.environ.get('JG_NQ_CENTRE', '1') != '0':
+    for vowel, amount in NQ_CENTRE.items():
+        shift_finals(vform['jj'][cm[vowel]], amount, only_glyphs=[new_t['ㄴㆆ']])
 # 5. ᄋᆞ and ㅐ further apart (user, 2026-12-01: first about 0.2 em more than the 97 units between ㅇ and ㅐ, NARROW 0.5; the initial then looked elongated, so a gap of about 0.09 em on the 12 px chips, NARROW 0.8). There is no room in the cell
 #    but the initial's: before ㆍㅐ without a final the initial is NARROW of its width, from its left edge, and its uprights are
 #    brought back to weight by laying the outline over itself shifted left and right (a horizontal smear; plain letters only:
