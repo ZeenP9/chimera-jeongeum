@@ -203,3 +203,24 @@ fn hungarian_compounds_break_where_the_dictionary_does() {
     assert_eq!(read_hu("legelő").1, "lɛ gɛ løː");
     assert_eq!(read_hu("megy").1, "mɛɟ");
 }
+
+/// 저자가 정키 화면에서 본 것 (2026-12-19 저녁): L-vocalization, 파찰음·ny 앞 r, 장모음 앞 gy
+#[test]
+fn hungarian_after_the_author_listened() {
+    check(&[
+        // á ó ú 뒤 자음 앞 l: 초성 없는 음절은 ᅌ + ㄹ 받침, 초성이 있으면 ᅌ + 같은 모음 (책 189쪽)
+        ("álmot", "ᅌᅡᆯ뫁", "aːl mot"),
+        ("múlt", "무ᅌᅮᇀ", "muːlt"),
+        // 단모음·é 뒤는 그대로 (halvány, félsz: 책)
+        ("halvány", "ᄒᆟᆯᄫᅡᆫᇹ", "hɒl vaːɲ"),
+        ("félsz", "ᅗᅦᆯ스", "feːls"),
+        // r: 다음 음절을 여는 파찰음·ny 앞은 작은 ᄛ, 낱말 끝 rc 와 n 앞은 ퟛ (책)
+        ("hercegnő", "해ᄛᅠ채ᇹ그ᄂᆚː", "hɛɾ tsɛg nøː"),
+        ("szörnyű", "ᄉᆚᄛᅠ뉘ː", "søɾ ɲyː"),
+        ("álarc", "알ᄋᆟퟛᄎᆞᇹ", "aːl ɒɾts"),
+        ("tűrnéd", "ᄄᆛퟛː네드", "tyːɾ neːd"),
+        // ː 를 붙이는 장모음 앞 gy 는 ᅀ 줄, 단모음 앞은 ㄱ 줄
+        ("gyógyító", "ᅀᅭːᅀᅱː토ː", "ɟoː ɟiː toː"),
+        ("gyertya", "걔ᄛᅠ텨ᇹ", "ɟɛɾ cɒ"),
+    ]);
+}

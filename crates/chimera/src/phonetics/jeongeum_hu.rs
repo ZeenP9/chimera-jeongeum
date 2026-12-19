@@ -21,7 +21,8 @@
 //!   2. 단모음 a e i o ö u ü 와 높은 장모음 í ú ű 와 결합하면 낱말 첫머리여도 ㅃ ㄸ ㄲ
 //!      (저자 2026-12-19: e a 도 단모음; í ú ű 는 노래에서 짧게 들린다, tűz ᄄᆛᅀ)
 //!   받침과 모음 없는 p t k 는 ㅍ ㅌ ㅋ 이다: ㄲ ㄸ ㅃ 는 CODA 표 (책 275쪽) 에 없는 종성이다.
-//! - r: 초성 ᄛ, 종성 ퟛ (bárhol 바ퟛ홀). 뒤에 파열음이 오면 받침 없는 작은 ᄛ (kert 깨ᄛ트, gyertya 걔ᄛ텨ᇹ).
+//! - r: 초성 ᄛ, 종성 ퟛ (bárhol 바ퟛ홀). 뒤에 파열음이 오면, 또 다음 음절을 여는 파찰음·ny 가 오면 받침 없는 작은 ᄛ
+//!   (kert 깨ᄛ트, gyertya 걔ᄛ텨ᇹ, hercegnő 해ᄛ채ᇹ그ᄂᆚː, szörnyű ᄉᆚᄛ뉘ː: `r_small`).
 //! - 음절을 닫는 무성 파열음 p t k 는 받침 (csak 쳨, itt 잍), 받침 자리가 찼으면 낱자 (szilánk 실랑ㅋ),
 //!   울림소리 l m n ny r 앞에서는 터지므로 ㅡ 블록 (hit remény 히트 ᄛᅦ…). 그 밖의 모음 없는 자음은 ㅡ 블록이나
 //!   제 꼴 (드 그 브 스 ᅀᅳ ᄉᆛ ᄎᆛ ᅀᆛ ᄌᆛ ᄎᆞᇹ 기 니 이, 낱자 ㆄ ㅸ). 종성 j·ly 는 제 블록 '이' (jajszó 여이소ː).
@@ -406,6 +407,10 @@ fn lead(k: &str) -> (char, Row) {
     }
 }
 
+fn is_vowel(k: &str) -> bool {
+    matches!(k, "ɒ" | "a" | "ɛ" | "e" | "i" | "o" | "ø" | "u" | "y")
+}
+
 fn vowel(k: &str, row: Row) -> char {
     match row {
         Row::Plain => match k {
@@ -519,6 +524,14 @@ fn stop(k: &str) -> bool {
     matches!(k, "p" | "b" | "t" | "d" | "k" | "g" | "c" | "ɟ")
 }
 
+/// r 뒤에 오면 r 을 받침 ퟛ 이 아니라 받침 없는 작은 ᄛ 으로 적는 소리 (책 새 판의 가사에서, 저자 2026-12-19 지적).
+/// 파열음 앞은 늘 (kert 깨ᄛ트, gyertya 걔ᄛ텨ᇹ), 파찰음과 ny 앞은 그 소리가 다음 음절을 열 때만 (hercegnő 해ᄛ채ᇹ그ᄂᆚː,
+/// szörnyű ᄉᆚᄛ뉘ː; 낱말 끝 álarc 알ᄋᆟퟛᄎᆞᇹ 은 책대로 ퟛ). 마찰음·n 앞 (bárhol 바ퟛ홀, sorsod 쇼ퟛ쇼드, tűrnéd ᄄᆛퟛː네드)
+/// 과 낱말 끝은 ퟛ
+fn r_small(k: &str, opens_next: bool) -> bool {
+    stop(k) || opens_next && matches!(k, "ts" | "dz" | "tʃ" | "dʒ" | "ɲ")
+}
+
 fn sonorant(k: &str) -> bool {
     matches!(k, "l" | "r" | "m" | "n" | "ɲ")
 }
@@ -582,7 +595,12 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
             pieces.push(bare(p.k));
         }
         let after_glottal = glottal;
-        let (mut l, row) = main.map(lead).unwrap_or(('ᄋ', Row::Plain));
+        let (mut l, mut row) = main.map(lead).unwrap_or(('ᄋ', Row::Plain));
+        // ː 를 붙이는 장모음 앞의 gy 는 ᅀ 줄 (책 gyógyító ᅀᅭːᅀᅱ토ː, 저자 2026-12-19 「요ᅀᅵ토 정도로 들린다」):
+        // 혀가 덜 닿아 [ʝ] 쪽으로 들린다. 단모음 앞은 ㄱ 줄 그대로 (gyertya 걔ᄛ텨ᇹ, legyen 래걘)
+        if main == Some("ɟ") && v.long && !matches!(v.k, "a" | "e") {
+            (l, row) = ('\u{1140}', Row::Sib);
+        }
         if matches!(main, Some("p" | "t" | "k")) && tense(v, after_glottal) {
             l = match l {
                 'ᄑ' => 'ᄈ',
@@ -611,7 +629,11 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
             let k = p.k;
             let follows = coda_list.get(j + 1).map(|x| x.k).or(after);
             // 받침을 받을 블록: 모음 블록, 또는 바로 앞에 쓴 '이' 블록 (sújt 슈잍)
-            let host_open = if tail.is_empty() { nucleus.open() } else { tail.last().is_some_and(|t| *t == Piece::blk('ᄋ', 'ᅵ')) };
+            let host_open = if tail.is_empty() {
+                nucleus.open()
+            } else {
+                tail.last().is_some_and(|t| *t == Piece::blk('ᄋ', 'ᅵ') || matches!(t, Piece::Blk('\u{114c}', _, c) if c.is_empty()))
+            };
             let put = |c: char, tail: &mut Vec<Piece>, nucleus: &mut Piece| {
                 let host = if tail.is_empty() { nucleus } else { tail.last_mut().unwrap() };
                 if let Piece::Blk(_, _, t) = host {
@@ -638,8 +660,21 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                 }
                 continue;
             }
+            // L-vocalization (책 189쪽, 저자 2026-12-19): 장모음 á ó ú 뒤, 자음 앞의 l 은 ᅌ 으로. 초성 없는 음절은 ㅇ 자리에 ᅌ 을
+            // 쓰고 ㄹ 받침은 남긴다 (álmot ᅌᅡᆯ모트), 초성이 있으면 l 이 ᅌ + 같은 모음 블록이 되고 뒤 받침은 그 블록에 (múlt 무ᅌᅮᇀ)
+            if k == "l" && j == 0 && v.long && matches!(v.k, "a" | "o" | "u") && follows.is_some_and(|f| !is_vowel(f)) {
+                if let Piece::Blk(lead @ 'ᄋ', _, t) = &mut nucleus {
+                    *lead = '\u{114c}';
+                    t.push('ᆯ');
+                    host_closed = true;
+                } else {
+                    tail.push(Piece::blk('\u{114c}', vowel(v.k, row)));
+                    long_mark = false;
+                }
+                continue;
+            }
             match k {
-                "r" if follows.is_some_and(stop) => tail.push(bare("r")),
+                "r" if follows.is_some_and(|f| r_small(f, j + 1 == coda_list.len() && after.is_some() && !last)) => tail.push(bare("r")),
                 "r" | "m" | "n" | "ŋ" | "l" if host_open => {
                     let c = match k {
                         "r" => '\u{d7db}', // ퟛ
