@@ -7,7 +7,7 @@ import { initEngine } from "./harness.ts";
 
 await initEngine();
 const { skippedIpa } = await import("../src/wasm/engine.ts");
-const { skippedLines, skippedText } = await import("../src/ui/skipped.ts");
+const { skippedLines, skippedLinesOf, skippedText } = await import("../src/ui/skipped.ts");
 
 describe("skippedIpa", () => {
   test("tone letters are unknown, in input order, each once", () => {
@@ -46,7 +46,10 @@ describe("the Speak notice", () => {
   });
 
   test("a symbol with no sound gets its own short line", () => {
-    expect(skippedLines("ʏ").map(skippedText)).toEqual(["No sound yet: ʏ"]);
+    // on a report made by hand: no letter the tokenizer reads is silent in this fork (ʏ was, upstream; the fork tuned
+    // it 2026-11-25), so none can bring the line about (fork, 2026-12-20)
+    expect(skippedLinesOf({ unknown: [], noSound: ["ʏ"], ignoredMarks: [] }).map(skippedText)).toEqual(["No sound yet: ʏ"]);
+    expect(skippedLines("ʏ")).toEqual([]);
   });
 
   test("the syllabic and non-syllabic marks are not reported", () => {

@@ -34,14 +34,21 @@ INITIALS = list(range(0x1100, 0x1113)) + [0x1140, 0x114C, 0x1157, 0x1158, 0x1159
 VOWELS = list(range(0x1161, 0x1176)) + [0x119E, 0x119F, 0xD7BA, 0xD7C3, 0x119B, 0x119C, 0x1197]
 FINALS = ['', '\u11A8', '\u11AB', '\u11AF', '\u11B7', '\u11BC', '\u11C0', '\u11C1', '\u11BF', '\u11F0', '\u11F9', '\u11EB', '\u11E2',
           '\u11AB\u11F9', '\u11EB\u11BC', '\u11F0\u11EB', '\u11B5', '\u11C2\u11C2', '\uD7DD', '\uD7DE']
-a, b = load(sys.argv[1]), load(sys.argv[2])
-n, diff = 0, []
-for v in VOWELS:
-    for l in INITIALS:
-        for t in FINALS:
-            s = chr(l) + chr(v) + t; n += 1
-            if ink(a, s) != ink(b, s):
-                diff.append(s)
-print(f"{n} syllables shaped, {len(diff)} drawn differently")
-for s in diff:
-    print(' ', s, ' '.join(f'U+{ord(c):04X}' for c in s))
+def changed(before_path, after_path):
+    """The syllables (as jamo) the two faces draw differently, and how many were shaped."""
+    a, b = load(before_path), load(after_path)
+    n, diff = 0, []
+    for v in VOWELS:
+        for l in INITIALS:
+            for t in FINALS:
+                s = chr(l) + chr(v) + t; n += 1
+                if ink(a, s) != ink(b, s):
+                    diff.append(s)
+    return diff, n
+
+
+if __name__ == '__main__':
+    diff, n = changed(sys.argv[1], sys.argv[2])
+    print(f"{n} syllables shaped, {len(diff)} drawn differently")
+    for s in diff:
+        print(' ', s, ' '.join(f'U+{ord(c):04X}' for c in s))
