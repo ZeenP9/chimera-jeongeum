@@ -10,8 +10,8 @@
 //! ó 만으로는 신호로 삼지 않는다 (폴란드어·스페인어에도 있다).
 //!
 //! 표기 (책 190쪽 표):
-//! - 모음 a ᆟ [ɒ] · á ㅏ · e ㅐ · é ㅔ · i ㅣ · o ㅗ · ö ᆚ · u ㅜ · ü ᆛ. 장모음 í ó ő ú ű 는 뒤에 ː (ㅣː ㅗː ᆚː ㅜː ᆛː).
-//!   á é 는 소리 바탕이 다른 짝 (a/á, e/é) 이라 ː 를 붙이지 않는다. é 는 ㅔ/ㅣ 둘 다 허용 (저자) 이나 기계는 ㅔ 로 적는다.
+//! - 모음 a ᆟ [ɒ] · á ㅏ · e ㅐ · é ㅣ · i ㅣ · o ㅗ · ö ᆚ · u ㅜ · ü ᆛ. 장모음 í ó ő ú ű 는 뒤에 ː (ㅣː ㅗː ᆚː ㅜː ᆛː).
+//!   á é 는 소리 바탕이 다른 짝 (a/á, e/é) 이라 ː 를 붙이지 않는다. é 는 기본값 ㅣ, ː 없이 (저자 2026-12-20).
 //! - 자음 b ㅂ · d ㄷ · g ㄱ · f ㆄ · v ㅸ · m ㅁ · n ㄴ · l ㄹ · h ㅎ · sz ㅅ · z ㅿ · c ᄎᆞᇹ · dz ㅈ.
 //!   gy ny ty ly·j 는 ㅣ 를 품은 자음이라 y 줄 모음으로 적는다 (gye 걔, nyá 냐, tyú 튜ᇹ, ja 여). ty 와 c 는 열린
 //!   음절에 ᇹ (티ᇹ, 치ᇹ). s zs cs dzs 도 y 줄이되 i 와 ü 앞은 ㅟ (si 쉬, csi 취), ö 앞은 ᆈ (csö ᄎᆈ).
@@ -21,22 +21,22 @@
 //!   2. 단모음 a e i o ö u ü 와 높은 장모음 í ú ű 와 결합하면 낱말 첫머리여도 ㅃ ㄸ ㄲ
 //!      (저자 2026-12-19: e a 도 단모음; í ú ű 는 노래에서 짧게 들린다, tűz ᄄᆛᅀ)
 //!   받침과 모음 없는 p t k 는 ㅍ ㅌ ㅋ 이다: ㄲ ㄸ ㅃ 는 CODA 표 (책 275쪽) 에 없는 종성이다.
-//! - r: 초성 ᄛ, 종성 ퟛ (bárhol 바ퟛ홀). 뒤에 파열음이 오면, 또 다음 음절을 여는 파찰음·ny 가 오면 받침 없는 작은 ᄛ
-//!   (kert 깨ᄛ트, gyertya 걔ᄛ텨ᇹ, hercegnő 해ᄛ채ᇹ그ᄂᆚː, szörnyű ᄉᆚᄛ뉘ː: `r_small`).
-//! - 음절을 닫는 무성 파열음 p t k 는 받침 (csak 쳨, itt 잍), 받침 자리가 찼으면 낱자 (szilánk 실랑ㅋ),
+//! - r: 초성 ᄛ, 종성 ퟛ (bárhol 바ퟛ홀), 낱말 끝은 작은 ᄛ (nyár 냐ᄛ). 뒤에 파열음이 오면, 또 다음 음절을 여는 파찰음·ny 가 오면 받침 없는 작은 ᄛ
+//!   (kert 깨ᄛ트, gyertya 걔ᄛ텨ᇹ, hercegnő 해ᄛ채ᇹ그ᄂᆚː, szörnyű ᄊᆚᄛ뉘ː: `r_small`).
+//! - 음절을 닫는 무성 파열음 p t k 는 받침 (csak 쳨, itt 잍), 받침 자리가 찼으면 낱자 (szilánk 씰앙ㅋ),
 //!   울림소리 l m n ny r 앞에서는 터지므로 ㅡ 블록 (hit remény 히트 ᄛᅦ…). 그 밖의 모음 없는 자음은 ㅡ 블록이나
-//!   제 꼴 (드 그 브 스 ᅀᅳ ᄉᆛ ᄎᆛ ᅀᆛ ᄌᆛ ᄎᆞᇹ 기 니 이, 낱자 ㆄ ㅸ). 종성 j·ly 는 제 블록 '이' (jajszó 여이소ː).
+//!   제 꼴 (드 그 브 스 ᅀᅳ ᄉᆛ ᄎᆛ ᅀᆛ ᄌᆛ ᄎᆞᇹ 기 니 이, 낱자 ㆄ ㅸ). 종성 j·ly 는 제 블록 '이' (jajszó 여이쏘ː).
 //! - 겹자음 (tt ll ssz nny …) 은 모음 사이에서 앞 음절 받침 + 뒤 음절 초성 (fullaszt ㆄ울라스트), 낱말 끝에서는
-//!   받침 + ː (kell 깰ː, 저자 2026-12-19: ~ 는 비격식 표기). 모음 앞의 l 은 앞 블록에도 ㄹ (szilánk 실랑ㅋ).
+//!   받침 + ː (kell 깰ː, 저자 2026-12-19: ~ 는 비격식 표기). 모음 앞의 l 은 앞 블록에도 ㄹ (szilánk 씰앙ㅋ; 단모음 i 의 ᇹ 와는 ㄹㆆ: világ ᄫᅵᇙ락).
 //!
 //! 동화 (正音은 바뀐 소리를 적는다, 책 191쪽 "실제발음 중에서"):
 //! 1. 유·무성 역행 동화: 장애음이 이어지면 앞 소리가 뒤 소리의 유·무성을 따른다. 낱말 경계도 넘는다 (`leans_on`).
 //!    v 는 무성음이 되지만 앞 소리를 유성음으로 만들지 않고, h 앞에서는 무성음이 된다.
 //! 2. 경구개 동화: t d n l (ty gy ny) + j → 긴 경구개음 (látja [laːcːɒ] 랕텨ᇹ, adja ᄋᆟᆮ겨, hallja ᄒᆟ이여).
-//! 3. 치찰음 동화: t d ty gy + s sz z zs → 긴 파찰음 (barátság [tʃː] ᄇᆟᄛᅡᇀ챠그, bújhatsz [tsː] …ᇀ쯔);
+//! 3. 치찰음 동화: t d ty gy + s sz z zs → 긴 파찰음 (barátság [tʃː] ᄇᆟᄛᅡᇀ챸, bújhatsz [tsː] …ᇀ쯔);
 //!    치찰음끼리는 뒤 소리로 (egészség [ʃː]).
 //! 4. n 의 위치 동화: p b 앞 [m] ㅁ, k g 앞 [ŋ] ㅇ (színpad 심ᄈᆟ드, munka 뭉꺼).
-//! 5. 낱말 끝 h 탈락 (méh 메, doh 도).
+//! 5. 낱말 끝 h 탈락 (méh 미, doh 도).
 //!
 //! 소리: 모음 [ɒ a ɛ e i o ø u y], 장모음은 1.7 배 길이; 자음은 철자의 IPA (r 은 [ɾ], 낱말 끝 겹자음은 1.6 배).
 //! 무성 파열음의 기식은 엔진 기본값 그대로다 (폴란드어와 같은 까닭: 기식을 빼면 [d] 처럼 들린다).
@@ -95,13 +95,15 @@ struct Ph {
     long: bool,
     /// 이 소리 앞이 합성어·접두사 경계 (`stems`)
     brk: bool,
+    /// 동화 전의 소리 (철자가 정하는 표기에 쓴다: 낱말 끝 철자 d 는 무성화돼도 드)
+    spelled: &'static str,
 }
 
 fn con(k: &'static str) -> Ph {
-    Ph { k, vowel: false, long: false, brk: false }
+    Ph { k, vowel: false, long: false, brk: false, spelled: k }
 }
 fn vow(k: &'static str, long: bool) -> Ph {
-    Ph { k, vowel: true, long, brk: false }
+    Ph { k, vowel: true, long, brk: false, spelled: k }
 }
 
 /// 합성어·접두사 줄기: '|' 가 경계 자리, 낱말 첫머리에서 찾는다. 철자로는 알 수 없는 음절 경계 (meg|áll 은
@@ -391,7 +393,8 @@ fn lead(k: &str) -> (char, Row) {
         "l" => ('ᄅ', Row::Plain),
         "r" => ('\u{111b}', Row::Plain), // ᄛ
         "h" | "x" => ('ᄒ', Row::Plain),
-        "s" => ('ᄉ', Row::Plain),
+        // sz 는 ㅆ (저자 2026-12-20, személy 쌔미이)
+        "s" => ('ᄊ', Row::Plain),
         "z" => ('\u{1140}', Row::Plain), // ᅀ
         "ts" => ('ᄎ', Row::Plain),
         "dz" => ('ᄌ', Row::Plain),
@@ -417,7 +420,8 @@ fn vowel(k: &str, row: Row) -> char {
             "ɒ" => '\u{119f}', // ᆟ
             "a" => 'ᅡ',
             "ɛ" => 'ᅢ',
-            "e" => 'ᅦ',
+            // é 는 ㅣ, ː 없이 (저자 2026-12-20: í ᅵː, 단모음 i ᅵᇹ 과 구분된다)
+            "e" => 'ᅵ',
             "i" => 'ᅵ',
             "o" => 'ᅩ',
             "ø" => '\u{119a}', // ᆚ
@@ -428,9 +432,8 @@ fn vowel(k: &str, row: Row) -> char {
             "ɒ" => 'ᅧ',
             "a" => 'ᅣ',
             "ɛ" => 'ᅤ',
-            "e" => 'ᅨ',
-            "i" if row == Row::Sib => 'ᅱ',
-            "i" => 'ᅵ',
+            "i" | "e" if row == Row::Sib => 'ᅱ',
+            "i" | "e" => 'ᅵ',
             "o" => 'ᅭ',
             "ø" => '\u{1188}', // ᆈ (csönd ᄎᆈᆫ드)
             "u" => 'ᅲ',
@@ -526,10 +529,15 @@ fn stop(k: &str) -> bool {
 
 /// r 뒤에 오면 r 을 받침 ퟛ 이 아니라 받침 없는 작은 ᄛ 으로 적는 소리 (책 새 판의 가사에서, 저자 2026-12-19 지적).
 /// 파열음 앞은 늘 (kert 깨ᄛ트, gyertya 걔ᄛ텨ᇹ), 파찰음과 ny 앞은 그 소리가 다음 음절을 열 때만 (hercegnő 해ᄛ채ᇹ그ᄂᆚː,
-/// szörnyű ᄉᆚᄛ뉘ː; 낱말 끝 álarc 알ᄋᆟퟛᄎᆞᇹ 은 책대로 ퟛ). 마찰음·n 앞 (bárhol 바ퟛ홀, sorsod 쇼ퟛ쇼드, tűrnéd ᄄᆛퟛː네드)
-/// 과 낱말 끝은 ퟛ
+/// szörnyű ᄊᆚᄛ뉘ː; 낱말 끝 álarc 알ᄋᆟퟛᄎᆞᇹ 은 책대로 ퟛ). 마찰음·n 앞 (bárhol 바ퟛ홀, sorsod 쇼ퟛ쇼드, tűrnéd ᄄᆛퟛː니드)
+/// 은 ퟛ. 낱말 끝 r 은 모두 작은 ᄛ (저자 2026-12-20, 받침 처리에서)
 fn r_small(k: &str, opens_next: bool) -> bool {
     stop(k) || opens_next && matches!(k, "ts" | "dz" | "tʃ" | "dʒ" | "ɲ")
+}
+
+/// 유성 자음 (장애음과 공명음)
+fn voiced_any(k: &str) -> bool {
+    voiced(k) || matches!(k, "m" | "n" | "ɲ" | "l" | "r" | "j")
 }
 
 fn sonorant(k: &str) -> bool {
@@ -559,6 +567,10 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
     let mut open_end = false;
     // 앞 음절이 c ty 의 ᇹ 로 닫혔나 (2.3 의 0번; ny 의 ᆫᇹ 은 아니다)
     let mut glottal = false;
+    // 앞 음절이 받침 없는 장모음으로 끝났나 (장모음 + p t k + 단모음, 저자 2026-12-19 밤)
+    let mut long_open = false;
+    // 앞 음절이 단모음 i 의 ᅵᇹ 으로 끝났나 (모음 앞 l 의 겹ㄹ 이 오면 ㄹㆆ 겹받침: világ ᄫᅵᇙ락)
+    let mut short_i = false;
     let mut start = 0;
     for (n, &i) in vi.iter().enumerate() {
         let last = n + 1 == vi.len();
@@ -595,28 +607,59 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
             pieces.push(bare(p.k));
         }
         let after_glottal = glottal;
+        // r 앞의 단모음 i 는 길게 들린다 (저자 2026-12-20, király 키ᄛᅡ이): p t k 는 ㅋ ㅍ ㅌ, ᇹ 없음. p t k 는 철자가 아니라
+        // 들리는 모음 길이를 따른다
+        let i_before_r = v.k == "i" && !v.long && ps.get(i + 1).is_some_and(|p| p.k == "r");
+        // 일반 원칙 (저자 2026-12-20): r 앞의 단모음은 모두 장모음처럼 들린다. 앞의 p t k 는 ㅋ ㅍ ㅌ
+        // (kert 캐ᄛ트, csütörtök 취ᄐᆚퟛᄄᆚᆿ). ᇹ 생략은 i 만 (위)
+        // 단모음 e 는 유성자음 r n m l 앞에서도 장모음처럼 들린다 (저자 2026-12-20: kell 캘ː, étel 이탤). ny 도 n 으로 본다
+        // (kenyér 캐니이ᄛ: 「기계적으로는 ken/yér 로 자를 수도 있다」)
+        let short_before_r = !v.long
+            && ps.get(i + 1).is_some_and(|p| p.k == "r" || (v.k == "ɛ" && matches!(p.spelled, "r" | "n" | "m" | "l" | "ɲ")));
         let (mut l, mut row) = main.map(lead).unwrap_or(('ᄋ', Row::Plain));
         // ː 를 붙이는 장모음 앞의 gy 는 ᅀ 줄 (책 gyógyító ᅀᅭːᅀᅱ토ː, 저자 2026-12-19 「요ᅀᅵ토 정도로 들린다」):
         // 혀가 덜 닿아 [ʝ] 쪽으로 들린다. 단모음 앞은 ㄱ 줄 그대로 (gyertya 걔ᄛ텨ᇹ, legyen 래걘)
         if main == Some("ɟ") && v.long && !matches!(v.k, "a" | "e") {
             (l, row) = ('\u{1140}', Row::Sib);
         }
-        if matches!(main, Some("p" | "t" | "k")) && tense(v, after_glottal) {
+        // 장모음과 단모음 사이의 p t k 는 ᄪ ㄷ ㄱ (저자 2026-12-19 밤: átok 아독, cápa 차ᄪᅡ, rákos 라고ᄉᆛ).
+        // 같은 낱말 안, 받침 없이 바로 이어질 때만
+        let lenis = long_open && !v.long && !short_before_r && pre_n == 0 && onset.len() == 1 && !onset[0].brk;
+        if matches!(main, Some("p" | "t" | "k")) && lenis {
+            l = match l {
+                'ᄑ' => '\u{112a}',
+                'ᄐ' => 'ᄃ',
+                _ => 'ᄀ',
+            };
+        } else if matches!(main, Some("p" | "t" | "k")) && tense(v, after_glottal) && !(short_before_r && !after_glottal) {
             l = match l {
                 'ᄑ' => 'ᄈ',
                 'ᄐ' => 'ᄄ',
                 _ => 'ᄁ',
             };
         }
-        // 모음 앞의 l: 앞 블록이 열려 있으면 거기에도 ㄹ (szilánk 실랑ㅋ, világ ᄫᅵᆯ락)
-        if main == Some("l") && rest.is_empty() && onset.len() == 1 && !onset[0].brk && open_end {
-            if let Some(prev) = out.last_mut()
-                && let Some(t) = add_jong(&prev.text, 'ᆯ')
-            {
-                prev.text = t;
+        // 모음 앞의 l (저자 2026-12-20 밤): 기본은 앞 블록 받침 ㄹ + 초성 ㄹ (Ölel ᄋᆚᆯ랠, világ ᄫᅵᇙ락), a 와 á 사이 (alá)
+        // 에서만 초성 ㄹ 만 (talán ᄄᆟ란, család 쳐라드, vállalás ᄫᅡᆯᄅᆟ라ᄉᆛ). 자음 앞의 l 은 받침 ㄹ (아래 받침 처리)
+        let l_before_a = v.k == "a" && v.long && n > 0 && ps[vi[n - 1]].k == "ɒ";
+        if main == Some("l") && rest.is_empty() && onset.len() == 1 && !onset[0].brk && open_end && !l_before_a {
+            if let Some(prev) = out.last_mut() {
+                // 단모음 i 의 ᅵᇹ 뒤는 ㄹㆆ 겹받침
+                if short_i && let Some(t) = prev.text.strip_suffix('\u{11f9}') {
+                    prev.text = format!("{t}\u{11d9}");
+                } else if let Some(t) = add_jong(&prev.text, 'ᆯ') {
+                    prev.text = t;
+                }
             }
         }
-        let mut nucleus = Piece::blk(l, vowel(v.k, row));
+        // 유성 자음 + ér 의 é 는 ㅔ (저자 2026-12-20: mért 「미에릍처럼 들린다」, vér ᄫᅦᄛ)
+        // ny 는 빼고 ㅣ 그대로 (저자 2026-12-20: kenyér 캐니이ᄛ)
+        let e_before_r = v.k == "e" && v.long && main.is_some_and(|m| voiced_any(m) && m != "ɲ") && ps.get(i + 1).is_some_and(|p| p.k == "r");
+        // ny + é 는 니 + 이 두 블록 (저자 2026-12-20: enyém 애니임, kenyér 캐니이ᄛ). 받침은 뒤의 이 블록에
+        if main == Some("ɲ") && v.k == "e" && v.long {
+            pieces.push(Piece::blk('ᄂ', 'ᅵ'));
+            (l, row) = ('ᄋ', Row::Plain);
+        }
+        let mut nucleus = Piece::blk(l, if e_before_r { if row == Row::Plain { 'ᅦ' } else { 'ᅨ' } } else { vowel(v.k, row) });
         // 받침 (첫 받침 자음만 블록 밑에 들어간다)
         let mut tail: Vec<Piece> = Vec::new();
         let mut host_closed = false;
@@ -641,6 +684,11 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                 }
             };
             let gem_first = !last && j + 1 == coda_list.len() && after == Some(k) || final_gem && j + 1 == coda_list.len();
+            // 치찰음이 겹치면 (동화 egészség, 철자 asszony) 뒤 음절 초성에만 적는다 (저자 2026-12-20, egészség 애기쉭:
+            // 받침 ㅅ 은 없다). 낱말 끝 겹자음은 그대로 ː
+            if gem_first && !final_gem && matches!(k, "s" | "ʃ" | "z" | "ʒ") {
+                continue;
+            }
             if gem_first && k != "j" {
                 if let Some(c) = gem_jong(k).filter(|_| host_open) {
                     put(c, &mut tail, &mut nucleus);
@@ -674,6 +722,8 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                 continue;
             }
             match k {
+                // 낱말 끝 r 은 모두 받침 없는 작은 ᄛ (저자 2026-12-20 「모두 함께 바꿔라」: nyár 냐ᄛ, nyer 냬ᄛ, kenyér 캐니이ᄛ)
+                "r" if last && j + 1 == coda_list.len() => tail.push(bare("r")),
                 "r" if follows.is_some_and(|f| r_small(f, j + 1 == coda_list.len() && after.is_some() && !last)) => tail.push(bare("r")),
                 "r" | "m" | "n" | "ŋ" | "l" if host_open => {
                     let c = match k {
@@ -692,6 +742,40 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                     host_closed = true;
                 }
                 "p" | "t" | "k" if follows.is_some_and(sonorant) => tail.push(bare(k)),
+                // 낱말 끝 파열음 하나는 받침. 받침의 꼴은 초성의 갈래를 따른다 (저자 2026-12-20): 초성이 ㅋ ㅌ ㅍ ㅊ ㅎ ㆄ 이면
+                // ㅋ ㅌ ㅍ (csók 춐ː, hit 힡), 그 밖은 ㄱ ㄷ ㅂ (átok 아독, véd ᄫᅵ드, még 믹). 된소리 초성은 소리대로 (titok 띠똨)
+                // 낱말 끝 철자 d 는 ㅡ 블록 드, 장모음이어도 ː 없이 (저자 2026-12-20 밤
+                // 「헝가리 단어끝 철자 d는 '드'로」: erőd 애ᄛᆚ드, család 쳐라드, véd ᄫᅵ드)
+                _ if last && coda_list.len() == 1 && p.spelled == "d" && k == "d" => {
+                    tail.push(bare("d"));
+                    long_mark = false;
+                }
+                // 뒤 무성 자음에 무성화된 끝 d 는 받침 ㄷ (저자 2026-12-20 밤: rád talál ᄛᅡᆮ ᄄᆟ랄; 원고 fényed 앧, szíved ᄫᅢᆮ)
+                _ if last && coda_list.len() == 1 && p.spelled == "d" && host_open => {
+                    put('ᆮ', &mut tail, &mut nucleus);
+                    host_closed = true;
+                }
+                "p" | "t" | "k" | "b" | "d" | "g" if last && coda_list.len() == 1 && host_open => {
+                    let lead_c = match &nucleus {
+                        Piece::Blk(c, _, _) => *c,
+                        _ => 'ᄋ',
+                    };
+                    let aspirated = match lead_c {
+                        'ᄏ' | 'ᄐ' | 'ᄑ' | 'ᄎ' | 'ᄒ' | '\u{1157}' => true,
+                        'ᄁ' | 'ᄄ' | 'ᄈ' | 'ᄍ' | 'ᄊ' => matches!(k, "p" | "t" | "k"),
+                        _ => false,
+                    };
+                    let c = match (k, aspirated) {
+                        ("p" | "b", true) => 'ᇁ',
+                        ("t" | "d", true) => 'ᇀ',
+                        (_, true) => 'ᆿ',
+                        ("p" | "b", false) => 'ᆸ',
+                        ("t" | "d", false) => 'ᆮ',
+                        _ => 'ᆨ',
+                    };
+                    put(c, &mut tail, &mut nucleus);
+                    host_closed = true;
+                }
                 "p" | "t" | "k" if host_open => {
                     let c = match k {
                         "p" => 'ᇁ',
@@ -701,7 +785,7 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                     put(c, &mut tail, &mut nucleus);
                     host_closed = true;
                 }
-                // 받침 자리가 찬 뒤의 p t k 는 낱자 (szilánk 실랑ㅋ); ㅡ 블록 뒤에서는 ㅡ 블록 (kert 깨ᄛ트)
+                // 받침 자리가 찬 뒤의 p t k 는 낱자 (szilánk 씰앙ㅋ); ㅡ 블록 뒤에서는 ㅡ 블록 (kert 깨ᄛ트)
                 "p" | "t" | "k" if host_closed && tail.is_empty() => {
                     tail.push(Piece::Raw(match k {
                         "p" => "ㅍ",
@@ -714,16 +798,29 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
         }
         // ty c 의 받침 없는 음절은 ᇹ (티ᇹ, 치ᇹ, kutyus 꾸튜ᇹᄉᆛ; tyúk 튴 처럼 받침이 있으면 없다)
         glottal = false;
+        short_i = false;
         if matches!(main, Some("c" | "ts")) && nucleus.open() {
+            // c 뒤에 장모음이 오면 ᇹ 없이 초성 ㅊ 만 (저자 2026-12-20, cápa 차ᄈᆟ). 뒤 p t k 의 ㅃ ㄸ ㄲ 는 그대로
+            if !(main == Some("ts") && v.long) {
+                if let Piece::Blk(_, _, t) = &mut nucleus {
+                    t.push('\u{11f9}');
+                }
+            }
+            glottal = true;
+        } else if v.k == "i" && !v.long && !i_before_r && tail.is_empty() && nucleus.open() && !matches!(l, 'ᄁ' | 'ᄄ' | 'ᄈ' | 'ᄊ' | 'ᄍ') {
+            // 단모음 i 는 ᅵᇹ (저자 2026-12-20). 받침이 없는 음절에만. ㆆ 는 초성에 오든 종성에 오든 음절에 미치는
+            // 효과가 같고 경음 초성은 이미 ㆆ 를 품으므로 (ㆆ+ㄱㄷㅂㅈ = ㄲㄸㅃㅉ) 경음 뒤에는 적지 않는다 (ki 끼, titok 띠똨).
+            // 뒤 p t k 를 ㅃ ㄸ ㄲ 로 바꾸지는 않는다
             if let Piece::Blk(_, _, t) = &mut nucleus {
                 t.push('\u{11f9}');
             }
-            glottal = true;
+            short_i = true;
         }
         if final_gem && !final_affricate {
             long_mark = true;
         }
-        open_end = tail.is_empty() && !long_mark && nucleus.open();
+        open_end = tail.is_empty() && !long_mark && (nucleus.open() || short_i);
+        long_open = v.long && coda.is_empty() && !glottal;
         pieces.push(nucleus);
         let mut text: String = pieces.iter().map(Piece::text).collect();
         if long_mark {
@@ -843,7 +940,7 @@ impl FrontEnd for JeongeumHungarian {
     /// (egy kert [c k]), 울림소리 앞의 p t k 는 ㅡ 블록이다 (hit remény 히트 ᄛᅦ…). 正音 층과 소리를 바꾸고,
     /// 철자 (`text`) 와 앞 낱말 (s) 에서 붙은 글자는 그대로 둔다.
     /// 뒤 낱말이 모음으로 시작하면 이 낱말의 끝 자음을 그 모음에 이어 적는다 (연음, 책 189쪽, 저자 2026-12-19:
-    /// fogy az idő ᅗᅩ겨 ᅀᅵᄃᆚː, bezár egy 배ᅀᅡ ᄛᅢ…, ez a 애ᅀᆟ). 소리도 옮긴다: 그 자음은 뒤 낱말 첫 음절의 초성이다
+    /// titok a 띠또 ᄁᆟ, ez a 애ᅀᆟ; 잇지 않는 자리는 아래). 소리도 옮긴다: 그 자음은 뒤 낱말 첫 음절의 초성이다
     fn leans_on(&self, prev: &str, word: &mut [Syllable], next: &mut [Syllable]) {
         let Some(first) = next.first() else { return };
         let plain = read(None, prev, None);
@@ -863,9 +960,17 @@ impl FrontEnd for JeongeumHungarian {
         let vowel_next = first.onset.is_empty() && first.melisma.is_none();
         let ends_in_consonant = phonemes(prev).last().is_some_and(|p| !p.vowel);
         let melisma = word.len() > plain.len();
-        if vowel_next && ends_in_consonant && !melisma && !vowelless(prev) && !is_egy(prev) {
+        // L-vocalization 으로 ᅌ 이 첫소리 자리에 선 낱말 (álmot ᅌᅡᆯ모트) 에는 잇지 않는다: 책 ᅗᅵᆫㆆ킾 ᅌᅡ모트
+        // (저자 2026-12-19: 이어 적으면 파ᅌᅡ 모트 가 됐다)
+        let lvoc_next = first.jeongeum.as_deref().is_some_and(|j| j.starts_with('\u{114c}'));
+        let spelled: String = next.iter().map(|s| s.text.as_str()).collect();
+        // 잇지 않는 자리 (저자 2026-12-20, 프랑스어 연음처럼 앞뒤 낱말에 따라): 뒤 낱말이 장모음 á ó ő í ú ű 로 시작할 때
+        // (é 는 正音 에서 ㅣ, 중간 길이라 장모음으로 치지 않는다: óv és 오ᄫᅵ슈), 앞 낱말이 l 이나 y (gy ny ty ly) 로 끝날 때
+        // (Ölel a, vagy el ᄫᅡ기 앨)
+        let long_next = phonemes(&spelled).first().is_some_and(|p| p.vowel && p.long && p.k != "e");
+        let l_or_y = prev.chars().rev().find(|c| c.is_alphabetic()).is_some_and(|c| matches!(c.to_ascii_lowercase(), 'l' | 'y'));
+        if vowel_next && ends_in_consonant && !melisma && !vowelless(prev) && !is_egy(prev) && !lvoc_next && !long_next && !l_or_y {
             // 이 낱말 + 뒤 낱말을 한 줄로 읽고 다시 나눈다
-            let spelled: String = next.iter().map(|s| s.text.as_str()).collect();
             let mut ps = lead.clone();
             ps.extend(phonemes(prev));
             let n_a = plain.len();
