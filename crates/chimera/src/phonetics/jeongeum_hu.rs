@@ -640,7 +640,10 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                     l = 'ᄋ';
                 } else if let Some(t) = add_jong(&prev.text, 'ᆯ') {
                     prev.text = t;
-                    l = 'ᄋ';
+                    // 장모음과 이어지는 l 은 받침 ㄹ + 초성 ㄹ (저자 2026-12-20, szilánk 씰랑ㅋ, talán ᄄᆟᆯ란)
+                    if !v.long {
+                        l = 'ᄋ';
+                    }
                 }
             }
         }
@@ -729,6 +732,12 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                 "p" | "t" | "k" if follows.is_some_and(sonorant) => tail.push(bare(k)),
                 // 낱말 끝 파열음 하나는 받침. 받침의 꼴은 초성의 갈래를 따른다 (저자 2026-12-20): 초성이 ㅋ ㅌ ㅍ ㅊ ㅎ ㆄ 이면
                 // ㅋ ㅌ ㅍ (csók 춐ː, hit 힡), 그 밖은 ㄱ ㄷ ㅂ (átok 아독, véd ᄫᅵᆮ, még 믹). 된소리 초성은 소리대로 (titok 띠똨)
+                // 낱말 끝 d 는 o ö u ü 뒤에서 ㅡ 블록 드, 장모음이어도 ː 없이 (저자 2026-12-20: erőd 애ᄛᆚ드, sorsod 쇼ퟛ쇼드,
+                // világod ᄫᅵᇙ아고드; véd ᄫᅵᆮ, fényed 앧 처럼 a e i 뒤는 받침)
+                "d" if last && coda_list.len() == 1 && matches!(v.k, "o" | "ø" | "u" | "y") => {
+                    tail.push(bare(k));
+                    long_mark = false;
+                }
                 "p" | "t" | "k" | "b" | "d" | "g" if last && coda_list.len() == 1 && host_open => {
                     let lead_c = match &nucleus {
                         Piece::Blk(c, _, _) => *c,
