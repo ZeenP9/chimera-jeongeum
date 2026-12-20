@@ -567,6 +567,8 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
     let mut open_end = false;
     // 앞 음절이 c ty 의 ᇹ 로 닫혔나 (2.3 의 0번; ny 의 ᆫᇹ 은 아니다)
     let mut glottal = false;
+    // 앞 음절에서 겹친 p t k 의 첫 소리를 뺐나 (뒤 초성을 된소리로)
+    let mut gem_stop = false;
     // 앞 음절이 받침 없는 장모음으로 끝났나 (장모음 + p t k + 단모음, 저자 2026-12-19 밤)
     let mut long_open = false;
     // 앞 음절이 단모음 i 의 ᅵᇹ 으로 끝났나 (모음 앞 l 의 겹ㄹ 이 오면 ㄹㆆ 겹받침: világ ᄫᅵᇙ락)
@@ -606,7 +608,7 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
         for p in rest {
             pieces.push(bare(p.k));
         }
-        let after_glottal = glottal;
+        let after_glottal = glottal || std::mem::take(&mut gem_stop);
         // r 앞의 단모음 i 는 길게 들린다 (저자 2026-12-20, király 키ᄛᅡ이): p t k 는 ㅋ ㅍ ㅌ, ᇹ 없음. p t k 는 철자가 아니라
         // 들리는 모음 길이를 따른다
         let i_before_r = v.k == "i" && !v.long && ps.get(i + 1).is_some_and(|p| p.k == "r");
@@ -659,7 +661,22 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
             pieces.push(Piece::blk('ᄂ', 'ᅵ'));
             (l, row) = ('ᄋ', Row::Plain);
         }
-        let mut nucleus = Piece::blk(l, if e_before_r { if row == Row::Plain { 'ᅦ' } else { 'ᅨ' } } else { vowel(v.k, row) });
+        // 무성음 사이의 é 는 ㅔ, 앞 자음이 혀끝 자음 t sz s c cs 일 때만 (저자 2026-12-20: széttép 쎄뗖, fénykép 킾 은 k 뒤라
+        // ㅣ 그대로). s zs cs 줄은 ㅟ 대신 ㅞ
+        let e_voiceless = v.k == "e"
+            && v.long
+            && main.is_some_and(|m| matches!(m, "t" | "s" | "ʃ" | "ts" | "tʃ"))
+            && ps.get(i + 1).is_some_and(|p| !p.vowel && !voiced_any(p.k));
+        let nv = if e_before_r || e_voiceless {
+            match row {
+                Row::Plain => 'ᅦ',
+                Row::Sib if e_voiceless => 'ᅰ',
+                _ => 'ᅨ',
+            }
+        } else {
+            vowel(v.k, row)
+        };
+        let mut nucleus = Piece::blk(l, nv);
         // 받침 (첫 받침 자음만 블록 밑에 들어간다)
         let mut tail: Vec<Piece> = Vec::new();
         let mut host_closed = false;
@@ -687,6 +704,11 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
             // 치찰음이 겹치면 (동화 egészség, 철자 asszony) 뒤 음절 초성에만 적는다 (저자 2026-12-20, egészség 애기쉭:
             // 받침 ㅅ 은 없다). 낱말 끝 겹자음은 그대로 ː
             if gem_first && !final_gem && matches!(k, "s" | "ʃ" | "z" | "ʒ") {
+                continue;
+            }
+            // 낱말 안의 겹친 p t k 도 뒤 음절 초성에만, 된소리로 (저자 2026-12-20: széttép 쎄뗖, 원고도 tt 를 한 번만 적음)
+            if gem_first && !final_gem && matches!(k, "p" | "t" | "k") {
+                gem_stop = true;
                 continue;
             }
             if gem_first && k != "j" {
@@ -807,7 +829,7 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                 }
             }
             glottal = true;
-        } else if v.k == "i" && !v.long && !i_before_r && tail.is_empty() && nucleus.open() && !matches!(l, 'ᄁ' | 'ᄄ' | 'ᄈ' | 'ᄊ' | 'ᄍ') {
+        } else if v.k == "i" && !v.long && !i_before_r && !gem_stop && tail.is_empty() && nucleus.open() && !matches!(l, 'ᄁ' | 'ᄄ' | 'ᄈ' | 'ᄊ' | 'ᄍ') {
             // 단모음 i 는 ᅵᇹ (저자 2026-12-20). 받침이 없는 음절에만. ㆆ 는 초성에 오든 종성에 오든 음절에 미치는
             // 효과가 같고 경음 초성은 이미 ㆆ 를 품으므로 (ㆆ+ㄱㄷㅂㅈ = ㄲㄸㅃㅉ) 경음 뒤에는 적지 않는다 (ki 끼, titok 띠똨).
             // 뒤 p t k 를 ㅃ ㄸ ㄲ 로 바꾸지는 않는다
