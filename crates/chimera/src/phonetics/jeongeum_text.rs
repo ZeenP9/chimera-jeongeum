@@ -21,6 +21,7 @@
 use super::Syllable;
 use super::english::EnglishG2P;
 use super::jeongeum::{MARK_AIN, MARK_ARAE, MARK_EU, MARK_FR, MARK_I, marks, set_han_tones, set_marks, han_tones};
+use super::jeongeum_hu::JeongeumHungarian;
 use super::jeongeum_kana::{KanaReader, is_kana, is_kanji, mark_ruby};
 use super::jeongeum_pl::is_polish_signal;
 use super::mandarin::MandarinLexicon;
@@ -30,10 +31,16 @@ use std::cell::Cell;
 
 thread_local! {
     static ON: Cell<bool> = const { Cell::new(false) };
+    static HU: Cell<bool> = const { Cell::new(false) };
 }
 /// 지금 키보드의 글을 읽는 중인가: 가나 처리기가 한자의 正音 을 로마자 대신 남긴다 (jeongeum_kana.rs).
 pub fn on() -> bool {
     ON.with(|c| c.get())
+}
+/// 글 전체가 헝가리어인가 (정키 jeongeum_hu.rs 의 자동 인식을 낱말 조각이 아니라 글 전체로): 한글·숫자로 떨어진 로마자
+/// 조각 (Szép 날 napot 의 napot) 도 헝가리어로 읽는다. `lyrics_in` 이 본다.
+pub fn hungarian() -> bool {
+    ON.with(|c| c.get()) && HU.with(|c| c.get())
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -179,6 +186,10 @@ fn ipa(syls: &[Syllable]) -> Option<String> {
             // 폴란드어 ɨˢ ɨᶴ 는 소리 합성의 혀끝 표시 (jeongeum_pl.rs): IPA 로는 ɨ
             let p = seg.ipa.replace("ɨˢ", "ɨ").replace("ɨᶴ", "ɨ").replace("ɵø\u{31e}", "ə").replace("ɒᶠ", "ɑ\u{303}").replace("ᶠⁿ", "\u{303}").replace('ᶠ', "");
             s.push_str(&p);
+            // 헝가리어는 긴 소리 (장모음 í ó ő ú ű á é, 낱말 끝 겹자음) 가 뜻을 가른다: ː (정키 examples.tsv 의 IPA 처럼)
+            if seg.length.is_some() && hungarian() {
+                s.push('ː');
+            }
         }
     }
     Some(s)
@@ -228,6 +239,10 @@ pub fn convert(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, regi
     // 베트남어 글에 섞인 베트남어 아닌 로마자 낱말 (영어 But I just can't say) 은 쓴 그대로 둔다 (사용자 지정 2026-12-20:
     // README_vietnamese_jeongeum.md 의 앱용 to_jeongeum 처럼)
     let vi = if french || !text.chars().any(is_vietnamese_signal) { None } else { Some(JeongeumViet::for_lyrics(text)) };
+    // 헝가리어 (ő ű, 또는 한 낱말 안의 á é í ö ú ü + 겹글자 sz cs gy …; jeongeum_hu.rs): 글 전체의 로마자를 헝가리어로.
+    // 북쪽 켬이면 正音, 끔이면 다른 로마자 글처럼 IPA. 정키처럼 섞인 영어 낱말도 헝가리어로 읽는다 (헝가리어 처리기는
+    // 낱말마다 언어를 가리지 않는다)
+    HU.with(|c| c.set(!french && !tr && JeongeumHungarian::for_lyrics(text).on));
     // 띄어쓰기·문장부호로만 떨어진 로마자 낱말들은 한 번에 읽는다: 정키 가사 경로처럼 낱말 사이의 소리 이음
     // (프랑스어 리에종 les‿amis) 이 난다. 정키가 한 낱말로 읽은 조각들 (폴란드어 w dur ㅸ두ᄛᅳ: 홀로 선 전치사는 뒤
     // 낱말에 붙는다) 은 그 낱말 하나로 적는다. 철자가 맞지 않으면 낱말마다 따로 읽는다
@@ -301,6 +316,7 @@ pub fn convert(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, regi
         out.push_str(said.as_deref().unwrap_or(&run));
     }
     ON.with(|c| c.set(false));
+    HU.with(|c| c.set(false));
     set_marks(was_marks);
     set_han_tones(was_tones);
     if latin_ipa.is_empty() {

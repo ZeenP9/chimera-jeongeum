@@ -568,7 +568,8 @@ pub fn lyrics_in(text: &str, g2p: &impl WordSource, zh: &MandarinLexicon, lang: 
     let pl = JeongeumPolish::for_lyrics(text, super::jeongeum::mark(super::jeongeum::MARK_I));
     // 正音: ő ű 가 있거나 헝가리어 모음 글자와 겹글자 (sz cs gy …) 가 함께 든 가사는 로마자 낱말을 모두 헝가리어로
     // 읽는다 (jeongeum_hu.rs). 병음보다 먼저: én 같은 낱말이 성조 붙은 병음으로 읽히지 않게
-    let hu = JeongeumHungarian::for_lyrics(text);
+    // 키보드 (jeongeum_text.rs) 는 글 전체로 가린다: 조각마다 다시 가리면 한글로 떨어진 낱말을 놓친다
+    let hu = JeongeumHungarian { on: JeongeumHungarian::for_lyrics(text).on || super::jeongeum_text::hungarian() };
     // 正音: 베트남어 글자(ă đ ơ ư, 성조 부호 모음)가 든 가사는 베트남어로 자동 인식한다 (원본이 베트남어를 지원한다고
     // 가정; 사용자 지정 2026-12-19). 병음·헝가리어보다 먼저: là mà 는 병음으로, chia ly 의 ly 는 헝가리어 겹글자로도 읽히기 때문이다
     let vi = super::jeongeum_vi::JeongeumViet::for_lyrics(text);

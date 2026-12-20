@@ -121,6 +121,14 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     // 베트남어 글에 섞인 영어는 쓴 그대로 (사용자 지정 2026-12-20, README 의 앱용 to_jeongeum 처럼)
     ("cạnh tay khóc But I just can't say, oh", N, 1, "\u{1101}\u{1161}\u{11AB}\u{11F9} 때이 ᅘᆟᆨ But I just can't say, oh"),
     ("cạnh tay khóc But I just can't say, oh", 0, 1, "cạnh tay khóc But I just can't say, oh"),
+    // 헝가리어 (정키 main 3a4d361 의 jeongeum_hu.rs 그대로, 사용자 지정 2026-12-20): ő ű, 또는 한 낱말 안의 á é í ö ú ü +
+    // 겹글자 (sz cs gy …) 가 있으면 글 전체의 로마자를 헝가리어로. 북쪽 켬 = 正音, 끔 = IPA (긴 소리 ː)
+    ("fogy az idő", N, 1, "ᅗᅩ기 ᄋᆟ ᅀᅵᇹᄃᆚː"),
+    ("Köszönöm szépen", N, 1, "ᄁᆚᄊᆚᄂᆚᆷ 쎄팬"),
+    ("Jó reggelt, szép napot!", N, 1, "요ː ᄛᅢᆨ갤ㅌ, 쎄프 ᄂᆟ뽙!"),
+    ("Jó reggelt, szép napot!", 0, 1, "/joː ɾɛggɛlt/, /seːp nɒpot/!"),
+    // 글 전체로 가린다: 한글로 떨어진 napot 도 헝가리어 (조각마다 가리면 영어 네이ᄈᆟᇀ 였다)
+    ("szép 날 napot", N, 1, "쎞 날 ᄂᆟ뽙"),
 ];
 
 #[test]
