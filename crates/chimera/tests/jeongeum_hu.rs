@@ -62,7 +62,7 @@ fn hungarian_is_written_as_the_book_writes_it() {
         ("bárhol", "바ퟛ홀", "baːɾ hol"),
         ("már", "마ퟛ", "maːɾ"),
         // 받침 자리가 찬 뒤의 k 는 낱자, 모음 앞 l 은 앞 블록에도 ㄹ
-        ("szilánk", "씰랑ㅋ", "si laːŋk"), // 책 실랑ㅋ; sz 는 ㅆ, 경음이라 단모음 i 의 ᇹ 없음 (저자 2026-12-20)
+        ("szilánk", "씨랑ㅋ", "si laːŋk"), // 책 실랑ㅋ; sz 는 ㅆ, 경음이라 단모음 i 의 ᇹ 없음 (저자 2026-12-20)
         ("csak", "쳨", "tʃɒk"),
         // 종성 j 는 제 블록 '이', 그 뒤의 t 는 그 블록의 받침
         ("sújt", "슈ː잍", "ʃuːjt"),
@@ -88,7 +88,7 @@ fn p_t_k_follow_the_vowel_they_are_sung_with() {
         ("titok", "띠똨", "ti tok"),
         ("kutyus", "꾸튜ᇹᄉᆛ", "ku cuʃ"),
         // 단모음 a e 도 낱말 첫머리여도 ㅃ ㄸ ㄲ (저자 2026-12-19), 장모음 á 는 ㅍ ㅌ ㅋ (저자 2026-12-19)
-        ("talán", "ᄄᆟᆯ란", "tɒ laːn"),
+        ("talán", "ᄄᆟ란", "tɒ laːn"),
         ("pár", "파ퟛ", "paːɾ"),
         ("tehén", "때힌", "tɛ heːn"),
         // 장모음 뒤 단모음과 결합하면 ㄷ (아래 long_then_short)
@@ -248,7 +248,7 @@ fn hungarian_links_across_words() {
         ("fénykép álmot", "ᅗᅵᆫᇹ킾ᅌᅡᆯ몯", "feːɲ keːp aːl mot"),
         // 잇지 않는 자리 (저자 2026-12-20): 앞 낱말이 l y 로 끝날 때, 뒤 낱말이 장모음 (é 는 아님) 으로 시작할 때
         ("kell a", "깰ːᄋᆟ", "kɛlː ɒ"),
-        ("Ölel a", "ᄋᆚᆯ앨ᄋᆟ", "ø lɛl ɒ"),
+        ("Ölel a", "ᄋᆚᆯ랠ᄋᆟ", "ø lɛl ɒ"),
         ("vagy el", "ᄫᆟ기앨", "vɒɟ ɛl"),
         ("lángban álló", "랑그ᄇᆟᆫ알로ː", "laːŋg bɒn aːl loː"),
         ("Lesz új", "래쓰우ː이", "lɛs uːj"),
@@ -296,7 +296,7 @@ fn short_i_and_c_before_a_long_vowel() {
         ("csiga", "취ᇹᄀᆟ", "tʃi gɒ"),
         // 받침이 있으면 ᇹ 없음, 모음 앞 l 의 겹ㄹ 과 만나면 ㄹㆆ 겹받침
         ("kis", "끼ᄉᆛ", "kiʃ"),
-        ("világ", "ᄫᅵᇙ악", "vi laːg"),
+        ("világ", "ᄫᅵᇹ락", "vi laːg"),
     ]);
 }
 
@@ -333,8 +333,8 @@ fn after_the_manuscript_table() {
         ("mért", "메ᄛᅠ트", "meːɾt"),
         ("vér", "ᄫᅦퟛ", "veːɾ"),
         ("kérdés", "키ᄛᅠ디ᄉᆛ", "keːɾ deːʃ"),
-        ("Ölel", "ᄋᆚᆯ앨", "ø lɛl"),
-        ("talán", "ᄄᆟᆯ란", "tɒ laːn"),
+        ("Ölel", "ᄋᆚᆯ랠", "ø lɛl"),
+        ("talán", "ᄄᆟ란", "tɒ laːn"),
         ("csók", "춐ː", "tʃoːk"),
         ("véd", "ᄫᅵᆮ", "veːd"),
         ("még", "믹", "meːg"),
@@ -342,15 +342,27 @@ fn after_the_manuscript_table() {
     ]);
 }
 
-/// 저자 2026-12-20 (대조표 5절): 낱말 끝 d 는 o ö u ü 뒤에서 드 (ː 없음), 장모음과 이어지는 l 은 ㄹ + ㄹ, végét ᄫᅵ긷
+/// 저자 2026-12-20 (대조표 5절): 낱말 끝 d 는 o ö u ü 뒤에서 드 (ː 없음), végét ᄫᅵ긷. l 은 기본 ㄹ + ㄹ, á 앞은 초성 ㄹ 만 (밤)
 #[test]
 fn final_d_and_l_before_a_long_vowel() {
     check(&[
         ("erőd", "애ᄛᆚ드", "ɛ ɾøːd"),
         ("sorsod", "쇼ퟛ쇼드", "ʃoɾ ʃod"),
-        ("világod", "ᄫᅵᇙ아고드", "vi laː god"),
-        ("szilánk", "씰랑ㅋ", "si laːŋk"),
-        ("talán", "ᄄᆟᆯ란", "tɒ laːn"),
+        ("világod", "ᄫᅵᇹ라고드", "vi laː god"),
+        ("szilánk", "씨랑ㅋ", "si laːŋk"),
+        ("talán", "ᄄᆟ란", "tɒ laːn"),
         ("végét", "ᄫᅵ긷", "veː geːt"),
+    ]);
+}
+
+/// 헝가리어 l (저자 2026-12-20 밤): 기본은 받침 ㄹ + 초성 ㄹ, 자음 앞은 받침 ㄹ, á 앞은 초성 ㄹ 만
+#[test]
+fn hungarian_l() {
+    check(&[
+        ("talán", "ᄄᆟ란", "tɒ laːn"),
+        ("vállalás", "ᄫᅡᆯᄅᆟ라ᄉᆛ", "vaːl lɒ laːʃ"),
+        ("Ölel", "ᄋᆚᆯ랠", "ø lɛl"),
+        ("kalap", "ᄁᆟᆯᄅᆟᆸ", "kɒ lɒp"),
+        ("bolond", "볼론드", "bo lond"),
     ]);
 }
