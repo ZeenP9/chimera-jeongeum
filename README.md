@@ -136,6 +136,27 @@ The final-consonant rules for p t k are for Polish only. The full rules are in
 [docs/jeongeum/polish.md](docs/jeongeum/polish.md), and the book pages they come from are at
 [hun-min.com/?p=384](https://hun-min.com/?p=384).
 
+### Hungarian lyrics in 正音
+
+Hungarian is typed into the English lyric box (EN) and found by its spelling: a lyric with ő or ű,
+or with a word that has both one of á é í ö ú ü and one of sz zs cs gy ny ty ly (szép), is read as Hungarian throughout. A
+Latin letter that Hungarian doesn't use (ä ß ç ñ ł č …) means another language. There is no button
+for it. The voice sings Hungarian sounds, with long vowels held longer, and with ⊙ on the chips show
+正音 as the book writes it (pages 189–191, [hun-min.com/?p=464](https://hun-min.com/?p=464)):
+
+| Rule | Examples |
+|---|---|
+| Long í ó ő ú ű take ː; a is ᆟ [ɒ], á ㅏ, e ㅐ, é ㅣ (no ː); sz is ㅆ; a final ly is 이 | szív 씨ːㅸ · erőd 애ᄛᆚː드 · személy 쌔미이 |
+| gy ny ty ly j take a y-vowel, ty and c a final ㆆ on an open syllable; s zs cs dzs too, with ㅟ for i ü | gyertya 걔ᄛᅠ텨ᇹ · cipó 치ᇹ뽀ː · csiga 취ᇹᄀᆟ · cápa 차ᄈᆟ (no ㆆ before a long vowel); short i is ᅵᇹ, left out under a tense initial (csiga 취ᇹᄀᆟ, ki 끼, világ ᄫᅵᇙ락) |
+| p t k are ㅍ ㅌ ㅋ with á é ó ő, ㅃ ㄸ ㄲ with a short vowel (a e too, even at a word's start), with the high long vowels í ú ű (sung short), or after c ty; they follow the length heard, so any short vowel before r counts as long (király 키ᄛᅡ이, kert 캐ᄛ트, csütörtök 취ᄐᆚᄛᄄᆚᆿ), and e also before n m l ny (kell 캘ː, étel 이탤); ᄪ ㄷ ㄱ between a long vowel and a short one | széttép 씯팁 · titok 띠똨 · tehén 때힌 · tűz ᄄᆛːᅀᅳ · átok 아독 |
+| Written as sounded: voicing (across words too), t d n l + j, t d + s sz, n before p b k g, final h | népdal 니브ᄃᆟᆯ · látja 랕텨ᇹ · barátság ᄇᆟᄛᅡᇀ챸 · munka 뭉ᄁᆟ · méh 미 |
+| A single stop at a word's end is a final shaped by the syllable's initial: ㅋ ㅌ ㅍ after ㅋ ㅌ ㅍ ㅊ ㅎ ㆄ, else ㄱ ㄷ ㅂ; l before a vowel is a final ㄹ plus an initial ㄹ, but only the initial between a and á (talán); é is ㅔ between a voiced consonant and r | csók 춐ː · átok 아독 · véd ᄫᅵ드 · talán ᄄᆟ란 · Ölel ᄋᆚᆯ랠 · mért 메ᄛᅠ트 |
+| r is ퟛ as a final inside a word, a small ᄛ at a word's end, before a stop, or before an affricate or ny that opens the next syllable; a doubled consonant at a word's end is a final and ː | bárhol 바ퟛ홀 · kert 캐ᄛᅠ트 · nyár 냐ᄛᅠ · szörnyű ᄊᆚᄛᅠ뉘ː · kell 캘ː |
+| l after á ó ú and before a consonant in the same word is ᅌ (L-vocalization); gy before a long vowel marked ː is on the ᅀ row | álmot ᅌᅡᆯ몯 · múlt 무ᅌᅮᇀ · gyógyító ᅀᅭːᅀᅱː토ː |
+| A word's last consonant is sung and written as the first sound of a next word that starts with a vowel; not across a comma, before a long vowel other than é, or after a final l or y | ez a 애 ᅀᆟ · óv és 오ː ᄫᅵᄉᆛ · lángban álló 랑그ᄇᆟᆫ 알로ː |
+
+The full rules are in [docs/jeongeum/rulebook.md](docs/jeongeum/rulebook.md) 3.11.
+
 ### The ㆆع button: Arabic script, romanized or in 正音
 
 Lyrics typed in Arabic script are read as the top (⊙) and bottom (ㆆع) pieces of the switch stand:
@@ -235,7 +256,15 @@ with the chosen region's readings and tones, and the chips show the pronunciatio
 
 ### Planned
 
-As more language front ends are added, 正音 display is planned for Vietnamese, Swedish and others.
+As more language front ends are added, 正音 display is planned for Swedish and others.
+
+### Vietnamese
+
+Lyrics with Vietnamese letters (ă đ ơ ư, or a vowel with a tone mark) are read as Vietnamese
+(Hanoi) on their own, as if upstream spoke it: ⊙ off shows the spelling, ⊙ on shows 正音 from the
+user's manuscript (MIN, 「Em Mới Là Người Yêu Anh」), without tones. An unmarked word is Vietnamese
+when a word next to it is, so English inside the song (`But I just can't say`) stays English.
+`crates/chimera/src/phonetics/jeongeum_vi.rs`.
 
 ## Vision & scope
 

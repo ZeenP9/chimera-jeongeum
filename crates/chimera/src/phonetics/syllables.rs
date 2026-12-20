@@ -16,6 +16,7 @@ use super::english::js_is_space;
 use super::jeongeum::{Jeongeum, JeongeumHan};
 use super::jeongeum_deva::JeongeumDeva;
 use super::jeongeum_kana::{KanaReader, is_kana};
+use super::jeongeum_hu::JeongeumHungarian;
 use super::jeongeum_pl::JeongeumPolish;
 use super::korean::Korean;
 use super::mandarin::{Mandarin, MandarinLexicon, Pinyin};
@@ -277,8 +278,9 @@ pub trait FrontEnd {
     }
     /// fork (正音): a word may be read differently for the word that follows it in the phrase
     /// (English "the" before a vowel). `prev` is that earlier word, `word` its syllables, `next`
-    /// the following word's.
-    fn leans_on(&self, _prev: &str, _word: &mut [Syllable], _next: &[Syllable]) {}
+    /// the following word's. A front end may also change `next` (Hungarian links a final consonant
+    /// into the next word's vowel: az idő → ᄋᆟ ᅀᅵᄃᆚː).
+    fn leans_on(&self, _prev: &str, _word: &mut [Syllable], _next: &mut [Syllable]) {}
     /// fork (正音): how a word's last sound is written may depend on what comes right after it in
     /// the phrase: `next` is the following word's first syllable (any front end), `None` at the end
     /// of a phrase (punctuation, line end, the end of the lyrics).
@@ -357,7 +359,7 @@ impl<W: WordSource> FrontEnd for English<'_, W> {
             *j = format!("{stem}\u{1140}\u{1160}");
         }
     }
-    fn leans_on(&self, prev: &str, word: &mut [Syllable], next: &[Syllable]) {
+    fn leans_on(&self, prev: &str, word: &mut [Syllable], next: &mut [Syllable]) {
         if !super::jeongeum::mark(super::jeongeum::MARK_ARAE) {
             return;
         }
@@ -492,7 +494,7 @@ fn read_lyrics_inner(text: &str, front_ends: &[&dyn FrontEnd]) -> Vec<Syllable> 
                     last.word_end = true;
                 }
                 if let Some((_, p, at)) = prev.as_ref().filter(|(pk, _, _)| *pk == k) {
-                    front_ends[k].leans_on(p, &mut out[*at..], &syls);
+                    front_ends[k].leans_on(p, &mut out[*at..], &mut syls);
                 }
                 if let Some((pk, _, at)) = prev.as_ref() {
                     if let Some(first) = syls.first() {
@@ -564,12 +566,15 @@ pub fn lyrics_in(text: &str, g2p: &impl WordSource, zh: &MandarinLexicon, lang: 
     // 正音: 폴란드어 글자(ą ć ę ł ń ś ź ż; ó 는 다른 언어에도 있어 빼고)가 든 가사는 로마자 낱말을 모두 폴란드어로 읽는다.
     // 동쪽 조각(ɨ ㅣ)은 그 글자가 없는 가사도 폴란드어로 고정한다 (사용자 지정 2026-12-06)
     let pl = JeongeumPolish::for_lyrics(text, super::jeongeum::mark(super::jeongeum::MARK_I));
-    // 正音: 베트남어 글자(ă đ ơ ư, 성조 부호 모음)가 든 가사는 베트남어로 자동 인식한다 (정키 main jeongeum_vi.rs 그대로,
-    // 사용자 지정 2026-12-19~20). 병음보다 먼저: là mà 는 병음으로도 읽히기 때문이다
+    // 正音: ő ű 가 있거나 헝가리어 모음 글자와 겹글자 (sz cs gy …) 가 함께 든 가사는 로마자 낱말을 모두 헝가리어로
+    // 읽는다 (jeongeum_hu.rs). 병음보다 먼저: én 같은 낱말이 성조 붙은 병음으로 읽히지 않게
+    let hu = JeongeumHungarian::for_lyrics(text);
+    // 正音: 베트남어 글자(ă đ ơ ư, 성조 부호 모음)가 든 가사는 베트남어로 자동 인식한다 (원본이 베트남어를 지원한다고
+    // 가정; 사용자 지정 2026-12-19). 병음·헝가리어보다 먼저: là mà 는 병음으로, chia ly 의 ly 는 헝가리어 겹글자로도 읽히기 때문이다
     let vi = super::jeongeum_vi::JeongeumViet::for_lyrics(text);
     let mut out = match lang {
         Lang::En if french => read_lyrics(text, &[&fr, &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
-        Lang::En => read_lyrics(text, &[&vi, &Pinyin, &pl, &English(g2p), &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
+        Lang::En => read_lyrics(text, &[&vi, &hu, &Pinyin, &pl, &English(g2p), &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
         Lang::Tr => {
             // 正音: TR 입력창의 正音 은 터키어를 적은 것으로 읽는다 (jeongeum::set_turkish). TR 창은 터키어 전용이라
             // 폴란드어 처리기는 두지 않는다 (사용자 지정 2026-12-09)

@@ -21,6 +21,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 100
+      # 正音 face gate (2026-12-20): a push that changes the font names every syllable it redraws, or nothing deploys
+      # (tools/jeongeum-font/check_face_change.py; fb979bb moved the final ㄴㆆ under 400 syllables unnoticed)
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: pip install uharfbuzz fonttools brotli
+      - run: python3 tools/jeongeum-font/check_face_change.py "${{ github.event.before }}"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown

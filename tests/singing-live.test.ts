@@ -226,6 +226,12 @@ describe("Sing mode, live keys", () => {
     for (const d of DEMO_SONGS) expect(melodies).toContain(JSON.stringify(d.notes.map(([m, b]) => [m, b])));
     const songs = TUNES.filter((t) => t.lyrics !== undefined);
     expect(songs.map((t) => t.name)).toContain("Ночной ветер");
+    // a song in Han characters (送别) is read through the Mandarin lexicon, which the page fetches when lyrics have
+    // them (engine.ts load): without it the song had no syllables here and `at` was compared with n % 0 (fork, 2026-12-20)
+    const { call } = await import("../src/wasm/chimera.ts");
+    const { gunzipSync } = await import("node:zlib");
+    const { readFileSync } = await import("node:fs");
+    call("zhLoad", { text: gunzipSync(readFileSync(new URL("../public/data/mandarin.txt.gz", import.meta.url))).toString("utf8") });
     voice = new WasmVoice(FS);
     const sing = useSing.getState;
     let sent: { gestures: Gesture[] } | null = null;

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { TH_OVERLAP, TH_SCALE, TH_T_DROP, dropsFinal, lowerFinal, parts } from "../jeongeumDraw.ts";
 
 /**
@@ -47,6 +47,32 @@ async function fitTh(el: HTMLSpanElement) {
   }
 }
 
+/**
+ * A syllable block of more than one character (산ᇹ = ㅅ ㅏ ㄴ ㆆ, ᄒᆞᅢᇀ) is drawn by the font as more than
+ * one glyph, and the chips' letter-spacing went in between them: in the 정간보 the double final ㄴㆆ stood
+ * 0.14 em right of the rest of its block (1.68 px at 12 px; measured 2026-12-20,
+ * claude/jeongeum/FONT_jeonggan_offset.md). The font is kept neutral, for the keyboard app and every other
+ * place without letter-spacing; here a block takes no spacing inside, and the chip's one spacing after it
+ * (.syl .jg-tight).
+ */
+const MULTI = /[가-힣][ᆨ-ᇿퟋ-ퟻ]+|[ᄀ-ᅟꥠ-ꥼ]+[ᅠ-ᆧힰ-ퟆ]+[ᆨ-ᇿퟋ-ퟻ]*/gu;
+function Tight({ text }: { text: string }) {
+  const out: ReactNode[] = [];
+  let i = 0;
+  for (const m of text.matchAll(MULTI)) {
+    const at = m.index ?? 0;
+    if (at > i) out.push(text.slice(i, at));
+    out.push(
+      <span key={at} className="jg-tight">
+        {m[0]}
+      </span>,
+    );
+    i = at + m[0].length;
+  }
+  if (i < text.length) out.push(text.slice(i));
+  return <>{out}</>;
+}
+
 export function JeongeumText({ text }: { text: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const p = parts(text);
@@ -81,7 +107,12 @@ export function JeongeumText({ text }: { text: string }) {
   if (!drawn) {
     // all of it is text in the 正音 font; where blocks were joined (that, turn) the label keeps what was written
     const shown = p.join("");
-    return shown === text ? <>{text}</> : <span aria-label={text}>{shown}</span>;
+    if (!shown.match(MULTI)) return shown === text ? <>{text}</> : <span aria-label={text}>{shown}</span>;
+    return (
+      <span aria-label={text}>
+        <Tight text={shown} />
+      </span>
+    );
   }
   return (
     <span ref={ref} aria-label={text}>

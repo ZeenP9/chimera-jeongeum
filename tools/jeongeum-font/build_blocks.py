@@ -9,7 +9,7 @@ Vowels (conjoining vowels typed one after the other):
   ᆜ+ㅜ ퟃ+ㅜ ᆜ+ㅛ  the second vowel under the first, as in ퟃ (ㅣㅠ) and ퟂ (ㅣㅛ)
 Typed after a modern syllable too (그+ㅐ, 베+ㅡ, 갛+ㄱ, 간+ㆆ): HarfBuzz has by then made the syllable one glyph, so closing
 lookups under ccmp take it apart again. Shapes and why: the comments below, each marked with the user's decision it follows.
-usage: build_blocks.py in.otf out.otf [FINAL_SHIFT [NARROW]]        (in.otf: build.py's output; the shipped font: 130 0.8)"""
+usage: build_blocks.py in.otf out.otf [FINAL_SHIFT [NARROW]]        (in.otf: build.py's output; the shipped font: 0 0.8)"""
 import sys, copy, os
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
@@ -361,6 +361,13 @@ for name in ('ㅎㄱ', 'ㄴㆆ', 'ㅎㅎ'):
 # 3. a final left without a form (HarfBuzz gives tjmo only to the final of a plain <L, V, T>): the tjmo rules once more
 for i in feat('tjmo').LookupListIndex:
     L.append(copy.deepcopy(L[i])); g.LookupList.LookupCount = len(L); extra.append(len(L) - 1)
+# 2026-12-20: every final shift below (4–4e) is 0 now, and the shipped face has none of them. They were chosen by eye on the
+#    정간보 chips, where the chips' letter-spacing went between the characters of a block and pushed its final 0.14 em right
+#    (claude/jeongeum/FONT_jeonggan_offset.md); JeongeumText now keeps the spacing out of a block, and the face stays neutral for
+#    the keyboard app and every other place (user: 「예전 정간보 css의 잘못된 설정에 의해서 바꾼 것도 다 원점으로」). The
+#    shipped face got it by shift_final.py with the negative of each amount; the finals then stand where Noto had them.
+#    The double final ㄴㆆ (4f–4g) is centred on the cell (460) under every vowel in the shipped face (the test face of
+#    /fonttest/nh/), not by the table below.
 # 4. the final under ㆍㅐ, moved left (trial, 2026-12-01). Noto sets one final for every jamo-built block of a class, flush with the
 #    vowel's right edge and well inside the initial's left edge: under ᄒᆞᅢ its centre is 66 units right of the centre of what is above.
 #    Copies of that class's finals, FINAL_SHIFT units to the left, after ㆍㅐ only.
@@ -381,22 +388,23 @@ def shift_finals(vjj, amount, only=None, only_glyphs=None):   # only: these fina
     st.InputCoverage = [cov_of(moved)]; st.InputGlyphCount = 1; st.LookAheadCoverage = []; st.LookAheadGlyphCount = 0
     r = ot.SubstLookupRecord(); r.SequenceIndex = 0; r.LookupListIndex = ss; st.SubstLookupRecord = [r]; st.SubstCount = 1
     extra.append(add_lookup(6, st))
+    return moved
 if FINAL_SHIFT:
     ae_base = [x.LigGlyph for x in lig_st.ligatures[cm[0x119E]] if x.Component == [cm[0x1162]]][0]
     shift_finals(vform['jj'][ae_base], FINAL_SHIFT)
 # 4b. the final under ㅡㅐ (that: ㄷ + ㅡㅐ + ㅿㅌ), EU_AE_FINAL_SHIFT units left (user, 2026-12-01: 70, 60 and none were tried on the real
 #     screen, then 0.05 em; 0.03 em chosen on the font test page, then 0.44 em as the user ordered (2026-12-01; 0.044 had been put in its place unasked, which was wrong); 0.44 showed on the real screen and was too much, so 0.25 em, the same as under ㅡㆍㅓ)
-EU_AE_FINAL_SHIFT = int(os.environ.get('JG_EU_AE_FINAL', 250))                 # the env override: make_fonttest.py's variants
+EU_AE_FINAL_SHIFT = int(os.environ.get('JG_EU_AE_FINAL', 0))                 # the env override: make_fonttest.py's variants
 if EU_AE_FINAL_SHIFT: shift_finals(new_v['eu_ae']['jj'], EU_AE_FINAL_SHIFT)
 # 4c. the final under ㅡㆍㅓ (thought: ㅌ + ㅡㆍㅓ + ㅿㅌ), EU_ARAEA_EO_FINAL_SHIFT units left (user, 2026-12-01, on the real chips: the final stood
 #     to the right, its centre 62 units right of the centre of what is above; 60 first, then 0.05 em; 0.03 em chosen on the font test page, then 0.44 em as the user ordered, then 0.25 em, for this and ㅡㅐ alike)
-EU_ARAEA_EO_FINAL_SHIFT = int(os.environ.get('JG_EU_ARAEA_EO_FINAL', 250))
+EU_ARAEA_EO_FINAL_SHIFT = int(os.environ.get('JG_EU_ARAEA_EO_FINAL', 0))
 if EU_ARAEA_EO_FINAL_SHIFT: shift_finals(new_v['eu_araea_eo']['jj'], EU_ARAEA_EO_FINAL_SHIFT)
 # 4d. the final ㅇ under ᆜ+ㅜ (夢 mung6 ᄆᆜᅮᆼ, Cantonese tone 6), 0.15 em left (user, 2026-12-03, on the real screen: "받침ㅇ이 너무 우측";
 #     the final ㅇ only, as ordered; 0.25 em then stood at the left end, so 0.15 em: the ㅇ's centre on the initial ㅁ's, 307 units,
 #     where Noto had it on the centre of the whole block above, 460). The shipped face got it by shift_final.py on the face before
 #     any shift (Noto couldn't be fetched).
-IEU_U_NG_SHIFT = int(os.environ.get('JG_IEU_U_NG', 150))
+IEU_U_NG_SHIFT = int(os.environ.get('JG_IEU_U_NG', 0))
 if IEU_U_NG_SHIFT: shift_finals(new_v['ieu_u']['jj'], IEU_U_NG_SHIFT, only=[0x11BC])
 # 4d'. the finals ㅁ ㄴ ㄹ ㅋ ㅍ ㅌ and the light ㄹ (ퟝ, Turkish r) under ᆜ+ㅜ (Turkish Dalmışım ᄉᆜᅮᆷ, Dalmışın ᄉᆜᅮᆫ, çık ᄎᆜᅮᆿ),
 #     0.15 em left, as the final ㅇ above (user, 2026-12-09, on the real screen: "종성ㅁ이 우측으로 쏠려있다"; 0.25 em was ordered first
@@ -405,21 +413,30 @@ if IEU_U_NG_SHIFT: shift_finals(new_v['ieu_u']['jj'], IEU_U_NG_SHIFT, only=[0x11
 #     ㅇ, as ordered; any other final stays where Noto has it, on the centre of the whole block above (460; the initial ㅅ's centre
 #     is 314). Moved: ㅁ 8–613 (centre 310), ㄴ 8–630, ㄹ 6–615, ㅋ −6–612, ㅍ 13–619, ㅌ 8–613, ퟝ −1–615. The shipped face got it
 #     by shift_final.py in two runs (--only 11B7 11AB 11AF 11BF, then --only 11C1 11C0 D7DD on that face).
-IEU_U_FINALS_SHIFT = int(os.environ.get('JG_IEU_U_FINALS', 150))
+IEU_U_FINALS_SHIFT = int(os.environ.get('JG_IEU_U_FINALS', 0))
 if IEU_U_FINALS_SHIFT: shift_finals(new_v['ieu_u']['jj'], IEU_U_FINALS_SHIFT, only=[0x11B7, 0x11AB, 0x11AF, 0x11BF, 0x11C1, 0x11C0, 0xD7DD])
 # 4e. the finals under ㅐ+ㅡ (輕 heng6 해ᅳᆼ, Cantonese tone 6), 0.15 em left (user, 2026-12-03, on the real screen: "종성이 우측으로
 #     치우쳤어. 0.15em 만큼 왼쪽으로"): every final, as ordered; the final ㅇ's centre then on the initial's (310 under ㅎ's 313).
-AE_EU_FINAL_SHIFT = int(os.environ.get('JG_AE_EU_FINAL', 150))
+AE_EU_FINAL_SHIFT = int(os.environ.get('JG_AE_EU_FINAL', 0))
 if AE_EU_FINAL_SHIFT: shift_finals(new_v['ae_eu']['jj'], AE_EU_FINAL_SHIFT)
 # 4f. the double final ㄴㆆ under ㅏ (and ㅔ ㅗ ㅐ, below; Japanese 漢字 칸ᇹ지, Polish), 0.15 em left (user, 2026-12-14, on the real screen: 「라+종성ㄴㆆ
 #     낱글자에서 '종성ㄴㆆ'이 우측으로 너무 치우쳐」, the 0.15 em of 4d–4e). The cluster stood 174–754 (a lone ㄴ under ㅏ in 란: 194–793),
 #     after it 24–604. Only under ㅏ, as ordered. The shipped face got it by shift_final.py 150 1161 --only 11AB+11F9.
 #     Then (user, 2026-12-14) under ㅔ ㅗ ㅐ too: 「렌ᇹ, 콘ᇹ, 앤ᇹ 3개 모두 종성을 좌측으로 0.15em」 — ㅔ ㅐ 212–814 → 62–664,
 #     ㅗ 170–769 → 20–619 (shift_final.py 150 1166 / 1169 / 1162 --only 11AB+11F9, one run each on the face before).
-A_NQ_SHIFT = int(os.environ.get('JG_A_NQ', 150))
-if A_NQ_SHIFT:
-    for vowel in (0x1161, 0x1166, 0x1169, 0x1162):
-        shift_finals(vform['jj'][cm[vowel]], A_NQ_SHIFT, only_glyphs=[new_t['ㄴㆆ']])
+#     (Its code is folded into 4g below, with the ㆄ+ㅔ and ㅸ+ㅏ moves back of 2026-12-19.)
+# 4g. ...and then every vowel's ㄴㆆ centred (user, 2026-12-19: a test sheet of all 520 initial × vowel blocks with ㄴㆆ showed 110
+#     leaning, all under ㅏ ㅗ ㅐ ㅔ (the 4f moves, 0.08–0.17 em left) and ㅙ ㅞ (Noto, 0.085 em right); 「모든 중성에서 가운데로 맞추기」).
+#     Each vowel's ㄴㆆ moves by the median distance between its centre and the centre of the initial + vowel above (HarfBuzz, 20
+#     initials), so the net move from Noto is this table (units left; 4f's 150 and its ㆄ+ㅔ / ㅸ+ㅏ exceptions are folded in:
+#     those two are within 10 units of their vowel's line once it is centred). After it every block is within −22..+26.
+#     The shipped face got it by shift_final.py on the face with 4f: AMOUNT = the median offset, one run per vowel, then
+#     65 1166 --after 1157 (ᅗᅦ, which 4f' had moved back).
+NQ_CENTRE = {0x1161: -12, 0x1169: 10, 0x1166: 68, 0x1162: 69, 0x119F: 49, 0x11A1: 49, 0x1165: 58, 0x1167: 58, 0x1175: 58,
+             0x1168: 68, 0x1164: 69, 0x116C: 70, 0x116F: 70, 0x1171: 70, 0x1174: 70, 0x116B: 84, 0x1170: 86}
+if os.environ.get('JG_NQ_CENTRE', '1') != '0':
+    for vowel, amount in NQ_CENTRE.items():
+        shift_finals(vform['jj'][cm[vowel]], amount, only_glyphs=[new_t['ㄴㆆ']])
 # 5. ᄋᆞ and ㅐ further apart (user, 2026-12-01: first about 0.2 em more than the 97 units between ㅇ and ㅐ, NARROW 0.5; the initial then looked elongated, so a gap of about 0.09 em on the 12 px chips, NARROW 0.8). There is no room in the cell
 #    but the initial's: before ㆍㅐ without a final the initial is NARROW of its width, from its left edge, and its uprights are
 #    brought back to weight by laying the outline over itself shifted left and right (a horizontal smear; plain letters only:

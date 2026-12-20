@@ -138,8 +138,9 @@ fn no_sound_is_derived_not_listed() {
     let mut got: Vec<&str> = r.no_sound.iter().map(String::as_str).collect();
     got.sort_unstable();
     assert_eq!(got, silent);
-    // vowel letters the tokenizer accepts but no body has a calibrated vowel for are in the kind
-    assert!(!silent.is_empty(), "if every letter has a sound now, this kind is empty and the assertions above still hold");
+    // vowel letters the tokenizer accepts but no body has a calibrated vowel for are in the kind. On upstream
+    // that was ʏ; this fork tuned ʏ (2026-11-25), so every letter has a sound now and the kind is empty: the
+    // assertions above still hold, as this test's author foresaw (fork, 2026-12-20)
     // and a symbol with a sound is not
     for ok in ["a", "ɛ", "p", "tʃ", "aɪ", "ɚ"] {
         assert!(!r.no_sound.contains(&ok.to_string()), "{ok}");
@@ -150,6 +151,10 @@ fn no_sound_is_derived_not_listed() {
 fn warnings_make_one_line_per_kind() {
     let r = skipped_ipa("ɕa˥ n̥");
     assert_eq!(r.warnings(), ["not said: ˥", "mark ignored: n̥"]);
-    assert_eq!(skipped_ipa("ʏ").warnings(), ["no sound yet: ʏ"]);
+    // the "no sound" line, on a report made by hand: no letter the tokenizer reads is silent in this fork (ʏ was,
+    // upstream; the fork tuned it), so none can bring one about
+    let silent = SkippedIpa { no_sound: strs(&["ʏ"]), ..SkippedIpa::default() };
+    assert_eq!(silent.warnings(), ["no sound yet: ʏ"]);
+    assert!(skipped_ipa("ʏ").warnings().is_empty());
     assert!(SkippedIpa::default().warnings().is_empty());
 }

@@ -205,6 +205,17 @@ pub fn expand(ipa: &str) -> Option<&'static [&'static str]> {
         "iəʊ̠" => &["i", "ə", "ʊ̠"],
         // a central start, Mandarin's ou ([əʊ], where English [oʊ] starts nearly at [u])
         "əʊ" => &["ə", "ʊ"],
+        // 正音 베트남어 (jeongeum_vi.rs, 하노이): 꼬리 모음 êu ôi ơi ưi ây, 가운데 모음 iê ươ (uô 는 위의 uə),
+        // 세 겹 ươi uôi
+        "eʊ" => &["e", "ʊ"],
+        "oɪ" => &["o", "ɪ"],
+        "ɤɪ" => &["ɤ", "ɪ"],
+        "ɯɪ" => &["ɯ", "ɪ"],
+        "əɪ" => &["ə", "ɪ"],
+        "iə" => &["i", "ə"],
+        "ɯə" => &["ɯ", "ə"],
+        "ɯəɪ" => &["ɯ", "ə", "ɪ"],
+        "uəɪ" => &["u", "ə", "ɪ"],
         // triphthongs: a glide into a falling diphthong (Mandarin iao, iou, uai, uei)
         "iaʊ" => &["i", "a", "ʊ"],
         "iəʊ" => &["i", "ə", "ʊ"],
@@ -216,7 +227,7 @@ pub fn expand(ipa: &str) -> Option<&'static [&'static str]> {
 
 /// A rising nucleus (a rising diphthong or a triphthong): its first part is a short glide.
 pub fn is_rising(ipa: &str) -> bool {
-    matches!(ipa, "ɨəɝ" | "ɨaɝ" | "ɨa" | "ɨɑ" | "ɨə" | "ɨɛ" | "ɨe" | "ɨi" | "ɨu̠" | "ɨu" | "ɨy" | "ɨʅ" | "ɨɿ" | "ɨɤ" | "ɨo" | "ɨɔ" | "ɨʊ̠" | "ia" | "iɛ" | "iɑ" | "iʊ" | "ua" | "uo" | "uɑ" | "uə" | "yɛ" | "uɔ" | "əɝ" | "aɝ" | "iaʊ" | "iəʊ" | "uaɪ" | "ueɪ" | "u̠a" | "u̠ɔ" | "u̠ɑ" | "u̠ə" | "u̠aɪ" | "u̠eɪ" | "iʊ̠" | "iaʊ̠" | "iəʊ̠")
+    matches!(ipa, "ɨəɝ" | "ɨaɝ" | "ɨa" | "ɨɑ" | "ɨə" | "ɨɛ" | "ɨe" | "ɨi" | "ɨu̠" | "ɨu" | "ɨy" | "ɨʅ" | "ɨɿ" | "ɨɤ" | "ɨo" | "ɨɔ" | "ɨʊ̠" | "ia" | "iɛ" | "iɑ" | "iʊ" | "ua" | "uo" | "uɑ" | "uə" | "yɛ" | "uɔ" | "əɝ" | "aɝ" | "iaʊ" | "iəʊ" | "uaɪ" | "ueɪ" | "u̠a" | "u̠ɔ" | "u̠ɑ" | "u̠ə" | "u̠aɪ" | "u̠eɪ" | "iʊ̠" | "iaʊ̠" | "iəʊ̠" | "iə" | "ɯə" | "ɯəɪ" | "uəɪ")
 }
 
 /// A rising nucleus's on-glide (its first part), sung short at the note's start.
@@ -723,6 +734,14 @@ pub fn plan_timed<'a>(input: impl Iterator<Item = TimedSegment<'a>>, o: &PlanOpt
                 let g = affricate_folds(t0 + 0.15 * dur, t1).label("aspiration");
                 voiced_again = g.end();
                 gestures.push(g);
+            } else if is_ejective(def) {
+                // fork (正音): an ejective's glottis is sealed through the closure and past the release
+                // (the beat sounds' 30 ms, beatbox.rs `ejective`): the rising larynx squeezes the air
+                // shut between it and the closure, the burst is that air alone, and the voice
+                // comes in only once the glottis lets go: the silent gap after an ejective's burst
+                let g = Gesture::new(t0 + EJECTIVE_SEAL * dur, t1 + 0.03, 0.012, 0.03, 8.0, one(ControlKey::CLOSURE, 1.0)).label("ejective");
+                voiced_again = g.end();
+                gestures.push(g);
             } else if def.manner == Manner::Stop || def.manner == Manner::Affricate {
                 // as the front end says; by default English's rule: aspirated when syllable-initial
                 // before a vowel and not after /s/
@@ -1025,12 +1044,36 @@ pub fn oral_gestures(def: &PhonemeDef, tg: &ArticPatch, a: f64, b: f64, speed: f
     out
 }
 
-/// [`oral_gestures`], appended to `out` (at most four gestures; no allocation when `out` has
-/// room for them).
+/// fork (正音): how far into an ejective's closure the glottis seals and the larynx starts to rise
+const EJECTIVE_SEAL: f64 = 0.5;
+
+/// fork (正音): a stop made with the larynx as a piston: an implosive (ɓ ɗ, the larynx lowered) or an
+/// ejective (pʼ tʼ kʼ, raised behind a sealed glottis). The inventory gives it a larynx target that
+/// is not one of its dominant articulators.
+pub fn is_glottalic(def: &PhonemeDef) -> bool {
+    def.manner == Manner::Stop && def.targets.get(ArticKey::Larynx).is_some() && !def.dominant.contains(&ArticKey::Larynx)
+}
+
+/// An ejective: a glottalic stop whose larynx rises.
+pub fn is_ejective(def: &PhonemeDef) -> bool {
+    is_glottalic(def) && def.targets.get(ArticKey::Larynx).is_some_and(|x| x > 0.0)
+}
+
+/// [`oral_gestures`], appended to `out` (at most four gestures, six for an implosive; no allocation
+/// when `out` has room for them).
 pub fn oral_gestures_into(def: &PhonemeDef, tg: &ArticPatch, a: f64, b: f64, speed: f64, label: &str, out: &mut Vec<Gesture>) {
     let mut dom = ArticPatch::default();
     let mut sec = ArticPatch::default();
+    // fork (正音): an implosive's larynx (inventory ɓ ɗ) drops while the closure holds, not on the way
+    // in: all at once it fell during the approach, with the mouth still open, and the pressure behind
+    // the closure rose as for [b] (0.73 of the lungs' for both). It drops in three steps across the
+    // closure, each reached within the articulator's ~20 ms, so the cavity keeps growing until release
+    // An ejective's (pʼ tʼ kʼ) rises the same way, the glottis sealed (the folds' branch of `plan_utterance`).
+    let glottalic = is_glottalic(def) && tg.get(ArticKey::Larynx).is_some();
     for (k, v) in tg.iter() {
+        if glottalic && k == ArticKey::Larynx {
+            continue;
+        }
         if def.dominant.contains(&k) {
             dom.set(k, v);
         } else {
@@ -1070,6 +1113,20 @@ pub fn oral_gestures_into(def: &PhonemeDef, tg: &ArticPatch, a: f64, b: f64, spe
         }
         if let Some(x) = place {
             out.push(Gesture::new(a, b, 0.05, 0.05, 0.25, one(ArticKey::TbX, x)).label(label));
+        }
+    }
+    if glottalic && let Some(drop) = tg.get(ArticKey::Larynx) {
+        // an ejective's larynx rises late, over the closure's last 70 %, once the glottis is sealed
+        // (`plan_utterance`): sealed while the tongue was still settling into a velar closure, the
+        // space behind it grew and the pressure there fell below the air's (kʼ, -0.8 of the lungs')
+        let start = if drop > 0.0 { EJECTIVE_SEAL * js_max(0.02, b - a) } else { 0.0 };
+        let (a, span) = (a + start, js_max(0.02, b - a - start));
+        for (i, f) in [(0, 1.0 / 3.0), (1, 2.0 / 3.0), (2, 1.0)] {
+            let t = a + span * i as f64 / 3.0;
+            let end = if i == 2 { b } else { t + span / 3.0 };
+            // at three times its speed, as the beat sounds' ejective (beatbox.rs): at its own the larynx
+            // lagged ~30 ms and reached the top of an ejective's rise only after the release
+            out.push(Gesture::new(t, end, 0.004, if i == 2 { 0.03 } else { 0.004 }, 40.0, one(ArticKey::Larynx, drop * f)).speed(3.0).label(label));
         }
     }
 }

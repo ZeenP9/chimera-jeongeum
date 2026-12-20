@@ -32,7 +32,7 @@
      ㆍ+ㅐ composing into one block, larger ᄛ ㅱ ㅸ ㅹ ㆄ before the ㆍ vowels, and blocks for compound vowels and double finals
      Unicode has no letter for (베ㅡ 오ㅡ ᆜㅜ, ㅿㄴ ㄴㆆ ...): tools/jeongeum-font/ */
   font-family: "Jeongeum Hangul";
-  src: url("/fonts/jeongeum-hangul.woff2?v=8a4e3764") format("woff2");
+  src: url("/fonts/jeongeum-hangul.woff2?v=b3556ea1") format("woff2");
   font-weight: 100 900;
   font-display: swap;
   unicode-range: U+1100-11FF, U+302E-302F, U+3130-318F, U+A960-A97F, U+AC00-D7A3, U+D7B0-D7FF;
@@ -596,6 +596,16 @@ input[type="range"]::-moz-range-thumb {
    the character, and the bracket's own side bearing, are taken out) */
 .syl-han {
   letter-spacing: 0;
+}
+
+/* a syllable block of more than one character (ㅅ ㅏ ㄴ ㆆ): no letter-spacing inside it, the chip's one
+   spacing after it (JeongeumText Tight, FONT_jeonggan_offset.md) */
+.jg-tight {
+  letter-spacing: 0;
+}
+
+.syl .jg-tight {
+  margin-right: 0.14em;
 }
 
 .syl-ipa {
