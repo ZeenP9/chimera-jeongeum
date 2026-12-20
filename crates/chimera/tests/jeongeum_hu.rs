@@ -62,7 +62,7 @@ fn hungarian_is_written_as_the_book_writes_it() {
         ("bárhol", "바ퟛ홀", "baːɾ hol"),
         ("már", "마ퟛ", "maːɾ"),
         // 받침 자리가 찬 뒤의 k 는 낱자, 모음 앞 l 은 앞 블록에도 ㄹ
-        ("szilánk", "씨랑ㅋ", "si laːŋk"), // 책 실랑ㅋ; sz 는 ㅆ, 경음이라 단모음 i 의 ᇹ 없음 (저자 2026-12-20)
+        ("szilánk", "씰랑ㅋ", "si laːŋk"), // 책 실랑ㅋ; sz 는 ㅆ, 경음이라 단모음 i 의 ᇹ 없음 (저자 2026-12-20)
         ("csak", "쳨", "tʃɒk"),
         // 종성 j 는 제 블록 '이', 그 뒤의 t 는 그 블록의 받침
         ("sújt", "슈ː잍", "ʃuːjt"),
@@ -121,7 +121,7 @@ fn hungarian_writes_the_assimilated_sound() {
         // község 의 zs 는 겹글자가 아니다 (köz + ség)
         ("község", "ᄁᆚ쉭", "køʃ ʃeːg"),
         // 4. n 의 위치 동화
-        ("színpad", "씸ːᄈᆟᆮ", "siːm pɒd"),
+        ("színpad", "씸ːᄈᆟ드", "siːm pɒd"),
         ("munka", "뭉ᄁᆟ", "muŋ kɒ"),
         // 5. 낱말 끝 h 탈락
         ("méh", "미", "meː"),
@@ -296,7 +296,7 @@ fn short_i_and_c_before_a_long_vowel() {
         ("csiga", "취ᇹᄀᆟ", "tʃi gɒ"),
         // 받침이 있으면 ᇹ 없음, 모음 앞 l 의 겹ㄹ 과 만나면 ㄹㆆ 겹받침
         ("kis", "끼ᄉᆛ", "kiʃ"),
-        ("világ", "ᄫᅵᇹ락", "vi laːg"),
+        ("világ", "ᄫᅵᇙ락", "vi laːg"),
     ]);
 }
 
@@ -348,14 +348,14 @@ fn final_d_and_l_before_a_long_vowel() {
     check(&[
         ("erőd", "애ᄛᆚ드", "ɛ ɾøːd"),
         ("sorsod", "쇼ퟛ쇼드", "ʃoɾ ʃod"),
-        ("világod", "ᄫᅵᇹ라고드", "vi laː god"),
-        ("szilánk", "씨랑ㅋ", "si laːŋk"),
+        ("világod", "ᄫᅵᇙ라고드", "vi laː god"),
+        ("szilánk", "씰랑ㅋ", "si laːŋk"),
         ("talán", "ᄄᆟ란", "tɒ laːn"),
         ("végét", "ᄫᅵ긷", "veː geːt"),
     ]);
 }
 
-/// 헝가리어 l (저자 2026-12-20 밤): 기본은 받침 ㄹ + 초성 ㄹ, 자음 앞은 받침 ㄹ, á 앞은 초성 ㄹ 만
+/// 헝가리어 l (저자 2026-12-20 밤): 기본은 받침 ㄹ + 초성 ㄹ, 자음 앞은 받침 ㄹ, a 와 á 사이 (alá) 만 초성 ㄹ 만
 #[test]
 fn hungarian_l() {
     check(&[
@@ -364,5 +364,8 @@ fn hungarian_l() {
         ("Ölel", "ᄋᆚᆯ랠", "ø lɛl"),
         ("kalap", "ᄁᆟᆯᄅᆟᆸ", "kɒ lɒp"),
         ("bolond", "볼론드", "bo lond"),
+        ("család", "쳐라드", "tʃɒ laːd"),
+        ("világ", "ᄫᅵᇙ락", "vi laːg"),
+        ("szilánk", "씰랑ㅋ", "si laːŋk"),
     ]);
 }
