@@ -92,7 +92,7 @@ fn p_t_k_follow_the_vowel_they_are_sung_with() {
         ("pár", "파ퟛ", "paːɾ"),
         ("tehén", "때힌", "tɛ heːn"),
         // 장모음 뒤 단모음과 결합하면 ㄷ (아래 long_then_short)
-        ("étel", "이댈", "eː tɛl"),
+        ("étel", "이탤", "eː tɛl"),
         ("pityóka", "삐툐ᇹːᄁᆟ", "pi coː kɒ"),
         // ny 의 받침 ㄴㆆ 은 c ty 의 ᇹ 이 아니다 (fénykép 의 ké 는 장모음 é 라 ㅋ)
         ("fénykép", "ᅗᅵᆫᇹ킾", "feːɲ keːp"),
@@ -140,7 +140,7 @@ fn hungarian_writes_the_assimilated_sound() {
 fn hungarian_long_consonants() {
     check(&[
         ("fullaszt", "ᅗᅮᆯᄅᆟ쓰트", "ful lɒst"),
-        ("kell", "깰ː", "kɛlː"),
+        ("kell", "캘ː", "kɛlː"),
         ("itt", "잍ː", "itː"),
         ("könny", "ᄁᆚᆫᇹː", "køɲː"),
         ("folttal", "ᅗᅩᆯᄄᆟᆯ", "fol tɒl"),
@@ -247,7 +247,7 @@ fn hungarian_links_across_words() {
         // L-vocalization 의 ᅌ 에는 잇지 않는다 (저자 2026-12-19 「파ᅌᅡ 모트」 → 책 ᅗᅵᆫㆆ킾 ᅌᅡ모트)
         ("fénykép álmot", "ᅗᅵᆫᇹ킾ᅌᅡᆯ몯", "feːɲ keːp aːl mot"),
         // 잇지 않는 자리 (저자 2026-12-20): 앞 낱말이 l y 로 끝날 때, 뒤 낱말이 장모음 (é 는 아님) 으로 시작할 때
-        ("kell a", "깰ːᄋᆟ", "kɛlː ɒ"),
+        ("kell a", "캘ːᄋᆟ", "kɛlː ɒ"),
         ("Ölel a", "ᄋᆚᆯ랠ᄋᆟ", "ø lɛl ɒ"),
         ("vagy el", "ᄫᆟ기앨", "vɒɟ ɛl"),
         ("lángban álló", "랑그ᄇᆟᆫ알로ː", "laːŋg bɒn aːl loː"),
@@ -271,7 +271,7 @@ fn long_then_short_p_t_k() {
         ("kétes", "키대ᄉᆛ", "keː tɛʃ"),
         ("kékes", "키개ᄉᆛ", "keː kɛʃ"),
         ("székek", "씨객", "seː kɛk"),
-        ("szépen", "씨ᄪᅢᆫ", "seː pɛn"),
+        ("szépen", "씨팬", "seː pɛn"),
         ("ápol", "아ᄪᅩᆯ", "aː pol"),
         ("szőke", "ᄊᆚː개", "søː kɛ"),
         ("játék", "야팈", "jaː teːk"),
@@ -315,7 +315,8 @@ fn heard_length_e_and_sz() {
 /// r 앞의 단모음은 장모음처럼 들린다 (저자 2026-12-20 일반 원칙: kert 캐ᄛ트, csütörtök 취ᄐᆚퟛᄄᆚᆿ)
 #[test]
 fn short_vowel_before_r_counts_as_long() {
-    for (w, want) in [("kert", "캐ᄛᅠ트"), ("csütörtök", "취ᄐᆚᄛᅠᄄᆚᆿ")] {
+    // e 는 n m l (ny) 앞도 (저자 2026-12-20: kell 캘ː, étel 이탤, kenyér 캐…)
+    for (w, want) in [("kert", "캐ᄛᅠ트"), ("csütörtök", "취ᄐᆚᄛᅠᄄᆚᆿ"), ("kell", "캘ː"), ("étel", "이탤"), ("tenger", "탱개ퟛ"), ("tele", "탤래")] {
         assert_eq!(jamo(&read_hu(w).0), jamo(want), "{w}");
     }
     // r 이 없으면 그대로 ㄲ ㄸ

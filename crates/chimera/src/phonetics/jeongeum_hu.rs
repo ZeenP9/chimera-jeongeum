@@ -612,7 +612,10 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
         let i_before_r = v.k == "i" && !v.long && ps.get(i + 1).is_some_and(|p| p.k == "r");
         // 일반 원칙 (저자 2026-12-20): r 앞의 단모음은 모두 장모음처럼 들린다. 앞의 p t k 는 ㅋ ㅍ ㅌ
         // (kert 캐ᄛ트, csütörtök 취ᄐᆚퟛᄄᆚᆿ). ᇹ 생략은 i 만 (위)
-        let short_before_r = !v.long && ps.get(i + 1).is_some_and(|p| p.k == "r");
+        // 단모음 e 는 유성자음 r n m l 앞에서도 장모음처럼 들린다 (저자 2026-12-20: kell 캘ː, étel 이탤). ny 도 n 으로 본다
+        // (kenyér 캐니이ᄛ: 「기계적으로는 ken/yér 로 자를 수도 있다」)
+        let short_before_r = !v.long
+            && ps.get(i + 1).is_some_and(|p| p.k == "r" || (v.k == "ɛ" && matches!(p.spelled, "r" | "n" | "m" | "l" | "ɲ")));
         let (mut l, mut row) = main.map(lead).unwrap_or(('ᄋ', Row::Plain));
         // ː 를 붙이는 장모음 앞의 gy 는 ᅀ 줄 (책 gyógyító ᅀᅭːᅀᅱ토ː, 저자 2026-12-19 「요ᅀᅵ토 정도로 들린다」):
         // 혀가 덜 닿아 [ʝ] 쪽으로 들린다. 단모음 앞은 ㄱ 줄 그대로 (gyertya 걔ᄛ텨ᇹ, legyen 래걘)
