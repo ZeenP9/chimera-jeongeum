@@ -62,7 +62,7 @@ fn hungarian_is_written_as_the_book_writes_it() {
         ("bárhol", "바ퟛ홀", "baːɾ hol"),
         ("már", "마ퟛ", "maːɾ"),
         // 받침 자리가 찬 뒤의 k 는 낱자, 모음 앞 l 은 앞 블록에도 ㄹ
-        ("szilánk", "실랑ㅋ", "si laːŋk"),
+        ("szilánk", "시ᇙ랑ㅋ", "si laːŋk"), // 책 실랑ㅋ; 단모음 i 의 ㆆ 와 겹ㄹ 이 만나 ㄹㆆ (저자 2026-12-20, világ ᄫᅵᇙ라그)
         ("csak", "쳨", "tʃɒk"),
         // 종성 j 는 제 블록 '이', 그 뒤의 t 는 그 블록의 받침
         ("sújt", "슈ː잍", "ʃuːjt"),
@@ -85,7 +85,7 @@ fn p_t_k_follow_the_vowel_they_are_sung_with() {
         ("tűz", "ᄄᆛːᅀᅳ", "tyːz"),
         ("kút", "꿑ː", "kuːt"),
         // 단모음 i ü u o ö 와 결합: ㅃ ㄸ ㄲ
-        ("titok", "띠ᇹ똨", "ti tok"),
+        ("titok", "띠똨", "ti tok"),
         ("kutyus", "꾸튜ᇹᄉᆛ", "ku cuʃ"),
         // 단모음 a e 도 낱말 첫머리여도 ㅃ ㄸ ㄲ (저자 2026-12-19), 장모음 á 는 ㅍ ㅌ ㅋ (저자 2026-12-19)
         ("talán", "ᄄᆟᆯ란", "tɒ laːn"),
@@ -93,7 +93,7 @@ fn p_t_k_follow_the_vowel_they_are_sung_with() {
         ("tehén", "때헨", "tɛ heːn"),
         // 장모음 뒤 단모음과 결합하면 ㄷ (아래 long_then_short)
         ("étel", "에댈", "eː tɛl"),
-        ("pityóka", "삐ᇹ툐ᇹːᄁᆟ", "pi coː kɒ"),
+        ("pityóka", "삐툐ᇹːᄁᆟ", "pi coː kɒ"),
         // ny 의 받침 ㄴㆆ 은 c ty 의 ᇹ 이 아니다 (fénykép 의 ké 는 장모음 é 라 ㅋ)
         ("fénykép", "ᅗᅦᆫᇹ켚", "feːɲ keːp"),
     ]);
@@ -235,7 +235,7 @@ fn hungarian_links_across_words() {
     check(&[
         ("fogy az idő", "ᅗᅩ겨ᅀᅵᇹᄃᆚː", "fo ɟɒ zi døː"),
         ("ez a", "애ᅀᆟ", "ɛ zɒ"),
-        ("titok a", "띠ᇹ또ᄁᆟ", "ti to kɒ"),
+        ("titok a", "띠또ᄁᆟ", "ti to kɒ"),
         // egy 는 늘 받침 ㄱ, 뒤에 잇지 않는다 (저자 2026-12-19 「배ᅀᅡᄛᅢ기 가 아니고 배ᅀᅡᄛᅢᆨ」)
         ("bezár egy", "배ᅀᅡᄛᅢᆨ", "bɛ zaː ɾɛɟ"),
         ("bezár egy ajtó", "배ᅀᅡᄛᅢᆨᄋᆟ이토ː", "bɛ zaː ɾɛɟ ɒj toː"),
@@ -271,21 +271,24 @@ fn long_then_short_p_t_k() {
         ("lépés", "레페ᄉᆛ", "leː peːʃ"),
         ("csípős", "취ːᄑᆚːᄉᆛ", "tʃiː pøːʃ"),
         ("cápa", "차ᄈᆟ", "tsaː pɒ"), // c + 장모음은 ᇹ 없이 ㅊ, ㅃ 는 그대로 (저자 2026-12-20)
-        ("pityóka", "삐ᇹ툐ᇹːᄁᆟ", "pi coː kɒ"),
+        ("pityóka", "삐툐ᇹːᄁᆟ", "pi coː kɒ"),
     ]);
 }
 
-/// 단모음 i 는 ᅵᇹ, c + 장모음은 ᇹ 없는 ㅊ (저자 2026-12-20)
+/// 단모음 i 는 ᅵᇹ (경음 초성 뒤는 생략), c + 장모음은 ᇹ 없는 ㅊ (저자 2026-12-20)
 #[test]
 fn short_i_and_c_before_a_long_vowel() {
     check(&[
-        ("ki", "끼ᇹ", "ki"),
-        ("kicsi", "끼ᇹ취ᇹ", "ki tʃi"),
+        ("ki", "끼", "ki"),
+        ("kicsi", "끼취ᇹ", "ki tʃi"),
         ("cipó", "치ᇹ뽀ː", "tsi poː"),
         ("cukor", "추ᇹ꼬ퟛ", "tsu koɾ"),
         ("cél", "첼", "tseːl"),
-        // 받침이 있으면 ᇹ 없음, 모음 앞 l 의 겹ㄹ 은 ᇹ 대신 ㄹ
+        // 경음 초성은 이미 ㆆ 를 품어 ᇹ 를 겹쳐 적지 않는다 (ㆆ+ㄱㄷㅂㅈ = ㄲㄸㅃㅉ)
+        ("titok", "띠똨", "ti tok"),
+        ("csiga", "취ᇹᄀᆟ", "tʃi gɒ"),
+        // 받침이 있으면 ᇹ 없음, 모음 앞 l 의 겹ㄹ 과 만나면 ㄹㆆ 겹받침
         ("kis", "끼ᄉᆛ", "kiʃ"),
-        ("világ", "ᄫᅵᆯ라그", "vi laːg"),
+        ("világ", "ᄫᅵᇙ라그", "vi laːg"),
     ]);
 }
