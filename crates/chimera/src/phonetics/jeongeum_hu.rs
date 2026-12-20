@@ -730,11 +730,16 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                 "p" | "t" | "k" if follows.is_some_and(sonorant) => tail.push(bare(k)),
                 // 낱말 끝 파열음 하나는 받침. 받침의 꼴은 초성의 갈래를 따른다 (저자 2026-12-20): 초성이 ㅋ ㅌ ㅍ ㅊ ㅎ ㆄ 이면
                 // ㅋ ㅌ ㅍ (csók 춐ː, hit 힡), 그 밖은 ㄱ ㄷ ㅂ (átok 아독, véd ᄫᅵ드, még 믹). 된소리 초성은 소리대로 (titok 띠똨)
-                // 낱말 끝 철자 d 는 늘 ㅡ 블록 드, 무성화돼도 (소리는 [t]) 드, 장모음이어도 ː 없이 (저자 2026-12-20 밤
+                // 낱말 끝 철자 d 는 ㅡ 블록 드, 장모음이어도 ː 없이 (저자 2026-12-20 밤
                 // 「헝가리 단어끝 철자 d는 '드'로」: erőd 애ᄛᆚ드, család 쳐라드, véd ᄫᅵ드)
-                _ if last && coda_list.len() == 1 && p.spelled == "d" => {
+                _ if last && coda_list.len() == 1 && p.spelled == "d" && k == "d" => {
                     tail.push(bare("d"));
                     long_mark = false;
+                }
+                // 뒤 무성 자음에 무성화된 끝 d 는 받침 ㄷ (저자 2026-12-20 밤: rád talál ᄛᅡᆮ ᄄᆟ랄; 원고 fényed 앧, szíved ᄫᅢᆮ)
+                _ if last && coda_list.len() == 1 && p.spelled == "d" && host_open => {
+                    put('ᆮ', &mut tail, &mut nucleus);
+                    host_closed = true;
                 }
                 "p" | "t" | "k" | "b" | "d" | "g" if last && coda_list.len() == 1 && host_open => {
                     let lead_c = match &nucleus {
