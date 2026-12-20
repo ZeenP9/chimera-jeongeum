@@ -21,7 +21,7 @@
 //!   2. 단모음 a e i o ö u ü 와 높은 장모음 í ú ű 와 결합하면 낱말 첫머리여도 ㅃ ㄸ ㄲ
 //!      (저자 2026-12-19: e a 도 단모음; í ú ű 는 노래에서 짧게 들린다, tűz ᄄᆛᅀ)
 //!   받침과 모음 없는 p t k 는 ㅍ ㅌ ㅋ 이다: ㄲ ㄸ ㅃ 는 CODA 표 (책 275쪽) 에 없는 종성이다.
-//! - r: 초성 ᄛ, 종성 ퟛ (bárhol 바ퟛ홀). 뒤에 파열음이 오면, 또 다음 음절을 여는 파찰음·ny 가 오면 받침 없는 작은 ᄛ
+//! - r: 초성 ᄛ, 종성 ퟛ (bárhol 바ퟛ홀), 낱말 끝은 작은 ᄛ (nyár 냐ᄛ). 뒤에 파열음이 오면, 또 다음 음절을 여는 파찰음·ny 가 오면 받침 없는 작은 ᄛ
 //!   (kert 깨ᄛ트, gyertya 걔ᄛ텨ᇹ, hercegnő 해ᄛ채ᇹ그ᄂᆚː, szörnyű ᄊᆚᄛ뉘ː: `r_small`).
 //! - 음절을 닫는 무성 파열음 p t k 는 받침 (csak 쳨, itt 잍), 받침 자리가 찼으면 낱자 (szilánk 씰앙ㅋ),
 //!   울림소리 l m n ny r 앞에서는 터지므로 ㅡ 블록 (hit remény 히트 ᄛᅦ…). 그 밖의 모음 없는 자음은 ㅡ 블록이나
@@ -530,7 +530,7 @@ fn stop(k: &str) -> bool {
 /// r 뒤에 오면 r 을 받침 ퟛ 이 아니라 받침 없는 작은 ᄛ 으로 적는 소리 (책 새 판의 가사에서, 저자 2026-12-19 지적).
 /// 파열음 앞은 늘 (kert 깨ᄛ트, gyertya 걔ᄛ텨ᇹ), 파찰음과 ny 앞은 그 소리가 다음 음절을 열 때만 (hercegnő 해ᄛ채ᇹ그ᄂᆚː,
 /// szörnyű ᄊᆚᄛ뉘ː; 낱말 끝 álarc 알ᄋᆟퟛᄎᆞᇹ 은 책대로 ퟛ). 마찰음·n 앞 (bárhol 바ퟛ홀, sorsod 쇼ퟛ쇼드, tűrnéd ᄄᆛퟛː니드)
-/// 과 낱말 끝은 ퟛ
+/// 은 ퟛ. 낱말 끝 r 은 모두 작은 ᄛ (저자 2026-12-20, 받침 처리에서)
 fn r_small(k: &str, opens_next: bool) -> bool {
     stop(k) || opens_next && matches!(k, "ts" | "dz" | "tʃ" | "dʒ" | "ɲ")
 }
@@ -651,9 +651,14 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                 }
             }
         }
-        // 유성 자음 + ér 의 é 는 ㅔ (저자 2026-12-20: mért 「미에릍처럼 들린다」, vér ᄫᅦퟛ)
+        // 유성 자음 + ér 의 é 는 ㅔ (저자 2026-12-20: mért 「미에릍처럼 들린다」, vér ᄫᅦᄛ)
         // ny 는 빼고 ㅣ 그대로 (저자 2026-12-20: kenyér 캐니이ᄛ)
         let e_before_r = v.k == "e" && v.long && main.is_some_and(|m| voiced_any(m) && m != "ɲ") && ps.get(i + 1).is_some_and(|p| p.k == "r");
+        // ny + é 는 니 + 이 두 블록 (저자 2026-12-20: enyém 애니임, kenyér 캐니이ᄛ). 받침은 뒤의 이 블록에
+        if main == Some("ɲ") && v.k == "e" && v.long {
+            pieces.push(Piece::blk('ᄂ', 'ᅵ'));
+            (l, row) = ('ᄋ', Row::Plain);
+        }
         let mut nucleus = Piece::blk(l, if e_before_r { if row == Row::Plain { 'ᅦ' } else { 'ᅨ' } } else { vowel(v.k, row) });
         // 받침 (첫 받침 자음만 블록 밑에 들어간다)
         let mut tail: Vec<Piece> = Vec::new();
@@ -717,6 +722,8 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                 continue;
             }
             match k {
+                // 낱말 끝 r 은 모두 받침 없는 작은 ᄛ (저자 2026-12-20 「모두 함께 바꿔라」: nyár 냐ᄛ, nyer 냬ᄛ, kenyér 캐니이ᄛ)
+                "r" if last && j + 1 == coda_list.len() => tail.push(bare("r")),
                 "r" if follows.is_some_and(|f| r_small(f, j + 1 == coda_list.len() && after.is_some() && !last)) => tail.push(bare("r")),
                 "r" | "m" | "n" | "ŋ" | "l" if host_open => {
                     let c = match k {

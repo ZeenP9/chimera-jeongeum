@@ -60,7 +60,7 @@ fn hungarian_is_written_as_the_book_writes_it() {
         // r: 파열음 앞은 받침 없는 작은 ᄛ, 그 밖의 종성은 ퟛ
         ("kert", "캐ᄛᅠ트", "kɛɾt"),
         ("bárhol", "바ퟛ홀", "baːɾ hol"),
-        ("már", "마ퟛ", "maːɾ"),
+        ("már", "마ᄛᅠ", "maːɾ"),
         // 받침 자리가 찬 뒤의 k 는 낱자, 모음 앞 l 은 앞 블록에도 ㄹ
         ("szilánk", "씰랑ㅋ", "si laːŋk"), // 책 실랑ㅋ; sz 는 ㅆ, 경음이라 단모음 i 의 ᇹ 없음 (저자 2026-12-20)
         ("csak", "쳨", "tʃɒk"),
@@ -89,7 +89,7 @@ fn p_t_k_follow_the_vowel_they_are_sung_with() {
         ("kutyus", "꾸튜ᇹᄉᆛ", "ku cuʃ"),
         // 단모음 a e 도 낱말 첫머리여도 ㅃ ㄸ ㄲ (저자 2026-12-19), 장모음 á 는 ㅍ ㅌ ㅋ (저자 2026-12-19)
         ("talán", "ᄄᆟ란", "tɒ laːn"),
-        ("pár", "파ퟛ", "paːɾ"),
+        ("pár", "파ᄛᅠ", "paːɾ"),
         ("tehén", "때힌", "tɛ heːn"),
         // 장모음 뒤 단모음과 결합하면 ㄷ (아래 long_then_short)
         ("étel", "이탤", "eː tɛl"),
@@ -108,7 +108,7 @@ fn hungarian_writes_the_assimilated_sound() {
         ("vasból", "ᄫᆟᅀᆛ볼ː", "vɒʒ boːl"),
         ("azt", "ᄋᆟ쓰트", "ɒst"),
         ("hívsz", "히ːㆄ쓰", "hiːfs"),
-        ("kétvár", "킽ᄫᅡퟛ", "keːt vaːɾ"),
+        ("kétvár", "킽ᄫᅡᄛᅠ", "keːt vaːɾ"),
         // 2. 경구개 동화: t d n l + j → 긴 경구개음
         ("látja", "랕텨ᇹ", "laːc cɒ"),
         ("adja", "ᄋᆟᆮ겨", "ɒɟ ɟɒ"),
@@ -289,7 +289,7 @@ fn short_i_and_c_before_a_long_vowel() {
         ("ki", "끼", "ki"),
         ("kicsi", "끼취ᇹ", "ki tʃi"),
         ("cipó", "치ᇹ뽀ː", "tsi poː"),
-        ("cukor", "추ᇹ꼬ퟛ", "tsu koɾ"),
+        ("cukor", "추ᇹ꼬ᄛᅠ", "tsu koɾ"),
         ("cél", "칠", "tseːl"),
         // 경음 초성은 이미 ㆆ 를 품어 ᇹ 를 겹쳐 적지 않는다 (ㆆ+ㄱㄷㅂㅈ = ㄲㄸㅃㅉ)
         ("titok", "띠똨", "ti tok"),
@@ -316,7 +316,7 @@ fn heard_length_e_and_sz() {
 #[test]
 fn short_vowel_before_r_counts_as_long() {
     // e 는 n m l (ny) 앞도 (저자 2026-12-20: kell 캘ː, étel 이탤, kenyér 캐…)
-    for (w, want) in [("kert", "캐ᄛᅠ트"), ("csütörtök", "취ᄐᆚᄛᅠᄄᆚᆿ"), ("kell", "캘ː"), ("étel", "이탤"), ("tenger", "탱개ퟛ"), ("tele", "탤래"), ("szépen", "씨팬"), ("képem", "키팸"), ("kenyér", "캐니ퟛ")] {
+    for (w, want) in [("kert", "캐ᄛᅠ트"), ("csütörtök", "취ᄐᆚᄛᅠᄄᆚᆿ"), ("kell", "캘ː"), ("étel", "이탤"), ("tenger", "탱개ᄛᅠ"), ("tele", "탤래"), ("szépen", "씨팬"), ("képem", "키팸"), ("kenyér", "캐니이ᄛᅠ")] {
         assert_eq!(jamo(&read_hu(w).0), jamo(want), "{w}");
     }
     // r 이 없으면 그대로 ㄲ ㄸ
@@ -342,7 +342,7 @@ fn sibilant_geminates_are_written_once() {
 fn after_the_manuscript_table() {
     check(&[
         ("mért", "메ᄛᅠ트", "meːɾt"),
-        ("vér", "ᄫᅦퟛ", "veːɾ"),
+        ("vér", "ᄫᅦᄛᅠ", "veːɾ"),
         ("kérdés", "키ᄛᅠ디ᄉᆛ", "keːɾ deːʃ"),
         ("Ölel", "ᄋᆚᆯ랠", "ø lɛl"),
         ("talán", "ᄄᆟ란", "tɒ laːn"),
