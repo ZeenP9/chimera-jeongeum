@@ -661,10 +661,11 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
             pieces.push(Piece::blk('ᄂ', 'ᅵ'));
             (l, row) = ('ᄋ', Row::Plain);
         }
-        // 무성음 사이의 é 는 ㅔ (저자 2026-12-20: széttép 쎄뗖). s zs cs 줄은 ㅟ 대신 ㅞ
+        // 무성음 사이의 é 는 ㅔ, 앞 자음이 혀끝 자음 t sz s c cs 일 때만 (저자 2026-12-20: széttép 쎄뗖, fénykép 킾 은 k 뒤라
+        // ㅣ 그대로). s zs cs 줄은 ㅟ 대신 ㅞ
         let e_voiceless = v.k == "e"
             && v.long
-            && main.is_some_and(|m| !voiced_any(m))
+            && main.is_some_and(|m| matches!(m, "t" | "s" | "ʃ" | "ts" | "tʃ"))
             && ps.get(i + 1).is_some_and(|p| !p.vowel && !voiced_any(p.k));
         let nv = if e_before_r || e_voiceless {
             match row {
