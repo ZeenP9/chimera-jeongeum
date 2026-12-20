@@ -62,14 +62,14 @@ fn hungarian_is_written_as_the_book_writes_it() {
         ("bárhol", "바ퟛ홀", "baːɾ hol"),
         ("már", "마ퟛ", "maːɾ"),
         // 받침 자리가 찬 뒤의 k 는 낱자, 모음 앞 l 은 앞 블록에도 ㄹ
-        ("szilánk", "씰랑ㅋ", "si laːŋk"), // 책 실랑ㅋ; sz 는 ㅆ, 경음이라 단모음 i 의 ᇹ 없음 (저자 2026-12-20)
+        ("szilánk", "씰앙ㅋ", "si laːŋk"), // 책 실랑ㅋ; sz 는 ㅆ, 경음이라 단모음 i 의 ᇹ 없음 (저자 2026-12-20)
         ("csak", "쳨", "tʃɒk"),
         // 종성 j 는 제 블록 '이', 그 뒤의 t 는 그 블록의 받침
         ("sújt", "슈ː잍", "ʃuːjt"),
         ("jajszó", "여이쏘ː", "jɒj soː"),
         // 장모음은 ː, á é 는 바탕이 다른 짝이라 ː 가 없다
         ("bűn", "ᄇᆛᆫː", "byːn"),
-        ("erőd", "애ᄛᆚː드", "ɛ ɾøːd"),
+        ("erőd", "애ᄛᆚᆮː", "ɛ ɾøːd"),
     ]);
 }
 
@@ -81,14 +81,14 @@ fn p_t_k_follow_the_vowel_they_are_sung_with() {
         ("széttép", "앁팊", "seːt teːp"),
         ("pók", "퐄ː", "poːk"),
         // 높은 장모음 í ú ű 와 결합: ㅃ ㄸ ㄲ (저자 2026-12-19, tűz ᄄᆛᅀ)
-        ("tűrnéd", "ᄄᆛퟛː니드", "tyːɾ neːd"),
+        ("tűrnéd", "ᄄᆛퟛː닏", "tyːɾ neːd"),
         ("tűz", "ᄄᆛːᅀᅳ", "tyːz"),
         ("kút", "꿑ː", "kuːt"),
         // 단모음 i ü u o ö 와 결합: ㅃ ㄸ ㄲ
         ("titok", "띠똨", "ti tok"),
         ("kutyus", "꾸튜ᇹᄉᆛ", "ku cuʃ"),
         // 단모음 a e 도 낱말 첫머리여도 ㅃ ㄸ ㄲ (저자 2026-12-19), 장모음 á 는 ㅍ ㅌ ㅋ (저자 2026-12-19)
-        ("talán", "ᄄᆟᆯ란", "tɒ laːn"),
+        ("talán", "ᄄᆟᆯ안", "tɒ laːn"),
         ("pár", "파ퟛ", "paːɾ"),
         ("tehén", "때힌", "tɛ heːn"),
         // 장모음 뒤 단모음과 결합하면 ㄷ (아래 long_then_short)
@@ -115,13 +115,13 @@ fn hungarian_writes_the_assimilated_sound() {
         ("hallja", "ᄒᆟ이여", "hɒj jɒ"),
         ("hányja", "한ᇹ녀", "haːɲ ɲɒ"),
         // 3. 치찰음 동화: t d + s sz → 긴 파찰음, 치찰음끼리는 뒤 소리
-        ("barátság", "ᄇᆟᄛᅡᇀ챠그", "bɒ ɾaːtʃ tʃaːg"),
+        ("barátság", "ᄇᆟᄛᅡᇀ챸", "bɒ ɾaːtʃ tʃaːg"),
         ("bújhatsz", "부ː이ᄒᆟᇀ쯔", "buːj hɒtsː"),
-        ("egészség", "애기쉬그", "ɛ geːʃ ʃeːg"),
+        ("egészség", "애기쉭", "ɛ geːʃ ʃeːg"),
         // község 의 zs 는 겹글자가 아니다 (köz + ség)
-        ("község", "ᄁᆚ쉬그", "køʃ ʃeːg"),
+        ("község", "ᄁᆚ쉭", "køʃ ʃeːg"),
         // 4. n 의 위치 동화
-        ("színpad", "씸ːᄈᆟ드", "siːm pɒd"),
+        ("színpad", "씸ːᄈᆟᆮ", "siːm pɒd"),
         ("munka", "뭉ᄁᆟ", "muŋ kɒ"),
         // 5. 낱말 끝 h 탈락
         ("méh", "미", "meː"),
@@ -212,7 +212,7 @@ fn hungarian_compounds_break_where_the_dictionary_does() {
 fn hungarian_after_the_author_listened() {
     check(&[
         // á ó ú 뒤 자음 앞 l: 초성 없는 음절은 ᅌ + ㄹ 받침, 초성이 있으면 ᅌ + 같은 모음 (책 189쪽)
-        ("álmot", "ᅌᅡᆯ뫁", "aːl mot"),
+        ("álmot", "ᅌᅡᆯ몯", "aːl mot"),
         ("múlt", "무ᅌᅮᇀ", "muːlt"),
         // 단모음·é 뒤는 그대로 (halvány, félsz: 책)
         ("halvány", "ᄒᆟᆯᄫᅡᆫᇹ", "hɒl vaːɲ"),
@@ -221,7 +221,7 @@ fn hungarian_after_the_author_listened() {
         ("hercegnő", "해ᄛᅠ채ᇹ그ᄂᆚː", "hɛɾ tsɛg nøː"),
         ("szörnyű", "ᄊᆚᄛᅠ뉘ː", "søɾ ɲyː"),
         ("álarc", "알ᄋᆟퟛᄎᆞᇹ", "aːl ɒɾts"),
-        ("tűrnéd", "ᄄᆛퟛː니드", "tyːɾ neːd"),
+        ("tűrnéd", "ᄄᆛퟛː닏", "tyːɾ neːd"),
         // ː 를 붙이는 장모음 앞 gy 는 ᅀ 줄, 단모음 앞은 ㄱ 줄
         ("gyógyító", "ᅀᅭːᅀᅱː토ː", "ɟoː ɟiː toː"),
         ("gyertya", "걔ᄛᅠ텨ᇹ", "ɟɛɾ cɒ"),
@@ -245,15 +245,15 @@ fn hungarian_links_across_words() {
         // 끝 h 는 소리가 없어 잇지 않는다; 겹자음은 하나만 넘어간다
         ("méh a", "미ᄋᆟ", "meː ɒ"),
         // L-vocalization 의 ᅌ 에는 잇지 않는다 (저자 2026-12-19 「파ᅌᅡ 모트」 → 책 ᅗᅵᆫㆆ킾 ᅌᅡ모트)
-        ("fénykép álmot", "ᅗᅵᆫᇹ킾ᅌᅡᆯ뫁", "feːɲ keːp aːl mot"),
+        ("fénykép álmot", "ᅗᅵᆫᇹ킾ᅌᅡᆯ몯", "feːɲ keːp aːl mot"),
         // 잇지 않는 자리 (저자 2026-12-20): 앞 낱말이 l y 로 끝날 때, 뒤 낱말이 장모음 (é 는 아님) 으로 시작할 때
         ("kell a", "깰ːᄋᆟ", "kɛlː ɒ"),
-        ("Ölel a", "ᄋᆚᆯ랠ᄋᆟ", "ø lɛl ɒ"),
+        ("Ölel a", "ᄋᆚᆯ앨ᄋᆟ", "ø lɛl ɒ"),
         ("vagy el", "ᄫᆟ기앨", "vɒɟ ɛl"),
         ("lángban álló", "랑그ᄇᆟᆫ알로ː", "laːŋg bɒn aːl loː"),
         ("Lesz új", "래쓰우ː이", "lɛs uːj"),
         ("óv és", "오ːᄫᅵᄉᆛ", "oː veːʃ"),
-        ("máglyán ég", "마그야니그", "maːg jaː neːg"),
+        ("máglyán ég", "마그야닉", "maːg jaː neːg"),
         // L-vocalization 은 낱말 안에서만 (másról szól 의 l 뒤 sz 는 뒤 낱말)
         ("másról szól", "마ᄉᆛᄛᅩᆯː쏠ː", "maːʃ ɾoːl soːl"),
     ]);
@@ -266,11 +266,11 @@ fn hungarian_links_across_words() {
 #[test]
 fn long_then_short_p_t_k() {
     check(&[
-        ("átok", "아돜", "aː tok"),
+        ("átok", "아독", "aː tok"),
         ("rákos", "ᄛᅡ고ᄉᆛ", "ɾaː koʃ"),
         ("kétes", "키대ᄉᆛ", "keː tɛʃ"),
         ("kékes", "키개ᄉᆛ", "keː kɛʃ"),
-        ("székek", "씨갴", "seː kɛk"),
+        ("székek", "씨객", "seː kɛk"),
         ("szépen", "씨ᄪᅢᆫ", "seː pɛn"),
         ("ápol", "아ᄪᅩᆯ", "aː pol"),
         ("szőke", "ᄊᆚː개", "søː kɛ"),
@@ -296,7 +296,7 @@ fn short_i_and_c_before_a_long_vowel() {
         ("csiga", "취ᇹᄀᆟ", "tʃi gɒ"),
         // 받침이 있으면 ᇹ 없음, 모음 앞 l 의 겹ㄹ 과 만나면 ㄹㆆ 겹받침
         ("kis", "끼ᄉᆛ", "kiʃ"),
-        ("világ", "ᄫᅵᇙ라그", "vi laːg"),
+        ("világ", "ᄫᅵᇙ악", "vi laːg"),
     ]);
 }
 
@@ -316,11 +316,28 @@ fn heard_length_e_and_sz() {
 #[test]
 fn sibilant_geminates_are_written_once() {
     check(&[
-        ("egészség", "애기쉬그", "ɛ geːʃ ʃeːg"),
-        ("község", "ᄁᆚ쉬그", "køʃ ʃeːg"),
+        ("egészség", "애기쉭", "ɛ geːʃ ʃeːg"),
+        ("község", "ᄁᆚ쉭", "køʃ ʃeːg"),
         ("házszám", "하쌈", "haːs saːm"),
         ("hosszú", "호쑤ː", "hos suː"),
         // 낱말 끝은 그대로 ː
         ("rossz", "ᄛᅩᆺː", "ɾosː"),
+    ]);
+}
+
+/// 저자 2026-12-20 (원고 대조표를 보고): 유성 자음 + ér 의 é 는 ㅔ, 모음 앞 l 은 앞 받침에만, 낱말 끝 파열음 받침은
+/// 초성의 갈래를 따른다 (ㅋ ㅌ ㅍ ㅊ 초성이면 ㅋ ㅌ ㅍ, 그 밖은 ㄱ ㄷ ㅂ)
+#[test]
+fn after_the_manuscript_table() {
+    check(&[
+        ("mért", "메ᄛᅠ트", "meːɾt"),
+        ("vér", "ᄫᅦퟛ", "veːɾ"),
+        ("kérdés", "키ᄛᅠ디ᄉᆛ", "keːɾ deːʃ"),
+        ("Ölel", "ᄋᆚᆯ앨", "ø lɛl"),
+        ("talán", "ᄄᆟᆯ안", "tɒ laːn"),
+        ("csók", "춐ː", "tʃoːk"),
+        ("véd", "ᄫᅵᆮ", "veːd"),
+        ("még", "믹", "meːg"),
+        ("hit", "힡", "hit"),
     ]);
 }

@@ -23,17 +23,17 @@
 //!   받침과 모음 없는 p t k 는 ㅍ ㅌ ㅋ 이다: ㄲ ㄸ ㅃ 는 CODA 표 (책 275쪽) 에 없는 종성이다.
 //! - r: 초성 ᄛ, 종성 ퟛ (bárhol 바ퟛ홀). 뒤에 파열음이 오면, 또 다음 음절을 여는 파찰음·ny 가 오면 받침 없는 작은 ᄛ
 //!   (kert 깨ᄛ트, gyertya 걔ᄛ텨ᇹ, hercegnő 해ᄛ채ᇹ그ᄂᆚː, szörnyű ᄊᆚᄛ뉘ː: `r_small`).
-//! - 음절을 닫는 무성 파열음 p t k 는 받침 (csak 쳨, itt 잍), 받침 자리가 찼으면 낱자 (szilánk 씰랑ㅋ),
+//! - 음절을 닫는 무성 파열음 p t k 는 받침 (csak 쳨, itt 잍), 받침 자리가 찼으면 낱자 (szilánk 씰앙ㅋ),
 //!   울림소리 l m n ny r 앞에서는 터지므로 ㅡ 블록 (hit remény 히트 ᄛᅦ…). 그 밖의 모음 없는 자음은 ㅡ 블록이나
 //!   제 꼴 (드 그 브 스 ᅀᅳ ᄉᆛ ᄎᆛ ᅀᆛ ᄌᆛ ᄎᆞᇹ 기 니 이, 낱자 ㆄ ㅸ). 종성 j·ly 는 제 블록 '이' (jajszó 여이쏘ː).
 //! - 겹자음 (tt ll ssz nny …) 은 모음 사이에서 앞 음절 받침 + 뒤 음절 초성 (fullaszt ㆄ울라스트), 낱말 끝에서는
-//!   받침 + ː (kell 깰ː, 저자 2026-12-19: ~ 는 비격식 표기). 모음 앞의 l 은 앞 블록에도 ㄹ (szilánk 씰랑ㅋ; 단모음 i 의 ᇹ 와는 ㄹㆆ: világ ᄫᅵᇙ라그).
+//!   받침 + ː (kell 깰ː, 저자 2026-12-19: ~ 는 비격식 표기). 모음 앞의 l 은 앞 블록에도 ㄹ (szilánk 씰앙ㅋ; 단모음 i 의 ᇹ 와는 ㄹㆆ: világ ᄫᅵᇙ악).
 //!
 //! 동화 (正音은 바뀐 소리를 적는다, 책 191쪽 "실제발음 중에서"):
 //! 1. 유·무성 역행 동화: 장애음이 이어지면 앞 소리가 뒤 소리의 유·무성을 따른다. 낱말 경계도 넘는다 (`leans_on`).
 //!    v 는 무성음이 되지만 앞 소리를 유성음으로 만들지 않고, h 앞에서는 무성음이 된다.
 //! 2. 경구개 동화: t d n l (ty gy ny) + j → 긴 경구개음 (látja [laːcːɒ] 랕텨ᇹ, adja ᄋᆟᆮ겨, hallja ᄒᆟ이여).
-//! 3. 치찰음 동화: t d ty gy + s sz z zs → 긴 파찰음 (barátság [tʃː] ᄇᆟᄛᅡᇀ챠그, bújhatsz [tsː] …ᇀ쯔);
+//! 3. 치찰음 동화: t d ty gy + s sz z zs → 긴 파찰음 (barátság [tʃː] ᄇᆟᄛᅡᇀ챸, bújhatsz [tsː] …ᇀ쯔);
 //!    치찰음끼리는 뒤 소리로 (egészség [ʃː]).
 //! 4. n 의 위치 동화: p b 앞 [m] ㅁ, k g 앞 [ŋ] ㅇ (színpad 심ᄈᆟ드, munka 뭉꺼).
 //! 5. 낱말 끝 h 탈락 (méh 미, doh 도).
@@ -527,10 +527,15 @@ fn stop(k: &str) -> bool {
 
 /// r 뒤에 오면 r 을 받침 ퟛ 이 아니라 받침 없는 작은 ᄛ 으로 적는 소리 (책 새 판의 가사에서, 저자 2026-12-19 지적).
 /// 파열음 앞은 늘 (kert 깨ᄛ트, gyertya 걔ᄛ텨ᇹ), 파찰음과 ny 앞은 그 소리가 다음 음절을 열 때만 (hercegnő 해ᄛ채ᇹ그ᄂᆚː,
-/// szörnyű ᄊᆚᄛ뉘ː; 낱말 끝 álarc 알ᄋᆟퟛᄎᆞᇹ 은 책대로 ퟛ). 마찰음·n 앞 (bárhol 바ퟛ홀, sorsod 쇼ퟛ쇼드, tűrnéd ᄄᆛퟛː니드)
+/// szörnyű ᄊᆚᄛ뉘ː; 낱말 끝 álarc 알ᄋᆟퟛᄎᆞᇹ 은 책대로 ퟛ). 마찰음·n 앞 (bárhol 바ퟛ홀, sorsod 쇼ퟛ쇼드, tűrnéd ᄄᆛퟛː닏)
 /// 과 낱말 끝은 ퟛ
 fn r_small(k: &str, opens_next: bool) -> bool {
     stop(k) || opens_next && matches!(k, "ts" | "dz" | "tʃ" | "dʒ" | "ɲ")
+}
+
+/// 유성 자음 (장애음과 공명음)
+fn voiced_any(k: &str) -> bool {
+    voiced(k) || matches!(k, "m" | "n" | "ɲ" | "l" | "r" | "j")
 }
 
 fn sonorant(k: &str) -> bool {
@@ -562,7 +567,7 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
     let mut glottal = false;
     // 앞 음절이 받침 없는 장모음으로 끝났나 (장모음 + p t k + 단모음, 저자 2026-12-19 밤)
     let mut long_open = false;
-    // 앞 음절이 단모음 i 의 ᅵᇹ 으로 끝났나 (모음 앞 l 의 겹ㄹ 이 오면 ㄹㆆ 겹받침: világ ᄫᅵᇙ라그)
+    // 앞 음절이 단모음 i 의 ᅵᇹ 으로 끝났나 (모음 앞 l 의 겹ㄹ 이 오면 ㄹㆆ 겹받침: világ ᄫᅵᇙ악)
     let mut short_i = false;
     let mut start = 0;
     for (n, &i) in vi.iter().enumerate() {
@@ -625,18 +630,23 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                 _ => 'ᄁ',
             };
         }
-        // 모음 앞의 l: 앞 블록이 열려 있으면 거기에도 ㄹ (책 szilánk 실랑ㅋ)
+        // 모음 앞의 l: 앞 블록이 열려 있으면 그 받침에만 ㄹ, 이 음절은 ㅇ 으로 연다 (저자 2026-12-20 「원고처럼 받침에만」:
+        // talán ᄄᆟᆯ안, Ölel ᄋᆚᆯ앨). 소리는 그대로 이 음절의 초성 l
         if main == Some("l") && rest.is_empty() && onset.len() == 1 && !onset[0].brk && open_end {
             if let Some(prev) = out.last_mut() {
-                // 단모음 i 의 ᅵᇹ 뒤는 ㄹㆆ 겹받침 (저자 2026-12-20, világ ᄫᅵᇙ라그)
+                // 단모음 i 의 ᅵᇹ 뒤는 ㄹㆆ 겹받침 (저자 2026-12-20, világ ᄫᅵᇙ아그)
                 if short_i && let Some(t) = prev.text.strip_suffix('\u{11f9}') {
                     prev.text = format!("{t}\u{11d9}");
+                    l = 'ᄋ';
                 } else if let Some(t) = add_jong(&prev.text, 'ᆯ') {
                     prev.text = t;
+                    l = 'ᄋ';
                 }
             }
         }
-        let mut nucleus = Piece::blk(l, vowel(v.k, row));
+        // 유성 자음 + ér 의 é 는 ㅔ (저자 2026-12-20: mért 「미에릍처럼 들린다」, vér ᄫᅦퟛ)
+        let e_before_r = v.k == "e" && v.long && main.is_some_and(voiced_any) && ps.get(i + 1).is_some_and(|p| p.k == "r");
+        let mut nucleus = Piece::blk(l, if e_before_r { if row == Row::Plain { 'ᅦ' } else { 'ᅨ' } } else { vowel(v.k, row) });
         // 받침 (첫 받침 자음만 블록 밑에 들어간다)
         let mut tail: Vec<Piece> = Vec::new();
         let mut host_closed = false;
@@ -661,7 +671,7 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                 }
             };
             let gem_first = !last && j + 1 == coda_list.len() && after == Some(k) || final_gem && j + 1 == coda_list.len();
-            // 치찰음이 겹치면 (동화 egészség, 철자 asszony) 뒤 음절 초성에만 적는다 (저자 2026-12-20, egészség 애기쉬그:
+            // 치찰음이 겹치면 (동화 egészség, 철자 asszony) 뒤 음절 초성에만 적는다 (저자 2026-12-20, egészség 애기쉭:
             // 받침 ㅅ 은 없다). 낱말 끝 겹자음은 그대로 ː
             if gem_first && !final_gem && matches!(k, "s" | "ʃ" | "z" | "ʒ") {
                 continue;
@@ -717,6 +727,29 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                     host_closed = true;
                 }
                 "p" | "t" | "k" if follows.is_some_and(sonorant) => tail.push(bare(k)),
+                // 낱말 끝 파열음 하나는 받침. 받침의 꼴은 초성의 갈래를 따른다 (저자 2026-12-20): 초성이 ㅋ ㅌ ㅍ ㅊ ㅎ ㆄ 이면
+                // ㅋ ㅌ ㅍ (csók 춐ː, hit 힡), 그 밖은 ㄱ ㄷ ㅂ (átok 아독, véd ᄫᅵᆮ, még 믹). 된소리 초성은 소리대로 (titok 띠똨)
+                "p" | "t" | "k" | "b" | "d" | "g" if last && coda_list.len() == 1 && host_open => {
+                    let lead_c = match &nucleus {
+                        Piece::Blk(c, _, _) => *c,
+                        _ => 'ᄋ',
+                    };
+                    let aspirated = match lead_c {
+                        'ᄏ' | 'ᄐ' | 'ᄑ' | 'ᄎ' | 'ᄒ' | '\u{1157}' => true,
+                        'ᄁ' | 'ᄄ' | 'ᄈ' | 'ᄍ' | 'ᄊ' => matches!(k, "p" | "t" | "k"),
+                        _ => false,
+                    };
+                    let c = match (k, aspirated) {
+                        ("p" | "b", true) => 'ᇁ',
+                        ("t" | "d", true) => 'ᇀ',
+                        (_, true) => 'ᆿ',
+                        ("p" | "b", false) => 'ᆸ',
+                        ("t" | "d", false) => 'ᆮ',
+                        _ => 'ᆨ',
+                    };
+                    put(c, &mut tail, &mut nucleus);
+                    host_closed = true;
+                }
                 "p" | "t" | "k" if host_open => {
                     let c = match k {
                         "p" => 'ᇁ',
@@ -726,7 +759,7 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                     put(c, &mut tail, &mut nucleus);
                     host_closed = true;
                 }
-                // 받침 자리가 찬 뒤의 p t k 는 낱자 (szilánk 씰랑ㅋ); ㅡ 블록 뒤에서는 ㅡ 블록 (kert 깨ᄛ트)
+                // 받침 자리가 찬 뒤의 p t k 는 낱자 (szilánk 씰앙ㅋ); ㅡ 블록 뒤에서는 ㅡ 블록 (kert 깨ᄛ트)
                 "p" | "t" | "k" if host_closed && tail.is_empty() => {
                     tail.push(Piece::Raw(match k {
                         "p" => "ㅍ",
