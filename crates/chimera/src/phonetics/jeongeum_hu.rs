@@ -652,7 +652,8 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
             }
         }
         // 유성 자음 + ér 의 é 는 ㅔ (저자 2026-12-20: mért 「미에릍처럼 들린다」, vér ᄫᅦퟛ)
-        let e_before_r = v.k == "e" && v.long && main.is_some_and(voiced_any) && ps.get(i + 1).is_some_and(|p| p.k == "r");
+        // ny 는 빼고 ㅣ 그대로 (저자 2026-12-20: kenyér 캐니이ᄛ)
+        let e_before_r = v.k == "e" && v.long && main.is_some_and(|m| voiced_any(m) && m != "ɲ") && ps.get(i + 1).is_some_and(|p| p.k == "r");
         let mut nucleus = Piece::blk(l, if e_before_r { if row == Row::Plain { 'ᅦ' } else { 'ᅨ' } } else { vowel(v.k, row) });
         // 받침 (첫 받침 자음만 블록 밑에 들어간다)
         let mut tail: Vec<Piece> = Vec::new();

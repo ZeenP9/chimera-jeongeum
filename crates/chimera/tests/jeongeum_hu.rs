@@ -316,7 +316,7 @@ fn heard_length_e_and_sz() {
 #[test]
 fn short_vowel_before_r_counts_as_long() {
     // e 는 n m l (ny) 앞도 (저자 2026-12-20: kell 캘ː, étel 이탤, kenyér 캐…)
-    for (w, want) in [("kert", "캐ᄛᅠ트"), ("csütörtök", "취ᄐᆚᄛᅠᄄᆚᆿ"), ("kell", "캘ː"), ("étel", "이탤"), ("tenger", "탱개ퟛ"), ("tele", "탤래")] {
+    for (w, want) in [("kert", "캐ᄛᅠ트"), ("csütörtök", "취ᄐᆚᄛᅠᄄᆚᆿ"), ("kell", "캘ː"), ("étel", "이탤"), ("tenger", "탱개ퟛ"), ("tele", "탤래"), ("szépen", "씨팬"), ("képem", "키팸"), ("kenyér", "캐니ퟛ")] {
         assert_eq!(jamo(&read_hu(w).0), jamo(want), "{w}");
     }
     // r 이 없으면 그대로 ㄲ ㄸ
