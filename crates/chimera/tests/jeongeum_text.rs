@@ -118,6 +118,9 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     ("Trong lòng em giờ đây từng cảm xúc bất thường", N, 1, "츠ᅌᆟᆼ ᄅᆟᆼ 엠 ᅀᅧ `데이 뜽 깜 쑥 `벝 트ᄋힺᆼ"),
     ("cạnh tay khóc", N, 1, "\u{1101}\u{1161}\u{11AB}\u{11F9} 때이 ᅘᆟᆨ"), // 깐ᇹ: nh 받침은 자모로 (정키 그대로)
     ("Em mới là người yêu anh", 0, 1, "Em mới là người yêu anh"),
+    // 베트남어 글에 섞인 영어는 쓴 그대로 (사용자 지정 2026-12-20, README 의 앱용 to_jeongeum 처럼)
+    ("cạnh tay khóc But I just can't say, oh", N, 1, "\u{1101}\u{1161}\u{11AB}\u{11F9} 때이 ᅘᆟᆨ But I just can't say, oh"),
+    ("cạnh tay khóc But I just can't say, oh", 0, 1, "cạnh tay khóc But I just can't say, oh"),
 ];
 
 #[test]
