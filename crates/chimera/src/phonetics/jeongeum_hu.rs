@@ -610,6 +610,9 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
         // r 앞의 단모음 i 는 길게 들린다 (저자 2026-12-20, király 키ᄛᅡ이): p t k 는 ㅋ ㅍ ㅌ, ᇹ 없음. p t k 는 철자가 아니라
         // 들리는 모음 길이를 따른다
         let i_before_r = v.k == "i" && !v.long && ps.get(i + 1).is_some_and(|p| p.k == "r");
+        // 일반 원칙 (저자 2026-12-20): r 앞의 단모음은 모두 장모음처럼 들린다. 앞의 p t k 는 ㅋ ㅍ ㅌ
+        // (kert 캐ᄛ트, csütörtök 취ᄐᆚퟛᄄᆚᆿ). ᇹ 생략은 i 만 (위)
+        let short_before_r = !v.long && ps.get(i + 1).is_some_and(|p| p.k == "r");
         let (mut l, mut row) = main.map(lead).unwrap_or(('ᄋ', Row::Plain));
         // ː 를 붙이는 장모음 앞의 gy 는 ᅀ 줄 (책 gyógyító ᅀᅭːᅀᅱ토ː, 저자 2026-12-19 「요ᅀᅵ토 정도로 들린다」):
         // 혀가 덜 닿아 [ʝ] 쪽으로 들린다. 단모음 앞은 ㄱ 줄 그대로 (gyertya 걔ᄛ텨ᇹ, legyen 래걘)
@@ -618,14 +621,14 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
         }
         // 장모음과 단모음 사이의 p t k 는 ᄪ ㄷ ㄱ (저자 2026-12-19 밤: átok 아독, cápa 차ᄪᅡ, rákos 라고ᄉᆛ).
         // 같은 낱말 안, 받침 없이 바로 이어질 때만
-        let lenis = long_open && !v.long && pre_n == 0 && onset.len() == 1 && !onset[0].brk;
+        let lenis = long_open && !v.long && !short_before_r && pre_n == 0 && onset.len() == 1 && !onset[0].brk;
         if matches!(main, Some("p" | "t" | "k")) && lenis {
             l = match l {
                 'ᄑ' => '\u{112a}',
                 'ᄐ' => 'ᄃ',
                 _ => 'ᄀ',
             };
-        } else if matches!(main, Some("p" | "t" | "k")) && tense(v, after_glottal) && !(i_before_r && !after_glottal) {
+        } else if matches!(main, Some("p" | "t" | "k")) && tense(v, after_glottal) && !(short_before_r && !after_glottal) {
             l = match l {
                 'ᄑ' => 'ᄈ',
                 'ᄐ' => 'ᄄ',

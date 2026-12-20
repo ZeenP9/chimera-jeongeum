@@ -53,12 +53,12 @@ fn hungarian_is_written_as_the_book_writes_it() {
         ("kutyus", "꾸튜ᇹᄉᆛ", "ku cuʃ"),
         // s zs cs dzs 는 y 줄, i ü 앞은 ㅟ
         ("csiga", "취ᇹᄀᆟ", "tʃi gɒ"), // 단모음 i 는 ᅵᇹ (저자 2026-12-20)
-        ("csütörtök", "취ᄄᆚᄛᅠᄄᆚᆿ", "tʃy tøɾ tøk"),
+        ("csütörtök", "취ᄐᆚᄛᅠᄄᆚᆿ", "tʃy tøɾ tøk"),
         ("sem", "섐", "ʃɛm"),
         ("szem", "쌤", "sɛm"),
         ("gyümölcs", "귀ᄆᆚᆯᄎᆛ", "ɟy møltʃ"),
         // r: 파열음 앞은 받침 없는 작은 ᄛ, 그 밖의 종성은 ퟛ
-        ("kert", "깨ᄛᅠ트", "kɛɾt"),
+        ("kert", "캐ᄛᅠ트", "kɛɾt"),
         ("bárhol", "바ퟛ홀", "baːɾ hol"),
         ("már", "마ퟛ", "maːɾ"),
         // 받침 자리가 찬 뒤의 k 는 낱자, 모음 앞 l 은 앞 블록에도 ㄹ
@@ -239,9 +239,9 @@ fn hungarian_links_across_words() {
         // egy 는 늘 받침 ㄱ, 뒤에 잇지 않는다 (저자 2026-12-19 「배ᅀᅡᄛᅢ기 가 아니고 배ᅀᅡᄛᅢᆨ」)
         ("bezár egy", "배ᅀᅡᄛᅢᆨ", "bɛ zaː ɾɛɟ"),
         ("bezár egy ajtó", "배ᅀᅡᄛᅢᆨᄋᆟ이토ː", "bɛ zaː ɾɛɟ ɒj toː"),
-        ("egy csók, egy kert", "액춐ː액깨ᄛᅠ트", "ɛc tʃoːk ɛc kɛɾt"),
+        ("egy csók, egy kert", "액춐ː액캐ᄛᅠ트", "ɛc tʃoːk ɛc kɛɾt"),
         // 이어 받은 초성은 다음 낱말의 동화에서도 남는다
-        ("titok az kert", "띠또ᄁᆟ쓰깨ᄛᅠ트", "ti to kɒs kɛɾt"),
+        ("titok az kert", "띠또ᄁᆟ쓰캐ᄛᅠ트", "ti to kɒs kɛɾt"),
         // 끝 h 는 소리가 없어 잇지 않는다; 겹자음은 하나만 넘어간다
         ("méh a", "미ᄋᆟ", "meː ɒ"),
         // L-vocalization 의 ᅌ 에는 잇지 않는다 (저자 2026-12-19 「파ᅌᅡ 모트」 → 책 ᅗᅵᆫㆆ킾 ᅌᅡ모트)
@@ -310,6 +310,16 @@ fn heard_length_e_and_sz() {
         ("fénykép", "ᅗᅵᆫᇹ킾", "feːɲ keːp"),
         ("visz", "ᄫᅵ쓰", "vis"),
     ]);
+}
+
+/// r 앞의 단모음은 장모음처럼 들린다 (저자 2026-12-20 일반 원칙: kert 캐ᄛ트, csütörtök 취ᄐᆚퟛᄄᆚᆿ)
+#[test]
+fn short_vowel_before_r_counts_as_long() {
+    for (w, want) in [("kert", "캐ᄛᅠ트"), ("csütörtök", "취ᄐᆚᄛᅠᄄᆚᆿ")] {
+        assert_eq!(jamo(&read_hu(w).0), jamo(want), "{w}");
+    }
+    // r 이 없으면 그대로 ㄲ ㄸ
+    assert!(read_hu("könny").0.starts_with('\u{1101}') || jamo(&read_hu("könny").0).starts_with('\u{1101}'));
 }
 
 /// 치찰음이 겹치면 뒤 음절 초성에만 적는다 (저자 2026-12-20: egészség 애기쉬그, 「'깃'이 어디서 나온거니?」)
