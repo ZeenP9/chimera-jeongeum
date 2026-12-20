@@ -10,8 +10,8 @@
 //! ó 만으로는 신호로 삼지 않는다 (폴란드어·스페인어에도 있다).
 //!
 //! 표기 (책 190쪽 표):
-//! - 모음 a ᆟ [ɒ] · á ㅏ · e ㅐ · é ㅔ · i ㅣ · o ㅗ · ö ᆚ · u ㅜ · ü ᆛ. 장모음 í ó ő ú ű 는 뒤에 ː (ㅣː ㅗː ᆚː ㅜː ᆛː).
-//!   á é 는 소리 바탕이 다른 짝 (a/á, e/é) 이라 ː 를 붙이지 않는다. é 는 ㅔ/ㅣ 둘 다 허용 (저자) 이나 기계는 ㅔ 로 적는다.
+//! - 모음 a ᆟ [ɒ] · á ㅏ · e ㅐ · é ㅣ · i ㅣ · o ㅗ · ö ᆚ · u ㅜ · ü ᆛ. 장모음 í ó ő ú ű 는 뒤에 ː (ㅣː ㅗː ᆚː ㅜː ᆛː).
+//!   á é 는 소리 바탕이 다른 짝 (a/á, e/é) 이라 ː 를 붙이지 않는다. é 는 기본값 ㅣ, ː 없이 (저자 2026-12-20).
 //! - 자음 b ㅂ · d ㄷ · g ㄱ · f ㆄ · v ㅸ · m ㅁ · n ㄴ · l ㄹ · h ㅎ · sz ㅅ · z ㅿ · c ᄎᆞᇹ · dz ㅈ.
 //!   gy ny ty ly·j 는 ㅣ 를 품은 자음이라 y 줄 모음으로 적는다 (gye 걔, nyá 냐, tyú 튜ᇹ, ja 여). ty 와 c 는 열린
 //!   음절에 ᇹ (티ᇹ, 치ᇹ). s zs cs dzs 도 y 줄이되 i 와 ü 앞은 ㅟ (si 쉬, csi 취), ö 앞은 ᆈ (csö ᄎᆈ).
@@ -22,12 +22,12 @@
 //!      (저자 2026-12-19: e a 도 단모음; í ú ű 는 노래에서 짧게 들린다, tűz ᄄᆛᅀ)
 //!   받침과 모음 없는 p t k 는 ㅍ ㅌ ㅋ 이다: ㄲ ㄸ ㅃ 는 CODA 표 (책 275쪽) 에 없는 종성이다.
 //! - r: 초성 ᄛ, 종성 ퟛ (bárhol 바ퟛ홀). 뒤에 파열음이 오면, 또 다음 음절을 여는 파찰음·ny 가 오면 받침 없는 작은 ᄛ
-//!   (kert 깨ᄛ트, gyertya 걔ᄛ텨ᇹ, hercegnő 해ᄛ채ᇹ그ᄂᆚː, szörnyű ᄉᆚᄛ뉘ː: `r_small`).
-//! - 음절을 닫는 무성 파열음 p t k 는 받침 (csak 쳨, itt 잍), 받침 자리가 찼으면 낱자 (szilánk 시ᇙ랑ㅋ),
+//!   (kert 깨ᄛ트, gyertya 걔ᄛ텨ᇹ, hercegnő 해ᄛ채ᇹ그ᄂᆚː, szörnyű ᄊᆚᄛ뉘ː: `r_small`).
+//! - 음절을 닫는 무성 파열음 p t k 는 받침 (csak 쳨, itt 잍), 받침 자리가 찼으면 낱자 (szilánk 씰랑ㅋ),
 //!   울림소리 l m n ny r 앞에서는 터지므로 ㅡ 블록 (hit remény 히트 ᄛᅦ…). 그 밖의 모음 없는 자음은 ㅡ 블록이나
-//!   제 꼴 (드 그 브 스 ᅀᅳ ᄉᆛ ᄎᆛ ᅀᆛ ᄌᆛ ᄎᆞᇹ 기 니 이, 낱자 ㆄ ㅸ). 종성 j·ly 는 제 블록 '이' (jajszó 여이소ː).
+//!   제 꼴 (드 그 브 스 ᅀᅳ ᄉᆛ ᄎᆛ ᅀᆛ ᄌᆛ ᄎᆞᇹ 기 니 이, 낱자 ㆄ ㅸ). 종성 j·ly 는 제 블록 '이' (jajszó 여이쏘ː).
 //! - 겹자음 (tt ll ssz nny …) 은 모음 사이에서 앞 음절 받침 + 뒤 음절 초성 (fullaszt ㆄ울라스트), 낱말 끝에서는
-//!   받침 + ː (kell 깰ː, 저자 2026-12-19: ~ 는 비격식 표기). 모음 앞의 l 은 앞 블록에도 ㄹ (책 szilánk 실랑ㅋ; 단모음 i 의 ᇹ 와는 ㄹㆆ: 시ᇙ랑ㅋ).
+//!   받침 + ː (kell 깰ː, 저자 2026-12-19: ~ 는 비격식 표기). 모음 앞의 l 은 앞 블록에도 ㄹ (szilánk 씰랑ㅋ; 단모음 i 의 ᇹ 와는 ㄹㆆ: világ ᄫᅵᇙ라그).
 //!
 //! 동화 (正音은 바뀐 소리를 적는다, 책 191쪽 "실제발음 중에서"):
 //! 1. 유·무성 역행 동화: 장애음이 이어지면 앞 소리가 뒤 소리의 유·무성을 따른다. 낱말 경계도 넘는다 (`leans_on`).
@@ -36,7 +36,7 @@
 //! 3. 치찰음 동화: t d ty gy + s sz z zs → 긴 파찰음 (barátság [tʃː] ᄇᆟᄛᅡᇀ챠그, bújhatsz [tsː] …ᇀ쯔);
 //!    치찰음끼리는 뒤 소리로 (egészség [ʃː]).
 //! 4. n 의 위치 동화: p b 앞 [m] ㅁ, k g 앞 [ŋ] ㅇ (színpad 심ᄈᆟ드, munka 뭉꺼).
-//! 5. 낱말 끝 h 탈락 (méh 메, doh 도).
+//! 5. 낱말 끝 h 탈락 (méh 미, doh 도).
 //!
 //! 소리: 모음 [ɒ a ɛ e i o ø u y], 장모음은 1.7 배 길이; 자음은 철자의 IPA (r 은 [ɾ], 낱말 끝 겹자음은 1.6 배).
 //! 무성 파열음의 기식은 엔진 기본값 그대로다 (폴란드어와 같은 까닭: 기식을 빼면 [d] 처럼 들린다).
@@ -391,7 +391,8 @@ fn lead(k: &str) -> (char, Row) {
         "l" => ('ᄅ', Row::Plain),
         "r" => ('\u{111b}', Row::Plain), // ᄛ
         "h" | "x" => ('ᄒ', Row::Plain),
-        "s" => ('ᄉ', Row::Plain),
+        // sz 는 ㅆ (저자 2026-12-20, személy 쌔미이)
+        "s" => ('ᄊ', Row::Plain),
         "z" => ('\u{1140}', Row::Plain), // ᅀ
         "ts" => ('ᄎ', Row::Plain),
         "dz" => ('ᄌ', Row::Plain),
@@ -417,7 +418,8 @@ fn vowel(k: &str, row: Row) -> char {
             "ɒ" => '\u{119f}', // ᆟ
             "a" => 'ᅡ',
             "ɛ" => 'ᅢ',
-            "e" => 'ᅦ',
+            // é 는 ㅣ, ː 없이 (저자 2026-12-20: í ᅵː, 단모음 i ᅵᇹ 과 구분된다)
+            "e" => 'ᅵ',
             "i" => 'ᅵ',
             "o" => 'ᅩ',
             "ø" => '\u{119a}', // ᆚ
@@ -428,9 +430,8 @@ fn vowel(k: &str, row: Row) -> char {
             "ɒ" => 'ᅧ',
             "a" => 'ᅣ',
             "ɛ" => 'ᅤ',
-            "e" => 'ᅨ',
-            "i" if row == Row::Sib => 'ᅱ',
-            "i" => 'ᅵ',
+            "i" | "e" if row == Row::Sib => 'ᅱ',
+            "i" | "e" => 'ᅵ',
             "o" => 'ᅭ',
             "ø" => '\u{1188}', // ᆈ (csönd ᄎᆈᆫ드)
             "u" => 'ᅲ',
@@ -526,7 +527,7 @@ fn stop(k: &str) -> bool {
 
 /// r 뒤에 오면 r 을 받침 ퟛ 이 아니라 받침 없는 작은 ᄛ 으로 적는 소리 (책 새 판의 가사에서, 저자 2026-12-19 지적).
 /// 파열음 앞은 늘 (kert 깨ᄛ트, gyertya 걔ᄛ텨ᇹ), 파찰음과 ny 앞은 그 소리가 다음 음절을 열 때만 (hercegnő 해ᄛ채ᇹ그ᄂᆚː,
-/// szörnyű ᄉᆚᄛ뉘ː; 낱말 끝 álarc 알ᄋᆟퟛᄎᆞᇹ 은 책대로 ퟛ). 마찰음·n 앞 (bárhol 바ퟛ홀, sorsod 쇼ퟛ쇼드, tűrnéd ᄄᆛퟛː네드)
+/// szörnyű ᄊᆚᄛ뉘ː; 낱말 끝 álarc 알ᄋᆟퟛᄎᆞᇹ 은 책대로 ퟛ). 마찰음·n 앞 (bárhol 바ퟛ홀, sorsod 쇼ퟛ쇼드, tűrnéd ᄄᆛퟛː니드)
 /// 과 낱말 끝은 ퟛ
 fn r_small(k: &str, opens_next: bool) -> bool {
     stop(k) || opens_next && matches!(k, "ts" | "dz" | "tʃ" | "dʒ" | "ɲ")
@@ -599,6 +600,9 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
             pieces.push(bare(p.k));
         }
         let after_glottal = glottal;
+        // r 앞의 단모음 i 는 길게 들린다 (저자 2026-12-20, király 키ᄛᅡ이): p t k 는 ㅋ ㅍ ㅌ, ᇹ 없음. p t k 는 철자가 아니라
+        // 들리는 모음 길이를 따른다
+        let i_before_r = v.k == "i" && !v.long && ps.get(i + 1).is_some_and(|p| p.k == "r");
         let (mut l, mut row) = main.map(lead).unwrap_or(('ᄋ', Row::Plain));
         // ː 를 붙이는 장모음 앞의 gy 는 ᅀ 줄 (책 gyógyító ᅀᅭːᅀᅱ토ː, 저자 2026-12-19 「요ᅀᅵ토 정도로 들린다」):
         // 혀가 덜 닿아 [ʝ] 쪽으로 들린다. 단모음 앞은 ㄱ 줄 그대로 (gyertya 걔ᄛ텨ᇹ, legyen 래걘)
@@ -614,7 +618,7 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                 'ᄐ' => 'ᄃ',
                 _ => 'ᄀ',
             };
-        } else if matches!(main, Some("p" | "t" | "k")) && tense(v, after_glottal) {
+        } else if matches!(main, Some("p" | "t" | "k")) && tense(v, after_glottal) && !(i_before_r && !after_glottal) {
             l = match l {
                 'ᄑ' => 'ᄈ',
                 'ᄐ' => 'ᄄ',
@@ -717,7 +721,7 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                     put(c, &mut tail, &mut nucleus);
                     host_closed = true;
                 }
-                // 받침 자리가 찬 뒤의 p t k 는 낱자 (szilánk 시ᇙ랑ㅋ); ㅡ 블록 뒤에서는 ㅡ 블록 (kert 깨ᄛ트)
+                // 받침 자리가 찬 뒤의 p t k 는 낱자 (szilánk 씰랑ㅋ); ㅡ 블록 뒤에서는 ㅡ 블록 (kert 깨ᄛ트)
                 "p" | "t" | "k" if host_closed && tail.is_empty() => {
                     tail.push(Piece::Raw(match k {
                         "p" => "ㅍ",
@@ -739,7 +743,7 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                 }
             }
             glottal = true;
-        } else if v.k == "i" && !v.long && tail.is_empty() && nucleus.open() && !matches!(l, 'ᄁ' | 'ᄄ' | 'ᄈ' | 'ᄊ' | 'ᄍ') {
+        } else if v.k == "i" && !v.long && !i_before_r && tail.is_empty() && nucleus.open() && !matches!(l, 'ᄁ' | 'ᄄ' | 'ᄈ' | 'ᄊ' | 'ᄍ') {
             // 단모음 i 는 ᅵᇹ (저자 2026-12-20). 받침이 없는 음절에만. ㆆ 는 초성에 오든 종성에 오든 음절에 미치는
             // 효과가 같고 경음 초성은 이미 ㆆ 를 품으므로 (ㆆ+ㄱㄷㅂㅈ = ㄲㄸㅃㅉ) 경음 뒤에는 적지 않는다 (ki 끼, titok 띠똨).
             // 뒤 p t k 를 ㅃ ㄸ ㄲ 로 바꾸지는 않는다
