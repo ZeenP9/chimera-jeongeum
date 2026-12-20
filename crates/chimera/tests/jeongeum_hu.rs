@@ -81,7 +81,7 @@ fn p_t_k_follow_the_vowel_they_are_sung_with() {
         ("széttép", "앁팊", "seːt teːp"),
         ("pók", "퐄ː", "poːk"),
         // 높은 장모음 í ú ű 와 결합: ㅃ ㄸ ㄲ (저자 2026-12-19, tűz ᄄᆛᅀ)
-        ("tűrnéd", "ᄄᆛퟛː닏", "tyːɾ neːd"),
+        ("tűrnéd", "ᄄᆛퟛː니드", "tyːɾ neːd"),
         ("tűz", "ᄄᆛːᅀᅳ", "tyːz"),
         ("kút", "꿑ː", "kuːt"),
         // 단모음 i ü u o ö 와 결합: ㅃ ㄸ ㄲ
@@ -221,7 +221,7 @@ fn hungarian_after_the_author_listened() {
         ("hercegnő", "해ᄛᅠ채ᇹ그ᄂᆚː", "hɛɾ tsɛg nøː"),
         ("szörnyű", "ᄊᆚᄛᅠ뉘ː", "søɾ ɲyː"),
         ("álarc", "알ᄋᆟퟛᄎᆞᇹ", "aːl ɒɾts"),
-        ("tűrnéd", "ᄄᆛퟛː닏", "tyːɾ neːd"),
+        ("tűrnéd", "ᄄᆛퟛː니드", "tyːɾ neːd"),
         // ː 를 붙이는 장모음 앞 gy 는 ᅀ 줄, 단모음 앞은 ㄱ 줄
         ("gyógyító", "ᅀᅭːᅀᅱː토ː", "ɟoː ɟiː toː"),
         ("gyertya", "걔ᄛᅠ텨ᇹ", "ɟɛɾ cɒ"),
@@ -336,7 +336,7 @@ fn after_the_manuscript_table() {
         ("Ölel", "ᄋᆚᆯ랠", "ø lɛl"),
         ("talán", "ᄄᆟ란", "tɒ laːn"),
         ("csók", "춐ː", "tʃoːk"),
-        ("véd", "ᄫᅵᆮ", "veːd"),
+        ("véd", "ᄫᅵ드", "veːd"),
         ("még", "믹", "meːg"),
         ("hit", "힡", "hit"),
     ]);
@@ -367,5 +367,15 @@ fn hungarian_l() {
         ("család", "쳐라드", "tʃɒ laːd"),
         ("világ", "ᄫᅵᇙ락", "vi laːg"),
         ("szilánk", "씰랑ㅋ", "si laːŋk"),
+    ]);
+}
+
+/// 낱말 끝 철자 d 는 늘 드, 무성화돼도 (저자 2026-12-20 밤)
+#[test]
+fn final_spelled_d_is_de() {
+    check(&[
+        ("véd", "ᄫᅵ드", "veːd"),
+        ("rád talál", "ᄛᅡ드ᄄᆟ랄", "ɾaːt tɒ laːl"),
+        ("fényed halvány", "ᅗᅵ냬드ᄒᆟᆯᄫᅡᆫᇹ", "feː ɲɛt hɒl vaːɲ"),
     ]);
 }

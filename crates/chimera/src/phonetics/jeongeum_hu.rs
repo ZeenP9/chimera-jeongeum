@@ -95,13 +95,15 @@ struct Ph {
     long: bool,
     /// 이 소리 앞이 합성어·접두사 경계 (`stems`)
     brk: bool,
+    /// 동화 전의 소리 (철자가 정하는 표기에 쓴다: 낱말 끝 철자 d 는 무성화돼도 드)
+    spelled: &'static str,
 }
 
 fn con(k: &'static str) -> Ph {
-    Ph { k, vowel: false, long: false, brk: false }
+    Ph { k, vowel: false, long: false, brk: false, spelled: k }
 }
 fn vow(k: &'static str, long: bool) -> Ph {
-    Ph { k, vowel: true, long, brk: false }
+    Ph { k, vowel: true, long, brk: false, spelled: k }
 }
 
 /// 합성어·접두사 줄기: '|' 가 경계 자리, 낱말 첫머리에서 찾는다. 철자로는 알 수 없는 음절 경계 (meg|áll 은
@@ -527,7 +529,7 @@ fn stop(k: &str) -> bool {
 
 /// r 뒤에 오면 r 을 받침 ퟛ 이 아니라 받침 없는 작은 ᄛ 으로 적는 소리 (책 새 판의 가사에서, 저자 2026-12-19 지적).
 /// 파열음 앞은 늘 (kert 깨ᄛ트, gyertya 걔ᄛ텨ᇹ), 파찰음과 ny 앞은 그 소리가 다음 음절을 열 때만 (hercegnő 해ᄛ채ᇹ그ᄂᆚː,
-/// szörnyű ᄊᆚᄛ뉘ː; 낱말 끝 álarc 알ᄋᆟퟛᄎᆞᇹ 은 책대로 ퟛ). 마찰음·n 앞 (bárhol 바ퟛ홀, sorsod 쇼ퟛ쇼드, tűrnéd ᄄᆛퟛː닏)
+/// szörnyű ᄊᆚᄛ뉘ː; 낱말 끝 álarc 알ᄋᆟퟛᄎᆞᇹ 은 책대로 ퟛ). 마찰음·n 앞 (bárhol 바ퟛ홀, sorsod 쇼ퟛ쇼드, tűrnéd ᄄᆛퟛː니드)
 /// 과 낱말 끝은 ퟛ
 fn r_small(k: &str, opens_next: bool) -> bool {
     stop(k) || opens_next && matches!(k, "ts" | "dz" | "tʃ" | "dʒ" | "ɲ")
@@ -727,12 +729,11 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                 }
                 "p" | "t" | "k" if follows.is_some_and(sonorant) => tail.push(bare(k)),
                 // 낱말 끝 파열음 하나는 받침. 받침의 꼴은 초성의 갈래를 따른다 (저자 2026-12-20): 초성이 ㅋ ㅌ ㅍ ㅊ ㅎ ㆄ 이면
-                // ㅋ ㅌ ㅍ (csók 춐ː, hit 힡), 그 밖은 ㄱ ㄷ ㅂ (átok 아독, véd ᄫᅵᆮ, még 믹). 된소리 초성은 소리대로 (titok 띠똨)
-                // 낱말 끝 d 는 o ö u ü 뒤에서 ㅡ 블록 드, 장모음이어도 ː 없이 (저자 2026-12-20: erőd 애ᄛᆚ드, sorsod 쇼ퟛ쇼드,
-                // világod ᄫᅵᇙ라고드; véd ᄫᅵᆮ, fényed 앧 처럼 a e i 뒤는 받침)
-                // a á 뒤도 드 (저자 2026-12-20 밤, család 쳐라드)
-                "d" if last && coda_list.len() == 1 && matches!(v.k, "o" | "ø" | "u" | "y" | "ɒ" | "a") => {
-                    tail.push(bare(k));
+                // ㅋ ㅌ ㅍ (csók 춐ː, hit 힡), 그 밖은 ㄱ ㄷ ㅂ (átok 아독, véd ᄫᅵ드, még 믹). 된소리 초성은 소리대로 (titok 띠똨)
+                // 낱말 끝 철자 d 는 늘 ㅡ 블록 드, 무성화돼도 (소리는 [t]) 드, 장모음이어도 ː 없이 (저자 2026-12-20 밤
+                // 「헝가리 단어끝 철자 d는 '드'로」: erőd 애ᄛᆚ드, család 쳐라드, véd ᄫᅵ드)
+                _ if last && coda_list.len() == 1 && p.spelled == "d" => {
+                    tail.push(bare("d"));
                     long_mark = false;
                 }
                 "p" | "t" | "k" | "b" | "d" | "g" if last && coda_list.len() == 1 && host_open => {
