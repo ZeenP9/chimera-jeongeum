@@ -117,9 +117,9 @@ fn hungarian_writes_the_assimilated_sound() {
         // 3. 치찰음 동화: t d + s sz → 긴 파찰음, 치찰음끼리는 뒤 소리
         ("barátság", "ᄇᆟᄛᅡᇀ챠그", "bɒ ɾaːtʃ tʃaːg"),
         ("bújhatsz", "부ː이ᄒᆟᇀ쯔", "buːj hɒtsː"),
-        ("egészség", "애깃쉬그", "ɛ geːʃ ʃeːg"),
+        ("egészség", "애기쉬그", "ɛ geːʃ ʃeːg"),
         // község 의 zs 는 겹글자가 아니다 (köz + ség)
-        ("község", "ᄁᆚᆺ쉬그", "køʃ ʃeːg"),
+        ("község", "ᄁᆚ쉬그", "køʃ ʃeːg"),
         // 4. n 의 위치 동화
         ("színpad", "씸ːᄈᆟ드", "siːm pɒd"),
         ("munka", "뭉ᄁᆟ", "muŋ kɒ"),
@@ -128,7 +128,7 @@ fn hungarian_writes_the_assimilated_sound() {
     ]);
     // 유·무성 동화는 낱말 경계를 넘는다: egy kert 의 gy 는 [c]
     assert_eq!(read_hu("egy kert").1, "ɛc kɛɾt");
-    // egy 는 모음 앞에서도 잇지 않는다 (책 ᄛᅢᆨᄋᆟᆯ토ː); 다른 낱말은 잇는다 (fogy az ᅗᅩ 겨)
+    // egy 는 모음 앞에서도 잇지 않는다 (책 ᄛᅢᆨᄋᆟᆯ토ː); 다른 낱말은 잇는다 (titok a 띠또ᄁᆟ)
     assert_eq!(read_hu("egy ajtó").1, "ɛɟ ɒj toː");
     // 울림소리 앞의 t 는 터지므로 ㅡ 블록 (책: hit remény 히트ᄛᅦ…), 그 밖에는 받침
     assert_eq!(jamo(&read_hu("hit remény").0), jamo("히트ᄛᅢ민ᇹ"));
@@ -171,7 +171,7 @@ fn hungarian_is_found_by_its_letters() {
     // én 은 성조 붙은 병음이 아니라 헝가리어 (헝가리어 처리기가 병음보다 먼저 읽는다); n 은 és 에 이어 적는다
     let s = lyrics_to_syllables("én és ő", &EnglishG2P::new());
     assert_eq!(s[0].jeongeum.as_deref(), Some("이"));
-    assert_eq!(s[1].jeongeum.as_deref(), Some("니"));
+    assert_eq!(s[1].jeongeum.as_deref(), Some("니ᄉᆛ")); // ő 는 장모음이라 잇지 않는다
 }
 
 /// 검토에서 찾은 것 (2026-12-19): 영어 가사의 é + ly·ty 는 헝가리어가 아니고, 모음 없는 낱말 s (= és) 는 뒤 낱말에
@@ -228,12 +228,12 @@ fn hungarian_after_the_author_listened() {
     ]);
 }
 
-/// 연음 (저자 2026-12-19 「이어 적기 (책처럼)」): 낱말 끝 자음은 모음으로 시작하는 뒤 낱말의 첫 초성이 된다.
+/// 연음 (저자 2026-12-19 「이어 적기 (책처럼)」, 2026-12-20 잇지 않는 자리): 낱말 끝 자음은 모음으로 시작하는 뒤 낱말의 첫 초성이 된다.
 /// 소리도 옮긴다. 쉼표에서는 잇지 않고, 앞에서 이어 받은 초성은 다음 잇기에서도 남는다 (fogy az idő)
 #[test]
 fn hungarian_links_across_words() {
     check(&[
-        ("fogy az idő", "ᅗᅩ겨ᅀᅵᇹᄃᆚː", "fo ɟɒ zi døː"),
+        ("fogy az idő", "ᅗᅩ기ᄋᆟᅀᅵᇹᄃᆚː", "foɟ ɒ zi døː"),
         ("ez a", "애ᅀᆟ", "ɛ zɒ"),
         ("titok a", "띠또ᄁᆟ", "ti to kɒ"),
         // egy 는 늘 받침 ㄱ, 뒤에 잇지 않는다 (저자 2026-12-19 「배ᅀᅡᄛᅢ기 가 아니고 배ᅀᅡᄛᅢᆨ」)
@@ -241,12 +241,19 @@ fn hungarian_links_across_words() {
         ("bezár egy ajtó", "배ᅀᅡᄛᅢᆨᄋᆟ이토ː", "bɛ zaː ɾɛɟ ɒj toː"),
         ("egy csók, egy kert", "액춐ː액깨ᄛᅠ트", "ɛc tʃoːk ɛc kɛɾt"),
         // 이어 받은 초성은 다음 낱말의 동화에서도 남는다
-        ("fogy az kert", "ᅗᅩ겨쓰깨ᄛᅠ트", "fo ɟɒs kɛɾt"),
+        ("titok az kert", "띠또ᄁᆟ쓰깨ᄛᅠ트", "ti to kɒs kɛɾt"),
         // 끝 h 는 소리가 없어 잇지 않는다; 겹자음은 하나만 넘어간다
         ("méh a", "미ᄋᆟ", "meː ɒ"),
         // L-vocalization 의 ᅌ 에는 잇지 않는다 (저자 2026-12-19 「파ᅌᅡ 모트」 → 책 ᅗᅵᆫㆆ킾 ᅌᅡ모트)
         ("fénykép álmot", "ᅗᅵᆫᇹ킾ᅌᅡᆯ뫁", "feːɲ keːp aːl mot"),
-        ("kell a", "깰ᄅᆟ", "kɛl lɒ"),
+        // 잇지 않는 자리 (저자 2026-12-20): 앞 낱말이 l y 로 끝날 때, 뒤 낱말이 장모음 (é 는 아님) 으로 시작할 때
+        ("kell a", "깰ːᄋᆟ", "kɛlː ɒ"),
+        ("Ölel a", "ᄋᆚᆯ랠ᄋᆟ", "ø lɛl ɒ"),
+        ("vagy el", "ᄫᆟ기앨", "vɒɟ ɛl"),
+        ("lángban álló", "랑그ᄇᆟᆫ알로ː", "laːŋg bɒn aːl loː"),
+        ("Lesz új", "래쓰우ː이", "lɛs uːj"),
+        ("óv és", "오ːᄫᅵᄉᆛ", "oː veːʃ"),
+        ("máglyán ég", "마그야니그", "maːg jaː neːg"),
         // L-vocalization 은 낱말 안에서만 (másról szól 의 l 뒤 sz 는 뒤 낱말)
         ("másról szól", "마ᄉᆛᄛᅩᆯː쏠ː", "maːʃ ɾoːl soːl"),
     ]);
@@ -302,5 +309,18 @@ fn heard_length_e_and_sz() {
         ("személy", "쌔미이", "sɛ meːj"),
         ("fénykép", "ᅗᅵᆫᇹ킾", "feːɲ keːp"),
         ("visz", "ᄫᅵ쓰", "vis"),
+    ]);
+}
+
+/// 치찰음이 겹치면 뒤 음절 초성에만 적는다 (저자 2026-12-20: egészség 애기쉬그, 「'깃'이 어디서 나온거니?」)
+#[test]
+fn sibilant_geminates_are_written_once() {
+    check(&[
+        ("egészség", "애기쉬그", "ɛ geːʃ ʃeːg"),
+        ("község", "ᄁᆚ쉬그", "køʃ ʃeːg"),
+        ("házszám", "하쌈", "haːs saːm"),
+        ("hosszú", "호쑤ː", "hos suː"),
+        // 낱말 끝은 그대로 ː
+        ("rossz", "ᄛᅩᆺː", "ɾosː"),
     ]);
 }

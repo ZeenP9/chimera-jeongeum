@@ -661,6 +661,11 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
                 }
             };
             let gem_first = !last && j + 1 == coda_list.len() && after == Some(k) || final_gem && j + 1 == coda_list.len();
+            // 치찰음이 겹치면 (동화 egészség, 철자 asszony) 뒤 음절 초성에만 적는다 (저자 2026-12-20, egészség 애기쉬그:
+            // 받침 ㅅ 은 없다). 낱말 끝 겹자음은 그대로 ː
+            if gem_first && !final_gem && matches!(k, "s" | "ʃ" | "z" | "ʒ") {
+                continue;
+            }
             if gem_first && k != "j" {
                 if let Some(c) = gem_jong(k).filter(|_| host_open) {
                     put(c, &mut tail, &mut nucleus);
@@ -876,7 +881,7 @@ impl FrontEnd for JeongeumHungarian {
     /// (egy kert [c k]), 울림소리 앞의 p t k 는 ㅡ 블록이다 (hit remény 히트 ᄛᅦ…). 正音 층과 소리를 바꾸고,
     /// 철자 (`text`) 와 앞 낱말 (s) 에서 붙은 글자는 그대로 둔다.
     /// 뒤 낱말이 모음으로 시작하면 이 낱말의 끝 자음을 그 모음에 이어 적는다 (연음, 책 189쪽, 저자 2026-12-19:
-    /// fogy az idő ᅗᅩ겨 ᅀᅵᄃᆚː, bezár egy 배ᅀᅡ ᄛᅢ…, ez a 애ᅀᆟ). 소리도 옮긴다: 그 자음은 뒤 낱말 첫 음절의 초성이다
+    /// titok a 띠또 ᄁᆟ, ez a 애ᅀᆟ; 잇지 않는 자리는 아래). 소리도 옮긴다: 그 자음은 뒤 낱말 첫 음절의 초성이다
     fn leans_on(&self, prev: &str, word: &mut [Syllable], next: &mut [Syllable]) {
         let Some(first) = next.first() else { return };
         let plain = read(None, prev, None);
@@ -899,9 +904,14 @@ impl FrontEnd for JeongeumHungarian {
         // L-vocalization 으로 ᅌ 이 첫소리 자리에 선 낱말 (álmot ᅌᅡᆯ모트) 에는 잇지 않는다: 책 ᅗᅵᆫㆆ킾 ᅌᅡ모트
         // (저자 2026-12-19: 이어 적으면 파ᅌᅡ 모트 가 됐다)
         let lvoc_next = first.jeongeum.as_deref().is_some_and(|j| j.starts_with('\u{114c}'));
-        if vowel_next && ends_in_consonant && !melisma && !vowelless(prev) && !is_egy(prev) && !lvoc_next {
+        let spelled: String = next.iter().map(|s| s.text.as_str()).collect();
+        // 잇지 않는 자리 (저자 2026-12-20, 프랑스어 연음처럼 앞뒤 낱말에 따라): 뒤 낱말이 장모음 á ó ő í ú ű 로 시작할 때
+        // (é 는 正音 에서 ㅣ, 중간 길이라 장모음으로 치지 않는다: óv és 오ᄫᅵ슈), 앞 낱말이 l 이나 y (gy ny ty ly) 로 끝날 때
+        // (Ölel a, vagy el ᄫᅡ기 앨)
+        let long_next = phonemes(&spelled).first().is_some_and(|p| p.vowel && p.long && p.k != "e");
+        let l_or_y = prev.chars().rev().find(|c| c.is_alphabetic()).is_some_and(|c| matches!(c.to_ascii_lowercase(), 'l' | 'y'));
+        if vowel_next && ends_in_consonant && !melisma && !vowelless(prev) && !is_egy(prev) && !lvoc_next && !long_next && !l_or_y {
             // 이 낱말 + 뒤 낱말을 한 줄로 읽고 다시 나눈다
-            let spelled: String = next.iter().map(|s| s.text.as_str()).collect();
             let mut ps = lead.clone();
             ps.extend(phonemes(prev));
             let n_a = plain.len();
