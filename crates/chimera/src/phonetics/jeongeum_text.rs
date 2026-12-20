@@ -32,6 +32,62 @@ use std::cell::Cell;
 thread_local! {
     static ON: Cell<bool> = const { Cell::new(false) };
     static HU: Cell<bool> = const { Cell::new(false) };
+    static FORCE: Cell<Option<Flag>> = const { Cell::new(None) };
+}
+
+/// 줄 맨 앞의 국기: 그 줄을 그 나라 말로 읽는다 (사용자 지정 2026-12-20: 글자만으로 언어를 알 수 없는 낱말, 예를 들어
+/// 베트남어 전용 글자가 없는 베트남어 낱말 앞에 🇻🇳). 국기는 글에 그대로 남는다. 모르는 국기 (아직 지원하지 않는 🇬🇷 🇳🇱 …,
+/// 잉글랜드 🏴 같은 깃발) 는 없는 것과 같다: 오류 없이 지금처럼 글자로 가린다.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Flag {
+    /// 🇻🇳 베트남어
+    Vi,
+    /// 🇭🇺 헝가리어
+    Hu,
+    /// 🇵🇱 폴란드어
+    Pl,
+    /// 🇹🇷 터키어
+    Tr,
+    /// 🇫🇷 프랑스어
+    Fr,
+    /// 🇯🇵 일본어 (한자도 일본어로)
+    Ja,
+    /// 🇨🇳 중국어 (한자는 다이얼이 고른 말)
+    Cn,
+    /// 🇹🇼 민난어 (한자는 閩)
+    Tw,
+    /// 🇺🇸 미국 영어 (북쪽 켬이어도 미국식 正音)
+    Us,
+    /// 🇬🇧 영국 영어 (북쪽 끔이어도 영국식 IPA)
+    Gb,
+    /// 🇮🇳 힌디어 (데바나가리를 서쪽 없이도 힌디어로)
+    In,
+}
+
+/// 줄 (앞 띄어쓰기는 건너뛴다) 이 지원하는 국기로 시작하면 그 국기
+pub fn flag_of(line: &str) -> Option<Flag> {
+    let mut c = line.trim_start().chars();
+    let ri = |x: char| ('\u{1F1E6}'..='\u{1F1FF}').contains(&x).then(|| (b'A' + (x as u32 - 0x1F1E6) as u8) as char);
+    let code = [ri(c.next()?)?, ri(c.next()?)?];
+    Some(match code {
+        ['V', 'N'] => Flag::Vi,
+        ['H', 'U'] => Flag::Hu,
+        ['P', 'L'] => Flag::Pl,
+        ['T', 'R'] => Flag::Tr,
+        ['F', 'R'] => Flag::Fr,
+        ['J', 'P'] => Flag::Ja,
+        ['C', 'N'] => Flag::Cn,
+        ['T', 'W'] => Flag::Tw,
+        ['U', 'S'] => Flag::Us,
+        ['G', 'B'] => Flag::Gb,
+        ['I', 'N'] => Flag::In,
+        _ => return None,
+    })
+}
+
+/// 지금 읽는 키보드 줄의 국기 (로마자 처리기를 고정한다: `lyrics_in` 이 본다)
+pub fn forced() -> Option<Flag> {
+    if ON.with(|c| c.get()) { FORCE.with(|c| c.get()) } else { None }
 }
 /// 지금 키보드의 글을 읽는 중인가: 가나 처리기가 한자의 正音 을 로마자 대신 남긴다 (jeongeum_kana.rs).
 pub fn on() -> bool {
@@ -217,32 +273,71 @@ fn layer_of<'a>(syls: impl Iterator<Item = &'a Syllable>, north: bool, sep: &str
 
 /// 입력창의 글 → 소리를 적은 글. `bits`: 네 조각 (jeongeum::MARK_I | MARK_EU | MARK_ARAE | MARK_AIN),
 /// `region`: Tone 셀렉터 (jeongeum::HAN_TONES_*, 키보드에는 mute 가 없다). 바꿀 것이 없으면 원문 그대로.
+/// 줄 맨 앞에 국기 (`flag_of`) 가 있으면 그 줄은 그 말로, 국기 없는 줄들은 지금처럼 함께 읽는다.
 pub fn convert(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, region: u8) -> String {
+    if !text.split('\n').any(|l| flag_of(l).is_some()) {
+        return convert_part(text, en, zh, bits, region, None);
+    }
+    let mut parts: Vec<(Option<Flag>, String)> = Vec::new();
+    for line in text.split('\n') {
+        let f = flag_of(line);
+        match parts.last_mut() {
+            Some((None, s)) if f.is_none() => {
+                s.push('\n');
+                s.push_str(line);
+            }
+            _ => parts.push((f, line.to_string())),
+        }
+    }
+    parts.iter().map(|(f, s)| convert_part(s, en, zh, bits, region, *f)).collect::<Vec<_>>().join("\n")
+}
+
+fn convert_part(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, region: u8, flag: Option<Flag>) -> String {
     let (was_marks, was_tones) = (marks(), han_tones());
     ON.with(|c| c.set(true));
+    FORCE.with(|c| c.set(flag));
+    // 로마자 말의 국기: 로마자 낱말은 모두 그 말 (다른 로마자 말의 자동 인식은 끈다)
+    let latin_flag = matches!(flag, Some(Flag::Vi | Flag::Hu | Flag::Pl | Flag::Tr | Flag::Fr | Flag::Us | Flag::Gb));
     let north = bits & MARK_ARAE != 0;
-    let french = bits & MARK_I != 0 && bits & MARK_EU != 0;
-    let japanese = text.chars().any(is_kana);
-    let tr = !french && text.chars().any(turkish);
+    let french = if latin_flag { flag == Some(Flag::Fr) } else { bits & MARK_I != 0 && bits & MARK_EU != 0 };
+    let japanese = match flag {
+        Some(Flag::Ja) => true,
+        Some(Flag::Cn | Flag::Tw) => false,
+        _ => text.chars().any(is_kana),
+    };
+    let region = if flag == Some(Flag::Tw) { super::jeongeum::HAN_TONES_MINNAN } else { region };
+    let tr = if latin_flag { flag == Some(Flag::Tr) } else { !french && text.chars().any(turkish) };
     // 폴란드어 글자(ą ć ę ł ń ś ź ż)가 한 자라도 있으면 글 전체의 로마자를 폴란드어로 (정키의 자동 인식을 낱말이 아니라 글 전체로)
-    let polish = !french && !tr && text.chars().any(is_polish_signal);
+    let polish = if latin_flag { flag == Some(Flag::Pl) } else { !french && !tr && text.chars().any(is_polish_signal) };
     let base = if french { (bits & !(MARK_I | MARK_EU)) | MARK_FR } else { bits };
     let latin_marks = if polish { base | MARK_I } else { base };
+    // 🇺🇸 은 북쪽 켬이어도 미국 사전으로 읽어 미국식 正音 (탭 ㄹ: water 워러ᇫ), 🇬🇧 는 북쪽 끔이어도 영국 사전으로 읽어 영국식 IPA
+    let latin_marks = match flag {
+        Some(Flag::Us) => latin_marks & !MARK_ARAE,
+        Some(Flag::Gb) => latin_marks | MARK_ARAE,
+        _ => latin_marks,
+    };
+    // 🇮🇳: 데바나가리는 서쪽 조각이 꺼져 있어도 힌디어 (서+북 = 힌디어 正音, 북쪽 끔은 IAST)
+    let deva_marks = if flag == Some(Flag::In) { base | MARK_EU } else { base };
     set_han_tones(region);
     let mut out = String::new();
     let mut latin_ipa: Vec<(usize, usize)> = Vec::new();
     let lang = if tr { Lang::Tr } else { Lang::En };
     let pieces = runs(text, japanese);
-    let latin_as_is = !north && !french && bits & (MARK_EU | MARK_AIN) != 0;
+    let latin_as_is = !latin_flag && !north && !french && bits & (MARK_EU | MARK_AIN) != 0;
     // 베트남어 낱말 (정키 jeongeum_vi.rs 의 자동 인식: 베트남 글자가 든 낱말과 그 옆의 부호 없는 베트남어 음절). 북쪽 켬이면
     // 정키처럼 正音, 북쪽 끔이면 철자 그대로 (로마자 계열이라 로마자 층이 따로 없다: jeongeum_vi.rs 머리말)
     // 베트남어 글에 섞인 베트남어 아닌 로마자 낱말 (영어 But I just can't say) 은 쓴 그대로 둔다 (사용자 지정 2026-12-20:
     // README_vietnamese_jeongeum.md 의 앱용 to_jeongeum 처럼)
-    let vi = if french || !text.chars().any(is_vietnamese_signal) { None } else { Some(JeongeumViet::for_lyrics(text)) };
+    let vi = match flag {
+        Some(Flag::Vi) => Some(JeongeumViet::every(text)),
+        _ if latin_flag || french || !text.chars().any(is_vietnamese_signal) => None,
+        _ => Some(JeongeumViet::for_lyrics(text)),
+    };
     // 헝가리어 (ő ű, 또는 한 낱말 안의 á é í ö ú ü + 겹글자 sz cs gy …; jeongeum_hu.rs): 글 전체의 로마자를 헝가리어로.
     // 북쪽 켬이면 正音, 끔이면 다른 로마자 글처럼 IPA. 정키처럼 섞인 영어 낱말도 헝가리어로 읽는다 (헝가리어 처리기는
     // 낱말마다 언어를 가리지 않는다)
-    HU.with(|c| c.set(!french && !tr && JeongeumHungarian::for_lyrics(text).on));
+    HU.with(|c| c.set(if latin_flag { flag == Some(Flag::Hu) } else { !french && !tr && JeongeumHungarian::for_lyrics(text).on }));
     // 띄어쓰기·문장부호로만 떨어진 로마자 낱말들은 한 번에 읽는다: 정키 가사 경로처럼 낱말 사이의 소리 이음
     // (프랑스어 리에종 les‿amis) 이 난다. 정키가 한 낱말로 읽은 조각들 (폴란드어 w dur ㅸ두ᄛᅳ: 홀로 선 전치사는 뒤
     // 낱말에 붙는다) 은 그 낱말 하나로 적는다. 철자가 맞지 않으면 낱말마다 따로 읽는다
@@ -309,7 +404,7 @@ pub fn convert(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, regi
                 if north { layer(&syls, true, "") } else { kana_roman(&syls) }
             }
             Kind::Han => layer(&read(base), north, if north { "" } else { " " }),
-            Kind::Deva => layer(&read(base), north, ""),
+            Kind::Deva => layer(&read(deva_marks), north, ""),
             // 모두 꺼져 있어도 아랍 문자는 ALA-LC 로 (정키는 북·남이 다 꺼지면 읽지 않는다)
             Kind::Arabic => layer(&read(if north { base } else { base | MARK_AIN }), north, ""),
         };
@@ -317,6 +412,7 @@ pub fn convert(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, regi
     }
     ON.with(|c| c.set(false));
     HU.with(|c| c.set(false));
+    FORCE.with(|c| c.set(None));
     set_marks(was_marks);
     set_han_tones(was_tones);
     if latin_ipa.is_empty() {

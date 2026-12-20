@@ -575,7 +575,26 @@ pub fn lyrics_in(text: &str, g2p: &impl WordSource, zh: &MandarinLexicon, lang: 
     let vi = super::jeongeum_vi::JeongeumViet::for_lyrics(text);
     let mut out = match lang {
         Lang::En if french => read_lyrics(text, &[&fr, &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
-        Lang::En => read_lyrics(text, &[&vi, &hu, &Pinyin, &pl, &English(g2p), &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
+        Lang::En => {
+            // 정음 키보드 줄 앞의 국기 (jeongeum_text.rs `Flag`): 로마자는 그 말 하나로만 읽는다
+            use super::jeongeum_text::Flag;
+            let vi_all;
+            let en = English(g2p);
+            let first: Option<&dyn FrontEnd> = match super::jeongeum_text::forced() {
+                Some(Flag::Vi) => {
+                    vi_all = super::jeongeum_vi::JeongeumViet::every(text);
+                    Some(&vi_all)
+                }
+                Some(Flag::Hu) => Some(&hu),
+                Some(Flag::Pl) => Some(&pl),
+                Some(Flag::Us | Flag::Gb) => Some(&en),
+                _ => None,
+            };
+            match first {
+                Some(f) => read_lyrics(text, &[f, &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
+                None => read_lyrics(text, &[&vi, &hu, &Pinyin, &pl, &en, &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
+            }
+        }
         Lang::Tr => {
             // 正音: TR 입력창의 正音 은 터키어를 적은 것으로 읽는다 (jeongeum::set_turkish). TR 창은 터키어 전용이라
             // 폴란드어 처리기는 두지 않는다 (사용자 지정 2026-12-09)

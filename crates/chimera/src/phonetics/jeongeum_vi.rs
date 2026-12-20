@@ -647,6 +647,14 @@ impl JeongeumViet {
     }
 }
 
+impl JeongeumViet {
+    /// 정음 키보드의 🇻🇳 줄 (jeongeum_text.rs `Flag::Vi`): 베트남어 음절로 읽히는 낱말은 베트남 글자가 없어도 모두
+    pub fn every(text: &str) -> Self {
+        let words = text.split(|c: char| !is_letter(c) && !matches!(c, '\u{300}'..='\u{36F}')).filter(|w| !w.is_empty()).map(str::to_lowercase).filter(|w| parse(w).is_some()).collect();
+        JeongeumViet { words }
+    }
+}
+
 impl FrontEnd for JeongeumViet {
     fn writes_jeongeum(&self) -> bool {
         true
