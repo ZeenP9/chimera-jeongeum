@@ -31,9 +31,13 @@ def ink(face, text):
 
 
 INITIALS = list(range(0x1100, 0x1113)) + [0x1140, 0x114C, 0x1157, 0x1158, 0x1159, 0x112B]
-VOWELS = list(range(0x1161, 0x1176)) + [0x119E, 0x119F, 0xD7BA, 0xD7C3, 0x119B, 0x119C, 0x1197]
+VOWELS = [chr(v) for v in list(range(0x1161, 0x1176)) + [0x119E, 0x119F, 0xD7BA, 0xD7C3, 0x119B, 0x119C, 0x1197]]
+# the font's own compound-vowel blocks (build_blocks.py): ㆍㅐ, that's ㅡㅐ, thought's ㅡㆍㅓ, ᆜ+ㅜ, ㅐ+ㅡ, ㅔ+ㅡ, ㅗ+ㅡ, ퟃ+ㅜ,
+# ᆜ+ㅛ, ᆜ+ㅗ (2026-12-20: the old list had none of them, so moves of their finals went past the deploy gate unseen)
+VOWELS += ['\u119E\u1162', '\u1173\u1162', '\u1173\u119E\u1165', '\u119C\u116E', '\u1162\u1173', '\u1166\u1173',
+           '\u1169\u1173', '\uD7C3\u116E', '\u119C\u116D', '\u119C\u1169']
 FINALS = ['', '\u11A8', '\u11AB', '\u11AF', '\u11B7', '\u11BC', '\u11C0', '\u11C1', '\u11BF', '\u11F0', '\u11F9', '\u11EB', '\u11E2',
-          '\u11AB\u11F9', '\u11EB\u11BC', '\u11F0\u11EB', '\u11B5', '\u11C2\u11C2', '\uD7DD', '\uD7DE']
+          '\u11AB\u11F9', '\u11EB\u11BC', '\u11EB\u11C0', '\u11EB\u11AB', '\u11F0\u11EB', '\u11B5', '\u11C2\u11C2', '\uD7DD', '\uD7DE']
 def changed(before_path, after_path):
     """The syllables (as jamo) the two faces draw differently, and how many were shaped."""
     a, b = load(before_path), load(after_path)
@@ -41,7 +45,7 @@ def changed(before_path, after_path):
     for v in VOWELS:
         for l in INITIALS:
             for t in FINALS:
-                s = chr(l) + chr(v) + t; n += 1
+                s = chr(l) + v + t; n += 1
                 if ink(a, s) != ink(b, s):
                     diff.append(s)
     return diff, n
