@@ -111,6 +111,13 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     ("was a dog, days go", N, 1, "워ᅀᅳ ᅙᆞ ᄃᆟ그, 데이ᅀᅳ 고"),
     ("themselves", N, 1, "드ᇫᅟힺᆷ셀ㅸᅀᅠ"),
     ("kız ve oğlan", N, 1, "크ᅀᅠ ᄫᅦ 오ㆁ란"),
+    // 베트남어 (정키 jeongeum_vi.rs 그대로, 사용자 지정 2026-12-20): 베트남 글자가 있으면 자동 인식, 성조는 안 적음.
+    // 북쪽 켬 = 正音 (README_vietnamese_jeongeum.md 의 실행 예), 북쪽 끔 = 철자 그대로
+    ("Em mới là người yêu anh", N, 1, "엠 ᄆힺ이 랑 으ᄋힺ이 ᅙᅲ 아ᅙᅵ"),
+    ("Ta ngồi bên nhau, là người", N, 1, "땅 오이 `벤 냐우, 랑 으ᄋힺ이"),
+    ("Trong lòng em giờ đây từng cảm xúc bất thường", N, 1, "츠ᅌᆟᆼ ᄅᆟᆼ 엠 ᅀᅧ `데이 뜽 깜 쑥 `벝 트ᄋힺᆼ"),
+    ("cạnh tay khóc", N, 1, "\u{1101}\u{1161}\u{11AB}\u{11F9} 때이 ᅘᆟᆨ"), // 깐ᇹ: nh 받침은 자모로 (정키 그대로)
+    ("Em mới là người yêu anh", 0, 1, "Em mới là người yêu anh"),
 ];
 
 #[test]

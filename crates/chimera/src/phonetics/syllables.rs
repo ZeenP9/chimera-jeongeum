@@ -564,9 +564,12 @@ pub fn lyrics_in(text: &str, g2p: &impl WordSource, zh: &MandarinLexicon, lang: 
     // 正音: 폴란드어 글자(ą ć ę ł ń ś ź ż; ó 는 다른 언어에도 있어 빼고)가 든 가사는 로마자 낱말을 모두 폴란드어로 읽는다.
     // 동쪽 조각(ɨ ㅣ)은 그 글자가 없는 가사도 폴란드어로 고정한다 (사용자 지정 2026-12-06)
     let pl = JeongeumPolish::for_lyrics(text, super::jeongeum::mark(super::jeongeum::MARK_I));
+    // 正音: 베트남어 글자(ă đ ơ ư, 성조 부호 모음)가 든 가사는 베트남어로 자동 인식한다 (정키 main jeongeum_vi.rs 그대로,
+    // 사용자 지정 2026-12-19~20). 병음보다 먼저: là mà 는 병음으로도 읽히기 때문이다
+    let vi = super::jeongeum_vi::JeongeumViet::for_lyrics(text);
     let mut out = match lang {
         Lang::En if french => read_lyrics(text, &[&fr, &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
-        Lang::En => read_lyrics(text, &[&Pinyin, &pl, &English(g2p), &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
+        Lang::En => read_lyrics(text, &[&vi, &Pinyin, &pl, &English(g2p), &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
         Lang::Tr => {
             // 正音: TR 입력창의 正音 은 터키어를 적은 것으로 읽는다 (jeongeum::set_turkish). TR 창은 터키어 전용이라
             // 폴란드어 처리기는 두지 않는다 (사용자 지정 2026-12-09)

@@ -24,7 +24,8 @@ use super::jeongeum::{MARK_AIN, MARK_ARAE, MARK_EU, MARK_FR, MARK_I, marks, set_
 use super::jeongeum_kana::{KanaReader, is_kana, is_kanji, mark_ruby};
 use super::jeongeum_pl::is_polish_signal;
 use super::mandarin::MandarinLexicon;
-use super::syllables::{Lang, lyrics_in, read_lyrics};
+use super::jeongeum_vi::JeongeumViet;
+use super::syllables::{FrontEnd, Lang, lyrics_in, read_lyrics};
 use std::cell::Cell;
 
 thread_local! {
@@ -45,8 +46,9 @@ enum Kind {
     Other,
 }
 
+/// 로마자: 라틴 기본·확장 (U+0250 앞) 과 라틴 확장 추가 (U+1E00–1EFF: 베트남어 성조 모음 ồ ạ 따위)
 fn latin(c: char) -> bool {
-    c.is_alphabetic() && (c as u32) < 0x250
+    c.is_alphabetic() && ((c as u32) < 0x250 || ('\u{1E00}'..='\u{1EFF}').contains(&c))
 }
 fn deva(c: char) -> bool {
     ('\u{0900}'..='\u{097F}').contains(&c) || ('\u{A8E0}'..='\u{A8FF}').contains(&c)
@@ -221,6 +223,9 @@ pub fn convert(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, regi
     let lang = if tr { Lang::Tr } else { Lang::En };
     let pieces = runs(text, japanese);
     let latin_as_is = !north && !french && bits & (MARK_EU | MARK_AIN) != 0;
+    // 베트남어 낱말 (정키 jeongeum_vi.rs 의 자동 인식: 베트남 글자가 든 낱말과 그 옆의 부호 없는 베트남어 음절). 북쪽 켬이면
+    // 정키처럼 正音, 북쪽 끔이면 철자 그대로 (로마자 계열이라 로마자 층이 따로 없다: jeongeum_vi.rs 머리말)
+    let vi = if french { None } else { Some(JeongeumViet::for_lyrics(text)) };
     // 띄어쓰기·문장부호로만 떨어진 로마자 낱말들은 한 번에 읽는다: 정키 가사 경로처럼 낱말 사이의 소리 이음
     // (프랑스어 리에종 les‿amis) 이 난다. 정키가 한 낱말로 읽은 조각들 (폴란드어 w dur ㅸ두ᄛᅳ: 홀로 선 전치사는 뒤
     // 낱말에 붙는다) 은 그 낱말 하나로 적는다. 철자가 맞지 않으면 낱말마다 따로 읽는다
@@ -266,6 +271,7 @@ pub fn convert(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, regi
             // 북쪽 끔 + 서쪽 또는 남쪽 켬 (프랑스어 아닌): 로마자는 Hinglish·아랍식 영어(Arabizi)일 테니 IPA 없이 그대로
             // (사용자 지정 2026-12-18)
             Kind::Latin if latin_as_is => None,
+            Kind::Latin if !north && vi.as_ref().is_some_and(|v| v.claims(&run)) => None,
             Kind::Latin => {
                 let syls = words[n].take().unwrap_or_else(|| read(latin_marks));
                 if north {
