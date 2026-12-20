@@ -403,6 +403,9 @@ fn convert_part(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, reg
                 let syls = read_lyrics(&mark_ruby(&run), &[&kana]);
                 if north { layer(&syls, true, "") } else { kana_roman(&syls) }
             }
+            // 閩 (다이얼·🇹🇼) 은 正音 표기가 없어 북쪽을 켜도 사전 표기 (臺羅) 로 (사용자 지정 2026-12-20: 「민난어는 정음표기를
+            // 지원할 계획이 애초에 없어」). 정키 화면은 북쪽 켬이면 한자를 그대로 보인다
+            Kind::Han if region == super::jeongeum::HAN_TONES_MINNAN => layer(&read(base), false, " "),
             Kind::Han => layer(&read(base), north, if north { "" } else { " " }),
             Kind::Deva => layer(&read(deva_marks), north, ""),
             // 모두 꺼져 있어도 아랍 문자는 ALA-LC 로 (정키는 북·남이 다 꺼지면 읽지 않는다)
