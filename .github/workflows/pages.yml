@@ -30,6 +30,8 @@ jobs:
           python-version: "3.13"
       - run: pip install uharfbuzz fonttools brotli
       - run: python3 tools/jeongeum-font/check_face_change.py "${{ github.event.before }}"
+      # ㆅ under the compound vowels stands where ᇂ stands (2026-12-20: it kept the old 정간보 shifts after 793a53a)
+      - run: python3 tools/jeongeum-font/check_double_finals.py public/fonts/jeongeum-hangul.woff2
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
