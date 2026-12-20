@@ -52,7 +52,7 @@ fn hungarian_is_written_as_the_book_writes_it() {
         ("cipó", "치ᇹ뽀ː", "tsi poː"),
         ("kutyus", "꾸튜ᇹᄉᆛ", "ku cuʃ"),
         // s zs cs dzs 는 y 줄, i ü 앞은 ㅟ
-        ("csiga", "취ᄀᆟ", "tʃi gɒ"),
+        ("csiga", "취ᇹᄀᆟ", "tʃi gɒ"), // 단모음 i 는 ᅵᇹ (저자 2026-12-20)
         ("csütörtök", "취ᄄᆚᄛᅠᄄᆚᆿ", "tʃy tøɾ tøk"),
         ("sem", "섐", "ʃɛm"),
         ("szem", "샘", "sɛm"),
@@ -85,7 +85,7 @@ fn p_t_k_follow_the_vowel_they_are_sung_with() {
         ("tűz", "ᄄᆛːᅀᅳ", "tyːz"),
         ("kút", "꿑ː", "kuːt"),
         // 단모음 i ü u o ö 와 결합: ㅃ ㄸ ㄲ
-        ("titok", "띠똨", "ti tok"),
+        ("titok", "띠ᇹ똨", "ti tok"),
         ("kutyus", "꾸튜ᇹᄉᆛ", "ku cuʃ"),
         // 단모음 a e 도 낱말 첫머리여도 ㅃ ㄸ ㄲ (저자 2026-12-19), 장모음 á 는 ㅍ ㅌ ㅋ (저자 2026-12-19)
         ("talán", "ᄄᆟᆯ란", "tɒ laːn"),
@@ -93,7 +93,7 @@ fn p_t_k_follow_the_vowel_they_are_sung_with() {
         ("tehén", "때헨", "tɛ heːn"),
         // 장모음 뒤 단모음과 결합하면 ㄷ (아래 long_then_short)
         ("étel", "에댈", "eː tɛl"),
-        ("pityóka", "삐툐ᇹːᄁᆟ", "pi coː kɒ"),
+        ("pityóka", "삐ᇹ툐ᇹːᄁᆟ", "pi coː kɒ"),
         // ny 의 받침 ㄴㆆ 은 c ty 의 ᇹ 이 아니다 (fénykép 의 ké 는 장모음 é 라 ㅋ)
         ("fénykép", "ᅗᅦᆫᇹ켚", "feːɲ keːp"),
     ]);
@@ -233,9 +233,9 @@ fn hungarian_after_the_author_listened() {
 #[test]
 fn hungarian_links_across_words() {
     check(&[
-        ("fogy az idő", "ᅗᅩ겨ᅀᅵᄃᆚː", "fo ɟɒ zi døː"),
+        ("fogy az idő", "ᅗᅩ겨ᅀᅵᇹᄃᆚː", "fo ɟɒ zi døː"),
         ("ez a", "애ᅀᆟ", "ɛ zɒ"),
-        ("titok a", "띠또ᄁᆟ", "ti to kɒ"),
+        ("titok a", "띠ᇹ또ᄁᆟ", "ti to kɒ"),
         // egy 는 늘 받침 ㄱ, 뒤에 잇지 않는다 (저자 2026-12-19 「배ᅀᅡᄛᅢ기 가 아니고 배ᅀᅡᄛᅢᆨ」)
         ("bezár egy", "배ᅀᅡᄛᅢᆨ", "bɛ zaː ɾɛɟ"),
         ("bezár egy ajtó", "배ᅀᅡᄛᅢᆨᄋᆟ이토ː", "bɛ zaː ɾɛɟ ɒj toː"),
@@ -251,11 +251,11 @@ fn hungarian_links_across_words() {
         ("másról szól", "마ᄉᆛᄛᅩᆯː솔ː", "maːʃ ɾoːl soːl"),
     ]);
     // 쉼표 뒤로는 잇지 않는다
-    assert_eq!(jamo(&read_hu("idő, ez").0), jamo("이ᄃᆚː애ᅀᅳ"));
+    assert_eq!(jamo(&read_hu("idő, ez").0), jamo("이ᇹᄃᆚː애ᅀᅳ"));
 }
 
 /// 장모음과 단모음 사이의 p t k 는 ᄪ ㄷ ㄱ (저자 2026-12-19 밤). 뒤 모음이 장모음이면 그대로 ㅍ ㅌ ㅋ,
-/// 앞 음절이 c ty 의 ᇹ 으로 닫혔으면 ㅃ ㄸ ㄲ (cápa, pityóka)
+/// 앞 음절이 c ty 음절이면 ㅃ ㄸ ㄲ (cápa, pityóka)
 #[test]
 fn long_then_short_p_t_k() {
     check(&[
@@ -270,7 +270,22 @@ fn long_then_short_p_t_k() {
         ("játék", "야텤", "jaː teːk"),
         ("lépés", "레페ᄉᆛ", "leː peːʃ"),
         ("csípős", "취ːᄑᆚːᄉᆛ", "tʃiː pøːʃ"),
-        ("cápa", "차ᇹᄈᆟ", "tsaː pɒ"),
-        ("pityóka", "삐툐ᇹːᄁᆟ", "pi coː kɒ"),
+        ("cápa", "차ᄈᆟ", "tsaː pɒ"), // c + 장모음은 ᇹ 없이 ㅊ, ㅃ 는 그대로 (저자 2026-12-20)
+        ("pityóka", "삐ᇹ툐ᇹːᄁᆟ", "pi coː kɒ"),
+    ]);
+}
+
+/// 단모음 i 는 ᅵᇹ, c + 장모음은 ᇹ 없는 ㅊ (저자 2026-12-20)
+#[test]
+fn short_i_and_c_before_a_long_vowel() {
+    check(&[
+        ("ki", "끼ᇹ", "ki"),
+        ("kicsi", "끼ᇹ취ᇹ", "ki tʃi"),
+        ("cipó", "치ᇹ뽀ː", "tsi poː"),
+        ("cukor", "추ᇹ꼬ퟛ", "tsu koɾ"),
+        ("cél", "첼", "tseːl"),
+        // 받침이 있으면 ᇹ 없음, 모음 앞 l 의 겹ㄹ 은 ᇹ 대신 ㄹ
+        ("kis", "끼ᄉᆛ", "kiʃ"),
+        ("világ", "ᄫᅵᆯ라그", "vi laːg"),
     ]);
 }

@@ -147,8 +147,8 @@ for it. The voice sings Hungarian sounds, with long vowels held longer, and with
 | Rule | Examples |
 |---|---|
 | Long í ó ő ú ű take ː; a is ᆟ [ɒ], á ㅏ, e ㅐ, é ㅔ | szív 시ːㅸ · erőd 애ᄛᆚː드 |
-| gy ny ty ly j take a y-vowel, ty and c a final ㆆ on an open syllable; s zs cs dzs too, with ㅟ for i ü | gyertya 걔ᄛᅠ텨ᇹ · cipó 치ᇹ뽀ː · csiga 취ᄀᆟ |
-| p t k are ㅍ ㅌ ㅋ with á é ó ő, ㅃ ㄸ ㄲ with a short vowel (a e too, even at a word's start), with the high long vowels í ú ű (sung short), or after c ty; ᄪ ㄷ ㄱ between a long vowel and a short one | széttép 셑텦 · titok 띠똨 · tehén 때헨 · tűz ᄄᆛːᅀᅳ · átok 아돜 |
+| gy ny ty ly j take a y-vowel, ty and c a final ㆆ on an open syllable; s zs cs dzs too, with ㅟ for i ü | gyertya 걔ᄛᅠ텨ᇹ · cipó 치ᇹ뽀ː · csiga 취ᇹᄀᆟ · cápa 차ᄈᆟ (no ㆆ before a long vowel); short i is ᅵᇹ (ki 끼ᇹ) |
+| p t k are ㅍ ㅌ ㅋ with á é ó ő, ㅃ ㄸ ㄲ with a short vowel (a e too, even at a word's start), with the high long vowels í ú ű (sung short), or after c ty; ᄪ ㄷ ㄱ between a long vowel and a short one | széttép 셑텦 · titok 띠ᇹ똨 · tehén 때헨 · tűz ᄄᆛːᅀᅳ · átok 아돜 |
 | Written as sounded: voicing (across words too), t d n l + j, t d + s sz, n before p b k g, final h | népdal 네브ᄃᆟᆯ · látja 랕텨ᇹ · barátság ᄇᆟᄛᅡᇀ챠그 · munka 뭉ᄁᆟ · méh 메 |
 | r is ퟛ as a final, a small ᄛ before a stop, or before an affricate or ny that opens the next syllable; a doubled consonant at a word's end is a final and ː | bárhol 바ퟛ홀 · kert 깨ᄛᅠ트 · szörnyű ᄉᆚᄛᅠ뉘ː · kell 깰ː |
 | l after á ó ú and before a consonant in the same word is ᅌ (L-vocalization); gy before a long vowel marked ː is on the ᅀ row | álmot ᅌᅡᆯ뫁 · múlt 무ᅌᅮᇀ · gyógyító ᅀᅭːᅀᅱː토ː |

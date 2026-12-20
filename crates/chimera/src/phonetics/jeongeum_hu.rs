@@ -561,6 +561,8 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
     let mut glottal = false;
     // 앞 음절이 받침 없는 장모음으로 끝났나 (장모음 + p t k + 단모음, 저자 2026-12-19 밤)
     let mut long_open = false;
+    // 앞 음절이 단모음 i 의 ᅵᇹ 으로 끝났나 (모음 앞 l 의 겹ㄹ 이 오면 ᇹ 대신 ㄹ: világ ᄫᅵᆯ락)
+    let mut short_i = false;
     let mut start = 0;
     for (n, &i) in vi.iter().enumerate() {
         let last = n + 1 == vi.len();
@@ -622,7 +624,7 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
         // 모음 앞의 l: 앞 블록이 열려 있으면 거기에도 ㄹ (szilánk 실랑ㅋ, világ ᄫᅵᆯ락)
         if main == Some("l") && rest.is_empty() && onset.len() == 1 && !onset[0].brk && open_end {
             if let Some(prev) = out.last_mut()
-                && let Some(t) = add_jong(&prev.text, 'ᆯ')
+                && let Some(t) = add_jong(prev.text.strip_suffix('\u{11f9}').filter(|_| short_i).unwrap_or(&prev.text), 'ᆯ')
             {
                 prev.text = t;
             }
@@ -725,16 +727,26 @@ fn syllables(ps: &[Ph], next: Option<&str>, pre: usize) -> Vec<Syllable> {
         }
         // ty c 의 받침 없는 음절은 ᇹ (티ᇹ, 치ᇹ, kutyus 꾸튜ᇹᄉᆛ; tyúk 튴 처럼 받침이 있으면 없다)
         glottal = false;
+        short_i = false;
         if matches!(main, Some("c" | "ts")) && nucleus.open() {
+            // c 뒤에 장모음이 오면 ᇹ 없이 초성 ㅊ 만 (저자 2026-12-20, cápa 차ᄈᆟ). 뒤 p t k 의 ㅃ ㄸ ㄲ 는 그대로
+            if !(main == Some("ts") && v.long) {
+                if let Piece::Blk(_, _, t) = &mut nucleus {
+                    t.push('\u{11f9}');
+                }
+            }
+            glottal = true;
+        } else if v.k == "i" && !v.long && tail.is_empty() && nucleus.open() {
+            // 단모음 i 는 ᅵᇹ (저자 2026-12-20). 받침이 없는 음절에만; 뒤 p t k 를 ㅃ ㄸ ㄲ 로 바꾸지는 않는다
             if let Piece::Blk(_, _, t) = &mut nucleus {
                 t.push('\u{11f9}');
             }
-            glottal = true;
+            short_i = true;
         }
         if final_gem && !final_affricate {
             long_mark = true;
         }
-        open_end = tail.is_empty() && !long_mark && nucleus.open();
+        open_end = tail.is_empty() && !long_mark && (nucleus.open() || short_i);
         long_open = v.long && coda.is_empty() && !glottal;
         pieces.push(nucleus);
         let mut text: String = pieces.iter().map(Piece::text).collect();
