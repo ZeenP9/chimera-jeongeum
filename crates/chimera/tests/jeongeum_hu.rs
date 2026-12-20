@@ -78,7 +78,7 @@ fn hungarian_is_written_as_the_book_writes_it() {
 fn p_t_k_follow_the_vowel_they_are_sung_with() {
     check(&[
         // 장모음과 결합: ㅍ ㅌ ㅋ
-        ("széttép", "앁팊", "seːt teːp"),
+        ("széttép", "쎄뗖", "seːt teːp"),
         ("pók", "퐄ː", "poːk"),
         // 높은 장모음 í ú ű 와 결합: ㅃ ㄸ ㄲ (저자 2026-12-19, tűz ᄄᆛᅀ)
         ("tűrnéd", "ᄄᆛퟛː니드", "tyːɾ neːd"),
@@ -95,7 +95,7 @@ fn p_t_k_follow_the_vowel_they_are_sung_with() {
         ("étel", "이탤", "eː tɛl"),
         ("pityóka", "삐툐ᇹːᄁᆟ", "pi coː kɒ"),
         // ny 의 받침 ㄴㆆ 은 c ty 의 ᇹ 이 아니다 (fénykép 의 ké 는 장모음 é 라 ㅋ)
-        ("fénykép", "ᅗᅵᆫᇹ킾", "feːɲ keːp"),
+        ("fénykép", "ᅗᅵᆫᇹ켚", "feːɲ keːp"),
     ]);
 }
 
@@ -108,7 +108,7 @@ fn hungarian_writes_the_assimilated_sound() {
         ("vasból", "ᄫᆟᅀᆛ볼ː", "vɒʒ boːl"),
         ("azt", "ᄋᆟ쓰트", "ɒst"),
         ("hívsz", "히ːㆄ쓰", "hiːfs"),
-        ("kétvár", "킽ᄫᅡᄛᅠ", "keːt vaːɾ"),
+        ("kétvár", "켙ᄫᅡᄛᅠ", "keːt vaːɾ"),
         // 2. 경구개 동화: t d n l + j → 긴 경구개음
         ("látja", "랕텨ᇹ", "laːc cɒ"),
         ("adja", "ᄋᆟᆮ겨", "ɒɟ ɟɒ"),
@@ -245,7 +245,7 @@ fn hungarian_links_across_words() {
         // 끝 h 는 소리가 없어 잇지 않는다; 겹자음은 하나만 넘어간다
         ("méh a", "미ᄋᆟ", "meː ɒ"),
         // L-vocalization 의 ᅌ 에는 잇지 않는다 (저자 2026-12-19 「파ᅌᅡ 모트」 → 책 ᅗᅵᆫㆆ킾 ᅌᅡ모트)
-        ("fénykép álmot", "ᅗᅵᆫᇹ킾ᅌᅡᆯ몯", "feːɲ keːp aːl mot"),
+        ("fénykép álmot", "ᅗᅵᆫᇹ켚ᅌᅡᆯ몯", "feːɲ keːp aːl mot"),
         // 잇지 않는 자리 (저자 2026-12-20): 앞 낱말이 l y 로 끝날 때, 뒤 낱말이 장모음 (é 는 아님) 으로 시작할 때
         ("kell a", "캘ːᄋᆟ", "kɛlː ɒ"),
         ("Ölel a", "ᄋᆚᆯ랠ᄋᆟ", "ø lɛl ɒ"),
@@ -268,14 +268,14 @@ fn long_then_short_p_t_k() {
     check(&[
         ("átok", "아독", "aː tok"),
         ("rákos", "ᄛᅡ고ᄉᆛ", "ɾaː koʃ"),
-        ("kétes", "키대ᄉᆛ", "keː tɛʃ"),
-        ("kékes", "키개ᄉᆛ", "keː kɛʃ"),
-        ("székek", "씨객", "seː kɛk"),
-        ("szépen", "씨팬", "seː pɛn"),
+        ("kétes", "케대ᄉᆛ", "keː tɛʃ"),
+        ("kékes", "케개ᄉᆛ", "keː kɛʃ"),
+        ("székek", "쎄객", "seː kɛk"),
+        ("szépen", "쎄팬", "seː pɛn"),
         ("ápol", "아ᄪᅩᆯ", "aː pol"),
         ("szőke", "ᄊᆚː개", "søː kɛ"),
-        ("játék", "야팈", "jaː teːk"),
-        ("lépés", "리피ᄉᆛ", "leː peːʃ"),
+        ("játék", "야텤", "jaː teːk"),
+        ("lépés", "리페ᄉᆛ", "leː peːʃ"),
         ("csípős", "취ːᄑᆚːᄉᆛ", "tʃiː pøːʃ"),
         ("cápa", "차ᄈᆟ", "tsaː pɒ"), // c + 장모음은 ᇹ 없이 ㅊ, ㅃ 는 그대로 (저자 2026-12-20)
         ("pityóka", "삐툐ᇹːᄁᆟ", "pi coː kɒ"),
@@ -307,16 +307,24 @@ fn heard_length_e_and_sz() {
         ("király", "키ᄛᅡ이", "ki ɾaːj"),
         ("pirul", "피ᄛᅮᆯ", "pi ɾul"),
         ("személy", "쌔미이", "sɛ meːj"),
-        ("fénykép", "ᅗᅵᆫᇹ킾", "feːɲ keːp"),
+        ("fénykép", "ᅗᅵᆫᇹ켚", "feːɲ keːp"),
         ("visz", "ᄫᅵ쓰", "vis"),
     ]);
+}
+
+/// 무성음 사이의 é 는 ㅔ, 낱말 안의 겹친 p t k 는 뒤 초성에만 된소리로 (저자 2026-12-20: széttép 쎄뗖)
+#[test]
+fn e_between_voiceless_and_geminate_stops() {
+    for (w, want) in [("széttép", "쎄뗖"), ("szék", "쎜"), ("sétál", "쉐탈"), ("akkor", "ᄋᆟ꼬ᄛᅠ"), ("hittem", "히땜"), ("végét", "ᄫᅵ긷")] {
+        assert_eq!(jamo(&read_hu(w).0), jamo(want), "{w}");
+    }
 }
 
 /// r 앞의 단모음은 장모음처럼 들린다 (저자 2026-12-20 일반 원칙: kert 캐ᄛ트, csütörtök 취ᄐᆚퟛᄄᆚᆿ)
 #[test]
 fn short_vowel_before_r_counts_as_long() {
     // e 는 n m l (ny) 앞도 (저자 2026-12-20: kell 캘ː, étel 이탤, kenyér 캐…)
-    for (w, want) in [("kert", "캐ᄛᅠ트"), ("csütörtök", "취ᄐᆚᄛᅠᄄᆚᆿ"), ("kell", "캘ː"), ("étel", "이탤"), ("tenger", "탱개ᄛᅠ"), ("tele", "탤래"), ("szépen", "씨팬"), ("képem", "키팸"), ("kenyér", "캐니이ᄛᅠ")] {
+    for (w, want) in [("kert", "캐ᄛᅠ트"), ("csütörtök", "취ᄐᆚᄛᅠᄄᆚᆿ"), ("kell", "캘ː"), ("étel", "이탤"), ("tenger", "탱개ᄛᅠ"), ("tele", "탤래"), ("szépen", "쎄팬"), ("képem", "케팸"), ("kenyér", "캐니이ᄛᅠ")] {
         assert_eq!(jamo(&read_hu(w).0), jamo(want), "{w}");
     }
     // r 이 없으면 그대로 ㄲ ㄸ
