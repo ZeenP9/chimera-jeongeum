@@ -47,6 +47,8 @@ export class AudioEngine {
   /** long time-domain window for the waveform scope */
   analyserScope: AnalyserNode | null = null;
   private master: GainNode | null = null;
+  /** what the speakers get: the master, then (正音 Mood box) the room. A clip records this */
+  private out: AudioNode | null = null;
   /** "close mic" chain: proximity bass, presence, compression (beatboxers cup the mic) */
   private micIn: AudioNode | null = null;
   private micOn = false;
@@ -98,7 +100,9 @@ export class AudioEngine {
     if (!this.ctx || !this.master) return null;
     if (!this.tap) {
       this.tap = this.ctx.createMediaStreamDestination();
-      this.master.connect(this.tap);
+      // 正音: the clip records what the speakers play, room included (user 2026-12-21). It tapped the
+      // master, before the Mood box's room, so a clip was dry where the page sounded with its room
+      (this.out ?? this.master).connect(this.tap);
     }
     return this.tap.stream;
   }
@@ -186,6 +190,7 @@ export class AudioEngine {
     node.connect(this.micOn ? shelf : master);
     // 正音 Mood box: the voice dry, plus the same voice through a room
     const out = inPlugin ? master : this.room.attach(ctx, master);
+    this.out = out;
     out.connect(ctx.destination);
     out.connect(analyser);
     out.connect(fast);
