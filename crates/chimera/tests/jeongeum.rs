@@ -1037,3 +1037,46 @@ fn the_moraic_nasal_takes_the_place_of_the_kana_after_it() {
     assert!(shown("つんでれ").starts_with("츠ᇵ"));
     assert!(shown("つんば").starts_with("츠ᇷ"));
 }
+
+/// 방점(〮 〯)이 든 가사는 15세기 훈민정음 문헌: 받침 ㆁ = [ŋ], 받침 ㅇ = 소리 없이 다음 음절로 잇는다 (사용자 지정
+/// 2026-12-21). 방점이 없으면 지금의 正音 그대로: 받침 ㅇ = [ŋ], 다섯 묶음 밖의 받침 ㆁ 은 읽지 않는다
+#[test]
+fn bangjeom_text_reads_yesieung_coda_as_ng_and_ieung_coda_as_silent() {
+    north(0);
+    let codas = |t: &str| -> Vec<(String, Vec<String>)> {
+        lyrics_to_syllables(t, &EnglishG2P::new())
+            .into_iter()
+            .map(|s| (s.text, s.coda.into_iter().map(|c| c.ipa).collect()))
+            .collect()
+    };
+    // 한자는 이 시험의 빈 사전에서 칸이 없다: 듀ᇰ 귁 문 ᄍᆞᆼ 와 로 솅
+    let with = codas("中듀ᇰ〮國귁〮 文문字ᄍᆞᆼ〮와〮로〮 世솅〮");
+    let got: Vec<Vec<String>> = with.iter().map(|(_, c)| c.clone()).collect();
+    let none = Vec::<String>::new;
+    assert_eq!(got, vec![vec!["ŋ".to_string()], vec!["k".into()], vec!["n".into()], none(), none(), none(), none()], "{with:?}");
+    // 받침 ㆁ 은 비모음이 아니다
+    let s = lyrics_to_syllables("ᄒᆞᆫ〮 듀ᇰ", &EnglishG2P::new());
+    assert!(s.iter().all(|x| x.nucleus.nasalized != Some(true)), "{s:?}");
+    // 초성 ㆁ 은 그대로 [ŋ]
+    // (방점 문헌에서는 중국어 儿 규칙 ᅌᅥ = [əɝ] 도 쓰지 않는다: 御ᅌᅥᆼ = [ŋʌ])
+    for t in ["ᅌᅥ〮", "ᅌᅥᆼ〮", "ᅌᅡ〮"] {
+        let s = lyrics_to_syllables(t, &EnglishG2P::new());
+        assert_eq!(s[0].onset.first().map(|o| o.ipa.as_str()), Some("ŋ"), "{t}: {s:?}");
+        assert!(s[0].coda.is_empty(), "{t}");
+    }
+    // 방점이 없으면 현대 正音: ᄍᆞᆼ = [ŋ], 듀ᇰ 은 읽지 않는다
+    let plain = codas("ᄍᆞᆼ 듀ᇰ");
+    assert_eq!(plain.len(), 1, "{plain:?}");
+    assert_eq!(plain[0].1, ["ŋ"]);
+    // 다음 가사는 다시 현대 正音
+    assert_eq!(codas("강")[0].1, ["ŋ"]);
+    // 방점 = 성조 (경상 방언 정도, 3반음): 평성(점 없음)은 굽이 없음, 거성(〮)은 처음부터 높게, 상성(〯)은 끝으로 오름
+    let s = lyrics_to_syllables("나랏〮말〯ᄊᆞ", &EnglishG2P::new());
+    let bend = |k: usize| s[k].pitch.first().map(|b| (format!("{:?}", b.at), b.st));
+    assert_eq!(bend(0), None, "{s:?}");
+    assert_eq!(bend(1), Some(("Start".to_string(), 3.0)));
+    assert_eq!(bend(2), Some(("End".to_string(), 3.0)));
+    assert_eq!(bend(3), None);
+    // 방점 없는 正音 에는 성조가 없다
+    assert!(lyrics_to_syllables("나랏말", &EnglishG2P::new()).iter().all(|x| x.pitch.is_empty()));
+}

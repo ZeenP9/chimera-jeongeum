@@ -60,6 +60,42 @@ thread_local! {
     /// 대체 입력 (간ㆆ = 간ᇹ) 도 TR 에서는 끈다.
     static TURKISH: Cell<bool> = const { Cell::new(false) };
     static MARKS: Cell<u8> = const { Cell::new(0) };
+    /// 가사에 방점(〮 U+302E 거성, 〯 U+302F 상성)이 있는가 (사용자 지정 2026-12-21): 지금의 正音 은 방점을 쓰지 않으므로
+    /// 방점이 있는 가사는 15세기에 쓰인 훈민정음 문헌을 옮겨 온 것이다. 그때 받침 ㆁ·ㅇ 만 15세기 음값으로 읽는다:
+    /// 받침 ㆁ(ᇰ) = [ŋ] (中듀ᇰ), 받침 ㅇ(ᆼ) = 소리 없이 앞뒤 음절을 부드럽게 잇는다 (字ᄍᆞᆼ 世솅). 15세기 모드를 따로 두는
+    /// 것이 아니다: 정키가 가르는 것은 한글과 正音 이고, 방점은 그 正音 에 15세기 음값을 쓰라는 표지일 뿐이다
+    static BANGJEOM: Cell<bool> = const { Cell::new(false) };
+}
+/// 방점이 든 가사를 읽는 동안 켠다 (`syllables::lyrics_in`). 돌려주는 값은 앞의 상태.
+pub fn set_bangjeom(on: bool) -> bool {
+    BANGJEOM.with(|b| b.replace(on))
+}
+fn bangjeom() -> bool {
+    BANGJEOM.with(|b| b.get())
+}
+/// 방점 성조의 높낮이 (반음): 경상 방언 악센트 정도 (사용자 지정 2026-12-21, 시험값)
+pub const BANGJEOM_ST: f64 = 3.0;
+
+/// 낱말의 음절마다 방점: 0 평성(점 없음), 1 거성(〮), 2 상성(〯). 방점은 바로 앞 음절의 것이다
+fn bangjeom_tones(word: &str, n: usize) -> Vec<u8> {
+    let mut tones = vec![0u8; n];
+    for (p, c) in word.char_indices() {
+        let t = match c {
+            '\u{302E}' => 1,
+            '\u{302F}' => 2,
+            _ => continue,
+        };
+        let k = split(&word[..p]).len();
+        if k > 0 && k <= n {
+            tones[k - 1] = t;
+        }
+    }
+    tones
+}
+
+/// 방점 글자: 〮 (U+302E, 거성 점 하나), 〯 (U+302F, 상성 점 둘). 평성은 점이 없다
+pub fn has_bangjeom(text: &str) -> bool {
+    text.chars().any(|c| matches!(c, '\u{302E}' | '\u{302F}'))
 }
 /// 읽기 스위치를 정한다 (MARK_* 의 합). 이 스레드에서 다음에 읽는 글부터.
 /// 가사를 TR 로 읽는 동안 켠다 (`syllables::lyrics_in`). 돌려주는 값은 앞의 상태.
@@ -670,7 +706,8 @@ fn syllable_oral(w: &Written) -> Option<Syllable> {
     // ᅌᅥ = [əɝ], ᅌᅥᇫ = [ɻ] (사용자 지정 2026-11-27): 초성 ㆁ · 중성 ㅓ 는 중국어 er 의 소리 (ə 에서 r 물든 모음으로
     // 미끄러진다), 받침이 붙어도 그렇다 (ᅌᅥᆫ = əɝn). 종성 ㅿ 하나만 붙은 ᅌᅥᇫ 은 통째로 [ɻ] 이고, 자음만인 음절이라
     // 이웃 음절에 붙는다 (우안ᅌᅥᇫ = 받침 ɻ: 중국어 儿화의 표기). 붙을 음절이 없으면 제 음절 [əɝ] 로 난다 (`word_syllables`).
-    if w.lead == Some('ᅌ') && w.vowel == ['ᅥ'] {
+    // 방점이 든 15세기 문헌에서는 이 중국어 儿 규칙을 쓰지 않는다: 御ᅌᅥᆼ 의 ᅌᅥ 는 초성 ㆁ [ŋ] + ㅓ (사용자 지정 2026-12-21)
+    if w.lead == Some('ᅌ') && w.vowel == ['ᅥ'] && !bangjeom() {
         if w.tail == ['ᇫ'] {
             return Some(Syllable { text: w.text.clone(), onset: vec![Segment::new("ɻ")], nucleus: Segment::new(""), ..Default::default() });
         }
@@ -1007,6 +1044,19 @@ fn pharyngeal_mark(w: &Written) -> bool {
 
 pub fn word_syllables(word: &str) -> Vec<Syllable> {
     let mut ws = split(word);
+    // 방점이 든 가사 (15세기 훈민정음 문헌): 받침 ㆁ = [ŋ], 받침 ㅇ = 소리 없음 (사용자 지정 2026-12-21). 받침 ㅇ 이 빠진
+    // 음절은 열린 음절이 되어 다음 음절과 끊김 없이 이어진다 (字ᄍᆞᆼ와 = [tɕʔə.wa]). 받침 ㆁ 은 받침 ㅇ 으로 바꿔 [ŋ] 으로
+    // 읽는다 — 프랑스어 비모음 묶음 같은 현대 正音 의 받침 ㆁ 뜻은 여기서 쓰지 않는다. 글자(칸)는 쓴 그대로 남는다
+    if bangjeom() {
+        for w in ws.iter_mut() {
+            w.tail.retain(|&t| t != 'ᆼ');
+            for t in w.tail.iter_mut() {
+                if *t == 'ᇰ' {
+                    *t = 'ᆼ';
+                }
+            }
+        }
+    }
     // TR: 블록 뒤의 낱글자 ㆁ 은 소리도 음절도 없다 (dağ 다ㆁ). 글자는 앞 블록의 칸에 함께 남는다
     if turkish() {
         let mut i = 1;
@@ -1151,6 +1201,19 @@ pub fn word_syllables(word: &str) -> Vec<Syllable> {
     }
     let ws = ws;
     let mut out: Vec<(usize, Syllable)> = ws.iter().enumerate().filter_map(|(i, w)| syllable(w).map(|s| (i, s))).collect();
+    // 방점 = 15세기 성조 (사용자 지정 2026-12-21, 시험 중): 점 없음 평성 = 낮게 평평, 점 하나 거성 = 높게 평평, 점 둘 상성 =
+    // 낮은 데서 높게 오름. 경상 방언 악센트 정도의 약한 높낮이로 얹는다 (BANGJEOM_ST 반음). 입성(받침 ㄱ ㄷ ㅂ ㅅ ㆆ) 은
+    // 받침이 이미 짧게 닫으므로 따로 손대지 않는다
+    if bangjeom() {
+        let tones = bangjeom_tones(word, ws.len());
+        for (i, s) in out.iter_mut() {
+            match tones.get(*i) {
+                Some(1) => s.pitch = vec![Bend { at: Edge::Start, len: 1.0, max: 4.0, st: BANGJEOM_ST, ramp_in: None, ramp_out: None }],
+                Some(2) => s.pitch = vec![Bend { at: Edge::End, len: 0.7, max: 4.0, st: BANGJEOM_ST, ramp_in: Some(0.6), ramp_out: None }],
+                _ => {}
+            }
+        }
+    }
     // 포르투갈어 비이중모음 (사용자 지정 2026-11-24): ᆟ + ᅌᅮ = [ɐ̃w] 한 묶음, 한 음절 (coração 꼬라ᄉᆟᅌᅮ
     // [koɾɐˈsɐ̃w]). 받침 ㆁ 의 다섯 묶음처럼 모음과 ㆁ 을 나누어 읽지 않는다: 두 블록이 한 음표를 받는다.
     let mut k = 0;
@@ -1275,6 +1338,8 @@ impl FrontEnd for Jeongeum {
     }
     fn continues(&self, c: char) -> bool {
         is_block(c) || is_conjoining(c) || compat_tail(c).is_some() || compat_lead(c).is_some() || compat_vowel(c).is_some()
+            // 방점은 앞 음절에 딸린 성조 표지: 낱말을 끊지 않는다 (나랏〮말〯ᄊᆞ미〮)
+            || matches!(c, '\u{302E}' | '\u{302F}')
     }
     /// 북쪽 조각(⊙)이 켜져 있을 때만 읽는다 (사용자 지정 2026-11-30): 꺼져 있으면 한글은 원본 키메라의 한국어
     /// 처리기(korean.rs)가 읽고, 붙여 넣은 옛한글·정음도 원본이 하는 대로 둔다. 정음 플러그인을 깔아도 기본

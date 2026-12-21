@@ -530,7 +530,9 @@ pub fn lyrics_in(text: &str, g2p: &impl WordSource, zh: &MandarinLexicon, lang: 
     // 正音: 동쪽·서쪽 조각이 함께 켜지면 로마자 낱말은 모두 프랑스어 (french.rs; 사용자 지정 2026-12-11): 병음보다 먼저 읽는다
     let fr = super::french::French::for_lyrics(text, &zh.french);
     let french = super::french::french_on();
-    let zh = if text.chars().any(is_kana) { &no_han } else { zh };
+    // 正音: 방점이 든 15세기 훈민정음 문헌의 한자는 소리 내지 않고 건너뛴다 — 독음은 뒤에 정음으로 붙어 있다 (世솅〮,
+    // 사용자 지정 2026-12-21). 빈 사전을 주면 중국어 처리기가 한자를 건너뛴다
+    let zh = if text.chars().any(is_kana) || super::jeongeum::has_bangjeom(text) { &no_han } else { zh };
     // 正音: 폴란드어 글자(ą ć ę ł ń ś ź ż; ó 는 다른 언어에도 있어 빼고)가 든 가사는 로마자 낱말을 모두 폴란드어로 읽는다.
     // 동쪽 조각(ɨ ㅣ)은 그 글자가 없는 가사도 폴란드어로 고정한다 (사용자 지정 2026-12-06)
     let pl = JeongeumPolish::for_lyrics(text, super::jeongeum::mark(super::jeongeum::MARK_I));
@@ -540,6 +542,8 @@ pub fn lyrics_in(text: &str, g2p: &impl WordSource, zh: &MandarinLexicon, lang: 
     // 正音: 베트남어 글자(ă đ ơ ư, 성조 부호 모음)가 든 가사는 베트남어로 자동 인식한다 (원본이 베트남어를 지원한다고
     // 가정; 사용자 지정 2026-12-19). 병음·헝가리어보다 먼저: là mà 는 병음으로, chia ly 의 ly 는 헝가리어 겹글자로도 읽히기 때문이다
     let vi = super::jeongeum_vi::JeongeumViet::for_lyrics(text);
+    // 正音: 방점이 든 가사는 15세기 훈민정음 문헌이다 — 받침 ㆁ·ㅇ 을 15세기 음값으로 (jeongeum::set_bangjeom)
+    let was_bangjeom = super::jeongeum::set_bangjeom(super::jeongeum::has_bangjeom(text));
     let mut out = match lang {
         Lang::En if french => read_lyrics(text, &[&fr, &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
         Lang::En => read_lyrics(text, &[&vi, &hu, &Pinyin, &pl, &English(g2p), &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
@@ -552,6 +556,7 @@ pub fn lyrics_in(text: &str, g2p: &impl WordSource, zh: &MandarinLexicon, lang: 
             out
         }
     };
+    super::jeongeum::set_bangjeom(was_bangjeom);
     super::jeongeum::phrase_final_breath(&mut out);
     out
 }
