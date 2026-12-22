@@ -144,9 +144,14 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     // 낱말의 자음 + j 는 한 블록. 여기서는 실제 사전으로 본다 (정키 tests/french.rs 는 시험 사전)
     ("prix prie près trou", N | E | W, 1, "픟히 픟히 픟해 틓후"),
     ("prune, creux, train, être", N | E | W, 1, "픟ᄒᆛᆫ, 킇ᄒᆚ, 틓하ᇰ, 애틓희"),
-    ("écrire fruit", N | E | W, 1, "에킇히ᇶ ᅗᅳᇂᄒᆔ"),
+    ("écrire fruit", N | E | W, 1, "에킇히ᇶ ㆄᅘᆔ"),
     ("croissant, trois, proie, froid, croire", N | E | W, 1, "크ᅘᅪᄊힺᇰ, 트ᅘᅪ, 프ᅘᅪ, ㆄᅘᅪ, 크ᅘᅪᇶ"),
-    ("gratuit droit Paris mari", N | E | W, 1, "긓라ᄐᆔ 듷롸 빻리 맣리"),
+    ("gratuit droit Paris mari", N | E | W, 1, "긓하ᄐᆔ 듷화 빻리 맣리"),
+    // 같은 날 사용자가 다시 정한 것 (정키 main fb63d12 와 다르다): 유성 자음 뒤 r 도 받침 ㅎ + 초성 ㅎ (gratuit 긓하, droit 듷화;
+    // 전에는 긓라, 듷롸), 무성 자음 + r + ɥ 도 w 처럼 ㆅ 한 블록 (fruit ㆄᅘᆔ; 전에는 ᅗᅳᇂᄒᆔ). fr + 모음은 그대로 (France)
+    ("Je voudrais, grand bras", N | E | W, 1, "ᅀᅴ ᄫᅮ듷해, 긓ᄒힺᇰ 븧하"),
+    ("bruit, truite, France", N | E | W, 1, "븧ᄒᆔ, 트ᅘᆔᇀ, ᅗᅳᇂᄒힺᇰ스"),
+    ("endroit étroit terroir", N | E | W, 1, "ᄋힺᇰ듷화 에트ᅘᅪ 땧롸ᇶ"),
     ("rien, roi, sur", N | E | W, 1, "ㅎ리야ᇰ, ㅎ롸, ᄊᆛᇶ"),
     ("amoureuse", N | E | W, 1, "아뭏ᄅᆚᅀᅠ"),
     ("premier, bien", N | E | W, 1, "픟희미예, 비야ᇰ"),
@@ -154,25 +159,30 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     // 낱말 끝 z 가 리에종으로 뒤 낱말에 넘어가면 낱말 끝이 아니다. 문장부호 앞은 낱말 끝
     ("douze, douze amis", N | E | W, 1, "두ᅀᅠ, 두 ᅀᅡ미"),
     ("la chose.", N | E | W, 1, "라 쇼ᅀᅠ."),
+    // 낱말 끝 v 는 받침 ᇦ 이 아니라 낱자 ㅸ (사용자 지정 2026-12-22: 「래ᇦ 보다는 '래ㅸ'가 나을꺼 같아」). 낱말 안과 뒤에 자음이
+    // 더 있는 받침은 그대로, 리에종으로 넘어간 v 는 뒤 낱말의 첫소리
+    ("arrive, neuve, élève", N | E | W, 1, "앟리ㅸ, ᄂᆈㅸ, 엘래ㅸ"),
+    ("livre souvenir", N | E | W, 1, "리ᇦ흐 쑤ᇦ니ᇶ"),
+    ("rêve encore", N | E | W, 1, "ㅎ래 ᄫힺᇰᄁᆟᇶ"),
     // 낱말 경계나 리에종으로 모음 사이에 온 r 은 띄어 쓰지 않고 붙여 적는다 (같은 문서 4절: 정키 화면은 아직 띄어 쓰고,
     // 키보드의 글에서만 붙인다). 비모음도 모음이다 (낱말 안의 Henri ᄋힺᇰㅎ리 와 같은 꼴)
-    ("le rêve", N | E | W, 1, "릐ㅎ래ᇦ"),
-    ("Le Rêve", N | E | W, 1, "릐ㅎ래ᇦ"),
+    ("le rêve", N | E | W, 1, "릐ㅎ래ㅸ"),
+    ("Le Rêve", N | E | W, 1, "릐ㅎ래ㅸ"),
     ("la rose", N | E | W, 1, "라ㅎ로ᅀᅠ"),
     ("le roi", N | E | W, 1, "릐ㅎ롸"),
     ("premier amour", N | E | W, 1, "픟희먜ㅎ라무ᇶ"),
     ("leur ami", N | E | W, 1, "ᄅᆈㅎ라미"),
-    ("mon rêve, Henri", N | E | W, 1, "모ᇰㅎ래ᇦ, ᄋힺᇰㅎ리"),
+    ("mon rêve, Henri", N | E | W, 1, "모ᇰㅎ래ㅸ, ᄋힺᇰㅎ리"),
     ("la rue de Rivoli", N | E | W, 1, "라ㅎᄅᆛ 듸ㅎ리ᄫᆟᆯ리"),
-    ("le  rêve", N | E | W, 1, "릐ㅎ래ᇦ"),
-    ("🇫🇷 le rêve", N, 1, "🇫🇷 릐ㅎ래ᇦ"),
+    ("le  rêve", N | E | W, 1, "릐ㅎ래ㅸ"),
+    ("🇫🇷 le rêve", N, 1, "🇫🇷 릐ㅎ래ㅸ"),
     // 자음 뒤, 문장부호·따옴표·줄바꿈 뒤, 글 첫머리의 r 은 그대로 띄어 쓴다
     ("pour rien", N | E | W, 1, "뿌ᇶ ㅎ리야ᇰ"),
     ("une rose rouge", N | E | W, 1, "ᄋᆛᆫ ㅎ로ᅀᅠ ㅎ루ᅀᅴ"),
-    ("le, rêve", N | E | W, 1, "릐, ㅎ래ᇦ"),
+    ("le, rêve", N | E | W, 1, "릐, ㅎ래ㅸ"),
     ("la \"rose\"", N | E | W, 1, "라 \"ㅎ로ᅀᅠ\""),
-    ("le\nrêve", N | E | W, 1, "릐\nㅎ래ᇦ"),
-    ("le rêve, la rose.\nà Rome", N | E | W, 1, "릐ㅎ래ᇦ, 라ㅎ로ᅀᅠ.\n아ㅎᄅᆟᆷ"),
+    ("le\nrêve", N | E | W, 1, "릐\nㅎ래ㅸ"),
+    ("le rêve, la rose.\nà Rome", N | E | W, 1, "릐ㅎ래ㅸ, 라ㅎ로ᅀᅠ.\n아ㅎᄅᆟᆷ"),
     // r 이 아닌 리에종 (레 ᅀᅡ미) 과 북쪽 끔의 IPA 는 띄어쓰기 그대로
     ("le rêve", E | W, 1, "/lə ʁɛv/"),
     ("premier amour", E | W, 1, "/pʁəmjɛ ʁamuʁ/"),

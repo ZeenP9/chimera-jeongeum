@@ -206,12 +206,16 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         ons.pop();
     }
     let head = ons.pop();
-    // 무성 자음 뒤의 r 은 [χ] 로 무성화된다 (IPA 의 자음 무리로 판정: écrire [e.kʁiʁ] 의 r 도 k 뒤).
-    // 앞 자음 블록의 받침 ㅎ + 초성 ㅎ (prix 픟히, premier 픟희; 사용자 지정 2026-12-22). r + w 는 받침 없이
-    // 뒤 블록의 ㆅ 으로 (croissant 크ᅘᅪ, trois 트ᅘᅪ)
-    let voiceless_r = head == Some("ʁ") && ons.last().is_some_and(|k| matches!(*k, "p" | "t" | "k" | "f" | "s" | "ʃ" | "tʃ"));
-    let voiceless_before = voiceless_r && glide == Some("w");
-    let lead = |k: &str, tense: bool| if voiceless_r && k == "ʁ" { 'ᄒ' } else { lead(k, tense) };
+    // 자음 뒤의 r 은 앞 자음 블록의 받침 ㅎ + 초성 ㅎ (prix 픟히, premier 픟희, gratuit 긓하, droit 듷화). 판정은 IPA 의
+    // 자음 무리로 (écrire [e.kʁiʁ] 의 r 도 k 뒤). 무성 자음 뒤는 [χ] 로 무성화되어서 (사용자 지정 2026-12-22 아침), 유성 자음
+    // 뒤도 같은 꼴로 적는다 (같은 날: 「r앞에 유성자음이 올 경우 'ㅎㄹ' 대신 종성ㅎ+초성ㅎ」; 전에는 긓라, 듷롸).
+    // 무성 자음 + r + 반모음 w·ɥ 는 받침 없이 뒤 블록의 ㆅ 으로 (croissant 크ᅘᅪ, trois 트ᅘᅪ, fruit ㆄᅘᆔ: 「fr의 f도 무성으로
+    // 보아 ㆄᅘᆔ」, 전에는 ᅗᅳᇂᄒᆔ). 반모음이 모음과 한 블록이 될 때만이다
+    let cluster_r = head == Some("ʁ") && !ons.is_empty();
+    let voiceless_r = cluster_r && ons.last().is_some_and(|k| matches!(*k, "p" | "t" | "k" | "f" | "s" | "ʃ" | "tʃ"));
+    let (v, nasal) = vowel(&s.nucleus);
+    let voiceless_before = voiceless_r && (glide == Some("w") && with_w(v).is_some() || glide == Some("ɥ") && v == 'ᅵ');
+    let lead = |k: &str, tense: bool| if cluster_r && k == "ʁ" { 'ᄒ' } else { lead(k, tense) };
     // 자음 무리의 앞 자음들: ㅡ 블록. 바로 뒤가 r 이면 받침 ㅎ, l 이면 받침 ㄹ
     for (i, k) in ons.iter().enumerate() {
         let next = ons.get(i + 1).copied().or(head);
@@ -233,7 +237,6 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
     if head == Some("ʁ") && !after_consonant && !took {
         out.push('ㅎ');
     }
-    let (v, nasal) = vowel(&s.nucleus);
     let tense = glide.is_none();
     let mut l = head.map_or('ᄋ', |k| lead(k, tense));
     let mut v2 = v;
@@ -267,11 +270,17 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         (h, Some("w")) => match with_w(v) {
             Some(w) => {
                 // r + w: 무성 자음 뒤면 [χ]~[x] 로 무성화된 r 을 ㆅ + w계 한 블록으로 (croissant 크ᅘᅪᄊힺᇰ, trois 트ᅘᅪ:
-                // ᄒ+ㅡ결합 w계 블록은 조합이 안 되어 ㆅ [x] 로 적는다). 그 밖에는 r 이 이미 받침 ㅎ (모음·유성 자음 뒤)
-                // 이나 첫머리 ㅎ 으로 적혔으니 초성 ㄹ + w계 한 블록 (droit 듷롸, roi ㅎ롸). 전에는 흐 블록이 더 붙어 r 이
-                // 두 번 적혔다 (킇흐와; 사용자 지정 2026-12-22)
+                // ᄒ+ㅡ결합 w계 블록은 조합이 안 되어 ㆅ [x] 로 적는다). 유성 자음 뒤는 그 자음 블록의 받침 ㅎ 에 이어 초성 ㅎ +
+                // w계 (droit 듷화). 모음 뒤·첫머리는 r 이 이미 받침 ㅎ 이나 첫머리 ㅎ 으로 적혔으니 초성 ㄹ + w계 (roi ㅎ롸).
+                // 전에는 흐 블록이 더 붙어 r 이 두 번 적혔다 (킇흐와; 사용자 지정 2026-12-22)
                 if h == Some("ʁ") {
-                    l = if voiceless_before { 'ᅘ' } else { 'ᄅ' };
+                    l = if voiceless_before {
+                        'ᅘ'
+                    } else if cluster_r {
+                        'ᄒ'
+                    } else {
+                        'ᄅ'
+                    };
                 } else if let Some(k) = h {
                     out.push_str(&alone(k));
                     l = 'ᄋ';
@@ -286,6 +295,9 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         (h, Some("ɥ")) => {
             if v == 'ᅵ' {
                 v2 = 'ᆔ';
+                if voiceless_before {
+                    l = 'ᅘ';
+                }
             } else {
                 out.push_str(&block(h.map_or('ᄋ', |k| lead(k, false)), 'ᆛ', None));
                 l = 'ᄋ';
@@ -314,9 +326,13 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
     if yod {
         rest.remove(0);
     }
+    // 낱말 끝의 v 는 받침 ᇦ 이 아니라 낱자 ㅸ (rêve ㅎ래ㅸ, arrive 앟리ㅸ; 사용자 지정 2026-12-22: 「래ᇦ 보다는 '래ㅸ'가 나을꺼
+    // 같아」). 낱말 끝 z 의 작은 스처럼 낱말의 마지막 소리일 때만: 낱말 안 (souvenir 쑤ᇦ니ᇶ) 과 뒤에 자음이 더 있는 받침
+    // (livre 리ᇦ흐) 은 그대로 받침
+    let v_letter = last && rest.len() == 1 && rest[0] == "v";
     let t = if nasal {
         Some('ᇰ')
-    } else if s_block {
+    } else if s_block || v_letter {
         None
     } else if let Some(t) = rest.first().and_then(|k| tail(k)) {
         rest.remove(0);
