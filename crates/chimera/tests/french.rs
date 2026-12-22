@@ -172,23 +172,25 @@ fn jeongeum_word_final_z_is_the_bare_letter() {
 #[test]
 fn jeongeum_r_before_w_is_written_once() {
     // 사용자 지정 2026-12-22: 전에는 r + w 에 흐 블록이 더 붙어 r 이 두 번 적혔다 (croissant 킇흐와ᄊힺᇰ).
-    // 자음 + r + [wa] 는 앞 자음 종류와 상관없이 ㆅ + w계 한 블록 (droit 드ᅘᅪ 포함, 2026-12-22 저녁),
-    // 첫머리 r + w 는 ㅎ + 초성 ㄹ + w계
+    // 2026-12-22 21:32 갱신: p t k + r + [wa] 는 ㆅ + w계 한 블록, 유성 자음 + r + [wa] 는 받침 ㅎ + 초성 ㅇ (듷와),
+    // 첫머리 fr + [wa] 는 받침 ㅎ + 초성 ㅎ (ᅗᅳᇂ화), 첫머리 r + w 는 ㅎ + 초성 ㄹ + w계
     assert_eq!(jeongeum("croissant"), jamo("크ᅘᅪ·ᄊힺᇰ"));
     assert_eq!(jeongeum("trois"), jamo("트ᅘᅪ"));
-    assert_eq!(jeongeum("froid"), jamo("ㆄᅘᅪ"));
-    assert_eq!(jeongeum("droit"), jamo("드ᅘᅪ"));
+    assert_eq!(jeongeum("froid"), jamo("ᅗᅳᇂ화"));
+    assert_eq!(jeongeum("droit"), jamo("듷와"));
     assert_eq!(jeongeum("roi"), jamo("ㅎ롸"));
 }
 
 #[test]
 fn jeongeum_r_after_a_voiceless_consonant_is_initial_hieut() {
     // 사용자 지정 2026-12-22 저녁: 낱말 첫머리의 무성 파열음 p t k + r (pr- tr- cr-) 은 앞 자음 블록의 받침 ㅎ +
-    // 초성 ㅎ. 낱말 안 (écrire 에킇리ᇶ), fr-, 유성 자음 뒤 (gratuit), 모음 사이 (Paris) 는 받침 ㅎ + 초성 ㄹ
+    // 초성 ㅎ. 첫머리 fr- 도 초성 ㅎ (fruit ᅗᅳᇂᄒᆔ), 다만 비모음 앞은 ㄹ (france ᅗᅳᇂᄅힺᇰ스; 21:32 갱신).
+    // 낱말 안 (écrire 에킇리ᇶ), 유성 자음 뒤 (gratuit), 모음 사이 (Paris) 는 받침 ㅎ + 초성 ㄹ
     assert_eq!(jeongeum("prie"), jamo("픟히"));
     assert_eq!(jeongeum("trou"), jamo("틓후"));
     assert_eq!(jeongeum("écrire"), jamo("에·킇리ᇶ"));
-    assert_eq!(jeongeum("fruit"), jamo("ᅗᅳᇂᄅᆔ"));
+    assert_eq!(jeongeum("fruit"), jamo("ᅗᅳᇂᄒᆔ"));
+    assert_eq!(jeongeum("france"), jamo("ᅗᅳᇂᄅힺᇰ스"));
     assert_eq!(jeongeum("gratuit"), jamo("긓라·ᄐᆔ"));
     assert_eq!(jeongeum("Paris"), jamo("빻·리"));
 }
@@ -330,6 +332,7 @@ fn a_french_line_plans_into_a_song() {
     assert!(plan.end > 3.0);
     assert!(plan.gestures.len() > 20);
 }
+
 
 
 

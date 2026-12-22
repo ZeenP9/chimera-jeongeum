@@ -206,16 +206,28 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         ons.pop();
     }
     let head = ons.pop();
-    // 자음 뒤 r 의 갈래 (사용자 지정 2026-12-22 저녁, 이전 규칙보다 우선; 판정은 사전 IPA 의 자음 무리로):
-    //   - 자음 + r + [wa]: r 을 ㆅ [x] 로, 앞 자음은 받침 없는 ㅡ 블록 (croissant 크ᅘᅪ, trois 트ᅘᅪ, froid ㆄᅘᅪ,
-    //     droit 드ᅘᅪ)
-    //   - 낱말 첫머리의 무성 파열음 p t k + r: 앞 자음 블록의 받침 ㅎ + 초성 ㅎ (prix 픟히, premier 픟희, trou 틓후)
-    //   - 그 밖 (낱말 안 écrire 에킇리ᇶ, fr- fruit, 유성 자음 뒤 gratuit): 받침 ㅎ + 초성 ㄹ
+    // 자음 뒤 r 의 갈래 (사용자 지정 2026-12-22 저녁, 21:32 갱신; 이전 규칙보다 우선; 판정은 사전 IPA 의 자음 무리로):
+    //   - p t k + r + [wa]: r 을 ㆅ [x] 로, 앞 자음은 받침 없는 ㅡ 블록 (croissant 크ᅘᅪ, trois 트ᅘᅪ, proie 프ᅘᅪ)
+    //   - 유성 자음 + r + [wa]: 받침 ㅎ + 초성 ㅇ (droit 듷와)
+    //   - 낱말 첫머리 f + r: 받침 ㅎ + 초성 ㅎ (froid ᅗᅳᇂ화, fruit ᅗᅳᇂᄒᆔ). 비모음 앞은 울림이 강해 ㄹ (france ᅗᅳᇂᄅힺᇰ스)
+    //   - 낱말 첫머리의 무성 파열음 p t k + r: 받침 ㅎ + 초성 ㅎ (prix 픟히, premier 픟희, trou 틓후)
+    //   - 그 밖 (낱말 안 écrire 에킇리ᇶ, 유성 자음 뒤 gratuit 긓라): 받침 ㅎ + 초성 ㄹ
     // 모음 이름에는 Fr-모음배치도 표지(ᶠ ⁿ)가 붙어 있다 (ɑ̃ 은 ɒᶠ)
-    let wa = matches!(s.nucleus.ipa.trim_end_matches(['ᶠ', 'ⁿ']), "a" | "ɑ" | "ɑ̠" | "ɒ") && s.nucleus.nasalized != Some(true);
-    let voiceless_before = head == Some("ʁ") && !ons.is_empty() && glide == Some("w") && wa;
-    let voiceless_r = head == Some("ʁ") && first && !voiceless_before && ons.len() == 1 && matches!(ons[0], "p" | "t" | "k");
-    let lead = |k: &str, tense: bool| if voiceless_r && k == "ʁ" { 'ᄒ' } else { lead(k, tense) };
+    let nasal = s.nucleus.nasalized == Some(true);
+    let wa = glide == Some("w") && matches!(s.nucleus.ipa.trim_end_matches(['ᶠ', 'ⁿ']), "a" | "ɑ" | "ɑ̠" | "ɒ") && !nasal;
+    let before_r = if head == Some("ʁ") && ons.len() == 1 { Some(ons[0]) } else { None };
+    let stop = before_r.is_some_and(|k| matches!(k, "p" | "t" | "k"));
+    let voiced = before_r.is_some_and(|k| matches!(k, "b" | "d" | "g" | "ɡ" | "v"));
+    // ㆅ + w계: 앞 자음 블록에 받침 ㅎ 을 붙이지 않는다
+    let voiceless_before = stop && wa;
+    let r_lead = match before_r {
+        _ if voiceless_before => 'ᅘ',
+        Some(_) if voiced && wa => 'ᄋ',
+        Some("f") if first && !nasal => 'ᄒ',
+        Some(_) if stop && first => 'ᄒ',
+        _ => 'ᄅ',
+    };
+    let lead = |k: &str, tense: bool| if before_r.is_some() && k == "ʁ" { r_lead } else { lead(k, tense) };
     // 자음 무리의 앞 자음들: ㅡ 블록. 바로 뒤가 r 이면 받침 ㅎ, l 이면 받침 ㄹ
     for (i, k) in ons.iter().enumerate() {
         let next = ons.get(i + 1).copied().or(head);
@@ -275,7 +287,7 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
                 // 이나 첫머리 ㅎ 으로 적혔으니 초성 ㄹ + w계 한 블록 (droit 듷롸, roi ㅎ롸). 전에는 흐 블록이 더 붙어 r 이
                 // 두 번 적혔다 (킇흐와; 사용자 지정 2026-12-22)
                 if h == Some("ʁ") {
-                    l = if voiceless_before { 'ᅘ' } else { 'ᄅ' };
+                    l = if before_r.is_some() { r_lead } else { 'ᄅ' };
                 } else if let Some(k) = h {
                     out.push_str(&alone(k));
                     l = 'ᄋ';
