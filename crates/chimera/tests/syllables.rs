@@ -98,8 +98,8 @@ fn korean_stem_exceptions_preserve_liaison_and_unrelated_clusters() {
 fn hangul_sings_one_syllable_per_block_with_korean_sound_rules() {
     assert_eq!(sung("빵야"), "p˭aŋ.ja"); // ㅇ coda stays; tense ㅃ is voiceless and unaspirated
     assert_eq!(sung("먹어"), "mʌ.gʌ"); // a coda moves onto a silent ㅇ, voiced between vowels
-    assert_eq!(sung("좋아"), "tɕʰ45o.a"); // ㅎ drops before a vowel; ㅈ is alveolo-palatal
-    assert_eq!(sung("좋다"), "tɕʰ45o.tʰ90a"); // ㅎ + ㄷ aspirates
+    assert_eq!(sung("좋아"), "tɕo.a"); // ㅎ drops before a vowel; ㅈ is alveolo-palatal (fork: no aspiration of its own, tests/korean_jieut.rs)
+    assert_eq!(sung("좋다"), "tɕo.tʰ90a"); // ㅎ + ㄷ aspirates
     assert_eq!(sung("국물"), "kʰ45uŋ.mul"); // nasalisation
     assert_eq!(sung("신라"), "ɕil.la"); // ㄴ + ㄹ is [ll]; ㅅ before i is [ɕ]
     assert_eq!(sung("없는"), "ʌm.nɯn"); // a two-letter coda simplifies, then nasalises
@@ -115,7 +115,7 @@ fn hangul_sings_one_syllable_per_block_with_korean_sound_rules() {
     assert_eq!(sung("않는"), "an.nɯn"); // ㄶ before ㄴ: [안는]
     // ㄷ ㅌ before 이 palatalise
     assert_eq!(sung("같이"), "kʰ45a.tɕʰ90i"); // [가치]
-    assert_eq!(sung("굳이"), "kʰ45u.dʑi"); // [구지]
+    assert_eq!(sung("굳이"), "kʰ45u.dʑ˭i"); // [구지] (˭ on a voiced affricate, fork: the voice goes on through it)
 }
 
 #[test]

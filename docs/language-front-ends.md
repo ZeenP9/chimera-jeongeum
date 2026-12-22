@@ -70,6 +70,13 @@ how long they aspirate (`vot`, voice onset time):
 | written | [pʰ], `vot` 45 ms | [pʰ], `vot` 90 ms | [p˭], unaspirated |
 | measured in the render (male; female within 3 ms) | 53 ms | 96 ms | 22 ms |
 
+In this fork lax ㅈ has its own rule, because the stop's 45 ms came on top of the frication and 바람이 자고 was
+heard as 바람이 차고 (`lax_jieut` in `korean.rs`, also under ⊙; `tests/korean_jieut.rs`). At the start of a
+phrase, after a pause or after an obstruent it is [tɕ] with nothing added: the voice comes back 75 ms after the
+release, where it took 120 (ㅊ: 165). Between voiced sounds it is [dʑ] with the voice carried through the
+frication (`aspirated: false` on a voiced affricate), also across a space (바람이 자고). ㄱ ㄷ ㅂ are still
+voiceless at the start of every word.
+
 Between voiced sounds a lax stop is voiced (아기 [agi]). Not modelled yet: the lower pitch that
 follows a lax stop (Seoul speakers rely on it as much as on aspiration; a start bend could carry
 it, untried) and the stiff voice of tense stops. A Korean speaker's ear is still wanted.

@@ -272,6 +272,13 @@ fn medial_glide(syl: &Syllable) -> f64 {
     MEDIAL_GLIDE + voice_lag(syl)
 }
 
+/// The onset of a syllable that starts a phrase, after a breath (see [`super::korean::unlink_jieut`]).
+fn phrase_onset(syl: &Syllable) -> Vec<Segment> {
+    let mut onset = syl.onset.clone();
+    super::korean::unlink_jieut(&mut onset);
+    onset
+}
+
 /// Plan a whole melody: one utterance per phrase, so each phrase gets its own breath.
 pub fn plan_song(notes: &[SungNote], o: &SongOptions) -> Plan {
     let beat = 60.0 / o.bpm;
@@ -323,7 +330,7 @@ pub fn plan_song(notes: &[SungNote], o: &SongOptions) -> Plan {
                 if melisma(&notes[k].syl) {
                     return Vec::new();
                 }
-                let mut on = consonants_at(&notes[k].syl.onset, o.body, 0.8, onset_hz(k));
+                let mut on = if k == i { consonants_at(&phrase_onset(&notes[k].syl), o.body, 0.8, onset_hz(k)) } else { consonants_at(&notes[k].syl.onset, o.body, 0.8, onset_hz(k)) };
                 // a rising nucleus's medial glide ends the onset, so it is done by the beat
                 if let Some(a) = onglide(&notes[k].syl.nucleus.ipa) {
                     on.push(nucleus_part(a, medial_glide(&notes[k].syl), onset_hz(k), &notes[k].syl.nucleus));
@@ -345,7 +352,7 @@ pub fn plan_song(notes: &[SungNote], o: &SongOptions) -> Plan {
         // consonant, so the hold is out of its way
         let fade = if let Some(n) = sung_next {
             let next = &notes[n].syl;
-            let onset = total(&consonants(&next.onset, o.body, 0.8)) + if onglide(&next.nucleus.ipa).is_some() { medial_glide(next) } else { 0.0 };
+            let onset = total(&consonants(&phrase_onset(next), o.body, 0.8)) + if onglide(&next.nucleus.ipa).is_some() { medial_glide(next) } else { 0.0 };
             js_min(0.15, js_max(0.0, starts[n] - onset - 0.05 - last_end))
         } else {
             0.15

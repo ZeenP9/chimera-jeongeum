@@ -774,7 +774,14 @@ pub fn plan_timed<'a>(input: impl Iterator<Item = TimedSegment<'a>>, o: &PlanOpt
             // the speakers' /dʒ/ differs from their /tʃ/ at its ends, not its frication: voice carries into
             // the closure and fades there, and the frication is as loud and as voiceless as /tʃ/'s
             // (hill-climb log, experiment 29). So the same folds, parted only for the release.
-            gestures.push(affricate_folds(t0 + dur * AFFRICATE_CLOSURE, t1).label("voiced affricate"));
+            let release = t0 + dur * AFFRICATE_CLOSURE;
+            gestures.push(if s.aspirated == Some(false) {
+                // fork (正音): a front end that says a voiced affricate has no breath in it (Korean's lax ㅈ between
+                // voiced sounds) gets the voice through the frication too: a voiced fricative's folds
+                Gesture::new(release, t1, 0.03, 0.03, 3.0, one(ControlKey::ABDUCTION, VOICED_FRICATIVE_OPENING)).label("voiced frication")
+            } else {
+                affricate_folds(release, t1).label("voiced affricate")
+            });
         }
         // a breathy-voiced release (Hindi bʱ): the folds part as the closure lets go and stay
         // apart into the start of the vowel

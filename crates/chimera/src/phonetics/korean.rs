@@ -10,6 +10,8 @@
 //! tense ㄲ ㄸ ㅃ ㅉ are voiceless and unaspirated (the engine has no stiff "fortis" phonation yet).
 //! Lax stops aspirate briefly word-initially and aspirated ones long (Segment::vot); lax stops are
 //! voiced between voiced sounds.
+//! Fork (正音): lax ㅈ keeps its own timing ([`lax_jieut`]), and is voiced across a word boundary too
+//! (바람이 자고), as long as nothing pauses between the words ([`link_jieut`]).
 //! ㅈ ㅊ ㅉ are alveolo-palatal [tɕ], and ㅅ ㅆ before [i] or [j] are [ɕ].
 //!
 //! A block may also be typed as its letters, conjoining jamo (decomposed text, NFD): modern ones
@@ -224,6 +226,40 @@ fn join(a: &mut Block, b: &mut Block) {
 const ASPIRATED_VOT: f64 = 0.09;
 const LAX_VOT: f64 = 0.045;
 
+/// Fork (正音): lax ㅈ. A stop's 45 ms of aspiration after an affricate's frication put the voice 120 ms behind
+/// the release, near ㅊ's 165, and 바람이 자고 was heard as 바람이 차고 (user, 2026-12-22). The frication is
+/// already the voice onset time, so at the start of a phrase or after an obstruent nothing is added (75 ms),
+/// and between voiced sounds the voice goes on through it (`aspirated` Some(false) on a voiced affricate).
+pub(super) fn lax_jieut(voiced_before: bool) -> Segment {
+    if voiced_before { Segment { aspirated: Some(false), ..Segment::new("dʑ") } } else { Segment::new("tɕ") }
+}
+
+fn is_jieut(s: &Segment, voiced: bool) -> bool {
+    let lax = lax_jieut(voiced);
+    s.ipa == lax.ipa && s.aspirated == lax.aspirated && s.vot.is_none()
+}
+
+/// Fork (正音): a word's first ㅈ after a word that ends in a voiced sound, with no pause between, is voiced as
+/// it is inside a word. A held vowel ("~") carries its syllable's coda, so that syllable decides.
+pub(super) fn link_jieut(word: &[Syllable], next: &mut [Syllable]) {
+    let voiced = |c: &Segment| matches!(c.ipa.as_str(), "n" | "l" | "m" | "ŋ" | "ɲ" | "ʋ");
+    let Some(last) = word.iter().rev().find(|s| s.melisma != Some(true)) else { return };
+    if last.nucleus.ipa.is_empty() || !last.coda.last().is_none_or(voiced) {
+        return;
+    }
+    if let Some(first) = next.first_mut().and_then(|s| s.onset.first_mut()).filter(|c| is_jieut(c, false)) {
+        *first = Segment { dur: first.dur, ..lax_jieut(true) };
+    }
+}
+
+/// Fork (正音): the ㅈ of a syllable that turns out to start a sung phrase (Sing cuts long lines at word ends,
+/// after the lyrics are read) is the voiceless one.
+pub(super) fn unlink_jieut(onset: &mut [Segment]) {
+    if let Some(first) = onset.first_mut().filter(|c| is_jieut(c, true)) {
+        *first = Segment { dur: first.dur, f0: first.f0, ..lax_jieut(false) };
+    }
+}
+
 /// An initial → its IPA, whether it aspirates, and for how long (s).
 fn onset_ipa(o: char, voiced_before: bool, front: bool, after_l: bool) -> (&'static str, Option<bool>, Option<f64>) {
     let lax = |voiced: &'static str, voiceless: &'static str| {
@@ -245,7 +281,10 @@ fn onset_ipa(o: char, voiced_before: bool, front: bool, after_l: bool) -> (&'sta
         'ㅂ' => lax("b", "p"),
         'ㅍ' => aspirated("p"),
         'ㅃ' => tense("p"),
-        'ㅈ' => lax("dʑ", "tɕ"),
+        'ㅈ' => {
+            let s = lax_jieut(voiced_before);
+            (if voiced_before { "dʑ" } else { "tɕ" }, s.aspirated, s.vot)
+        }
         'ㅊ' => aspirated("tɕ"),
         'ㅉ' => tense("tɕ"),
         'ㅅ' | 'ㅆ' if front => ("ɕ", None, None),
@@ -326,5 +365,8 @@ impl FrontEnd for Korean {
     }
     fn word(&self, word: &str) -> Vec<Syllable> {
         word_syllables(word)
+    }
+    fn leans_on(&self, _prev: &str, word: &mut [Syllable], next: &mut [Syllable]) {
+        link_jieut(word, next);
     }
 }

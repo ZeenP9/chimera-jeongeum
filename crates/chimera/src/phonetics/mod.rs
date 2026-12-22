@@ -57,7 +57,8 @@ pub struct Segment {
     pub word_end: Option<bool>,
     /// a voiceless stop or affricate's aspiration, as its front end decides it (Mandarin and Korean
     /// contrast it); None: the planner's default, English's rule (aspirated syllable-initially
-    /// before a vowel, not after /s/)
+    /// before a vowel, not after /s/). Fork (正音): on a voiced affricate, Some(false) carries the voice
+    /// through the frication (Korean's ㅈ between voiced sounds); None: English /dʒ/'s, which is voiceless there
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aspirated: Option<bool>,
     /// how long an aspirated stop or affricate aspirates (voice onset time, s), as its front end

@@ -1273,6 +1273,20 @@ pub fn word_syllables(word: &str) -> Vec<Syllable> {
             _ => continue,
         };
         *first = Segment { dur: first.dur, ..Segment::new(voiced) };
+        if voiced == "dʑ" && !turkish() {
+            *first = Segment { dur: first.dur, ..super::korean::lax_jieut(true) };
+        }
+    }
+    // 유성이 되지 않은 평음 ㅈ (첫머리, 무성 받침 뒤): 한국어 처리기와 같이 마찰 뒤에 숨을 더하지 않는다
+    // (`korean::lax_jieut`). 권설 (즤 tʂ), ㅡ → ḥ 스위치의 dʒ 와 TR 창은 그대로다
+    if !turkish() {
+        for (i, s) in out.iter_mut() {
+            if ws[*i].lead == Some('ᄌ')
+                && let Some(first) = s.onset.first_mut().filter(|c| c.ipa == "tɕ" && c.aspirated == Some(true))
+            {
+                *first = Segment { dur: first.dur, ..super::korean::lax_jieut(false) };
+            }
+        }
     }
     // 받침 ㅎ 은 모음 사이에서도 유성 [ɦ] 가 되지 않는다 (사용자 지정 2026-11-26: 이전 규칙 취소). 받침 ㅎ 의 쓰임은
     // 아랍어의 [중성 ㆍ + 종성 ㅎ] = ʕ (아래), 프랑스어의 [종성 ㅎ + 다음 초성 ㄹ] = ʁ 와 겹받침 ㅎㄹ ᇶ · ㄹㅎ ᆶ (위).
@@ -1351,6 +1365,12 @@ impl FrontEnd for Jeongeum {
     /// 형태주의 맞춤법(먹어 → 머거)을 발음으로 바꾸는 일은 이 처리기가 아니라 한글→정음 변환의 몫이다.
     fn word(&self, word: &str) -> Vec<Syllable> {
         word_syllables(word)
+    }
+    /// 바람이 자고: 쉼 없이 이어지면 낱말 첫 ㅈ 도 유성이다 (한국어 처리기와 같은 규칙)
+    fn leans_on(&self, _prev: &str, word: &mut [Syllable], next: &mut [Syllable]) {
+        if !turkish() {
+            super::korean::link_jieut(word, next);
+        }
     }
 }
 
