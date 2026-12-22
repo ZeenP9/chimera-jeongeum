@@ -206,20 +206,21 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         ons.pop();
     }
     let head = ons.pop();
-    // 자음 뒤의 r (IPA 의 자음 무리로 판정). 사용자 지정 2026-12-22 저녁 (그날 아침·오전의 규칙과 french.rs 의 옛 규칙보다
-    // 이것이 먼저다: 「과거 일부 파편적인 규칙설정이 있었다면 지금 규정을 우선」):
+    // 자음 뒤의 r (IPA 의 자음 무리로 판정). 사용자 지정 2026-12-22 저녁 (20:35, 21:31; 그날 아침·오전의 규칙과 french.rs 의
+    // 옛 규칙보다 이것이 먼저다: 「과거 일부 파편적인 규칙설정이 있었다면 지금 규정을 우선」):
     // - 낱말 첫머리의 무성 폐쇄음 p t k 뒤 (철자 pr- tr- cr-): 앞 자음 블록의 받침 ㅎ + 초성 ㅎ (prix 픟히, premier 픟희, trou 틓후).
-    //   f 도 같이 본다 (France ᅗᅳᇂᄒힺᇰ스: 「fr의 f도 무성으로 보아」, 낱말 첫머리 fr + 모음은 따로 정하지 않아 그날 아침 꼴 그대로)
+    //   낱말 첫머리 fr 도 같다 (fruit ᅗᅳᇂᄒᆔ, frère ᅗᅳᇂ해ᇶ). 다만 fr + 비모음은 울림이 강해 초성 ㄹ (France ᅗᅳᇂᄅힺᇰ스)
     // - 낱말 안 (écrire 에킇리ᇶ, être 애틓릐) 과 유성 자음 뒤 (gratuit 긓라, voudrais 듷래): 받침 ㅎ + 초성 ㄹ
-    // - r + [wa] 는 앞 자음이 무엇이든 받침 없이 ㆅ [x] + w계 한 블록 (croissant 크ᅘᅪᄊힺᇰ, trois 트ᅘᅪ, froid ㆄᅘᅪ, droit 드ᅘᅪ)
-    // - 무성 자음 + r + ɥi 도 같은 꼴 (fruit ㆄᅘᆔ: 같은 날 오전)
-    // 반모음이 모음과 한 블록이 될 때만 ㆅ 이다 (ᄒ+ㅡ결합 w계 블록은 조합이 안 되어 ㆅ 으로 적는다)
+    // - r + [wa]: p t k 뒤는 받침 없이 ㆅ [x] + w계 한 블록 (croissant 크ᅘᅪᄊힺᇰ, trois 트ᅘᅪ: ᄒ+ㅡ결합 w계 블록은 조합이 안
+    //   되어 ㆅ 으로 적는다), f 뒤는 받침 ㅎ + 초성 ㅎ + w계 (froid ᅗᅳᇂ화), 유성 자음 뒤는 받침 ㅎ + ㅇ + w계 (droit 듷와).
+    //   반모음이 모음과 한 블록이 될 때만이다
     let cluster_r = head == Some("ʁ") && !ons.is_empty();
-    let hieut_r = cluster_r && first && ons.last().is_some_and(|k| matches!(*k, "p" | "t" | "k" | "f"));
+    let after_stop = cluster_r && ons.last().is_some_and(|k| matches!(*k, "p" | "t" | "k"));
+    let after_f = cluster_r && ons.last() == Some(&"f");
     let (v, nasal) = vowel(&s.nucleus);
-    let x_block = cluster_r
-        && (glide == Some("w") && with_w(v).is_some()
-            || glide == Some("ɥ") && v == 'ᅵ' && ons.last().is_some_and(|k| matches!(*k, "p" | "t" | "k" | "f" | "s" | "ʃ" | "tʃ")));
+    let w_block = cluster_r && glide == Some("w") && with_w(v).is_some();
+    let x_block = w_block && after_stop;
+    let hieut_r = if w_block { after_f } else { first && (after_stop || after_f && !nasal) };
     let lead = |k: &str, tense: bool| if hieut_r && k == "ʁ" { 'ᄒ' } else { lead(k, tense) };
     // 자음 무리의 앞 자음들: ㅡ 블록. 바로 뒤가 r 이면 받침 ㅎ, l 이면 받침 ㄹ
     for (i, k) in ons.iter().enumerate() {
@@ -274,10 +275,18 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         }
         (h, Some("w")) => match with_w(v) {
             Some(w) => {
-                // r + w: 자음 뒤면 ㆅ + w계 한 블록 (위). 모음 뒤·첫머리는 r 이 이미 받침 ㅎ 이나 첫머리 ㅎ 으로 적혔으니
+                // r + w: 자음 뒤는 위의 세 갈래 (크ᅘᅪ, ᅗᅳᇂ화, 듷와). 모음 뒤·첫머리는 r 이 이미 받침 ㅎ 이나 첫머리 ㅎ 으로 적혔으니
                 // 초성 ㄹ + w계 (roi ㅎ롸, terroir 땧롸ᇶ). 전에는 흐 블록이 더 붙어 r 이 두 번 적혔다 (킇흐와; 2026-12-22)
                 if h == Some("ʁ") {
-                    l = if x_block { 'ᅘ' } else { 'ᄅ' };
+                    l = if x_block {
+                        'ᅘ'
+                    } else if hieut_r {
+                        'ᄒ'
+                    } else if cluster_r {
+                        'ᄋ'
+                    } else {
+                        'ᄅ'
+                    };
                 } else if let Some(k) = h {
                     out.push_str(&alone(k));
                     l = 'ᄋ';
@@ -292,9 +301,6 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         (h, Some("ɥ")) => {
             if v == 'ᅵ' {
                 v2 = 'ᆔ';
-                if x_block {
-                    l = 'ᅘ';
-                }
             } else {
                 out.push_str(&block(h.map_or('ᄋ', |k| lead(k, false)), 'ᆛ', None));
                 l = 'ᄋ';

@@ -144,17 +144,20 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     // 낱말의 자음 + j 는 한 블록. 여기서는 실제 사전으로 본다 (정키 tests/french.rs 는 시험 사전)
     ("prix prie près trou", N | E | W, 1, "픟히 픟히 픟해 틓후"),
     ("prune, creux, train, être", N | E | W, 1, "픟ᄒᆛᆫ, 킇ᄒᆚ, 틓하ᇰ, 애틓릐"),
-    ("écrire fruit", N | E | W, 1, "에킇리ᇶ ㆄᅘᆔ"),
-    ("croissant, trois, proie, froid, croire", N | E | W, 1, "크ᅘᅪᄊힺᇰ, 트ᅘᅪ, 프ᅘᅪ, ㆄᅘᅪ, 크ᅘᅪᇶ"),
-    ("gratuit droit Paris mari", N | E | W, 1, "긓라ᄐᆔ 드ᅘᅪ 빻리 맣리"),
-    // 같은 날 저녁 사용자가 다시 정한 것 (정키 main fb63d12 와 다르다): 초성 ㅎ 은 낱말 첫머리의 pr tr cr (+ fr) 만, 낱말 안과
-    // 유성 자음 뒤는 받침 ㅎ + 초성 ㄹ. r + [wa] 는 앞 자음이 무엇이든 ㆅ 한 블록 (droit 드ᅘᅪ). 무성 자음 + r + ɥi 도 (fruit ㆄᅘᆔ)
+    ("écrire fruit", N | E | W, 1, "에킇리ᇶ ᅗᅳᇂᄒᆔ"),
+    ("croissant, trois, proie, froid, croire", N | E | W, 1, "크ᅘᅪᄊힺᇰ, 트ᅘᅪ, 프ᅘᅪ, ᅗᅳᇂ화, 크ᅘᅪᇶ"),
+    ("gratuit droit Paris mari", N | E | W, 1, "긓라ᄐᆔ 듷와 빻리 맣리"),
+    // 같은 날 저녁 사용자가 다시 정한 것 (정키 main fb63d12 와 다르다): 초성 ㅎ 은 낱말 첫머리의 pr tr cr fr 만, 낱말 안과 유성
+    // 자음 뒤는 받침 ㅎ + 초성 ㄹ. fr + 비모음은 ㄹ (France). r + [wa] 는 p t k 뒤만 ㆅ 한 블록, f 뒤는 받침 ㅎ + 화, 유성 자음 뒤는
+    // 받침 ㅎ + 와 (droit 듷와)
     ("écrire, être, après", N | E | W, 1, "에킇리ᇶ, 애틓릐, 아픟래"),
     ("très bien, c'est très", N | E | W, 1, "틓해 비야ᇰ, 쌔 틓해"),
     ("Je voudrais, grand bras", N | E | W, 1, "ᅀᅴ ᄫᅮ듷래, 긓ᄅힺᇰ 븧라"),
-    ("France, frère, offrir", N | E | W, 1, "ᅗᅳᇂᄒힺᇰ스, ᅗᅳᇂ해ᇶ, ᄋᆟᅗᅳᇂ리ᇶ"),
-    ("bruit, truite, détruit", N | E | W, 1, "븧ᄅᆔ, 트ᅘᆔᇀ, 데트ᅘᆔ"),
-    ("endroit étroit terroir", N | E | W, 1, "ᄋힺᇰ드ᅘᅪ 에트ᅘᅪ 땧롸ᇶ"),
+    ("France, français, front", N | E | W, 1, "ᅗᅳᇂᄅힺᇰ스, ᅗᅳᇂᄅힺᇰ쌔, ᅗᅳᇂ로ᇰ"),
+    ("frère, offrir, train", N | E | W, 1, "ᅗᅳᇂ해ᇶ, ᄋᆟᅗᅳᇂ리ᇶ, 틓하ᇰ"),
+    ("bruit, truite, détruit", N | E | W, 1, "븧ᄅᆔ, 틓ᄒᆔᇀ, 데틓ᄅᆔ"),
+    ("endroit étroit terroir", N | E | W, 1, "ᄋힺᇰ듷와 에트ᅘᅪ 땧롸ᇶ"),
+    ("broie, effroi", N | E | W, 1, "븧와, 에ᅗᅳᇂ화"),
     ("rien, roi, sur", N | E | W, 1, "ㅎ리야ᇰ, ㅎ롸, ᄊᆛᇶ"),
     ("amoureuse", N | E | W, 1, "아뭏ᄅᆚᅀᅠ"),
     ("premier, bien", N | E | W, 1, "픟희미예, 비야ᇰ"),

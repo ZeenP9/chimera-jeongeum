@@ -170,16 +170,17 @@ fn jeongeum_word_final_z_is_the_bare_letter() {
     assert_eq!(jeongeum("les étoiles"), jamo("레 ᅀᅦ·트왈"));
 }
 
-// 아래 두 묶음의 droit 드ᅘᅪ, écrire 에킇리ᇶ, fruit ㆄᅘᆔ 는 정키 main (fb63d12: 듷롸, 에킇히ᇶ, ᅗᅳᇂᄒᆔ) 과 다르다: 사용자가 같은 날
-// (2026-12-22) 저녁 정음키 쪽에서 다시 정했고 (어두 pr tr cr 만 초성 ㅎ, 어중은 ㄹ, r + [wa] 는 ㆅ), 키보드 변환기 브랜치에서 먼저 바꿨다.
+// 아래 두 묶음의 droit 듷와, froid ᅗᅳᇂ화, écrire 에킇리ᇶ 는 정키 main (fb63d12: 듷롸, ㆄᅘᅪ, 에킇히ᇶ) 과 다르다: 사용자가 같은 날
+// (2026-12-22) 저녁 정음키 쪽에서 다시 정했고 (어두 pr tr cr fr 만 초성 ㅎ, 어중은 ㄹ, r + [wa] 는 p t k 뒤만 ㆅ), 키보드 변환기
+// 브랜치에서 먼저 바꿨다.
 #[test]
 fn jeongeum_r_before_w_is_written_once() {
     // 사용자 지정 2026-12-22: 전에는 r + w 에 흐 블록이 더 붙어 r 이 두 번 적혔다 (croissant 킇흐와ᄊힺᇰ).
     // 무성 자음 뒤 r + w 는 무성화된 [χ]~[x] 를 ㆅ + w계 한 블록으로, 그 밖에는 받침·첫머리 ㅎ + 초성 ㄹ + w계
     assert_eq!(jeongeum("croissant"), jamo("크ᅘᅪ·ᄊힺᇰ"));
     assert_eq!(jeongeum("trois"), jamo("트ᅘᅪ"));
-    assert_eq!(jeongeum("froid"), jamo("ㆄᅘᅪ"));
-    assert_eq!(jeongeum("droit"), jamo("드ᅘᅪ"));
+    assert_eq!(jeongeum("froid"), jamo("ᅗᅳᇂ화"));
+    assert_eq!(jeongeum("droit"), jamo("듷와"));
     assert_eq!(jeongeum("roi"), jamo("ㅎ롸"));
 }
 
@@ -189,7 +190,7 @@ fn jeongeum_r_after_a_voiceless_consonant_is_initial_hieut() {
     // IPA 의 자음 무리로. 낱말 안 (écrire [e.kʁiʁ]), 유성 자음 뒤 (gratuit), 모음 사이 (Paris) 는 ㄹ 그대로
     assert_eq!(jeongeum("prie"), jamo("픟히"));
     assert_eq!(jeongeum("écrire"), jamo("에·킇리ᇶ"));
-    assert_eq!(jeongeum("fruit"), jamo("ㆄᅘᆔ"));
+    assert_eq!(jeongeum("fruit"), jamo("ᅗᅳᇂᄒᆔ"));
     assert_eq!(jeongeum("gratuit"), jamo("긓라·ᄐᆔ"));
     assert_eq!(jeongeum("Paris"), jamo("빻·리"));
 }
