@@ -118,8 +118,8 @@ fn jeongeum_follows_the_users_french_table() {
     assert_eq!(jeongeum("Tu es comme le vent qui fait chanter"), jamo("ᄄᆛ 애 ᄁᆟᆷ 릐 ᄫힺᇰ 끼 ᅗᅢ 셔ᇰ·떼"));
     // r: 낱말 안 모음 뒤는 받침 ㅎ + ㄹ, 자음 뒤는 그 자음 블록의 받침 ㅎ (+ 무성 자음 뒤면 초성 ㅎ: 틓후,
     // 2026-12-22), 첫머리는 ㅎ + ㄹ, 받침은 ᇶ
-    assert_eq!(jeongeum("Je voudrais trouver l'amour"), jamo("ᅀᅴ ᄫᅮ·듷해 틓후·ᄫᅦ 라·무ᇶ"));
-    assert_eq!(jeongeum("Car rien n'est gratuit"), jamo("까ᇶ ㅎ리야ᇰ 내 긓하·ᄐᆔ"));
+    assert_eq!(jeongeum("Je voudrais trouver l'amour"), jamo("ᅀᅴ ᄫᅮ·듷래 틓후·ᄫᅦ 라·무ᇶ"));
+    assert_eq!(jeongeum("Car rien n'est gratuit"), jamo("까ᇶ ㅎ리야ᇰ 내 긓라·ᄐᆔ"));
     // l: 낱말 안 모음 사이는 받침 ㄹ + ㄹ, 모음 뒤 [j] 는 ᄋᆜ 블록
     assert_eq!(jeongeum("Caramels, bonbons et chocolats"), jamo("깧·라·맬 보ᇰ·보ᇰ 에 쇼·ᄁᆟᆯ·라"));
     assert_eq!(jeongeum("le soleil, la fille"), jamo("릐 ᄊᆟᆯ·래ᄋᆜ 라 ᅗᆜ"));
@@ -170,8 +170,8 @@ fn jeongeum_word_final_z_is_the_bare_letter() {
     assert_eq!(jeongeum("les étoiles"), jamo("레 ᅀᅦ·트왈"));
 }
 
-// 아래 두 묶음의 유성 자음 뒤 r (droit 듷화, gratuit 긓하) 과 fruit ㆄᅘᆔ 는 정키 main (fb63d12: 듷롸, 긓라, ᅗᅳᇂᄒᆔ) 과 다르다:
-// 사용자가 같은 날 (2026-12-22) 정음키 쪽에서 다시 정했고, 키보드 변환기 브랜치에서 먼저 바꿨다.
+// 아래 두 묶음의 droit 드ᅘᅪ, écrire 에킇리ᇶ, fruit ㆄᅘᆔ 는 정키 main (fb63d12: 듷롸, 에킇히ᇶ, ᅗᅳᇂᄒᆔ) 과 다르다: 사용자가 같은 날
+// (2026-12-22) 저녁 정음키 쪽에서 다시 정했고 (어두 pr tr cr 만 초성 ㅎ, 어중은 ㄹ, r + [wa] 는 ㆅ), 키보드 변환기 브랜치에서 먼저 바꿨다.
 #[test]
 fn jeongeum_r_before_w_is_written_once() {
     // 사용자 지정 2026-12-22: 전에는 r + w 에 흐 블록이 더 붙어 r 이 두 번 적혔다 (croissant 킇흐와ᄊힺᇰ).
@@ -179,18 +179,18 @@ fn jeongeum_r_before_w_is_written_once() {
     assert_eq!(jeongeum("croissant"), jamo("크ᅘᅪ·ᄊힺᇰ"));
     assert_eq!(jeongeum("trois"), jamo("트ᅘᅪ"));
     assert_eq!(jeongeum("froid"), jamo("ㆄᅘᅪ"));
-    assert_eq!(jeongeum("droit"), jamo("듷화"));
+    assert_eq!(jeongeum("droit"), jamo("드ᅘᅪ"));
     assert_eq!(jeongeum("roi"), jamo("ㅎ롸"));
 }
 
 #[test]
 fn jeongeum_r_after_a_voiceless_consonant_is_initial_hieut() {
-    // 사용자 지정 2026-12-22: 무성 자음 뒤 r 은 [χ]: 앞 자음 블록의 받침 ㅎ + 초성 ㅎ. 판정은 사전 IPA 의 자음 무리로
-    // (écrire [e.kʁiʁ] 의 r 은 모음 사이가 아니라 k 뒤). 유성 자음 뒤 (gratuit, droit) 와 모음 사이 (Paris) 는 ㄹ 그대로
+    // 사용자 지정 2026-12-22: 낱말 첫머리의 무성 폐쇄음 (pr- tr- cr-) 뒤 r 은 [χ]: 앞 자음 블록의 받침 ㅎ + 초성 ㅎ. 판정은 사전
+    // IPA 의 자음 무리로. 낱말 안 (écrire [e.kʁiʁ]), 유성 자음 뒤 (gratuit), 모음 사이 (Paris) 는 ㄹ 그대로
     assert_eq!(jeongeum("prie"), jamo("픟히"));
-    assert_eq!(jeongeum("écrire"), jamo("에·킇히ᇶ"));
+    assert_eq!(jeongeum("écrire"), jamo("에·킇리ᇶ"));
     assert_eq!(jeongeum("fruit"), jamo("ㆄᅘᆔ"));
-    assert_eq!(jeongeum("gratuit"), jamo("긓하·ᄐᆔ"));
+    assert_eq!(jeongeum("gratuit"), jamo("긓라·ᄐᆔ"));
     assert_eq!(jeongeum("Paris"), jamo("빻·리"));
 }
 
