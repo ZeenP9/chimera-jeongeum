@@ -198,7 +198,7 @@ fn gives_tail(s: &Syllable) -> Option<char> {
 /// 음절 하나의 正音. `extra`: 뒤 음절이 준 받침 (이 음절에 받침이 없을 때만 붙는다), `took`: 이 음절의
 /// 머리 r·l 이 앞 음절의 받침으로 이미 적혔다. `before_consonant`: 같은 낱말의 뒤 음절이 자음으로 시작한다.
 /// `qu`: qu 로 적은 [k] + [ɛ] 음절 (question, quel).
-fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: bool, qu: bool, ill: bool, last: bool, squeeze: bool) -> String {
+fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: bool, qu: bool, ill: bool, last: bool, squeeze: bool, first: bool) -> String {
     let mut out = String::new();
     let mut ons: Vec<&str> = s.onset.iter().map(|x| x.ipa.as_str()).collect();
     let glide = ons.last().copied().filter(|k| matches!(*k, "j" | "w" | "ɥ"));
@@ -206,11 +206,15 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         ons.pop();
     }
     let head = ons.pop();
-    // 무성 자음 뒤의 r 은 [χ] 로 무성화된다 (IPA 의 자음 무리로 판정: écrire [e.kʁiʁ] 의 r 도 k 뒤).
-    // 앞 자음 블록의 받침 ㅎ + 초성 ㅎ (prix 픟히, premier 픟희; 사용자 지정 2026-12-22). r + w 는 받침 없이
-    // 뒤 블록의 ㆅ 으로 (croissant 크ᅘᅪ, trois 트ᅘᅪ)
-    let voiceless_r = head == Some("ʁ") && ons.last().is_some_and(|k| matches!(*k, "p" | "t" | "k" | "f" | "s" | "ʃ" | "tʃ"));
-    let voiceless_before = voiceless_r && glide == Some("w");
+    // 자음 뒤 r 의 갈래 (사용자 지정 2026-12-22 저녁, 이전 규칙보다 우선; 판정은 사전 IPA 의 자음 무리로):
+    //   - 자음 + r + [wa]: r 을 ㆅ [x] 로, 앞 자음은 받침 없는 ㅡ 블록 (croissant 크ᅘᅪ, trois 트ᅘᅪ, froid ㆄᅘᅪ,
+    //     droit 드ᅘᅪ)
+    //   - 낱말 첫머리의 무성 파열음 p t k + r: 앞 자음 블록의 받침 ㅎ + 초성 ㅎ (prix 픟히, premier 픟희, trou 틓후)
+    //   - 그 밖 (낱말 안 écrire 에킇리ᇶ, fr- fruit, 유성 자음 뒤 gratuit): 받침 ㅎ + 초성 ㄹ
+    // 모음 이름에는 Fr-모음배치도 표지(ᶠ ⁿ)가 붙어 있다 (ɑ̃ 은 ɒᶠ)
+    let wa = matches!(s.nucleus.ipa.trim_end_matches(['ᶠ', 'ⁿ']), "a" | "ɑ" | "ɑ̠" | "ɒ") && s.nucleus.nasalized != Some(true);
+    let voiceless_before = head == Some("ʁ") && !ons.is_empty() && glide == Some("w") && wa;
+    let voiceless_r = head == Some("ʁ") && first && !voiceless_before && ons.len() == 1 && matches!(ons[0], "p" | "t" | "k");
     let lead = |k: &str, tense: bool| if voiceless_r && k == "ʁ" { 'ᄒ' } else { lead(k, tense) };
     // 자음 무리의 앞 자음들: ㅡ 블록. 바로 뒤가 r 이면 받침 ㅎ, l 이면 받침 ㄹ
     for (i, k) in ons.iter().enumerate() {
@@ -374,7 +378,7 @@ pub fn spell_word_linked(word: &str, syls: &mut [Syllable], linked: bool) {
         let took = i > 0 && open(i - 1) && gives[i].is_some();
         let before_consonant = syls.get(i + 1).is_some_and(|x| x.onset.first().is_some_and(|o| !matches!(o.ipa.as_str(), "j" | "w" | "ɥ")));
         let qu = has_qu && syls[i].nucleus.ipa == "ɛᶠ" && syls[i].onset.len() == 1 && syls[i].onset[0].ipa == "k";
-        texts.push(syllable(&syls[i], extra, took, before_consonant, qu, has_ill, i + 1 == n, linked));
+        texts.push(syllable(&syls[i], extra, took, before_consonant, qu, has_ill, i + 1 == n, linked, i == 0));
     }
     for (s, t) in syls.iter_mut().zip(texts) {
         s.jeongeum = Some(t);
