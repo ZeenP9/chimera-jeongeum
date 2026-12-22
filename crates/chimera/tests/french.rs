@@ -115,14 +115,15 @@ fn jeongeum_follows_the_users_french_table() {
     // french.hwpx: 모음 ㅏ ㅔ ㅐ ㅣ ㅗ ᆟ ㅜ ᆛ ᆚ ᆈ, schwa ㅢ, 비모음 받침 ㆁ, ch j gn 은 y계, p t k 는 ㅃ ㄸ ㄲ
     assert_eq!(jeongeum("Je n'sais pas ce qui m'arrive ce soir"), jamo("ᅀᅴᆫ 쌔 빠 씌 끼 맣·리ᇦ 씌 스와ᇶ"));
     assert_eq!(jeongeum("Tu es comme le vent qui fait chanter"), jamo("ᄄᆛ 애 ᄁᆟᆷ 릐 ᄫힺᇰ 끼 ᅗᅢ 셔ᇰ·떼"));
-    // r: 낱말 안 모음 뒤는 받침 ㅎ + ㄹ, 자음 뒤는 그 자음 블록의 받침 ㅎ, 첫머리는 ㅎ + ㄹ, 받침은 ᇶ
-    assert_eq!(jeongeum("Je voudrais trouver l'amour"), jamo("ᅀᅴ ᄫᅮ·듷래 틓루·ᄫᅦ 라·무ᇶ"));
+    // r: 낱말 안 모음 뒤는 받침 ㅎ + ㄹ, 자음 뒤는 그 자음 블록의 받침 ㅎ (+ 무성 자음 뒤면 초성 ㅎ: 틓후,
+    // 2026-12-22), 첫머리는 ㅎ + ㄹ, 받침은 ᇶ
+    assert_eq!(jeongeum("Je voudrais trouver l'amour"), jamo("ᅀᅴ ᄫᅮ·듷래 틓후·ᄫᅦ 라·무ᇶ"));
     assert_eq!(jeongeum("Car rien n'est gratuit"), jamo("까ᇶ ㅎ리야ᇰ 내 긓라·ᄐᆔ"));
     // l: 낱말 안 모음 사이는 받침 ㄹ + ㄹ, 모음 뒤 [j] 는 ᄋᆜ 블록
     assert_eq!(jeongeum("Caramels, bonbons et chocolats"), jamo("깧·라·맬 보ᇰ·보ᇰ 에 쇼·ᄁᆟᆯ·라"));
     assert_eq!(jeongeum("le soleil, la fille"), jamo("릐 ᄊᆟᆯ·래ᄋᆜ 라 ᅗᆜ"));
     // 반모음: 자음 + w 는 ㅡ 블록 + w계, ɥi 는 ㆌ
-    assert_eq!(jeongeum("la première fois"), jamo("라 픟릐·미얘ᇶ ㆄ와"));
+    assert_eq!(jeongeum("la première fois"), jamo("라 픟희·미얘ᇶ ㆄ와"));
     assert_eq!(jeongeum("Je suis une femme"), jamo("ᅀᅴ ᄉᆔ ᅀᆛᆫ ᅗᅡᆷ"));
     // 리에종으로 살아난 자음도 적는다
     assert_eq!(jeongeum("les étoiles"), jamo("레 ᅀᅦ·트왈"));
@@ -160,6 +161,45 @@ fn a_sung_e_muet_is_offered_before_a_consonant_only() {
 }
 
 #[test]
+fn jeongeum_word_final_z_is_the_bare_letter() {
+    // 사용자 지정 2026-12-22: 낱말 끝 z 는 터키어처럼 z 낱글자 ᅀ + 채움 (무성화 경향). 리에종으로 넘어가거나
+    // 뒤에 schwa 가 붙으면 낱말 끝이 아니다
+    assert_eq!(jeongeum("la rose"), jamo("라 ㅎ로ᅀᅠ"));
+    assert_eq!(jeongeum("amoureuse"), jamo("아·뭏·ᄅᆚᅀᅠ"));
+    assert_eq!(jeongeum("les étoiles"), jamo("레 ᅀᅦ·트왈"));
+}
+
+#[test]
+fn jeongeum_r_before_w_is_written_once() {
+    // 사용자 지정 2026-12-22: 전에는 r + w 에 흐 블록이 더 붙어 r 이 두 번 적혔다 (croissant 킇흐와ᄊힺᇰ).
+    // 무성 자음 뒤 r + w 는 무성화된 [χ]~[x] 를 ㆅ + w계 한 블록으로, 그 밖에는 받침·첫머리 ㅎ + 초성 ㄹ + w계
+    assert_eq!(jeongeum("croissant"), jamo("크ᅘᅪ·ᄊힺᇰ"));
+    assert_eq!(jeongeum("trois"), jamo("트ᅘᅪ"));
+    assert_eq!(jeongeum("froid"), jamo("ㆄᅘᅪ"));
+    assert_eq!(jeongeum("droit"), jamo("듷롸"));
+    assert_eq!(jeongeum("roi"), jamo("ㅎ롸"));
+}
+
+#[test]
+fn jeongeum_r_after_a_voiceless_consonant_is_initial_hieut() {
+    // 사용자 지정 2026-12-22: 무성 자음 뒤 r 은 [χ]: 앞 자음 블록의 받침 ㅎ + 초성 ㅎ. 판정은 사전 IPA 의 자음 무리로
+    // (écrire [e.kʁiʁ] 의 r 은 모음 사이가 아니라 k 뒤). 유성 자음 뒤 (gratuit, droit) 와 모음 사이 (Paris) 는 ㄹ 그대로
+    assert_eq!(jeongeum("prie"), jamo("픟히"));
+    assert_eq!(jeongeum("écrire"), jamo("에·킇히ᇶ"));
+    assert_eq!(jeongeum("fruit"), jamo("ᅗᅳᇂᄒᆔ"));
+    assert_eq!(jeongeum("gratuit"), jamo("긓라·ᄐᆔ"));
+    assert_eq!(jeongeum("Paris"), jamo("빻·리"));
+}
+
+#[test]
+fn jeongeum_consonant_j_squeezes_across_a_liaison() {
+    // 사용자 지정 2026-12-22: 홀로 선 낱말은 자음 ㅣ 블록 + y계, 리에종으로 이어지면 한 블록 (premier amour 먜)
+    assert_eq!(jeongeum("premier"), jamo("픟희·미예"));
+    assert_eq!(jeongeum("bien"), jamo("비야ᇰ"));
+    assert!(jeongeum("premier amour").starts_with(&jamo("픟희·먜 ")));
+}
+
+#[test]
 fn jeongeum_tj_s_qu_and_zj() {
     // 사용자 지정 2026-12-13: t+j = ㅊ + y계 (춍), 자음 앞 s = 스 블록, qu + ɛ = 퀘, z+j = ㅿ + y계 한 블록
     assert_eq!(jeongeum("question"), jamo("퀘스·쵸ᇰ"));
@@ -174,7 +214,7 @@ fn jeongeum_tj_s_qu_and_zj() {
     assert_eq!(jeongeum("bataille"), jamo("바·따ᄋᆜ"));
     assert_eq!(jeongeum("feuille"), jamo("ᅗᆈᄋᆜ"));
     assert_eq!(jeongeum("fauteuil"), jamo("ᅗᅩ·ᄄᆈᄋᆜ"));
-    assert_eq!(jeongeum("travail"), jamo("틓라·ᄫᅡᄋᆜ"));
+    assert_eq!(jeongeum("travail"), jamo("틓하·ᄫᅡᄋᆜ"));
     // font 은 t 로 잇는다
     assert_eq!(read("font un"), "fɔ\u{303}.tœ\u{303}");
 }
@@ -288,3 +328,5 @@ fn a_french_line_plans_into_a_song() {
     assert!(plan.end > 3.0);
     assert!(plan.gestures.len() > 20);
 }
+
+

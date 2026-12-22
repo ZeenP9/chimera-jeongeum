@@ -495,13 +495,15 @@ pub struct French<'a> {
     last: RefCell<Option<Left>>,
     /// 뒤 낱말을 읽으며 고친 앞 낱말의 마지막 음절: `leans_on` 이 제자리에 넣는다
     fix: RefCell<Option<Syllable>>,
+    /// 앞 낱말이 리에종으로 이 낱말과 이어졌다 (`leans_on` 이 앞 낱말의 正音을 다시 적을 때 쓴다)
+    linked: Cell<bool>,
     /// 모음 없는 조각 (따로 적은 l', a-t-il 의 t) 의 자음: 다음 조각의 첫소리가 된다
     lead: RefCell<Vec<Segment>>,
 }
 
 impl<'a> French<'a> {
     pub fn for_lyrics(text: &str, lex: &'a FrenchLexicon) -> French<'a> {
-        French { lex, units: french_liaison::read(text), at: Cell::new(0), last: RefCell::new(None), fix: RefCell::new(None), lead: RefCell::new(Vec::new()) }
+        French { lex, units: french_liaison::read(text), at: Cell::new(0), last: RefCell::new(None), fix: RefCell::new(None), linked: Cell::new(false), lead: RefCell::new(Vec::new()) }
     }
 
     /// 낱말 (조각) 의 소리: 사전, œ 로 고쳐 적은 꼴, 앞머리를 뗀 꼴, 철자 규칙의 순서.
@@ -686,6 +688,7 @@ impl FrontEnd for French<'_> {
             self.lead.borrow_mut().clear();
         }
         self.fix.replace(None);
+        self.linked.set(false);
         let mut out: Vec<Syllable> = Vec::new();
         let mut left: Option<Left> = self.last.borrow_mut().take();
         // left 가 이 낱말 안의 음절 (out 의 마지막) 인가, 앞 낱말의 음절인가
@@ -712,6 +715,9 @@ impl FrontEnd for French<'_> {
             let lead: Vec<Segment> = self.lead.borrow_mut().drain(..).collect();
             syls[0].onset.splice(0..0, lead);
             if let Some(l) = left.as_mut() {
+                if !inside && l.link.is_some() {
+                    self.linked.set(true);
+                }
                 let headed = lower.split_once('\'').is_some_and(|(_, rest)| rest.chars().next().is_some_and(|c| !SPELL_VOWELS.contains(c) && c != 'h'));
                 join(l, &mut syls[0], french_liaison::takes_liaison(part), headed);
                 if inside {
@@ -753,7 +759,7 @@ impl FrontEnd for French<'_> {
             && let Some(last) = word.iter_mut().rev().find(|s| s.melisma.is_none())
         {
             (last.nucleus, last.coda) = (fixed.nucleus, fixed.coda);
-            super::french_jeongeum::spell_word(prev, word);
+            super::french_jeongeum::spell_word_linked(prev, word, self.linked.get());
         }
     }
 }

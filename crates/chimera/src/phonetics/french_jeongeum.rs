@@ -198,7 +198,7 @@ fn gives_tail(s: &Syllable) -> Option<char> {
 /// 음절 하나의 正音. `extra`: 뒤 음절이 준 받침 (이 음절에 받침이 없을 때만 붙는다), `took`: 이 음절의
 /// 머리 r·l 이 앞 음절의 받침으로 이미 적혔다. `before_consonant`: 같은 낱말의 뒤 음절이 자음으로 시작한다.
 /// `qu`: qu 로 적은 [k] + [ɛ] 음절 (question, quel).
-fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: bool, qu: bool, ill: bool) -> String {
+fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: bool, qu: bool, ill: bool, last: bool, squeeze: bool) -> String {
     let mut out = String::new();
     let mut ons: Vec<&str> = s.onset.iter().map(|x| x.ipa.as_str()).collect();
     let glide = ons.last().copied().filter(|k| matches!(*k, "j" | "w" | "ɥ"));
@@ -206,10 +206,17 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         ons.pop();
     }
     let head = ons.pop();
+    // 무성 자음 뒤의 r 은 [χ] 로 무성화된다 (IPA 의 자음 무리로 판정: écrire [e.kʁiʁ] 의 r 도 k 뒤).
+    // 앞 자음 블록의 받침 ㅎ + 초성 ㅎ (prix 픟히, premier 픟희; 사용자 지정 2026-12-22). r + w 는 받침 없이
+    // 뒤 블록의 ㆅ 으로 (croissant 크ᅘᅪ, trois 트ᅘᅪ)
+    let voiceless_r = head == Some("ʁ") && ons.last().is_some_and(|k| matches!(*k, "p" | "t" | "k" | "f" | "s" | "ʃ" | "tʃ"));
+    let voiceless_before = voiceless_r && glide == Some("w");
+    let lead = |k: &str, tense: bool| if voiceless_r && k == "ʁ" { 'ᄒ' } else { lead(k, tense) };
     // 자음 무리의 앞 자음들: ㅡ 블록. 바로 뒤가 r 이면 받침 ㅎ, l 이면 받침 ㄹ
     for (i, k) in ons.iter().enumerate() {
         let next = ons.get(i + 1).copied().or(head);
         let mark = match next {
+            Some("ʁ") if voiceless_before && i + 1 == ons.len() => None,
             Some("ʁ") => Some('ᇂ'),
             Some("l") => Some('ᆯ'),
             _ => None,
@@ -246,6 +253,12 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
             l = lead("z", false);
             v2 = with_j(v);
         }
+        // 리에종으로 뒤 낱말과 이어진 낱말은 자음 + y계 한 블록으로 줄인다 (premier amour 먜; 사용자 지정 2026-12-22).
+        // 홀로 선 낱말은 자음 ㅣ 블록 + y계 (premier 미예, bien 비야ᇰ)
+        (Some(k), Some("j")) if squeeze => {
+            l = lead(k, true);
+            v2 = with_j(v);
+        }
         (Some(k), Some("j")) => {
             out.push_str(&block(lead(k, true), 'ᅵ', None));
             l = 'ᄋ';
@@ -253,7 +266,13 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         }
         (h, Some("w")) => match with_w(v) {
             Some(w) => {
-                if let Some(k) = h {
+                // r + w: 무성 자음 뒤면 [χ]~[x] 로 무성화된 r 을 ㆅ + w계 한 블록으로 (croissant 크ᅘᅪᄊힺᇰ, trois 트ᅘᅪ:
+                // ᄒ+ㅡ결합 w계 블록은 조합이 안 되어 ㆅ [x] 로 적는다). 그 밖에는 r 이 이미 받침 ㅎ (모음·유성 자음 뒤)
+                // 이나 첫머리 ㅎ 으로 적혔으니 초성 ㄹ + w계 한 블록 (droit 듷롸, roi ㅎ롸). 전에는 흐 블록이 더 붙어 r 이
+                // 두 번 적혔다 (킇흐와; 사용자 지정 2026-12-22)
+                if h == Some("ʁ") {
+                    l = if voiceless_before { 'ᅘ' } else { 'ᄅ' };
+                } else if let Some(k) = h {
                     out.push_str(&alone(k));
                     l = 'ᄋ';
                 }
@@ -311,8 +330,15 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
     if yod {
         out.push_str("\u{110B}\u{119C}");
     }
-    for k in rest {
-        out.push_str(&alone(k));
+    let n = rest.len();
+    for (i, k) in rest.into_iter().enumerate() {
+        // 낱말 끝의 z 는 z 낱글자 ᅀ + 중성 채움 (rose ㅎ로ᅀᅠ): 끝 z 가 무성화되는 경향을 터키어 (kız 크ᅀᅠ) 와 같은
+        // 꼴로 적는다. 자음 앞이나 낱말 안은 ᅀᅳ 그대로 (사용자 지정 2026-12-22)
+        if last && i + 1 == n && k == "z" {
+            out.push_str("\u{1140}\u{1160}");
+        } else {
+            out.push_str(&alone(k));
+        }
     }
     out
 }
@@ -323,6 +349,11 @@ const HEARD: &[(&str, &[&str])] = &[("hélène", &["ᅙᅵᆯ", "렌"])];
 
 /// 한 낱말 (`word`, 적은 그대로) 의 음절들에 正音을 적는다 (`Syllable::jeongeum`).
 pub fn spell_word(word: &str, syls: &mut [Syllable]) {
+    spell_word_linked(word, syls, false);
+}
+
+/// `spell_word`, 이 낱말이 리에종으로 뒤 낱말과 이어졌는지 (`linked`) 를 알 때.
+pub fn spell_word_linked(word: &str, syls: &mut [Syllable], linked: bool) {
     let lower = word.to_lowercase();
     if let Some((_, heard)) = HEARD.iter().find(|(w, h)| *w == lower && h.len() == syls.len()) {
         for (s, t) in syls.iter_mut().zip(heard.iter()) {
@@ -343,7 +374,7 @@ pub fn spell_word(word: &str, syls: &mut [Syllable]) {
         let took = i > 0 && open(i - 1) && gives[i].is_some();
         let before_consonant = syls.get(i + 1).is_some_and(|x| x.onset.first().is_some_and(|o| !matches!(o.ipa.as_str(), "j" | "w" | "ɥ")));
         let qu = has_qu && syls[i].nucleus.ipa == "ɛᶠ" && syls[i].onset.len() == 1 && syls[i].onset[0].ipa == "k";
-        texts.push(syllable(&syls[i], extra, took, before_consonant, qu, has_ill));
+        texts.push(syllable(&syls[i], extra, took, before_consonant, qu, has_ill, i + 1 == n, linked));
     }
     for (s, t) in syls.iter_mut().zip(texts) {
         s.jeongeum = Some(t);
