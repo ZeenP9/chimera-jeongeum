@@ -281,6 +281,10 @@ pub trait FrontEnd {
     /// the following word's. A front end may also change `next` (Hungarian links a final consonant
     /// into the next word's vowel: az idő → ᄋᆟ ᅀᅵᄃᆚː).
     fn leans_on(&self, _prev: &str, _word: &mut [Syllable], _next: &mut [Syllable]) {}
+    /// fork (正音): how a word's last sound is written may depend on what comes right after it in
+    /// the phrase: `next` is the following word's first syllable (any front end), `None` at the end
+    /// of a phrase (punctuation, line end, the end of the lyrics).
+    fn before(&self, _word: &mut [Syllable], _next: Option<&Syllable>) {}
 }
 
 /// English, through a [`WordSource`] (the pronouncing dictionary, or letter-to-sound rules).
@@ -338,6 +342,23 @@ impl<W: WordSource> FrontEnd for English<'_, W> {
     /// passage from i or u to the vowel, which the tract makes by itself.
     /// With the top slice (⊙) on only, sound and 正音 both: with it off the engine is upstream's,
     /// which sings every word as the dictionary has it.
+    /// A word-final z is written ᅀᅳ only where it stays voiced: before a vowel or a voiced sound
+    /// (is it ᅙᅵᅀᅳ ᅙᅵᇀ, was a). At the end of a phrase or before a voiceless sound it devoices and
+    /// sounds like s (and before th: is that, as the user's rule has it), and is written as Turkish writes its word-final z: the z letter on its own,
+    /// ᅀ + the vowel filler, which the 正音 font draws as a small ᅀᅳ with its base apart
+    /// (themselves …셀ㅸᅀᅠ, is that, was quite; user 2026-12-19, hun-min.com ?p=460 kız 크ᅀᅠ).
+    fn before(&self, word: &mut [Syllable], next: Option<&Syllable>) {
+        let Some(last) = word.last_mut() else { return };
+        if last.melisma.is_some() || last.coda.last().is_none_or(|c| c.ipa != "z") {
+            return;
+        }
+        let Some(j) = last.jeongeum.as_mut() else { return };
+        let Some(stem) = j.strip_suffix("\u{1140}\u{1173}") else { return };
+        let voiced = next.is_some_and(|n| n.onset.first().is_none_or(|c| !matches!(c.ipa.as_str(), "p" | "t" | "k" | "s" | "ʃ" | "f" | "tʃ" | "θ" | "ð" | "h" | "ts")));
+        if !voiced {
+            *j = format!("{stem}\u{1140}\u{1160}");
+        }
+    }
     fn leans_on(&self, prev: &str, word: &mut [Syllable], next: &mut [Syllable]) {
         if !super::jeongeum::mark(super::jeongeum::MARK_ARAE) {
             return;
@@ -449,6 +470,9 @@ fn read_lyrics_inner(text: &str, front_ends: &[&dyn FrontEnd]) -> Vec<Syllable> 
     for tok in lyric_tokens(&text.replace('’', "'"), front_ends) {
         match tok {
             Token::Mark(c) if is_lyric_punct(c) => {
+                if let Some((k, _, at)) = prev.as_ref() {
+                    front_ends[*k].before(&mut out[*at..], None);
+                }
                 prev = None;
                 if let Some(last) = out.last_mut() {
                     last.phrase_end = true;
@@ -472,11 +496,19 @@ fn read_lyrics_inner(text: &str, front_ends: &[&dyn FrontEnd]) -> Vec<Syllable> 
                 if let Some((_, p, at)) = prev.as_ref().filter(|(pk, _, _)| *pk == k) {
                     front_ends[k].leans_on(p, &mut out[*at..], &mut syls);
                 }
+                if let Some((pk, _, at)) = prev.as_ref() {
+                    if let Some(first) = syls.first() {
+                        front_ends[*pk].before(&mut out[*at..], Some(first));
+                    }
+                }
                 let at = out.len();
                 out.append(&mut syls);
                 prev = Some((k, w, at));
             }
         }
+    }
+    if let Some((k, _, at)) = prev.as_ref() {
+        front_ends[*k].before(&mut out[*at..], None);
     }
     out
 }
@@ -538,7 +570,8 @@ pub fn lyrics_in(text: &str, g2p: &impl WordSource, zh: &MandarinLexicon, lang: 
     let pl = JeongeumPolish::for_lyrics(text, super::jeongeum::mark(super::jeongeum::MARK_I));
     // 正音: ő ű 가 있거나 헝가리어 모음 글자와 겹글자 (sz cs gy …) 가 함께 든 가사는 로마자 낱말을 모두 헝가리어로
     // 읽는다 (jeongeum_hu.rs). 병음보다 먼저: én 같은 낱말이 성조 붙은 병음으로 읽히지 않게
-    let hu = JeongeumHungarian::for_lyrics(text);
+    // 키보드 (jeongeum_text.rs) 는 글 전체로 가린다: 조각마다 다시 가리면 한글로 떨어진 낱말을 놓친다
+    let hu = JeongeumHungarian { on: JeongeumHungarian::for_lyrics(text).on || super::jeongeum_text::hungarian() };
     // 正音: 베트남어 글자(ă đ ơ ư, 성조 부호 모음)가 든 가사는 베트남어로 자동 인식한다 (원본이 베트남어를 지원한다고
     // 가정; 사용자 지정 2026-12-19). 병음·헝가리어보다 먼저: là mà 는 병음으로, chia ly 의 ly 는 헝가리어 겹글자로도 읽히기 때문이다
     let vi = super::jeongeum_vi::JeongeumViet::for_lyrics(text);
@@ -546,7 +579,26 @@ pub fn lyrics_in(text: &str, g2p: &impl WordSource, zh: &MandarinLexicon, lang: 
     let was_bangjeom = super::jeongeum::set_bangjeom(super::jeongeum::has_bangjeom(text));
     let mut out = match lang {
         Lang::En if french => read_lyrics(text, &[&fr, &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
-        Lang::En => read_lyrics(text, &[&vi, &hu, &Pinyin, &pl, &English(g2p), &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
+        Lang::En => {
+            // 정음 키보드 줄 앞의 국기 (jeongeum_text.rs `Flag`): 로마자는 그 말 하나로만 읽는다
+            use super::jeongeum_text::Flag;
+            let vi_all;
+            let en = English(g2p);
+            let first: Option<&dyn FrontEnd> = match super::jeongeum_text::forced() {
+                Some(Flag::Vi) => {
+                    vi_all = super::jeongeum_vi::JeongeumViet::every(text);
+                    Some(&vi_all)
+                }
+                Some(Flag::Hu) => Some(&hu),
+                Some(Flag::Pl) => Some(&pl),
+                Some(Flag::Us | Flag::Gb) => Some(&en),
+                _ => None,
+            };
+            match first {
+                Some(f) => read_lyrics(text, &[f, &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
+                None => read_lyrics(text, &[&vi, &hu, &Pinyin, &pl, &en, &Jeongeum, &kana, &JeongeumDeva, &ar, &Korean, &Russian, &JeongeumHan(zh), &Mandarin(zh)]),
+            }
+        }
         Lang::Tr => {
             // 正音: TR 입력창의 正音 은 터키어를 적은 것으로 읽는다 (jeongeum::set_turkish). TR 창은 터키어 전용이라
             // 폴란드어 처리기는 두지 않는다 (사용자 지정 2026-12-09)

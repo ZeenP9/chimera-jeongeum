@@ -1,0 +1,183 @@
+//! 正音 키보드의 글 → 글 변환 (jeongeum_text.rs): 입력창 글의 소리를 적은 글. 키보드가 원문 뒤에 붙인다.
+use chimera::phonetics::english::EnglishG2P;
+use chimera::phonetics::jeongeum_text::convert;
+use chimera::phonetics::mandarin::MandarinLexicon;
+use std::io::Read;
+use std::sync::OnceLock;
+
+fn data(file: &str) -> String {
+    let gz = std::fs::read(format!("{}/../../public/data/{file}", env!("CARGO_MANIFEST_DIR"))).unwrap();
+    let mut text = String::new();
+    flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut text).unwrap();
+    text
+}
+
+fn dicts() -> &'static (EnglishG2P, MandarinLexicon) {
+    static D: OnceLock<(EnglishG2P, MandarinLexicon)> = OnceLock::new();
+    D.get_or_init(|| {
+        let mut en = EnglishG2P::default();
+        en.load_dict(&data("cmudict.txt.gz"));
+        en.load_british(&data("britfone.txt.gz"));
+        let mut zh = MandarinLexicon::new();
+        zh.load(&data("mandarin.txt.gz"));
+        zh.french.load(&data("french.txt.gz"));
+        zh.japanese.load(&data("japanese.txt.gz"));
+        zh.arabic.load(&data("arabic.txt.gz"));
+        zh.cantonese.load(&data("cantonese.txt.gz"));
+        zh.minnan.load(&data("minnan.txt.gz"));
+        zh.hakka.load(&data("hakka.txt.gz"));
+        for (r, n) in [(2, "xinan"), (3, "zhongyuan"), (4, "dongbei")] {
+            zh.guan.entry(r).or_default().load(&data(&format!("guan-{n}.txt.gz")));
+            zh.load_region(r, &data(&format!("han-{n}.txt.gz")));
+        }
+        (en, zh)
+    })
+}
+
+const N: u8 = 4; // 북 ⊙
+const E: u8 = 1; // 동 ɨ
+const W: u8 = 2; // 서 ḥ
+const S: u8 = 8; // 남 ع
+
+fn conv(text: &str, marks: u8, region: u8) -> String {
+    let (en, zh) = dicts();
+    convert(text, en, zh, marks, region)
+}
+
+// 2026-12-18 의 읽기 (정키 처리기 그대로, DECISIONS_keyboard_2026-12-18.md 의 층). 읽기 규칙을 일부러 바꿀 때만 고친다.
+// (글, 네 조각, Tone 셀렉터, 소리를 적은 글)
+const CASES: &[(&str, u8, u8, &str)] = &[
+    ("hat", N, 1, "ᄒᆞᅢᇀ"),
+    ("hat", 0, 1, "/hæt/"),
+    ("I love you, my friend.", N, 1, "아이 러ㅸ 유, 마이 ᅗᅳᄛᅦᆫ드."),
+    ("I love you, my friend.", 0, 1, "/aɪ lʌv ju/, /maɪ fɹɛnd/."),
+    ("Bonjour, ça va?", N | E | W, 1, "보ᇰᅀᅲᇶ, 싸 ᄫᅡ?"),
+    ("Bonjour, ça va?", E | W, 1, "/bɔ̃ʒuʁ/, /sa va/?"),
+    // 프랑스어 리에종: 띄어 쓴 낱말들을 한 번에 읽는다 (낱말마다 읽으면 les amis 가 레 아미 였다)
+    ("les amis", N | E | W, 1, "레 ᅀᅡ미"),
+    ("les amis", E | W, 1, "/le zami/"),
+    ("C'est un ami", N | E | W, 1, "쌔 ᄄᆟᇰ 나미"),
+    ("les enfants, ils ont", E | W, 1, "/le zɑ̃fɑ̃/, /il zɔ̃/"),
+    ("les héros", E | W, 1, "/le eʁo/"),
+    // 정키는 폴란드어 홀로 선 w z 를 뒤 낱말의 첫소리로 읽는다: 그 낱말 하나로 적는다
+    ("Raz wyżej w dur", N, 1, "ᄛᅡ스 ᄫᆜᅀᅨᇫ이 ㅸ두ᄛᅳ"),
+    // 홀로 선 w 뒤 낱말이 w 로 시작해도 (w 를 그 낱말의 첫 글자로 맞추다 막혀 줄 전체를 낱말마다 읽었고 w 가 남았다)
+    ("pracuje w szpitalu w Warszawie.", N | E, 1, "프ᄛᅡ추예 ㆄ싀피탈루 ㅸᄫᅡᄛᅳ샤ᇫᄫᅵ에."),
+    ("z zamku", N | E, 1, "ᅀᅳᅀᅡᆷ쿠"),
+    // 폴란드어 ɨˢ ɨᶴ (소리 합성의 혀끝 표시) 는 IPA 로 ɨ
+    ("Pan cieszył się", 0, 1, "/pan tɕɛʃɨw ɕɛ/"),
+    ("Bonjour, ça va?", N, 1, "븐ᅀᅲ어ᇫ, ᅙᆞ ᄫᆞᅢ?"),
+    ("Dzień dobry", N, 1, "졘ᇹ ᄃᆟ브ᄛᆜ"),
+    ("Dzień dobry", 0, 1, "/dʑɛɲ dɔbɾɨ/"),
+    ("dobry", N | E, 1, "ᄃᆟ브ᄛᆜ"),
+    ("Merhaba, nasılsın?", N, 1, "매ퟝ하바, 나쓸쓴?"),
+    ("sahne bir", N, 1, "ᄊᆞᅢㄴ 버"),
+    ("Merhaba, nasılsın?", 0, 1, "/ˈmeɾhaba/, /ˈnasɯɫsɯn/?"),
+    ("Şu sahne bir", N, 1, "슈 쌓네 비ퟝ"),
+    ("你好，世界", N, 1, "니ᅌᅵᄒힹ오，싀졔"),
+    ("你好，世界", 0, 1, "nǐ hǎo，shì jiè"),
+    ("你好", N, 5, "ᄂힻᅌᅵᄒᆟᅌᅮ"),
+    ("你好", 0, 5, "nei5 hou2"),
+    ("你好", N, 6, "li2 ho2"), // 閩 은 북쪽 켬이어도 사전 표기 (사용자 지정 2026-12-20)
+    ("你好", 0, 6, "li2 ho2"),
+    ("你好", 0, 7, "你(ni) 好(hau)"),
+    ("你好", N, 4, "니ᅌᅵᄒힹ오"),
+    ("你好", 0, 4, "nǐ hǎo"),
+    ("東京に行きます", N, 1, "토오쿄오니이키마ᄉᆕ"),
+    // 로마자 층은 정키 화면의 칸 그대로: 한자 낱말은 옆에 적는 읽기(tōkyō), 가나는 긴소리 둘째 박·촉음의 칸도
+    // (전에는 tokyoniikimasu · kohi · fute: 끄는 음 칸을 버렸다)
+    ("東京に行きます", 0, 1, "tōkyōniikimasu"),
+    ("コーヒーを一杯ください", 0, 1, "koohiioippaikudasai"),
+    ("雨が降っている", 0, 1, "amegafutteiru"),
+    ("雨が降っている", N, 1, "아메ᄀힹᄒᆕᇹ떼이ᄅᆕ"),
+    ("भारत", N | W, 1, "ᄇᆣ러뜨"),
+    ("भारत", W, 1, "bhārata"),
+    ("भारत", 0, 1, "bhārata"),
+    ("नमस्ते", N, 1, "너멋떼"),
+    ("حبيبي", N, 1, "ᄒퟅᇹ비이비"),
+    ("حبيبي", N | S, 1, "ᄒퟅᇹ비이비이"),
+    ("حبيبي", 0, 1, "ḥabībī"),
+    ("حبيبي", S, 1, "ḥabībī"),
+    ("Bonjour حبيبي", N | E | W | S, 1, "보ᇰᅀᅲᇶ ᄒퟅᇹ비이비이"),
+    ("aap kaise ho भारत", W, 1, "aap kaise ho bhārata"),
+    ("hat", W | S, 1, "hat"),
+    ("habibi حبيبي", S, 1, "habibi ḥabībī"),
+    ("안녕 hat 123", N, 1, "안녕 ᄒᆞᅢᇀ 123"),
+    // 영어 낱말 끝 z: 모음·유성음 앞은 ᅀᅳ, 구절 끝·쉼표 앞·무성음(과 th) 앞은 터키어의 z 낱글자 ᅀᅠ (사용자 지정 2026-12-19)
+    ("is it", N, 1, "ᅙᅵᅀᅳ ᅙᅵᇀ"),
+    ("it is.", N, 1, "ᅙᅵᇀ ᅙᅵᅀᅠ."),
+    ("is that", N, 1, "ᅙᅵᅀᅠ 드ᇫᅟᅢᇀ"),
+    ("was quite", N, 1, "워ᅀᅠ 크와잍"),
+    ("was a dog, days go", N, 1, "워ᅀᅳ ᅙᆞ ᄃᆟ그, 데이ᅀᅳ 고"),
+    ("themselves", N, 1, "드ᇫᅟힺᆷ셀ㅸᅀᅠ"),
+    ("kız ve oğlan", N, 1, "크ᅀᅠ ᄫᅦ 오ㆁ란"),
+    // 베트남어 (정키 jeongeum_vi.rs 그대로, 사용자 지정 2026-12-20): 베트남 글자가 있으면 자동 인식, 성조는 안 적음.
+    // 북쪽 켬 = 正音 (README_vietnamese_jeongeum.md 의 실행 예), 북쪽 끔 = 철자 그대로
+    ("Em mới là người yêu anh", N, 1, "엠 ᄆힺ이 랑 으ᄋힺ이 ᅙᅲ 아ᅙᅵ"),
+    ("Ta ngồi bên nhau, là người", N, 1, "땅 오이 `벤 냐우, 랑 으ᄋힺ이"),
+    ("Trong lòng em giờ đây từng cảm xúc bất thường", N, 1, "츠ᅌᆟᆼ ᄅᆟᆼ 엠 ᅀᅧ `데이 뜽 깜 쑥 `벝 트ᄋힺᆼ"),
+    ("cạnh tay khóc", N, 1, "\u{1101}\u{1161}\u{11AB}\u{11F9} 때이 ᅘᆟᆨ"), // 깐ᇹ: nh 받침은 자모로 (정키 그대로)
+    ("Em mới là người yêu anh", 0, 1, "Em mới là người yêu anh"),
+    // 베트남어 글에 섞인 영어는 쓴 그대로 (사용자 지정 2026-12-20, README 의 앱용 to_jeongeum 처럼)
+    ("cạnh tay khóc But I just can't say, oh", N, 1, "\u{1101}\u{1161}\u{11AB}\u{11F9} 때이 ᅘᆟᆨ But I just can't say, oh"),
+    ("cạnh tay khóc But I just can't say, oh", 0, 1, "cạnh tay khóc But I just can't say, oh"),
+    // 헝가리어 (정키 main 3a4d361 의 jeongeum_hu.rs 그대로, 사용자 지정 2026-12-20): ő ű, 또는 한 낱말 안의 á é í ö ú ü +
+    // 겹글자 (sz cs gy …) 가 있으면 글 전체의 로마자를 헝가리어로. 북쪽 켬 = 正音, 끔 = IPA (긴 소리 ː)
+    ("fogy az idő", N, 1, "ᅗᅩ기 ᄋᆟ ᅀᅵᇹᄃᆚː"),
+    ("Köszönöm szépen", N, 1, "ᄁᆚᄊᆚᄂᆚᆷ 쎄팬"),
+    ("Jó reggelt, szép napot!", N, 1, "요ː ᄛᅢᆨ갤ㅌ, 쎄프 ᄂᆟ뽙!"),
+    ("Jó reggelt, szép napot!", 0, 1, "/joː ɾɛggɛlt/, /seːp nɒpot/!"),
+    // 글 전체로 가린다: 한글로 떨어진 napot 도 헝가리어 (조각마다 가리면 영어 네이ᄈᆟᇀ 였다)
+    ("szép 날 napot", N, 1, "쎞 날 ᄂᆟ뽙"),
+    // 줄 맨 앞 국기 = 그 줄은 그 말로 (사용자 지정 2026-12-20). 국기는 남는다. 국기 없으면 글자로 가린다 (tay 테이)
+    ("tay", N, 1, "테이"),
+    ("🇻🇳 tay", N, 1, "🇻🇳 때이"),
+    ("🇻🇳 tay", 0, 1, "🇻🇳 tay"),
+    ("🇭🇺 csak már", N, 1, "🇭🇺 쳐크 마ᄛᅠ"),
+    ("🇭🇺 csak már", 0, 1, "🇭🇺 /tʃɒk maːɾ/"),
+    ("🇵🇱 prosze dziekuje", N, 1, "🇵🇱 \u{d504}\u{111b}\u{119f}\u{1109}\u{1168}\u{11eb} 졔쿠예"),
+    ("🇹🇷 su sahne bir", N, 1, "🇹🇷 쑤 쌓네 \u{1107}\u{1175}\u{d7dd}"),
+    ("🇫🇷 les amis", N, 1, "🇫🇷 레 ᅀᅡ미"),
+    ("🇫🇷 les amis", 0, 1, "🇫🇷 /le zami/"),
+    ("東京", N, 1, "또옹지잉"),
+    ("🇯🇵 東京", N, 1, "🇯🇵 토오쿄오"),
+    ("🇯🇵 東京", 0, 1, "🇯🇵 tōkyō"),
+    ("🇨🇳 東京", N, 1, "🇨🇳 또옹지잉"),
+    ("🇹🇼 東京", 0, 1, "🇹🇼 tong1 king1"),
+    // 閩 은 正音 이 없어 북쪽 켬이어도 사전 표기 (사용자 지정 2026-12-20; 전에는 아무것도 안 붙었다)
+    ("🇹🇼 東京", N, 1, "🇹🇼 tong1 king1"),
+    ("🇹🇼 你好", N, 1, "🇹🇼 li2 ho2"),
+    ("🇺🇸 water", N, 1, "🇺🇸 워\u{1105}\u{1165}\u{11eb}"),
+    ("🇬🇧 water", 0, 1, "🇬🇧 /ˈwɔtə/"),
+    ("🇮🇳 भारत", N, 1, "🇮🇳 ᄇᆣ러뜨"),
+    // 국기는 그 줄만: 국기 없는 줄은 지금처럼
+    ("hat\n🇻🇳 tay\nkert szép", N, 1, "ᄒᆞᅢᇀ\n🇻🇳 때이\n캐ᄛᅠ트 쎞"),
+    // 아직 지원하지 않는 국기·깃발, 짝 없는 국기 글자, 줄 끝의 국기는 없는 것과 같다 (오류 없이)
+    ("🇬🇷 hat", N, 1, "🇬🇷 ᄒᆞᅢᇀ"),
+    ("🇳🇱 hat", N, 1, "🇳🇱 ᄒᆞᅢᇀ"),
+    ("🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F} hat", N, 1, "🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F} ᄒᆞᅢᇀ"),
+    ("🇰 hat", N, 1, "🇰 ᄒᆞᅢᇀ"),
+    ("tay 🇻🇳", N, 1, "테이 🇻🇳"),
+    ("🇻🇳", N, 1, "🇻🇳"),
+];
+
+#[test]
+fn keyboard_readings() {
+    let mut bad = Vec::new();
+    for &(t, m, r, want) in CASES {
+        let got = conv(t, m, r);
+        if got != want {
+            bad.push(format!("{t} [{m} {r}]: {got} (기대 {want})"));
+        }
+    }
+    assert!(bad.is_empty(), "{}", bad.join("\n"));
+}
+
+/// 바꿀 것이 없으면 원문 그대로 (키보드는 그때 아무것도 붙이지 않는다)
+#[test]
+fn nothing_to_read_stays() {
+    for t in ["안녕하세요", "123, ㅎㅎ", ""] {
+        assert_eq!(conv(t, N, 1), t);
+    }
+}
+

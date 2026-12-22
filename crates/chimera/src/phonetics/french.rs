@@ -51,6 +51,10 @@ impl FrenchLexicon {
     pub fn is_loaded(&self) -> bool {
         !self.words.is_empty()
     }
+    /// 사전에 있는 낱말인가 (正音 키보드가 영어와 가를 때, jeongeum_text.rs)
+    pub fn knows(&self, word: &str) -> bool {
+        self.words.contains_key(word)
+    }
     fn get(&self, word: &str) -> Option<Vec<String>> {
         self.words.get(word).map(|p| p.split(' ').map(str::to_string).collect())
     }

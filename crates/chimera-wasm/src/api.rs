@@ -193,6 +193,8 @@ fn dispatch(st: &mut State, req: &Value) -> Res {
         }
         // fork (正音): with each syllable's 正音 layer (ForPage)
         "lyricsToSyllables" => to_json(&chimera::phonetics::ForPage(&lyrics_in(&arg::<String>(req, "text")?, &st.g2p, &st.mandarin, arg::<Option<Lang>>(req, "lang")?.unwrap_or_default()))),
+        // 正音 키보드: 입력창 글 → 그 소리를 적은 글 (jeongeum_text.rs), 네 조각 marks 와 셀렉터 region 대로
+        "textJeongeum" => to_json(&chimera::phonetics::jeongeum_text::convert(&arg::<String>(req, "text")?, &st.g2p, &st.mandarin, arg::<u8>(req, "marks")?, arg::<u8>(req, "region")?)),
         // Turkish needs no dictionary: its spelling rules are the G2P
         "trPhrases" => to_json(&turkish::to_phrases(&arg::<String>(req, "text")?)),
         // ---------------------------------------------------------------- creatures

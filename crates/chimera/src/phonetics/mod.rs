@@ -24,6 +24,7 @@ pub mod jeongeum_hu;
 pub mod jeongeum_hak;
 pub mod jeongeum_min;
 pub mod jeongeum_pl;
+pub mod jeongeum_text;
 pub mod jeongeum_tr;
 pub mod jeongeum_vi;
 pub mod jeongeum_yue;
