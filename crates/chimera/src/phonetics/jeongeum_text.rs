@@ -271,6 +271,17 @@ fn layer_of<'a>(syls: impl Iterator<Item = &'a Syllable>, north: bool, sep: &str
     (!parts.is_empty()).then(|| parts.join(sep))
 }
 
+/// 프랑스어 正音 낱말의 두 끝 (사전 IPA 의 소리로 본다): 첫소리가 r 하나 (+ 반모음) 이고 ㅎ + 초성 ㄹ 로 적혔는가 (rêve
+/// ㅎ래ᇦ, roi ㅎ롸), 끝 음절이 모음 (비모음 포함) 으로 끝나는가 (le 릐, mon 모ᇰ, 리에종으로 r 을 넘긴 premier 픟희먜).
+fn french_ends(syls: &[Syllable]) -> (bool, bool) {
+    let (first, last) = (sung(syls).next(), sung(syls).last());
+    let r_head = first.is_some_and(|x| {
+        let mut ons = x.onset.iter().map(|o| o.ipa.as_str()).filter(|k| !matches!(*k, "j" | "w" | "ɥ"));
+        ons.next() == Some("ʁ") && ons.next().is_none() && x.jeongeum.as_deref().is_some_and(|j| j.starts_with('ㅎ'))
+    });
+    (r_head, last.is_some_and(|x| x.coda.is_empty()))
+}
+
 /// 입력창의 글 → 소리를 적은 글. `bits`: 네 조각 (jeongeum::MARK_I | MARK_EU | MARK_ARAE | MARK_AIN),
 /// `region`: Tone 셀렉터 (jeongeum::HAN_TONES_*, 키보드에는 mute 가 없다). 바꿀 것이 없으면 원문 그대로.
 /// 줄 맨 앞에 국기 (`flag_of`) 가 있으면 그 줄은 그 말로, 국기 없는 줄들은 지금처럼 함께 읽는다.
@@ -370,10 +381,24 @@ fn convert_part(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, reg
             i = j + 1;
         }
     }
+    // 프랑스어 正音: 낱말 경계나 리에종으로 모음 사이에 온 r (ㅎ + 초성 ㄹ) 은 띄어 쓰지 않고 앞 낱말에 붙여 적는다
+    // (le rêve 릐ㅎ래ᇦ, premier amour 픟희먜ㅎ라무ᇶ; 사용자 지정 2026-12-22, HANDOFF_french_jeongeum_2026-12-22.md 4절).
+    // 낱말 안의 모음 사이 r (Henri ᄋힺᇰㅎ리) 과 같은 꼴이 된다. 판정은 사전 IPA 로: 앞 낱말이 모음으로 끝나고, 사이에
+    // 띄어쓰기뿐이고, 뒤 낱말이 r 로 시작할 때. 자음 뒤 (pour rien 뿌ᇶ ㅎ리야ᇰ), 문장부호·줄바꿈 뒤는 그대로 띄어 쓴다.
+    // 정키 화면은 낱말 끝 표시가 곡조 맞추기에도 쓰여 붙이지 않는다: 키보드의 글에서만 한다.
+    // `open_end`: 바로 앞에 적은 것이 모음으로 끝난 프랑스어 正音 낱말, `held`: 그 뒤에 온, 아직 적지 않은 띄어쓰기
+    let mut open_end = false;
+    let mut held: Option<String> = None;
     for (n, (kind, run)) in pieces.into_iter().enumerate() {
         if absorbed[n] {
             continue;
         }
+        if open_end && kind == Kind::Other && !run.is_empty() && run.chars().all(|c| c.is_whitespace() && c != '\n' && c != '\r') {
+            held = Some(run);
+            open_end = false;
+            continue;
+        }
+        let mut ends = (false, false);
         let read = |m: u8| {
             set_marks(m);
             lyrics_in(&run, en, zh, lang)
@@ -387,6 +412,9 @@ fn convert_part(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, reg
             Kind::Latin => {
                 let syls = words[n].take().unwrap_or_else(|| read(latin_marks));
                 if north {
+                    if french {
+                        ends = french_ends(&syls);
+                    }
                     layer(&syls, true, "")
                 } else {
                     let at = out.len();
@@ -411,7 +439,16 @@ fn convert_part(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, reg
             // 모두 꺼져 있어도 아랍 문자는 ALA-LC 로 (정키는 북·남이 다 꺼지면 읽지 않는다)
             Kind::Arabic => layer(&read(if north { base } else { base | MARK_AIN }), north, ""),
         };
+        if let Some(space) = held.take()
+            && !(ends.0 && said.is_some())
+        {
+            out.push_str(&space);
+        }
         out.push_str(said.as_deref().unwrap_or(&run));
+        open_end = ends.1 && said.is_some();
+    }
+    if let Some(space) = held {
+        out.push_str(&space);
     }
     ON.with(|c| c.set(false));
     HU.with(|c| c.set(false));
