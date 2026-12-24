@@ -381,7 +381,7 @@ pub struct End {
     pub gave_r: Option<&'static str>,
     /// 끝 schwa 를 음표로 부른다 (e muet): -re 를 ㄹ흐 로 줄이지 않는다
     pub sung_e: bool,
-    /// 단수에는 없고 복수에만 적힌 약한 끝소리 [k] [l] (bancs, fusils)
+    /// 단수에는 없고 복수에만 적힌 약한 끝소리 [k] [t] [ɡ] [l] (bancs, portraits, fusils)
     pub faint: bool,
 }
 
@@ -468,10 +468,17 @@ pub fn spell_word_end(word: &str, syls: &mut [Syllable], end: End) {
         (coda, rieul_block(k))
     } else if let Some(k) = cluster {
         (coda - 2, rieul_block(k) + "흐")
-    } else if end.faint && coda > 0 {
-        // 단수에서는 사라졌다가 복수의 s 앞에서 약하게 살아난 끝소리: 받침이 아니라 낱자 (bancs ᄇힺᇰㅋ, tabacs 따바ㅋ, fusils ᅗᆛᅀᅵㄹ;
-        // 사용자 지정 2026-12-25)
-        (coda - 1, if last.coda[coda - 1].ipa == "l" { "ㄹ" } else { "ㅋ" }.to_string())
+    } else if end.faint && coda > 0 && (syls.len() > 1 || coda > 1 || last.nucleus.nasalized == Some(true)) {
+        // 단수에서는 사라졌다가 복수의 s 앞에서 약하게 살아난 끝소리: 받침이 아니라 낱자 (사용자 지정 2026-12-25). 이미 받침이 있거나
+        // (bancs ᄇힺᇰㅋ, bourgs 부ᇶㄱ) 두 음절 이상일 때 (tabacs 따바ㅋ, portraits ᄈᆟᇶ틓래ㅌ, fusils ᅗᆛᅀᅵㄹ). 받침 없는 한 음절
+        // 낱말은 그대로 받침 (laits 랱)
+        let letter = match last.coda[coda - 1].ipa.as_str() {
+            "k" => "ㅋ",
+            "t" => "ㅌ",
+            "g" => "ㄱ",
+            _ => "ㄹ",
+        };
+        (coda - 1, letter.to_string())
     } else {
         return spell(word, syls, end.linked, false);
     };

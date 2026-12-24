@@ -550,12 +550,13 @@ impl<'a> French<'a> {
         spell(word)
     }
 
-    /// 사전이 단수에는 적지 않고 복수에만 적은 끝소리 [k] [l] (banc [bɑ̃] / bancs [bɑ̃k], fusil [fyzi] / fusils [fyzil]):
-    /// 正音에서 받침이 아니라 낱자로 적는다 (사용자 지정 2026-12-25). 단수가 모음으로 끝나야 한다 (reconnaissables 는 아니다)
+    /// 사전이 단수에는 적지 않고 복수에만 적은 끝소리 [k] [t] [ɡ] [l] (banc [bɑ̃] / bancs [bɑ̃k], fusil [fyzi] / fusils [fyzil]):
+    /// 正音에서 낱자나 받침으로 적는 법은 `french_jeongeum::End::faint` (사용자 지정 2026-12-25). 단수가 모음이나 r 로 끝나야
+    /// 한다 (bourg / bourgs; reconnaissables 는 사전의 잘못이라 아니다)
     fn faint(&self, word: &str) -> bool {
         let lower = word.to_lowercase();
         let Some((one, many)) = lower.strip_suffix('s').and_then(|s| self.lex.get(s)).zip(self.lex.get(&lower)) else { return false };
-        many.split_last().is_some_and(|(k, rest)| matches!(k.as_str(), "k" | "c" | "l") && rest == one) && one.last().is_some_and(|p| is_dict_vowel(p))
+        many.split_last().is_some_and(|(k, rest)| matches!(k.as_str(), "k" | "c" | "t" | "ɡ" | "ɟ" | "l") && rest == one) && one.last().is_some_and(|p| is_dict_vowel(p) || p == "ʁ")
     }
 
     /// 이 낱말 끝에서 노래로 부를 수 있는 e muet 음절 (사용자 지정 2026-12-13, 작시법의 e caduc 규칙): 적힌 끝이
