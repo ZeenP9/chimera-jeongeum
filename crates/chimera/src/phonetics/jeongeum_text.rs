@@ -271,15 +271,25 @@ fn layer_of<'a>(syls: impl Iterator<Item = &'a Syllable>, north: bool, sep: &str
     (!parts.is_empty()).then(|| parts.join(sep))
 }
 
+/// 프랑스어 正音 낱말의 두 끝 (`french_ends`): 옆 낱말과 붙여 적는지 정한다.
+#[derive(Clone, Copy, Default)]
+struct FrenchEnds {
+    r_head: bool,
+    took_r: bool,
+    vowel_end: bool,
+}
+
 /// 프랑스어 正音 낱말의 두 끝 (사전 IPA 의 소리로 본다): 첫소리가 r 하나 (+ 반모음) 이고 ㅎ + 초성 ㄹ 로 적혔는가 (rêve
-/// ㅎ래ᇦ, roi ㅎ롸), 끝 음절이 모음 (비모음 포함) 으로 끝나는가 (le 릐, mon 모ᇰ, 리에종으로 r 을 넘긴 premier 픟희먜).
-fn french_ends(syls: &[Syllable]) -> (bool, bool) {
+/// ㅎ래ᇦ, roi ㅎ롸), 앞 낱말의 자음 + r 을 받아 초성이 ㅎ 이 되었는가 (quatre amis 까틀하미; 사용자 지정 2026-12-25), 끝 음절이 모음 (비모음 포함) 으로 끝나는가 (le 릐, mon 모ᇰ, 리에종으로 r 을 넘긴 premier 픟희먜).
+fn french_ends(syls: &[Syllable]) -> FrenchEnds {
     let (first, last) = (sung(syls).next(), sung(syls).last());
     let r_head = first.is_some_and(|x| {
         let mut ons = x.onset.iter().map(|o| o.ipa.as_str()).filter(|k| !matches!(*k, "j" | "w" | "ɥ"));
         ons.next() == Some("ʁ") && ons.next().is_none() && x.jeongeum.as_deref().is_some_and(|j| j.starts_with('ㅎ'))
     });
-    (r_head, last.is_some_and(|x| x.coda.is_empty()))
+    // -re 의 흐 는 모음이 아니다 (notre rêve ᄂᆟ틀흐 ㅎ래ㅸ: 사전의 끝 schwa 를 적지 않았다)
+    let vowel_end = last.is_some_and(|x| x.coda.is_empty() && !x.jeongeum.as_deref().is_some_and(|j| j.ends_with('흐')));
+    FrenchEnds { r_head, took_r: first.and_then(super::french_jeongeum::took_r).is_some(), vowel_end }
 }
 
 /// 입력창의 글 → 소리를 적은 글. `bits`: 네 조각 (jeongeum::MARK_I | MARK_EU | MARK_ARAE | MARK_AIN),
@@ -386,19 +396,22 @@ fn convert_part(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, reg
     // 낱말 안의 모음 사이 r (Henri ᄋힺᇰㅎ리) 과 같은 꼴이 된다. 판정은 사전 IPA 로: 앞 낱말이 모음으로 끝나고, 사이에
     // 띄어쓰기뿐이고, 뒤 낱말이 r 로 시작할 때. 자음 뒤 (pour rien 뿌ᇶ ㅎ리야ᇰ), 문장부호·줄바꿈 뒤는 그대로 띄어 쓴다.
     // 정키 화면은 낱말 끝 표시가 곡조 맞추기에도 쓰여 붙이지 않는다: 키보드의 글에서만 한다.
-    // `open_end`: 바로 앞에 적은 것이 모음으로 끝난 프랑스어 正音 낱말, `held`: 그 뒤에 온, 아직 적지 않은 띄어쓰기
-    let mut open_end = false;
-    let mut held: Option<String> = None;
+    // 앞 낱말의 -re 를 받은 낱말도 붙인다 (quatre amis 까틀하미, arbre immense 아ᇶ블히…: 앞 낱말이 자음으로 끝나도).
+    // `before`: 바로 앞에 적은 프랑스어 正音 낱말의 끝이 모음인가, `held`: 그 뒤에 온, 아직 적지 않은 띄어쓰기
+    let mut before: Option<bool> = None;
+    let mut held: Option<(String, bool)> = None;
     for (n, (kind, run)) in pieces.into_iter().enumerate() {
         if absorbed[n] {
             continue;
         }
-        if open_end && kind == Kind::Other && !run.is_empty() && run.chars().all(|c| c.is_whitespace() && c != '\n' && c != '\r') {
-            held = Some(run);
-            open_end = false;
+        if let Some(vowel) = before
+            && kind == Kind::Other
+            && !run.is_empty() && run.chars().all(|c| c.is_whitespace() && c != '\n' && c != '\r') {
+            held = Some((run, vowel));
+            before = None;
             continue;
         }
-        let mut ends = (false, false);
+        let mut ends = None;
         let read = |m: u8| {
             set_marks(m);
             lyrics_in(&run, en, zh, lang)
@@ -413,7 +426,7 @@ fn convert_part(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, reg
                 let syls = words[n].take().unwrap_or_else(|| read(latin_marks));
                 if north {
                     if french {
-                        ends = french_ends(&syls);
+                        ends = Some(french_ends(&syls));
                     }
                     layer(&syls, true, "")
                 } else {
@@ -439,15 +452,16 @@ fn convert_part(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, reg
             // 모두 꺼져 있어도 아랍 문자는 ALA-LC 로 (정키는 북·남이 다 꺼지면 읽지 않는다)
             Kind::Arabic => layer(&read(if north { base } else { base | MARK_AIN }), north, ""),
         };
-        if let Some(space) = held.take()
-            && !(ends.0 && said.is_some())
+        let ends = ends.filter(|_| said.is_some());
+        if let Some((space, vowel)) = held.take()
+            && !ends.is_some_and(|e| e.took_r || e.r_head && vowel)
         {
             out.push_str(&space);
         }
         out.push_str(said.as_deref().unwrap_or(&run));
-        open_end = ends.1 && said.is_some();
+        before = ends.map(|e| e.vowel_end);
     }
-    if let Some(space) = held {
+    if let Some((space, _)) = held {
         out.push_str(&space);
     }
     ON.with(|c| c.set(false));

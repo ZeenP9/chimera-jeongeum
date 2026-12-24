@@ -143,19 +143,19 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     // 받침 ㅎ + 초성 ㅎ, 무성 자음 + r + w 는 ㆅ + w계 한 블록 (r 한 번만), 낱말 끝 z 는 작은 스 ᅀᅠ, 리에종으로 이어진
     // 낱말의 자음 + j 는 한 블록. 여기서는 실제 사전으로 본다 (정키 tests/french.rs 는 시험 사전)
     ("prix prie près trou", N | E | W, 1, "픟히 픟히 픟해 틓후"),
-    ("prune, creux, train, être", N | E | W, 1, "픟ᄒᆛᆫ, 킇ᄒᆚ, 틓하ᇰ, 애틓릐"),
+    ("prune, creux, train, être", N | E | W, 1, "픟ᄒᆛᆫ, 킇ᄒᆚ, 틓하ᇰ, 애틀흐"),
     ("écrire fruit", N | E | W, 1, "에킇리ᇶ ᅗᅳᇂᄒᆔ"),
     ("croissant, trois, proie, froid, croire", N | E | W, 1, "크ᅘᅪᄊힺᇰ, 트ᅘᅪ, 프ᅘᅪ, ᅗᅳᇂ화, 크ᅘᅪᇶ"),
     ("gratuit droit Paris mari", N | E | W, 1, "긓라ᄐᆔ 듷와 빻리 맣리"),
     // 같은 날 저녁 사용자가 다시 정한 것 (정키 main fb63d12 와 다르다): 초성 ㅎ 은 낱말 첫머리의 pr tr cr fr 만, 낱말 안과 유성
     // 자음 뒤는 받침 ㅎ + 초성 ㄹ. fr + 비모음은 ㄹ (France). r + [wa] 는 p t k 뒤만 ㆅ 한 블록, f 뒤는 받침 ㅎ + 화, 유성 자음 뒤는
     // 받침 ㅎ + 와 (droit 듷와)
-    ("écrire, être, après", N | E | W, 1, "에킇리ᇶ, 애틓릐, 아픟래"),
+    ("écrire, être, après", N | E | W, 1, "에킇리ᇶ, 애틀흐, 아픟래"),
     ("très bien, c'est très", N | E | W, 1, "틓해 비야ᇰ, 쌔 틓해"),
     ("Je voudrais, grand bras", N | E | W, 1, "ᅀᅴ ᄫᅮ듷래, 긓ᄅힺᇰ 븧라"),
     ("France, français, front", N | E | W, 1, "ᅗᅳᇂᄅힺᇰ스, ᅗᅳᇂᄅힺᇰ쌔, ᅗᅳᇂ로ᇰ"),
     ("frère, offrir, train", N | E | W, 1, "ᅗᅳᇂ해ᇶ, ᄋᆟᅗᅳᇂ리ᇶ, 틓하ᇰ"),
-    ("bruit, truite, détruit", N | E | W, 1, "븧ᄅᆔ, 틓ᄒᆔᇀ, 데틓ᄅᆔ"),
+    ("bruit, truite, détruit", N | E | W, 1, "븧ᄅᆔ, 틓ᄒᆔᇀ, 데틀ᄒᆔ"),
     ("endroit étroit terroir", N | E | W, 1, "ᄋힺᇰ듷와 에트ᅘᅪ 땧롸ᇶ"),
     ("broie, effroi", N | E | W, 1, "븧와, 에ᅗᅳᇂ화"),
     ("rien, roi, sur", N | E | W, 1, "ㅎ리야ᇰ, ㅎ롸, ᄊᆛᇶ"),
@@ -165,10 +165,35 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     // 낱말 끝 z 가 리에종으로 뒤 낱말에 넘어가면 낱말 끝이 아니다. 문장부호 앞은 낱말 끝
     ("douze, douze amis", N | E | W, 1, "두ᅀᅠ, 두 ᅀᅡ미"),
     ("la chose.", N | E | W, 1, "라 쇼ᅀᅠ."),
-    // 낱말 끝 v 는 받침 ᇦ 이 아니라 낱자 ㅸ (사용자 지정 2026-12-22: 「래ᇦ 보다는 '래ㅸ'가 나을꺼 같아」). 낱말 안과 뒤에 자음이
-    // 더 있는 받침은 그대로, 리에종으로 넘어간 v 는 뒤 낱말의 첫소리
+    // 낱말 끝 v 는 받침 ᇦ 이 아니라 낱자 ㅸ (사용자 지정 2026-12-22: 「래ᇦ 보다는 '래ㅸ'가 나을꺼 같아」). 낱말 안의 받침은
+    // 그대로, 리에종으로 넘어간 v 는 뒤 낱말의 첫소리
     ("arrive, neuve, élève", N | E | W, 1, "앟리ㅸ, ᄂᆈㅸ, 엘래ㅸ"),
-    ("livre souvenir", N | E | W, 1, "리ᇦ흐 쑤ᇦ니ᇶ"),
+    ("livre souvenir", N | E | W, 1, "리ᄫᅳᆯ흐 쑤ᇦ니ᇶ"),
+    // 사용자 지정 2026-12-25. 낱말 끝 -re 는 [ʀ] 의 표기 ㄹㅎ 로 (틀흐): 철자가 -re 면 사전의 끝 schwa 와 상관없이, -res -rent 는
+    // 사전에 schwa 가 없을 때만 (있으면 받침 ㅎ + 릐). 자음 + r 이 아닌 -re (genre terre) 는 그대로
+    ("livre, mètre, mètres, ombre, nombre", N | E | W, 1, "리ᄫᅳᆯ흐, 매틀흐, 매틀흐, 오ᇰ블흐, 노ᇰ블흐"),
+    ("prendre, vendre, notre, montrent", N | E | W, 1, "픟ᄒힺᇰ들흐, ᄫힺᇰ들흐, ᄂᆟ틀흐, 모ᇰ틓릐"),
+    ("livres, autres", N | E | W, 1, "리ᄫᅳᇂ릐, 오틓릐"),
+    ("ministre, arbre, genre, terre", N | E | W, 1, "미니스틀흐, 아ᇶ블흐, ᅀᅧᇰ흐, 때ᇶ"),
+    // 모음으로 시작하는 뒤 낱말이 오면 흐 + 모음 = 한 블록이고 붙여 적는다. notre 의 끝은 모음이 아니라 뒤 r 을 붙이지 않는다
+    ("quatre amis", N | E | W, 1, "까틀하미"),
+    ("entre eux", N | E | W, 1, "ᄋힺᇰ틀ᄒᆚ"),
+    ("livre ouvert", N | E | W, 1, "리ᄫᅳᆯ후ᄫᅢᇶ"),
+    ("quatre oiseaux", N | E | W, 1, "까틀화ᅀᅩ"),
+    ("ministre en, arbre immense", N | E | W, 1, "미니스틀ᄒힺᇰ, 아ᇶ블히ᄆힺᇰ스"),
+    ("entre une amie", N | E | W, 1, "ᄋힺᇰ틀ᄒᆛ 나미"),
+    ("notre rêve", N | E | W, 1, "ᄂᆟ틀흐 ㅎ래ㅸ"),
+    // spr- str- scr- 는 정키처럼 ㄹ, 낱말 안 tr + [ɥi] 는 틀ᄒᆔ, ch j + [i] 는 ᆜ, 낱말 끝 gn 은 ᄂퟃ
+    ("stress, sprint, scrupule", N | E | W, 1, "스틓랫, 스픟린트, 스킇ᄅᆛᄈᆛᆯ"),
+    ("construire, truite", N | E | W, 1, "꼬ᇰ스틀ᄒᆔᇶ, 틓ᄒᆔᇀ"),
+    ("trouait", N | E | W, 1, "트ᅘᅫ"),
+    ("agile, asile, bougie, fusil, chic, fille", N | E | W, 1, "아ᅀᆜᆯ, 아ᅀᅵᆯ, 부ᅀᆜ, ᅗᆛᅀᅵ, ᄉᆜᆿ, ᅗᆜ"),
+    ("cogne, connu, gagner", N | E | W, 1, "ᄁᆟᄂퟃ, ᄁᆟᄂᆛ, 가녜"),
+    // 사전이 복수에만 적은 끝소리 [k] [l] 은 낱자이고 뒤 낱말로 넘어가지 않는다. [t] (laits) 는 말씀이 없어 받침 그대로
+    ("banc, bancs, blancs, tabacs, fusils", N | E | W, 1, "ᄇힺᇰ, ᄇힺᇰㅋ, 블ᄅힺᇰㅋ, 따바ㅋ, ᅗᆛᅀᅵㄹ"),
+    ("bancs et, laits, reconnaissables", N | E | W, 1, "ᄇힺᇰㅋ 에, 랱, ㅎ릐ᄁᆟ내쌉르"),
+    // que 는 t d 로 시작하는 낱말 앞에서만 ᄁᆜ
+    ("que tu, que des, que je, que", N | E | W, 1, "ᄁᆜ ᄄᆛ, ᄁᆜ 데, 끠 ᅀᅴ, 끠"),
     ("rêve encore", N | E | W, 1, "ㅎ래 ᄫힺᇰᄁᆟᇶ"),
     // 낱말 경계나 리에종으로 모음 사이에 온 r 은 띄어 쓰지 않고 붙여 적는다 (같은 문서 4절: 정키 화면은 아직 띄어 쓰고,
     // 키보드의 글에서만 붙인다). 비모음도 모음이다 (낱말 안의 Henri ᄋힺᇰㅎ리 와 같은 꼴)
