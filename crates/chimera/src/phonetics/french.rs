@@ -489,8 +489,6 @@ struct Left {
     syllable: Syllable,
     link: Option<&'static str>,
     denasal: bool,
-    /// 끝 받침이 복수에만 적힌 약한 소리 (bancs): 뒤 낱말로 넘기지 않는다
-    faint: bool,
 }
 
 /// 프랑스어 처리기. 가사 전체의 리에종을 먼저 읽어 두고 ([`french_liaison::read`]), 낱말을 받을 때마다 차례로 쓴다.
@@ -536,7 +534,7 @@ impl<'a> French<'a> {
         if ligature != word && let Some(p) = self.lex.get(&ligature) {
             return p;
         }
-        if let Some(p) = self.lex.get(word) {
+        if let Some(p) = self.silent_plural(word).or_else(|| self.lex.get(word)) {
             return p;
         }
         if let Some(k) = word.rfind('\'') {
@@ -550,13 +548,13 @@ impl<'a> French<'a> {
         spell(word)
     }
 
-    /// 사전이 단수에는 적지 않고 복수에만 적은 끝소리 [k] [t] [ɡ] [l] (banc [bɑ̃] / bancs [bɑ̃k], fusil [fyzi] / fusils [fyzil]):
-    /// 正音에서 낱자나 받침으로 적는 법은 `french_jeongeum::End::faint` (사용자 지정 2026-12-25). 단수가 모음이나 r 로 끝나야
-    /// 한다 (bourg / bourgs; reconnaissables 는 사전의 잘못이라 아니다)
-    fn faint(&self, word: &str) -> bool {
-        let lower = word.to_lowercase();
-        let Some((one, many)) = lower.strip_suffix('s').and_then(|s| self.lex.get(s)).zip(self.lex.get(&lower)) else { return false };
-        many.split_last().is_some_and(|(k, rest)| matches!(k.as_str(), "k" | "c" | "t" | "ɡ" | "ɟ" | "l") && rest == one) && one.last().is_some_and(|p| is_dict_vowel(p) || p == "ʁ")
+    /// 사전이 단수에는 적지 않고 복수에만 적은 끝소리 [k] [t] [ɡ] [l] (banc [bɑ̃] / bancs [bɑ̃k], lait [lɛ] / laits [lɛt]) 는 사전의
+    /// 잘못이다: 복수 -s 는 소리가 없어 단수와 같다. 그런 복수면 단수의 소리 (사용자 지정 2026-12-25). 32낱말. 단수가 모음이나 r 로
+    /// 끝나야 한다 (bourg / bourgs; reconnaissables 는 다른 잘못이라 아니다)
+    fn silent_plural(&self, word: &str) -> Option<Vec<String>> {
+        let (one, many) = (self.lex.get(word.strip_suffix('s')?)?, self.lex.get(word)?);
+        let extra = many.split_last().is_some_and(|(k, rest)| matches!(k.as_str(), "k" | "c" | "t" | "ɡ" | "ɟ" | "l") && rest == one);
+        (extra && one.last().is_some_and(|p| is_dict_vowel(p) || p == "ʁ")).then_some(one)
     }
 
     /// 이 낱말 끝에서 노래로 부를 수 있는 e muet 음절 (사용자 지정 2026-12-13, 작시법의 e caduc 규칙): 적힌 끝이
@@ -670,7 +668,7 @@ fn join(l: &mut Left, r: &mut Syllable, takes: bool, headed: bool) {
             s.nucleus.ipa = "ɛᶠ".into();
         }
         r.onset.insert(0, consonant(c));
-    } else if takes && !s.coda.is_empty() && !l.faint {
+    } else if takes && !s.coda.is_empty() {
         // 앙셰느망: 뒤 음절의 첫소리가 될 수 있는 가장 긴 끝 무리가 넘어간다
         let n = (1..=s.coda.len().min(2))
             .rev()
@@ -755,12 +753,12 @@ impl FrontEnd for French<'_> {
                 }
             }
             out.append(&mut syls);
-            left = out.last().map(|s| Left { syllable: s.clone(), link: unit.link, denasal: unit.denasal, faint: self.faint(part) });
+            left = out.last().map(|s| Left { syllable: s.clone(), link: unit.link, denasal: unit.denasal });
             inside = true;
         }
         self.last.replace(left);
         // 정간보의 正音 (북쪽 조각이 켜졌을 때 화면이 보인다; 소리는 그대로)
-        super::french_jeongeum::spell_word_end(word, &mut out, End { faint: self.faint(word), ..Default::default() });
+        super::french_jeongeum::spell_word(word, &mut out);
         // 노래로 부를 수 있는 끝 e muet (작시법의 e caduc): 곡조에 음표가 남으면 화면이 넣는다
         if let Some(e) = self.mute_e(word, &out)
             && let Some(last) = out.last_mut()
@@ -775,7 +773,7 @@ impl FrontEnd for French<'_> {
             && let Some(last) = word.iter_mut().rev().find(|s| s.melisma.is_none())
         {
             (last.nucleus, last.coda) = (fixed.nucleus, fixed.coda);
-            let end = End { linked: self.linked.get(), gave_r: next.first().and_then(super::french_jeongeum::took_r), faint: self.faint(prev), ..Default::default() };
+            let end = End { linked: self.linked.get(), gave_r: next.first().and_then(super::french_jeongeum::took_r), ..Default::default() };
             super::french_jeongeum::spell_word_end(prev, word, end);
             // que 뒤에 혀끝소리 t d 로 시작하는 낱말이 오면 schwa 가 앞으로 당겨져 ᆜ (que tu ᄁᆜ ᄄᆛ, que des ᄁᆜ 데; 사용자
             // 지정 2026-12-25, french.hwpx 의 Paroles paroles). 그 밖의 schwa 는 ㅢ 그대로

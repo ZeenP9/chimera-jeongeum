@@ -189,10 +189,10 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     ("trouait", N | E | W, 1, "트ᅘᅫ"),
     ("agile, asile, bougie, fusil, chic, fille", N | E | W, 1, "아ᅀᆜᆯ, 아ᅀᅵᆯ, 부ᅀᆜ, ᅗᆛᅀᅵ, ᄉᆜᆿ, ᅗᆜ"),
     ("cogne, connu, gagner", N | E | W, 1, "ᄁᆟᄂퟃ, ᄁᆟᄂᆛ, 가녜"),
-    // 사전이 복수에만 적은 끝소리는 이미 받침이 있거나 두 음절 이상이면 낱자, 받침 없는 한 음절이면 받침 (laits 랱). 뒤 낱말로 넘어가지 않는다
-    ("banc, bancs, blancs, tabacs, fusils", N | E | W, 1, "ᄇힺᇰ, ᄇힺᇰㅋ, 블ᄅힺᇰㅋ, 따바ㅋ, ᅗᆛᅀᅵㄹ"),
-    ("bancs et, laits, reconnaissables", N | E | W, 1, "ᄇힺᇰㅋ 에, 랱, ㅎ릐ᄁᆟ내쌉르"),
-    ("laits, culs, portraits, tickets, bourgs", N | E | W, 1, "랱, ᄁᆛᆯ, ᄈᆟᇶ틓래ㅌ, 띠깨ㅌ, 부ᇶㄱ"),
+    // 사전이 복수에만 적은 끝소리 (bancs [bɑ̃k], laits [lɛt]) 는 사전의 잘못이라 단수와 같이 적는다. 다른 -s 낱말 (parcs) 은 그대로
+    ("banc, bancs, blancs, tabacs, fusils", N | E | W, 1, "ᄇힺᇰ, ᄇힺᇰ, 블ᄅힺᇰ, 따바, ᅗᆛᅀᅵ"),
+    ("lait, laits, culs, portraits, bourgs, parcs, reconnaissables", N | E | W, 1, "래, 래, ᄁᆛ, ᄈᆟᇶ틓래, 부ᇶ, 빠ᇶ크, ㅎ릐ᄁᆟ내쌉르"),
+    ("lait et", N | E | W, 1, "래 에"),
     // que 는 t d 로 시작하는 낱말 앞에서만 ᄁᆜ
     ("que tu, que des, que je, que", N | E | W, 1, "ᄁᆜ ᄄᆛ, ᄁᆜ 데, 끠 ᅀᅴ, 끠"),
     ("rêve encore", N | E | W, 1, "ㅎ래 ᄫힺᇰᄁᆟᇶ"),
