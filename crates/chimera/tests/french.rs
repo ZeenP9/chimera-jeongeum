@@ -336,3 +336,67 @@ fn a_french_line_plans_into_a_song() {
 
 
 
+
+/// 여러 낱말의 正音 을 한꺼번에 견준다.
+fn spells(cases: &[(&str, &str)]) {
+    for (text, want) in cases {
+        assert_eq!(jeongeum(text), jamo(want), "{text}");
+    }
+}
+
+#[test]
+fn jeongeum_a_final_re_is_rieul_hieut() {
+    // 사용자 지정 2026-12-25: 낱말 끝 자음 + re 는 [ʀ] 의 표기 ㄹㅎ. 철자가 -re 면 사전의 끝 schwa 와 상관없고 (mètre),
+    // -res 는 사전에 schwa 가 없을 때만 (mètres), 있으면 릐 (livres). 자음 + r 이 아니면 그대로 (genre terre)
+    spells(&[
+        ("livre", "리ᄫᅳᆯ흐"),
+        ("mètre", "매·틀흐"),
+        ("mètres", "매틀흐"),
+        ("ombre", "오ᇰ블흐"),
+        ("nombre", "노ᇰ·블흐"),
+        ("prendre", "픟ᄒힺᇰ들흐"),
+        ("vendre", "ᄫힺᇰ·들흐"),
+        ("notre", "ᄂᆟ·틀흐"),
+        ("livres", "리·ᄫᅳᇂ릐"),
+        ("genre", "ᅀᅧᇰ흐"),
+        ("terre", "때ᇶ"),
+    ]);
+    // 모음으로 시작하는 낱말 앞: 틀 은 앞 낱말에 남고 r 은 뒤 모음의 초성 ㅎ. 소리는 그대로 뒤 음절에 넘어간다
+    spells(&[("quatre amis", "까틀 하·미"), ("entre eux", "ᄋힺᇰ틀 ᄒᆚ"), ("livre ouvert", "리ᄫᅳᆯ 후·ᄫᅢᇶ")]);
+    assert_eq!(read("quatre amis"), "ka.tʁa.mi");
+    // 노래에서 끝 e 를 음표로 부르면 릐
+    let s = syllables("livre rouge", MARK_FR);
+    assert_eq!(s[0].jeongeum.as_deref().map(jamo), Some(jamo("리ᄫᅳᆯ흐")));
+    let e = s[0].mute_e.as_ref().unwrap();
+    assert_eq!((e.mute_host.as_deref().map(jamo), e.jeongeum.as_deref().map(jamo)), (Some(jamo("리")), Some(jamo("ᄫᅳᇂ릐"))));
+}
+
+#[test]
+fn jeongeum_r_and_glides_as_in_the_keyboard() {
+    // 사용자 지정 2026-12-25: fr + w계 는 낱말 안에서도 ㅎ + ㅎ, p t k + r 은 [wa] 만이 아니라 w계 모두 ㆅ 한 블록.
+    // 유성 자음 뒤는 [wa] 만 ㅇ 이고 나머지는 ㄹ 그대로 (groin)
+    spells(&[("effroi", "에·ᅗᅳᇂ화"), ("trouait", "트ᅘᅫ"), ("groin", "긓롸ᇰ")]);
+    // 낱말 안 p t k + r + [ɥi] 는 받침 ㄹ + ㅎ, 첫머리와 s 뒤는 그대로
+    spells(&[("construire", "꼬ᇰ스·틀ᄒᆔᇶ"), ("truite", "틓ᄒᆔᇀ"), ("stress", "스틓랫")]);
+}
+
+#[test]
+fn jeongeum_ch_j_i_final_gn_and_que() {
+    // 사용자 지정 2026-12-25: [ʃ] [ʒ] + [i] 는 ᆜ ([s] [z] 는 ㅣ), 낱말 끝 [ɲ] 은 ᄂퟃ, que 는 t d 앞에서 ᄁᆜ
+    spells(&[("agile", "아·ᅀᆜᆯ"), ("bougie", "부·ᅀᆜ"), ("asile", "아·ᅀᅵᆯ"), ("cogne", "ᄁᆟᄂퟃ"), ("connu", "ᄁᆟ·ᄂᆛ")]);
+    spells(&[("que tu", "ᄁᆜ ᄄᆛ"), ("que des", "ᄁᆜ 데"), ("que je", "끠 ᅀᅴ"), ("que", "끠")]);
+    // 낱말 끝 v 는 정키에서는 받침 그대로 (정음키는 낱자 ㅸ)
+    spells(&[("rêve", "ㅎ래ᇦ")]);
+}
+
+#[test]
+fn a_consonant_the_dictionary_gives_only_the_plural_is_silent() {
+    // 사용자 지정 2026-12-25: bancs [bɑ̃k] laits [lɛt] 는 사전의 잘못, 단수의 소리로. 표기만이 아니라 소리도 바뀐다
+    for (one, many) in [("banc", "bancs"), ("tabac", "tabacs"), ("lait", "laits"), ("fusil", "fusils")] {
+        assert_eq!(read(many), read(one));
+        assert_eq!(jeongeum(many), jeongeum(one));
+    }
+    // 복수 -s 를 [z] 로 잇지도 않는다. 단수에도 있는 끝소리는 그대로 (parcs)
+    assert_eq!(read("laits et"), "lɛ.e");
+    assert_eq!(read("parcs"), "paʁk");
+}

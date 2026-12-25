@@ -27,6 +27,7 @@
 //! 음표 하나에 음절 하나: 음절 수는 사전의 소리를 따른다. 사전은 말할 때의 꼴이라 낱말 끝의 e 는 자음+l/r 뒤
 //! (autre [o.tʁə]) 에서만 음절이 된다.
 
+use super::french_jeongeum::End;
 use super::french_liaison::{self, Unit};
 use super::syllables::FrontEnd;
 use super::{Segment, Syllable};
@@ -529,7 +530,7 @@ impl<'a> French<'a> {
         if ligature != word && let Some(p) = self.lex.get(&ligature) {
             return p;
         }
-        if let Some(p) = self.lex.get(word) {
+        if let Some(p) = self.silent_plural(word).or_else(|| self.lex.get(word)) {
             return p;
         }
         if let Some(k) = word.rfind('\'') {
@@ -541,6 +542,15 @@ impl<'a> French<'a> {
             return p;
         }
         spell(word)
+    }
+
+    /// 사전이 단수에는 적지 않고 복수에만 적은 끝소리 [k] [t] [ɡ] [l] (banc [bɑ̃] / bancs [bɑ̃k], lait [lɛ] / laits [lɛt]) 는 사전의
+    /// 잘못이다: 복수 -s 는 소리가 없어 단수와 같다. 그런 복수면 단수의 소리 (사용자 지정 2026-12-25). 32낱말. 단수가 모음이나 r 로
+    /// 끝나야 한다 (bourg / bourgs; reconnaissables 는 다른 잘못이라 아니다)
+    fn silent_plural(&self, word: &str) -> Option<Vec<String>> {
+        let (one, many) = (self.lex.get(word.strip_suffix('s')?)?, self.lex.get(word)?);
+        let extra = many.split_last().is_some_and(|(k, rest)| matches!(k.as_str(), "k" | "c" | "t" | "ɡ" | "ɟ" | "l") && rest == one);
+        (extra && one.last().is_some_and(|p| is_dict_vowel(p) || p == "ʁ")).then_some(one)
     }
 
     /// 이 낱말 끝에서 노래로 부를 수 있는 e muet 음절 (사용자 지정 2026-12-13, 작시법의 e caduc 규칙): 적힌 끝이
@@ -602,7 +612,7 @@ impl<'a> French<'a> {
             h.coda.truncate(h.coda.len() - n);
         }
         sung.push(e.clone());
-        super::french_jeongeum::spell_word(word, &mut sung);
+        super::french_jeongeum::spell_word_end(word, &mut sung, End { sung_e: true, ..Default::default() });
         e.jeongeum = sung.last().and_then(|x| x.jeongeum.clone());
         // 받침으로 적히지 않은 자음 (자음 무리의 끝, 비모음 뒤의 ㅡ 블록) 이 넘어가면 앞 음절을 다시 적는다
         if last.coda.len() > n || n > 1 || nasal {
@@ -754,12 +764,22 @@ impl FrontEnd for French<'_> {
         out
     }
     /// 뒤 낱말을 읽으며 정한 앞 낱말의 끝 (넘어간 받침, 풀린 비모음) 을 앞 낱말의 마지막 음절에 넣는다.
-    fn leans_on(&self, prev: &str, word: &mut [Syllable], _next: &mut [Syllable]) {
+    fn leans_on(&self, prev: &str, word: &mut [Syllable], next: &mut [Syllable]) {
         if let Some(fixed) = self.fix.borrow_mut().take()
             && let Some(last) = word.iter_mut().rev().find(|s| s.melisma.is_none())
         {
             (last.nucleus, last.coda) = (fixed.nucleus, fixed.coda);
-            super::french_jeongeum::spell_word_linked(prev, word, self.linked.get());
+            let end = End { linked: self.linked.get(), gave_r: next.first().and_then(super::french_jeongeum::took_r), ..Default::default() };
+            super::french_jeongeum::spell_word_end(prev, word, end);
+            // que 뒤에 혀끝소리 t d 로 시작하는 낱말이 오면 schwa 가 앞으로 당겨져 ᆜ (que tu ᄁᆜ ᄄᆛ, que des ᄁᆜ 데; 사용자
+            // 지정 2026-12-25, french.hwpx 의 Paroles paroles). 그 밖의 schwa 는 ㅢ 그대로
+            let dental = next.first().and_then(|s| s.onset.first()).is_some_and(|o| matches!(o.ipa.as_str(), "t" | "d"));
+            if dental
+                && prev.eq_ignore_ascii_case("que")
+                && let [s] = word
+            {
+                s.jeongeum = Some("ᄁᆜ".into());
+            }
         }
     }
 }

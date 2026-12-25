@@ -16,7 +16,7 @@
 //!   (plus 쁠ᄅᆛ).
 //! 반모음: 자음 + [j] 는 그 자음의 ㅣ 블록 + y계 (bien 비야ᇰ, premier ㅍ희미예), 자음 + [w] 는 그 자음의
 //!   ㅡ 블록 + w계 (moi 므와, fois ㆄ와), [ɥi] 는 ㆌ (suis ᄉᆔ, nuit ᄂᆔ). 모음 뒤 [j] (-eil -ail -euil) 는 ᄋᆜ 블록 (soleil ᄊᆟᆯ래ᄋᆜ).
-//! 받침이 될 글자가 없거나 받침이 둘째인 자음은 ㅡ 블록으로 (rose 로ᅀᅳ, autre 오트흐).
+//! 받침이 될 글자가 없거나 받침이 둘째인 자음은 ㅡ 블록으로 (rose 로ᅀᅳ). 낱말 끝 -re 는 ㄹㅎ (autre 오틀흐; 2026-12-25).
 //!
 //! 정한 것 (곡마다 흔들리던 곳): 모음 앞 p t k 는 ㅃ ㄸ ㄲ, 자음 앞은 ㅍ ㅌ ㅋ (빠, 프). 모음 앞 s 는 ㅆ.
 //! é ㅔ 와 è ㅐ 는 가른다. ɔ 는 ᆟ (ㅓ 로 적은 곳도 있으나 하나로). 모음으로 시작하는 음절은 ㅇ.
@@ -60,7 +60,8 @@ fn alone(k: &str) -> String {
         "ʁ" => "흐".into(),
         "ʃ" => "쉬".into(),
         "ʒ" => "ᅀᅴ".into(),
-        "ɲ" => "ᄂᆛ".into(),
+        // 홀로 선 gn [ɲ] 은 nu [ny] (ᄂᆛ) 와 다른 중성으로 (cogne ᄁᆟᄂퟃ, connu ᄁᆟᄂᆛ; 사용자 지정 2026-12-25)
+        "ɲ" => "ᄂퟃ".into(),
         "j" => "이".into(),
         "w" => "우".into(),
         "ɥ" => "위".into(),
@@ -197,8 +198,8 @@ fn gives_tail(s: &Syllable) -> Option<char> {
 
 /// 음절 하나의 正音. `extra`: 뒤 음절이 준 받침 (이 음절에 받침이 없을 때만 붙는다), `took`: 이 음절의
 /// 머리 r·l 이 앞 음절의 받침으로 이미 적혔다. `before_consonant`: 같은 낱말의 뒤 음절이 자음으로 시작한다.
-/// `qu`: qu 로 적은 [k] + [ɛ] 음절 (question, quel).
-fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: bool, qu: bool, ill: bool, last: bool, squeeze: bool, first: bool) -> String {
+/// `qu`: qu 로 적은 [k] + [ɛ] 음절 (question, quel). `first`·`last`: 낱말의 첫·끝 음절.
+fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: bool, qu: bool, ill: bool, first: bool, last: bool, squeeze: bool) -> String {
     let mut out = String::new();
     let mut ons: Vec<&str> = s.onset.iter().map(|x| x.ipa.as_str()).collect();
     let glide = ons.last().copied().filter(|k| matches!(*k, "j" | "w" | "ɥ"));
@@ -206,33 +207,32 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         ons.pop();
     }
     let head = ons.pop();
-    // 자음 뒤 r 의 갈래 (사용자 지정 2026-12-22 저녁, 21:32 갱신; 이전 규칙보다 우선; 판정은 사전 IPA 의 자음 무리로):
-    //   - p t k + r + [wa]: r 을 ㆅ [x] 로, 앞 자음은 받침 없는 ㅡ 블록 (croissant 크ᅘᅪ, trois 트ᅘᅪ, proie 프ᅘᅪ)
-    //   - 유성 자음 + r + [wa]: 받침 ㅎ + 초성 ㅇ (droit 듷와)
-    //   - 낱말 첫머리 f + r: 받침 ㅎ + 초성 ㅎ (froid ᅗᅳᇂ화, fruit ᅗᅳᇂᄒᆔ). 비모음 앞은 울림이 강해 ㄹ (france ᅗᅳᇂᄅힺᇰ스)
-    //   - 낱말 첫머리의 무성 파열음 p t k + r: 받침 ㅎ + 초성 ㅎ (prix 픟히, premier 픟희, trou 틓후)
-    //   - 그 밖 (낱말 안 écrire 에킇리ᇶ, 유성 자음 뒤 gratuit 긓라): 받침 ㅎ + 초성 ㄹ
-    // 모음 이름에는 Fr-모음배치도 표지(ᶠ ⁿ)가 붙어 있다 (ɑ̃ 은 ɒᶠ)
-    let nasal = s.nucleus.nasalized == Some(true);
-    let wa = glide == Some("w") && matches!(s.nucleus.ipa.trim_end_matches(['ᶠ', 'ⁿ']), "a" | "ɑ" | "ɑ̠" | "ɒ") && !nasal;
-    let before_r = if head == Some("ʁ") && ons.len() == 1 { Some(ons[0]) } else { None };
-    let stop = before_r.is_some_and(|k| matches!(k, "p" | "t" | "k"));
-    let voiced = before_r.is_some_and(|k| matches!(k, "b" | "d" | "g" | "ɡ" | "v"));
-    // ㆅ + w계: 앞 자음 블록에 받침 ㅎ 을 붙이지 않는다
-    let voiceless_before = stop && wa;
-    let r_lead = match before_r {
-        _ if voiceless_before => 'ᅘ',
-        Some(_) if voiced && wa => 'ᄋ',
-        Some("f") if first && !nasal => 'ᄒ',
-        Some(_) if stop && first => 'ᄒ',
-        _ => 'ᄅ',
-    };
-    let lead = |k: &str, tense: bool| if before_r.is_some() && k == "ʁ" { r_lead } else { lead(k, tense) };
+    // 자음 뒤의 r (IPA 의 자음 무리로 판정). 사용자 지정 2026-12-22 저녁 (20:35, 21:31; 그날 아침·오전의 규칙과 french.rs 의
+    // 옛 규칙보다 이것이 먼저다: 「과거 일부 파편적인 규칙설정이 있었다면 지금 규정을 우선」):
+    // - 낱말 첫머리의 무성 폐쇄음 p t k 뒤 (철자 pr- tr- cr-): 앞 자음 블록의 받침 ㅎ + 초성 ㅎ (prix 픟히, premier 픟희, trou 틓후).
+    //   낱말 첫머리 fr 도 같다 (fruit ᅗᅳᇂᄒᆔ, frère ᅗᅳᇂ해ᇶ). 다만 fr + 비모음은 울림이 강해 초성 ㄹ (France ᅗᅳᇂᄅힺᇰ스)
+    // - 낱말 안 (écrire 에킇리ᇶ, autres 오틓릐) 과 유성 자음 뒤 (gratuit 긓라, voudrais 듷래): 받침 ㅎ + 초성 ㄹ
+    // - spr- str- scr-: s 뒤의 무리는 첫머리로 보지 않는다, 정키와 같이 ㄹ (stress 스틓랫; 사용자 지정 2026-12-25)
+    // - 낱말 안의 p t k + r + [ɥi]: 앞 자음은 받침 ㄹ, r 은 초성 ㅎ (construire 꼬ᇰ스틀ᄒᆔᇶ; 낱말 끝 -tre 의 틀흐 와 이어지는 꼴,
+    //   사용자 지정 2026-12-25). 첫머리는 틓ᄒᆔ 그대로 (truite 틓ᄒᆔᇀ)
+    // - r + [wa]: p t k 뒤는 받침 없이 ㆅ [x] + w계 한 블록 (croissant 크ᅘᅪᄊힺᇰ, trois 트ᅘᅪ: ᄒ+ㅡ결합 w계 블록은 조합이 안
+    //   되어 ㆅ 으로 적는다), f 뒤는 받침 ㅎ + 초성 ㅎ + w계 (froid ᅗᅳᇂ화), 유성 자음 뒤의 [wa] 는 받침 ㅎ + ㅇ + w계 (droit 듷와).
+    //   반모음이 모음과 한 블록이 될 때만이다
+    let cluster_r = head == Some("ʁ") && !ons.is_empty();
+    let after_stop = cluster_r && ons.last().is_some_and(|k| matches!(*k, "p" | "t" | "k"));
+    let after_f = cluster_r && ons.last() == Some(&"f");
+    let (v, nasal) = vowel(&s.nucleus);
+    let w_block = cluster_r && glide == Some("w") && with_w(v).is_some();
+    let x_block = w_block && after_stop;
+    let rieul_hieut = !first && after_stop && glide == Some("ɥ") && v == 'ᅵ';
+    let hieut_r = if w_block { after_f } else { rieul_hieut || first && ons.len() == 1 && (after_stop || after_f && !nasal) };
+    let lead = |k: &str, tense: bool| if hieut_r && k == "ʁ" { 'ᄒ' } else { lead(k, tense) };
     // 자음 무리의 앞 자음들: ㅡ 블록. 바로 뒤가 r 이면 받침 ㅎ, l 이면 받침 ㄹ
     for (i, k) in ons.iter().enumerate() {
         let next = ons.get(i + 1).copied().or(head);
         let mark = match next {
-            Some("ʁ") if voiceless_before && i + 1 == ons.len() => None,
+            Some("ʁ") if x_block && i + 1 == ons.len() => None,
+            Some("ʁ") if rieul_hieut && i + 1 == ons.len() => Some('ᆯ'),
             Some("ʁ") => Some('ᇂ'),
             Some("l") => Some('ᆯ'),
             _ => None,
@@ -249,14 +249,14 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
     if head == Some("ʁ") && !after_consonant && !took {
         out.push('ㅎ');
     }
-    let (v, nasal) = vowel(&s.nucleus);
     let tense = glide.is_none();
     let mut l = head.map_or('ᄋ', |k| lead(k, tense));
     let mut v2 = v;
     match (head, glide) {
         (Some(k @ ("ʃ" | "ʒ" | "ɲ")), None) => {
             l = lead(k, false);
-            v2 = with_j(v);
+            // ch j + [i] 는 ᆜ: s z + [i] 와 갈린다 (agile 아ᅀᆜᆯ, asile 아ᅀᅵᆯ, bougie 부ᅀᆜ; 사용자 지정 2026-12-25)
+            v2 = if v == 'ᅵ' && k != "ɲ" { 'ᆜ' } else { with_j(v) };
         }
         (None, Some("j")) | (Some("ʃ" | "ʒ" | "ɲ"), Some("j")) => v2 = with_j(v),
         // t + j 는 ㅊ 한 글자 + y계 중성 (question 퀘스춍, tiens 챠ᇰ; 사용자 지정 2026-12-13)
@@ -282,12 +282,19 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         }
         (h, Some("w")) => match with_w(v) {
             Some(w) => {
-                // r + w: 무성 자음 뒤면 [χ]~[x] 로 무성화된 r 을 ㆅ + w계 한 블록으로 (croissant 크ᅘᅪᄊힺᇰ, trois 트ᅘᅪ:
-                // ᄒ+ㅡ결합 w계 블록은 조합이 안 되어 ㆅ [x] 로 적는다). 그 밖에는 r 이 이미 받침 ㅎ (모음·유성 자음 뒤)
-                // 이나 첫머리 ㅎ 으로 적혔으니 초성 ㄹ + w계 한 블록 (droit 듷롸, roi ㅎ롸). 전에는 흐 블록이 더 붙어 r 이
-                // 두 번 적혔다 (킇흐와; 사용자 지정 2026-12-22)
+                // r + w: 자음 뒤는 위의 세 갈래 (크ᅘᅪ, ᅗᅳᇂ화, 듷와). 모음 뒤·첫머리는 r 이 이미 받침 ㅎ 이나 첫머리 ㅎ 으로 적혔으니
+                // 초성 ㄹ + w계 (roi ㅎ롸, terroir 땧롸ᇶ). 전에는 흐 블록이 더 붙어 r 이 두 번 적혔다 (킇흐와; 2026-12-22)
                 if h == Some("ʁ") {
-                    l = if before_r.is_some() { r_lead } else { 'ᄅ' };
+                    l = if x_block {
+                        'ᅘ'
+                    } else if hieut_r {
+                        'ᄒ'
+                    } else if cluster_r && matches!(v, 'ᅡ' | 'ힺ') && !nasal {
+                        // 유성 자음 뒤는 [wa] 만 (droit 듷와): 그 밖 (groin 긓롸ᇰ) 은 지정이 없어 ㄹ 그대로
+                        'ᄋ'
+                    } else {
+                        'ᄅ'
+                    };
                 } else if let Some(k) = h {
                     out.push_str(&alone(k));
                     l = 'ᄋ';
@@ -320,7 +327,7 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
     // (reste ㅎ래스트) 이든 (사용자 지정 2026-12-13)
     let s_block = rest.first() == Some(&"s") && (before_consonant || rest.len() > 1);
     // 철자 -il -ill 의 [ij] 는 중성 ᆜ 하나 (fille ᅗᆜ, famille ᅗᅡ믜; 사용자 지정 2026-12-13). 받침 [j] 는 적지 않는다.
-    if ill && v2 == 'ᅵ' && rest.first() == Some(&"j") {
+    if ill && v == 'ᅵ' && matches!(v2, 'ᅵ' | 'ᆜ') && rest.first() == Some(&"j") {
         v2 = 'ᆜ';
         rest.remove(0);
     }
@@ -330,6 +337,7 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
     if yod {
         rest.remove(0);
     }
+    // 낱말 끝의 v 는 받침 ᇦ (rêve ㅎ래ᇦ). 정음키는 낱자 ㅸ 로 적는다: 맞추라는 지정이 없어 정키는 그대로 둔다 (2026-12-25)
     let t = if nasal {
         Some('ᇰ')
     } else if s_block {
@@ -363,13 +371,126 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
 /// Hélène 은 [e] 가 아니라 [i] 로 들리고 첫 음절에 강세가 있어 ㆆ 을 넣는다 (사용자 지정 2026-12-12).
 const HEARD: &[(&str, &[&str])] = &[("hélène", &["ᅙᅵᆯ", "렌"])];
 
-/// 한 낱말 (`word`, 적은 그대로) 의 음절들에 正音을 적는다 (`Syllable::jeongeum`).
-pub fn spell_word(word: &str, syls: &mut [Syllable]) {
-    spell_word_linked(word, syls, false);
+/// 낱말의 끝에 대해 소리만으로는 모르는 것.
+#[derive(Clone, Copy, Default)]
+pub struct End {
+    /// 리에종으로 뒤 낱말과 이어졌다 (premier amour)
+    pub linked: bool,
+    /// 끝의 자음 + r 이 모음으로 시작하는 뒤 낱말에 넘어갔다: 그 자음 (quatre amis 의 "t")
+    pub gave_r: Option<&'static str>,
+    /// 끝 schwa 를 음표로 부른다 (e muet): -re 를 ㄹ흐 로 줄이지 않는다
+    pub sung_e: bool,
 }
 
-/// `spell_word`, 이 낱말이 리에종으로 뒤 낱말과 이어졌는지 (`linked`) 를 알 때.
-pub fn spell_word_linked(word: &str, syls: &mut [Syllable], linked: bool) {
+/// 자음 + r 의 그 자음: 낱말 끝 -re 에서 ㄹ흐 로 적는 무리 (tr dr pr br cr gr fr vr).
+fn before_r(cluster: &[Segment]) -> Option<&'static str> {
+    let [.., k, r] = cluster else { return None };
+    if r.ipa != "ʁ" {
+        return None;
+    }
+    ["p", "t", "k", "b", "d", "g", "f", "v"].into_iter().find(|x| *x == k.ipa)
+}
+
+/// 낱말 끝 -re 앞 자음의 블록: 받침 ㄹ (틀 들 플 블 클 글 ᅗᅳᆯ ᄫᅳᆯ).
+fn rieul_block(k: &str) -> String {
+    block(lead(k, false), 'ᅳ', Some('ᆯ'))
+}
+
+/// 모음으로 시작하는 낱말의 첫 음절이 앞 낱말 끝의 자음 + r 을 받았으면 그 자음 (quatre amis 의 amis: "t"). 낱말의 첫 글자로
+/// 판정한다: 모음 글자 (또는 h) 로 시작하는 낱말의 첫소리가 자음 + r 인 것은 앞 낱말에서 넘어왔을 때뿐이다.
+pub fn took_r(first: &Syllable) -> Option<&'static str> {
+    let mut letters = first.text.chars().flat_map(char::to_lowercase);
+    let mut c = letters.next()?;
+    if c == 'h' {
+        c = letters.next()?;
+    }
+    if !"aàâäeéèêëiîïoôöuùûüyœæ".contains(c) {
+        return None;
+    }
+    let n = first.onset.iter().rposition(|x| !matches!(x.ipa.as_str(), "j" | "w" | "ɥ"))?;
+    before_r(&first.onset[..=n])
+}
+
+/// 끝이 -re -res -rent 인 낱말 (철자).
+fn ends_in_re(lower: &str) -> bool {
+    ["re", "res", "rent"].iter().any(|e| lower.ends_with(e))
+}
+
+/// 한 낱말 (`word`, 적은 그대로) 의 음절들에 正音을 적는다 (`Syllable::jeongeum`).
+pub fn spell_word(word: &str, syls: &mut [Syllable]) {
+    spell_word_end(word, syls, End::default());
+}
+
+/// `spell_word`, 낱말의 끝 (`End`) 을 알 때. 낱말 끝의 -re (사용자 지정 2026-12-25): 앞 자음 블록에 받침 ㄹ + 흐 (livre 리ᄫᅳᆯ흐,
+/// mètre 매틀흐, prendre 픟ᄒힺᇰ들흐, notre ᄂᆟ틀흐). r 이 [ʀ] [ʁ] [χ] 가운데 무엇이든 뜻을 가르지 않으므로 [ʀ] 의 표기 ㄹㅎ 을 쓴다.
+/// - 철자가 -re 로 끝나면 사전에 끝 schwa 가 있든 없든 (사전은 mètre 에는 적고 mètres 에는 안 적는다)
+/// - -res -rent 는 사전에 schwa 가 없을 때만. 있으면 받침 ㅎ + 릐 (livres 리ᄫᅳᇂ릐)
+/// - 모음으로 시작하는 뒤 낱말이 오면 흐 의 ㅎ 이 그 모음의 초성이 된다 (quatre amis 까틀하미, livre ouvert 리ᄫᅳᆯ후ᄫᅢᇶ)
+pub fn spell_word_end(word: &str, syls: &mut [Syllable], end: End) {
+    let lower = word.to_lowercase();
+    // 앞 낱말의 자음 + r 을 받은 첫 음절: 자음은 앞 낱말에 틀 로 적혔으니 모음만 적고 초성 ㅇ 을 ㅎ 으로
+    if let Some(k) = syls.first().and_then(took_r) {
+        let mut bare = syls.to_vec();
+        if let Some(i) = bare[0].onset.iter().rposition(|x| x.ipa == "ʁ")
+            && i > 0
+            && bare[0].onset[i - 1].ipa == k
+        {
+            bare[0].onset.drain(..=i);
+        }
+        spell_word_end(word, &mut bare, end);
+        for (s, b) in syls.iter_mut().zip(bare) {
+            s.jeongeum = b.jeongeum;
+        }
+        if let Some(j) = &mut syls[0].jeongeum {
+            *j = hieut_head(j);
+        }
+        return;
+    }
+    let Some(last) = syls.last() else { return };
+    // 이 음절까지만 앞의 규칙대로 적고 뒤에 `tail` 을 잇는다: (남기는 받침 수, 덧붙일 글자)
+    let coda = last.coda.len();
+    let cluster = before_r(&last.coda).filter(|_| ends_in_re(&lower));
+    let schwa = last.nucleus.ipa == SCHWA && last.coda.is_empty() && lower.ends_with("re") && syls.len() > 1 && !end.sung_e;
+    if schwa && let Some(k) = before_r(&last.onset) {
+        // 사전이 끝 schwa 를 적은 -re (mètre [mɛtʁə]): 끝 음절이 자음 블록들 + 흐
+        let front: String = last.onset[..last.onset.len() - 2].iter().map(|x| alone(&x.ipa)).collect();
+        let tail = front + &rieul_block(k) + "흐";
+        spell(word, syls, end.linked, false);
+        if let Some(s) = syls.last_mut() {
+            s.jeongeum = Some(tail);
+        }
+        return;
+    }
+    let (keep, tail) = if let Some(k) = end.gave_r {
+        (coda, rieul_block(k))
+    } else if let Some(k) = cluster {
+        (coda - 2, rieul_block(k) + "흐")
+    } else {
+        return spell(word, syls, end.linked, false);
+    };
+    let mut short = syls.to_vec();
+    if let Some(s) = short.last_mut() {
+        s.coda.truncate(keep);
+    }
+    spell(word, &mut short, end.linked, true);
+    let n = syls.len();
+    for (i, (s, b)) in syls.iter_mut().zip(short).enumerate() {
+        s.jeongeum = b.jeongeum.map(|j| if i + 1 == n { j + &tail } else { j });
+    }
+}
+
+/// 첫 블록의 초성 ㅇ 을 ㅎ 으로 (아미 하미, ᄋᆚ ᄒᆚ).
+fn hieut_head(text: &str) -> String {
+    let mut cs = text.chars();
+    match cs.next() {
+        Some(c @ '아'..='잏') => char::from_u32(c as u32 + ('하' as u32 - '아' as u32)).into_iter().chain(cs).collect(),
+        Some('ᄋ') => std::iter::once('ᄒ').chain(cs).collect(),
+        _ => text.to_string(),
+    }
+}
+
+/// `more`: 이 음절들 뒤에 같은 낱말의 자음이 더 적힌다 (끝 음절을 낱말 끝으로 보지 않는다).
+fn spell(word: &str, syls: &mut [Syllable], linked: bool, more: bool) {
     let lower = word.to_lowercase();
     if let Some((_, heard)) = HEARD.iter().find(|(w, h)| *w == lower && h.len() == syls.len()) {
         for (s, t) in syls.iter_mut().zip(heard.iter()) {
@@ -388,9 +509,9 @@ pub fn spell_word_linked(word: &str, syls: &mut [Syllable], linked: bool) {
         let open = |j: usize| syls[j].coda.is_empty() && syls[j].nucleus.nasalized != Some(true);
         let extra = if i + 1 < n && open(i) { gives[i + 1] } else { None };
         let took = i > 0 && open(i - 1) && gives[i].is_some();
-        let before_consonant = syls.get(i + 1).is_some_and(|x| x.onset.first().is_some_and(|o| !matches!(o.ipa.as_str(), "j" | "w" | "ɥ")));
+        let before_consonant = more && i + 1 == n || syls.get(i + 1).is_some_and(|x| x.onset.first().is_some_and(|o| !matches!(o.ipa.as_str(), "j" | "w" | "ɥ")));
         let qu = has_qu && syls[i].nucleus.ipa == "ɛᶠ" && syls[i].onset.len() == 1 && syls[i].onset[0].ipa == "k";
-        texts.push(syllable(&syls[i], extra, took, before_consonant, qu, has_ill, i + 1 == n, linked, i == 0));
+        texts.push(syllable(&syls[i], extra, took, before_consonant, qu, has_ill, i == 0, i + 1 == n && !more, linked));
     }
     for (s, t) in syls.iter_mut().zip(texts) {
         s.jeongeum = Some(t);
