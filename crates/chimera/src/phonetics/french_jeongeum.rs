@@ -262,7 +262,7 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         (None, Some("j")) | (Some("ʃ" | "ʒ" | "ɲ"), Some("j")) => v2 = with_j(v),
         // 사전 (MFA) 이 [c] [ɟ] 로 적은 자리만: 정음키의 IPA 자음표에서 [c] = 끼, [ɟ] = 기 이므로 끼 기 + 모음 한 블록. quel qu'elle [cɛl]
         // 꺨, raquette ㅎ라꺹, hoquet ᄋᆟ꺠, guerre [ɟɛʁ] 걔ᇶ (사용자 지정 2026-12-25 09:53·09:58. 2026-12-13 의 qu + [ɛ] = 퀘 를 대신한다).
-        // 사전이 [k] 로 적은 dominicain [kɛ̃] 은 까ᇰ 그대로다. 적는 법만이고 소리는 k g 그대로
+        // 사전이 [k] 로 적은 Lucain [lykɛ̃] 은 까ᇰ 그대로다. 적는 법만이고 소리는 k g 그대로
         (Some("k" | "g"), None) if palatal => v2 = with_j(v),
         // t + j 는 ㅊ 한 글자 + y계 중성 (question 꺠스춍, tiens 챠ᇰ; 사용자 지정 2026-12-13)
         (Some("t"), Some("j")) => {
@@ -370,7 +370,12 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
 
 /// 귀로 들은 대로 적는 낱말: 사용자가 실제 노래를 듣고 적은 표기 (french.hwpx). 음절 수가 맞을 때만 쓴다.
 /// Hélène 은 [e] 가 아니라 [i] 로 들리고 첫 음절에 강세가 있어 ㆆ 을 넣는다 (사용자 지정 2026-12-12).
-const HEARD: &[(&str, &[&str])] = &[("hélène", &["ᅙᅵᆯ", "렌"])];
+/// dominicain (복수도) 은 규칙대로면 ᄃᆟ미니까ᇰ 인데 들어 보고 도미ᄂᆜ꺄ᇰ 으로 정했다 (사용자 지정 2026-12-25 10:00). 이 낱말만이다.
+const HEARD: &[(&str, &[&str])] = &[
+    ("hélène", &["ᅙᅵᆯ", "렌"]),
+    ("dominicain", &["도", "미", "\u{1102}\u{119C}", "\u{1101}\u{1163}\u{11F0}"]),
+    ("dominicains", &["도", "미", "\u{1102}\u{119C}", "\u{1101}\u{1163}\u{11F0}"]),
+];
 
 /// 낱말의 끝에 대해 소리만으로는 모르는 것.
 #[derive(Clone, Copy, Default)]

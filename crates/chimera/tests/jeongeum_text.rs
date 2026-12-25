@@ -193,9 +193,11 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     ("banc, bancs, blancs, tabacs, fusils", N | E | W, 1, "ᄇힺᇰ, ᄇힺᇰ, 블ᄅힺᇰ, 따바, ᅗᆛᅀᅵ"),
     ("lait, laits, culs, portraits, bourgs, parcs, reconnaissables", N | E | W, 1, "래, 래, ᄁᆛ, ᄈᆟᇶ틓래, 부ᇶ, 빠ᇶ크, ㅎ릐ᄁᆟ내쌉르"),
     ("lait et", N | E | W, 1, "래 에"),
-    // 사전이 [c] [ɟ] 로 적은 자리는 자음표의 끼 기 + 모음 한 블록. 사전이 [k] 로 적은 자리 (dominicain, avec elle) 는 그대로
+    // 사전이 [c] [ɟ] 로 적은 자리는 자음표의 끼 기 + 모음 한 블록. 사전이 [k] 로 적은 자리 (Lucain, avec elle) 는 그대로
     ("raquette, hoquet, quelle, qu'elle, question, requête", N | E | W, 1, "ㅎ라꺹, ᄋᆟ꺠, 꺨, 꺨, 꺠스쵸ᇰ, ㅎ릐꺹"),
-    ("quai, qui, quinze, africain, dominicain, qu'est", N | E | W, 1, "꼐, 끼, 꺄ᇰᅀᅠ, 아ᅗᅳᇂ리꺄ᇰ, ᄃᆟ미니까ᇰ, 꺠"),
+    ("quai, qui, quinze, africain, Lucain, qu'est", N | E | W, 1, "꼐, 끼, 꺄ᇰᅀᅠ, 아ᅗᅳᇂ리꺄ᇰ, ᄅᆛ까ᇰ, 꺠"),
+    // 들어 보고 정한 낱말 (2026-12-25 10:00)
+    ("dominicain, dominicains", N | E | W, 1, "도미ᄂᆜ꺄ᇰ, 도미ᄂᆜ꺄ᇰ"),
     ("guerre, gai, guide, garçon, bouquet, bouquets", N | E | W, 1, "걔ᇶ, 걔, 긷, 가ᇶ쏘ᇰ, 부꺠, 부꺠"),
     ("avec elle", N | E | W, 1, "아ᄫᅢ 깰"),
     ("qu'un, aucun, cœur, carte, cou, que", N | E | W, 1, "ᄁᆟᇰ, 오ᄁᆟᇰ, ᄁᆈᇶ, 까ᇶ트, 꾸, 끠"),
