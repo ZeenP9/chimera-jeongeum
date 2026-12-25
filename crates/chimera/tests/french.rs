@@ -205,9 +205,9 @@ fn jeongeum_consonant_j_squeezes_across_a_liaison() {
 
 #[test]
 fn jeongeum_tj_s_qu_and_zj() {
-    // 사용자 지정 2026-12-13: t+j = ㅊ + y계 (춍), 자음 앞 s = 스 블록, qu + ɛ = 퀘, z+j = ㅿ + y계 한 블록
-    assert_eq!(jeongeum("question"), jamo("퀘스·쵸ᇰ"));
-    assert_eq!(jeongeum("quel"), jamo("퀠"));
+    // 사용자 지정 2026-12-13: t+j = ㅊ + y계 (춍), 자음 앞 s = 스 블록, [c] = 끼 라 quel [cɛl] 은 꺨 (2026-12-25; 전에는 퀠), z+j = ㅿ + y계 한 블록
+    assert_eq!(jeongeum("question"), jamo("꺠스·쵸ᇰ"));
+    assert_eq!(jeongeum("quel"), jamo("꺨"));
     assert_eq!(jeongeum("tiens"), jamo("챠ᇰ"));
     assert_eq!(jeongeum("reste"), jamo("ㅎ래스트"));
     assert_eq!(jeongeum("les yeux bleus"), jamo("레 ᅀퟂ 블ᄅᆚ"));

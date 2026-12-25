@@ -193,9 +193,10 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     ("banc, bancs, blancs, tabacs, fusils", N | E | W, 1, "ᄇힺᇰ, ᄇힺᇰ, 블ᄅힺᇰ, 따바, ᅗᆛᅀᅵ"),
     ("lait, laits, culs, portraits, bourgs, parcs, reconnaissables", N | E | W, 1, "래, 래, ᄁᆛ, ᄈᆟᇶ틓래, 부ᇶ, 빠ᇶ크, ㅎ릐ᄁᆟ내쌉르"),
     ("lait et", N | E | W, 1, "래 에"),
-    // 끝이 -quet -quette 인 낱말의 qu + [ɛ] 는 깨, qu'elle 은 깰 그대로, quel question 은 퀘 그대로
-    ("raquette, hoquet, banquets, étiquettes", N | E | W, 1, "ㅎ라꺁, ᄋᆟ깨, ᄇힺᇰ깨, 에띠꺁"),
-    ("qu'elle, quelle, question", N | E | W, 1, "깰, 퀠, 퀘스쵸ᇰ"),
+    // [i] [e] [ɛ] [ɛ̃] 앞의 k (사전의 [c]) 는 자음표의 c = 끼 로: 끼 + 모음 한 블록. 다른 모음 앞의 k 는 그대로
+    ("raquette, hoquet, quelle, qu'elle, question, requête", N | E | W, 1, "ㅎ라꺹, ᄋᆟ꺠, 꺨, 꺨, 꺠스쵸ᇰ, ㅎ릐꺹"),
+    ("quai, qui, quinze, africain, dominicain, qu'est", N | E | W, 1, "꼐, 끼, 꺄ᇰᅀᅠ, 아ᅗᅳᇂ리꺄ᇰ, ᄃᆟ미니꺄ᇰ, 꺠"),
+    ("qu'un, cœur, carte, cou, que", N | E | W, 1, "ᄁᆟᇰ, ᄁᆈᇶ, 까ᇶ트, 꾸, 끠"),
     // que 는 t d 로 시작하는 낱말 앞에서만 ᄁᆜ
     ("que tu, que des, que je, que", N | E | W, 1, "ᄁᆜ ᄄᆛ, ᄁᆜ 데, 끠 ᅀᅴ, 끠"),
     ("rêve encore", N | E | W, 1, "ㅎ래 ᄫힺᇰᄁᆟᇶ"),

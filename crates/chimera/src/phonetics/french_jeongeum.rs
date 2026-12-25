@@ -198,8 +198,8 @@ fn gives_tail(s: &Syllable) -> Option<char> {
 
 /// 음절 하나의 正音. `extra`: 뒤 음절이 준 받침 (이 음절에 받침이 없을 때만 붙는다), `took`: 이 음절의
 /// 머리 r·l 이 앞 음절의 받침으로 이미 적혔다. `before_consonant`: 같은 낱말의 뒤 음절이 자음으로 시작한다.
-/// `qu`: qu 로 적은 [k] + [ɛ] 음절 (question, quel). `first`·`last`: 낱말의 첫·끝 음절.
-fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: bool, qu: bool, ill: bool, first: bool, last: bool, squeeze: bool) -> String {
+/// `first`·`last`: 낱말의 첫·끝 음절.
+fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: bool, ill: bool, first: bool, last: bool, squeeze: bool) -> String {
     let mut out = String::new();
     let mut ons: Vec<&str> = s.onset.iter().map(|x| x.ipa.as_str()).collect();
     let glide = ons.last().copied().filter(|k| matches!(*k, "j" | "w" | "ɥ"));
@@ -259,7 +259,12 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
             v2 = if v == 'ᅵ' && k != "ɲ" { 'ᆜ' } else { with_j(v) };
         }
         (None, Some("j")) | (Some("ʃ" | "ʒ" | "ɲ"), Some("j")) => v2 = with_j(v),
-        // t + j 는 ㅊ 한 글자 + y계 중성 (question 퀘스춍, tiens 챠ᇰ; 사용자 지정 2026-12-13)
+        // [i] [e] [ɛ] [ɛ̃] 앞의 k 는 사전 (MFA) 이 [c] 로 적는 소리다. 정음키의 IPA 자음표에서 [c] = 끼 이므로 끼 + 모음 한 블록:
+        // quel qu'elle [cɛl] 꺨, raquette ㅎ라꺹, hoquet ᄋᆟ꺠, quai 꼐, quinze 꺄ᇰᅀᅠ (사용자 지정 2026-12-25 09:53. 2026-12-13 의
+        // qu + [ɛ] = 퀘 와 같은 날 아침의 깨 를 대신한다). 소리로 판정하므로 사전이 드물게 [k] 로 남긴 dominicain 도, 사전에 없는
+        // qu'est 도 같다. 적는 법만이고 소리는 [k] 그대로
+        (Some("k"), None) if matches!(s.nucleus.ipa.as_str(), "iᶠ" | "eᶠ" | "ɛᶠ" | "ɛᶠⁿ") => v2 = with_j(v),
+        // t + j 는 ㅊ 한 글자 + y계 중성 (question 꺠스춍, tiens 챠ᇰ; 사용자 지정 2026-12-13)
         (Some("t"), Some("j")) => {
             l = 'ᄎ';
             v2 = with_j(v);
@@ -315,14 +320,9 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         }
         _ => {}
     }
-    // qu + [ɛ]: ㅋ + ㅞ (question 퀘스춍, quel 퀠; 사용자 지정 2026-12-13)
-    if qu && head == Some("k") && glide.is_none() {
-        l = 'ᄏ';
-        v2 = 'ᅰ';
-    }
     // 받침
     let mut rest: Vec<&str> = s.coda.iter().map(|x| x.ipa.as_str()).collect();
-    // 자음 앞의 s 는 받침이 아니라 스 블록: 뒤 음절의 자음 앞 (question 퀘스춍) 이든 같은 음절의 받침 자음 앞
+    // 자음 앞의 s 는 받침이 아니라 스 블록: 뒤 음절의 자음 앞 (question 꺠스춍) 이든 같은 음절의 받침 자음 앞
     // (reste ㅎ래스트) 이든 (사용자 지정 2026-12-13)
     let s_block = rest.first() == Some(&"s") && (before_consonant || rest.len() > 1);
     // 철자 -il -ill 의 [ij] 는 중성 ᆜ 하나 (fille ᅗᆜ, famille ᅗᅡ믜; 사용자 지정 2026-12-13). 받침 [j] 는 적지 않는다.
@@ -501,10 +501,6 @@ fn spell(word: &str, syls: &mut [Syllable], linked: bool, more: bool) {
     }
     let n = syls.len();
     let gives: Vec<Option<char>> = syls.iter().map(gives_tail).collect();
-    // qu 다음 e è ê: 그 [k] + [ɛ] 음절은 퀘 (question, quel, requête). 끝이 -quet -quette 인 낱말은 다른 [k] 처럼 깨 (hoquet ᄋᆟ깨,
-    // raquette ㅎ라꺁; 사용자 지정 2026-12-25). qu'elle 은 que 가 아니라 qu' + elle 이라 깰 그대로 (같은 날 확인)
-    let has_qu = ["que", "què", "quê"].iter().any(|q| lower.contains(q))
-        && !["quet", "quets", "quette", "quettes"].iter().any(|e| lower.ends_with(e));
     // 철자 -il -ill (fille famille gentille): [ij] 를 ᆜ 로 적는다
     let has_ill = lower.contains("ill") || lower.ends_with("il");
     let mut texts = Vec::with_capacity(n);
@@ -513,8 +509,7 @@ fn spell(word: &str, syls: &mut [Syllable], linked: bool, more: bool) {
         let extra = if i + 1 < n && open(i) { gives[i + 1] } else { None };
         let took = i > 0 && open(i - 1) && gives[i].is_some();
         let before_consonant = more && i + 1 == n || syls.get(i + 1).is_some_and(|x| x.onset.first().is_some_and(|o| !matches!(o.ipa.as_str(), "j" | "w" | "ɥ")));
-        let qu = has_qu && syls[i].nucleus.ipa == "ɛᶠ" && syls[i].onset.len() == 1 && syls[i].onset[0].ipa == "k";
-        texts.push(syllable(&syls[i], extra, took, before_consonant, qu, has_ill, i == 0, i + 1 == n && !more, linked));
+        texts.push(syllable(&syls[i], extra, took, before_consonant, has_ill, i == 0, i + 1 == n && !more, linked));
     }
     for (s, t) in syls.iter_mut().zip(texts) {
         s.jeongeum = Some(t);
