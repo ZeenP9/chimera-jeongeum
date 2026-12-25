@@ -195,9 +195,9 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     ("lait et", N | E | W, 1, "래 에"),
     // 사전이 [c] [ɟ] 로 적은 자리는 자음표의 끼 기 + 모음 한 블록. 사전이 [k] 로 적은 자리 (Lucain, avec elle) 는 그대로
     ("raquette, hoquet, quelle, qu'elle, question, requête", N | E | W, 1, "ㅎ라꺹, ᄋᆟ꺠, 꺨, 꺨, 꺠스쵸ᇰ, ㅎ릐꺹"),
-    ("quai, qui, quinzaine, africain, Lucain, qu'est", N | E | W, 1, "꼐, 끼, 꺄ᇰᅀᅠ, 아ᅗᅳᇂ리꺄ᇰ, ᄅᆛ까ᇰ, 꺠"),
+    ("quai, qui, quinzaine, africain, Lucain, qu'est", N | E | W, 1, "꼐, 끼, 꺄ᇰᅀᅢᆫ, 아ᅗᅳᇂ리꺄ᇰ, ᄅᆛ까ᇰ, 꺠"),
     // 들어 보고 정한 낱말 (2026-12-25 10:00)
-    ("quinze, quinze jours, quinze ans", N | E | W, 1, "꺄ᅀᅳ, 꺄ᅀᅳ ᅀᅲᇶ, 꺄ᇰ ᅀힺᇰ"),
+    ("quinze, quinze jours, quinze ans", N | E | W, 1, "꺄ᅀᅳ, 꺄ᅀᅳ ᅀᅲᇶ, 꺄ᇰ ᅀힺᇰ"),
     ("dominicain, dominicains", N | E | W, 1, "도미ᄂᆜ꺄ᇰ, 도미ᄂᆜ꺄ᇰ"),
     ("guerre, gai, guide, garçon, bouquet, bouquets", N | E | W, 1, "걔ᇶ, 걔, 긷, 가ᇶ쏘ᇰ, 부꺠, 부꺠"),
     ("avec elle", N | E | W, 1, "아ᄫᅢ 깰"),
