@@ -5,9 +5,13 @@
 //! 쓰였으므로, 正音 처리기에 넘기지 않고 여기서 바로 음가를 매긴다).
 //!
 //! 표기 규칙 (책):
-//! - 청음 k t p ch 는 ㅋ ㅌ ㅍ ㅊ (가볍게 기식), 다만 촉음 っ 뒤와 무성화 모음 (무성 자음 뒤의 i u: ちから きく した)
-//!   뒤는 ㄲ ㄸ ㅃ ㅉ (무기), 그러나 つ 뒤는 ㅋ (츻 의 ㅎ 이 숨을 넘긴다: つき 츻키). 한자 낱말의 첫 박은 낱말 첫머리라 ㅋ (地球 chi·kyū). 사용자 지정 2026-12-14, 귀로 들어
-//!   보고 (ㅋ 가 더 잦다; ちから きく した 의 ka ku ta 는 까 꾸 따). 그 전에는 단어 첫머리만 ㅋ, 그 밖 모두 ㄲ.
+//! - 청음 k t p ch 는 기음 ㅋ ㅌ ㅍ ㅊ 과 경음 ㄲ ㄸ ㅃ ㅉ 의 사이에 있는 소리다 (사용자 지정 2026-12-26).
+//!   1) 어두는 ㅋ ㅌ ㅍ ㅊ (かさ 카사)
+//!   2) 종성 ㆆ (촉음 っ 의 ᇹ, ん [ɲ] 의 ㄴㆆ) 뒤도 ㅋ ㅌ ㅍ ㅊ (きって 키ᇹ테, ばんち 반ᇹ치): ㆆ 이 이미 경음 쪽이다
+//!   3) 그 밖의 어중·어말은 모두 ㄲ ㄸ ㅃ ㅉ (さくら 사ᄁᆕ라, つき 츻끼, した ᄉᆜ따, さんぽ 삼뽀). 조사와 합성어 뒷부분도 어중이다
+//!      (私と 와따ᄉᆜ또, 足首 아ᄉᆜᄁᆕ비).
+//!   소리의 가벼운 기식은 1) 에만 있다: 2) 는 표기만 ㅋ 이고 숨 없이 낸다 (ㆆ + 가획자 = 경음, 베트남어와 같은 원리).
+//!   이 규정이 2026-12-14 의 것 (ㅋ 기본, っ·무성화 모음 뒤만 ㄲ, つ 뒤 ㅋ, 한자 낱말의 첫 박은 늘 ㅋ) 을 대신한다.
 //! - 탁음: が행·だ행은 책의 표기대로 붙은 ㅡ결합 모음 (ㅡ = 유성 표지): ᄀힹ 긔 ᄀᆕ ᄀힻ ᄀힼ / ᄃힹ ᄃힻ ᄃힼ.
 //!   (2026-11-22 에는 ᄀ+붙은 결합모음이 목젖음이라 ㅡ 를 떼어 썼으나, 2026-11-24 에 사용자 지정으로 맞바꿨다:
 //!   붙은 ᄀힹ = [ga], 떨어진 그ㅏ = [ɢa].)
@@ -114,7 +118,7 @@ fn small_y(c: char) -> Option<char> {
     }
 }
 
-/// 한 박의 正音 표기 (초성 + 중성 블록). `first`: 청음이 ㅋㅌㅍㅊ 인 자리 (false 는 っ·무성화 모음 뒤: ㄲㄸㅃㅉ).
+/// 한 박의 正音 표기 (초성 + 중성 블록). `first`: 청음이 ㅋㅌㅍㅊ 인 자리 (어두, 종성 ㆆ 뒤; false 는 그 밖의 어중: ㄲㄸㅃㅉ).
 fn spell(m: &Mora, first: bool) -> String {
     let (c, v, y) = (m.cons, m.vowel, m.yoon);
     // 모음 자모: 요음이면 ㅑ ㅠ ㅛ
@@ -287,21 +291,20 @@ impl JeongeumKana {
         let mut last_vowel: Option<char> = None;
         // 촉음을 받침으로 받은 음절: 뒤 박의 자음 글자를 로마자 끝에 받는다
         let mut geminate: Option<usize> = None;
-        // the mora before (consonant row, vowel): whether its vowel is devoiced; none after ん っ
-        let mut prev: Option<(&str, char)> = None;
+        // the next mora is a word's first
+        let mut word_first = at_start;
         let mut i = 0;
         while i < cs.len() {
             let c = cs[i];
             // a hyphen (the kanji reader's, between a word's pieces): the vowel after it is not a long one
             if c == '-' || c == WORD_START {
                 last_vowel = None;
-                prev = None;
+                word_first |= c == WORD_START;
                 i += 1;
                 continue;
             }
             // 촉음 っ: 앞 음절의 받침 ㆆ [ʔ]
             if c == 'っ' {
-                prev = None;
                 if let Some(prev) = out.last_mut() {
                     prev.text.push('ᇹ');
                     prev.coda.push(Segment::new("ʔ"));
@@ -315,7 +318,7 @@ impl JeongeumKana {
             // y w s sh h f 앞 종성 ㆁ (비모음: 앞 모음이 콧소리, IPA 의 임시 기호 [ɰ̃] 자리). 낱말 끝은 가나의 ん 처럼
             // 자리가 정해지지 않은 ㄶ [ɴ] (홀로면 ᅙᆞᆭ 처럼 한 박)
             if c == 'ん' {
-                prev = None;
+                word_first = false;
                 let (tail, coda) = n_before(&cs[i + 1..]);
                 if let Some(prev) = out.last_mut() {
                     // つん 은 츻 의 받침 ㅎ 에 ㄴ 을 얹어 츠ᇵ (책: tsundere 츠ᇵ데레), p b m 앞은 ㅎ 에 ㅁ: 츠ᇷ
@@ -359,15 +362,10 @@ impl JeongeumKana {
                 i += 1;
                 continue;
             };
-            // 청음 ㅋㅌㅍㅊ, but ㄲㄸㅃㅉ after っ and after a devoiced vowel (a voiceless consonant's i u: ちから chi̥·kka,
-            // きく ki̥·kku, した shi̥·tta) — 사용자 지정 2026-12-14, by ear: medial 청음 is more often ㅋ than ㄲ
-            let after_sokuon = geminate.is_some();
-            // but not after つ (사용자 지정 2026-12-14, by ear: つき tsu·ki is 츻키): its 츻 ends in ㅎ, which breathes into
-            // the 청음 after it as a final ㅎ does in Korean (좋고 조코)
-            let after_devoiced = prev.is_some_and(|(c, v)| matches!(c, "k" | "s" | "t" | "h" | "p") && matches!(v, 'i' | 'u') && (c, v) != ("t", 'u'));
-            let first = !(after_sokuon || after_devoiced);
-            let _ = at_start;
-            let (onset, nucleus) = sound(&m, first);
+            // 청음 (사용자 지정 2026-12-26): ㅋㅌㅍㅊ as a word's first and after a final ㆆ (っ, ん [ɲ]), else ㄲㄸㅃㅉ. The
+            // light breath is only the word's first: after ㆆ the ㅋ is how the tense sound is written
+            let after_hieuh = out.last().is_some_and(|s| s.text.ends_with('ᇹ'));
+            let (onset, nucleus) = sound(&m, word_first);
             // し 는 ᄉᆜ: ㅅ 뒤 짧은 숨 [ɕʰi] — 正音 처리기의 ᄉᆜ 와 같은 소리 (책; 일본어 고모음 무성화)
             let mut onset = onset;
             if m.cons == "s" && m.vowel == 'i' && !m.yoon {
@@ -379,10 +377,10 @@ impl JeongeumKana {
             {
                 r.push(d);
             }
-            out.push(Syllable { text: spell(&m, first), roman: Some(latin), onset, nucleus: Segment::new(nucleus), ..Default::default() });
+            out.push(Syllable { text: spell(&m, word_first || after_hieuh), roman: Some(latin), onset, nucleus: Segment::new(nucleus), ..Default::default() });
             starts.push(start);
             last_vowel = Some(m.vowel);
-            prev = Some((m.cons, m.vowel));
+            word_first = false;
             i += 1;
         }
         out.into_iter().zip(starts).collect()
@@ -408,8 +406,9 @@ impl JeongeumKana {
 /// for one.
 pub const FILL: &str = "•";
 
-/// Where a kanji word starts inside a run of kana (the kanji reader's, north on): 地球 chi·kyū, the kyū a word's
-/// first mora, its 청음 ㅋ even after the devoiced chi (사용자 지정 2026-12-14: 합성어 뒷부분 첫소리는 ㅋㅌㅍㅊ).
+/// Where a new word starts inside a run of kana (the kanji reader's, north on): 私の心 watashi·no·kokoro, the ko
+/// of 心 a word's first mora, 청음 ㅋ. Not the later part of a compound (足首, 繰り返す, お金), which is medial
+/// (사용자 지정 2026-12-26; [`KanaReader::starts_word`]).
 pub const WORD_START: char = '\u{E002}';
 
 /// The particles は and へ, read wa and e (사용자 지정 2026-12-14): with the north slice on, [`KanaReader`] marks
@@ -519,6 +518,23 @@ impl JapaneseLexicon {
     pub fn is_word(&self, written: &str) -> bool {
         let w: String = written.chars().map(|c| *self.variants.get(&c).unwrap_or(&c)).collect();
         self.joined.contains(&w) || self.words.contains_key(&w)
+    }
+
+    /// Whether `kana` after the kanji `han` is a verb's continuative form (繰り of 繰る, 食べ of 食べる): the kanji
+    /// after it is a compound's later part (繰り返す, 食べ方).
+    fn is_continuative(&self, han: &str, kana: &str) -> bool {
+        let han: String = han.chars().map(|c| *self.variants.get(&c).unwrap_or(&c)).collect();
+        self.stems.get(&han).into_iter().flatten().any(|(_, tail, cls, _)| {
+            let mut t: Vec<char> = tail.chars().collect();
+            let Some(last) = t.pop() else { return false };
+            if *cls == '5' {
+                let Some(k) = "うくぐすつぬぶむる".chars().position(|c| c == last) else { return false };
+                t.extend("いきぎしちにびみり".chars().nth(k));
+            } else if *cls != '1' {
+                return false;
+            }
+            !t.is_empty() && kana.chars().eq(t)
+        })
     }
 
     /// The reading of the kanji at `w[i]`: (how many characters it reads, the reading, whether another reading
@@ -884,10 +900,62 @@ impl<'a> KanaReader<'a> {
         out
     }
 
+    /// Whether the kanji piece `k` begins a word, by `word_of` (kanji side by side that are one word of the
+    /// dictionary): not the later part of a compound (足首, 繰り返す, 食べ方), nor after the prefix お ご (お金,
+    /// 今日のお金; not りんご買う).
+    fn starts_word(&self, pieces: &[&Piece], word_of: &[usize], k: usize) -> bool {
+        if word_of[k] != k {
+            return false;
+        }
+        // what is written before it: kanji, then kana
+        let mut before: Vec<char> = Vec::new();
+        for p in pieces[..k].iter().rev().take(2).rev() {
+            match p {
+                Piece::Kana(t) => before.extend(t.chars().map(particle_shown)),
+                Piece::Kanji { written, .. } => before.extend(written.chars()),
+                Piece::Unknown(_) => {}
+            }
+        }
+        let kana_at = before.iter().rposition(|c| is_kanji(*c)).map_or(0, |i| i + 1);
+        let (head, kana) = before.split_at(kana_at);
+        if let [rest @ .., 'お' | 'ご'] = kana
+            && rest.last().is_none_or(|c| "はがをにのもとでへ".contains(*c))
+        {
+            return false;
+        }
+        let han_at = head.iter().rposition(|c| !is_kanji(*c)).map_or(0, |i| i + 1);
+        !self.lexicon.is_continuative(&head[han_at..].iter().collect::<String>(), &kana.iter().collect::<String>())
+    }
+
     /// Pieces as one run of kana; each syllable then shown as its piece is written.
     fn sing(&self, pieces: &[&Piece], at_start: bool) -> Vec<Syllable> {
         if pieces.is_empty() {
             return Vec::new();
+        }
+        // kanji pieces side by side are shown as one word when the dictionary has it as one: it keeps 夕闇 as
+        // 夕 + 闇 (its parts read it), and the page shows 夕闇(yūyami), not 夕(yū) 闇(yami); but 今年最初 is
+        // 今年(kotoshi) 最初(saisho) (사용자 지정 2026-12-14: six notes in one chip is too many). The longest
+        // word first. Each piece is still sung as its own
+        let written_of = |q: usize| match pieces[q] {
+            Piece::Kanji { written, .. } => Some(written.as_str()),
+            _ => None,
+        };
+        let mut word_of: Vec<usize> = (0..pieces.len()).collect();
+        let mut p = 0;
+        while p < pieces.len() {
+            let run = (p..pieces.len()).take_while(|q| written_of(*q).is_some()).count();
+            let mut take = 1;
+            for k in (2..=run).rev() {
+                let joined: String = (p..p + k).filter_map(written_of).collect();
+                if self.lexicon.is_word(&joined) {
+                    take = k;
+                    break;
+                }
+            }
+            for q in p..p + take {
+                word_of[q] = p;
+            }
+            p += take;
         }
         let mut kana = String::new();
         // the same kana as written: the particles' は へ where わ え are sung, one char for one
@@ -911,8 +979,8 @@ impl<'a> KanaReader<'a> {
             if k > 0 && piece.starts_with(['あ', 'い', 'う', 'え', 'お', 'ア', 'イ', 'ウ', 'エ', 'オ']) {
                 kana.push('-');
                 shown.push('-');
-            } else if k > 0 && self.north && matches!(p, Piece::Kanji { .. }) {
-                // a kanji word starts here: its 청음 is a word's first (ㅋ), not the ㄲ after a devoiced vowel
+            } else if k > 0 && self.north && matches!(p, Piece::Kanji { .. }) && self.starts_word(pieces, &word_of, k) {
+                // a new word starts here: its 청음 is a word's first (ㅋ), not the medial ㄲ
                 kana.push(WORD_START);
                 shown.push(WORD_START);
             }
@@ -949,31 +1017,6 @@ impl<'a> KanaReader<'a> {
         };
         let piece_of = |start: usize| bounds.iter().rposition(|b| *b <= start).unwrap_or(0);
         let ends: Vec<usize> = spans.iter().skip(1).map(|(_, st)| *st).chain(std::iter::once(n)).collect();
-        // kanji pieces side by side are shown as one word when the dictionary has it as one: it keeps 夕闇 as
-        // 夕 + 闇 (its parts read it), and the page shows 夕闇(yūyami), not 夕(yū) 闇(yami); but 今年最初 is
-        // 今年(kotoshi) 最初(saisho) (사용자 지정 2026-12-14: six notes in one chip is too many). The longest
-        // word first. Each piece is still sung as its own
-        let written_of = |q: usize| match pieces[q] {
-            Piece::Kanji { written, .. } => Some(written.as_str()),
-            _ => None,
-        };
-        let mut word_of: Vec<usize> = (0..pieces.len()).collect();
-        let mut p = 0;
-        while p < pieces.len() {
-            let run = (p..pieces.len()).take_while(|q| written_of(*q).is_some()).count();
-            let mut take = 1;
-            for k in (2..=run).rev() {
-                let joined: String = (p..p + k).filter_map(written_of).collect();
-                if self.lexicon.is_word(&joined) {
-                    take = k;
-                    break;
-                }
-            }
-            for q in p..p + take {
-                word_of[q] = p;
-            }
-            p += take;
-        }
         let shown_word = |w: usize| {
             let (mut written_all, mut reading_all, mut guess_all) = (String::new(), String::new(), false);
             for q in (w..pieces.len()).take_while(|q| word_of[*q] == w) {
