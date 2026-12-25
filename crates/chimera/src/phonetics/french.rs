@@ -96,7 +96,7 @@ fn is_dict_vowel(p: &str) -> bool {
 }
 
 /// 사전의 음소 → 엔진의 소리. 사전은 앞모음 앞의 k g l n m 을 구개음 기호 (c ɟ ʎ ɲ mʲ) 로 적는다:
-/// i 앞에서는 그 자음 그대로, 다른 모음 앞의 ʎ mʲ 는 자음 + j (lieu [ljø], premier [pʁəmje]).
+/// c ɟ 는 소리로는 k g 이고 正音 표기에서만 가른다 (`written_palatal`: 끼 기). i 앞에서는 그 자음 그대로, 다른 모음 앞의 ʎ mʲ 는 자음 + j (lieu [ljø], premier [pʁəmje]).
 fn sounds(phones: &[String]) -> Vec<Sound> {
     let mut pending: Vec<Sound> = Vec::new();
     for (i, p) in phones.iter().enumerate() {
@@ -128,8 +128,9 @@ fn sounds(phones: &[String]) -> Vec<Sound> {
             continue;
         }
         match p.as_str() {
-            "c" => pending.push(Sound { seg: consonant("k"), vowel: false }),
-            "ɟ" | "ɡ" | "g" => pending.push(Sound { seg: consonant("g"), vowel: false }),
+            "c" => pending.push(Sound { seg: Segment { written_palatal: true, ..consonant("k") }, vowel: false }),
+            "ɟ" => pending.push(Sound { seg: Segment { written_palatal: true, ..consonant("g") }, vowel: false }),
+            "ɡ" | "g" => pending.push(Sound { seg: consonant("g"), vowel: false }),
             "ʎ" | "mʲ" => {
                 pending.push(Sound { seg: consonant(if p == "ʎ" { "l" } else { "m" }), vowel: false });
                 if glide {
@@ -458,6 +459,12 @@ fn un_nasal(word: &str, mut phones: Vec<String>) -> Vec<String> {
         for (is_un, k) in runs.into_iter().zip(nasal_phones) {
             if is_un && phones[k] == "ɛ\u{303}" {
                 phones[k] = "œ\u{303}".to_string();
+                // 앞의 [c] [ɟ] 는 [ɛ̃] 앞이라 적힌 것이다: [œ̃] 앞에서는 k g (qu'un ᄁᆟᇰ, aucun 오ᄁᆟᇰ)
+                match k.checked_sub(1).map(|j| phones[j].as_str()) {
+                    Some("c") => phones[k - 1] = "k".to_string(),
+                    Some("ɟ") => phones[k - 1] = "ɡ".to_string(),
+                    _ => {}
+                }
             }
         }
     }
@@ -466,6 +473,20 @@ fn un_nasal(word: &str, mut phones: Vec<String>) -> Vec<String> {
 
 /// 귀로 들은 소리가 사전과 다른 낱말: (낱말, 사전 기호로 적은 소리).
 const HEARD_SOUND: &[(&str, &str)] = &[("hélène", "ʔ i l ɛ n")];
+
+/// 사전에 없는 낱말의 k g 를 사전처럼 적는다: [i] [e] [ɛ] [ɛ̃] 앞은 [c] [ɟ] (사전의 qu'il [cil], qu'elle [cɛl] 처럼 qu'est 도 [cɛ]).
+fn like_dict(mut phones: Vec<String>) -> Vec<String> {
+    for i in 1..phones.len() {
+        if matches!(phones[i].as_str(), "i" | "e" | "ɛ" | "ɛ\u{303}") {
+            match phones[i - 1].as_str() {
+                "k" => phones[i - 1] = "c".into(),
+                "ɡ" | "g" => phones[i - 1] = "ɟ".into(),
+                _ => {}
+            }
+        }
+    }
+    phones
+}
 
 /// 모음 앞에서 줄어든 앞머리 (l' qu' …) 의 자음.
 fn head_phones(head: &str) -> Vec<String> {
@@ -534,6 +555,8 @@ impl<'a> French<'a> {
         if ligature != word && let Some(p) = self.lex.get(&ligature) {
             return p;
         }
+        // 사전의 bouquets 는 [bukt] 로 잘못 적혀 있다: 단수 bouquet [bucɛ] 와 같이 (사용자 지정 2026-12-25)
+        let word = if word == "bouquets" { "bouquet" } else { word };
         if let Some(p) = self.silent_plural(word).or_else(|| self.lex.get(word)) {
             return p;
         }
@@ -541,11 +564,16 @@ impl<'a> French<'a> {
             let (head, rest) = word.split_at(k + 1);
             let mut p = self.lex.get(head).unwrap_or_else(|| head_phones(head));
             if !rest.is_empty() {
-                p.extend(self.phones(rest));
+                let tail = self.phones(rest);
+                // 앞머리의 자음과 뒤 낱말의 첫 모음만: 뒤 낱말 안은 사전이 적은 대로
+                if let (Some(k), Some(v)) = (p.pop(), tail.first()) {
+                    p.extend(like_dict(vec![k, v.clone()]).into_iter().take(1));
+                }
+                p.extend(tail);
             }
             return p;
         }
-        spell(word)
+        like_dict(spell(word))
     }
 
     /// 사전이 단수에는 적지 않고 복수에만 적은 끝소리 [k] [t] [ɡ] [l] (banc [bɑ̃] / bancs [bɑ̃k], lait [lɛ] / laits [lɛt]) 는 사전의

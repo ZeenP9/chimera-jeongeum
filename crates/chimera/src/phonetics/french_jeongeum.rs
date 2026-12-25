@@ -207,6 +207,7 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         ons.pop();
     }
     let head = ons.pop();
+    let palatal = s.onset.iter().rfind(|x| !matches!(x.ipa.as_str(), "j" | "w" | "ɥ")).is_some_and(|x| x.written_palatal);
     // 자음 뒤의 r (IPA 의 자음 무리로 판정). 사용자 지정 2026-12-22 저녁 (20:35, 21:31; 그날 아침·오전의 규칙과 french.rs 의
     // 옛 규칙보다 이것이 먼저다: 「과거 일부 파편적인 규칙설정이 있었다면 지금 규정을 우선」):
     // - 낱말 첫머리의 무성 폐쇄음 p t k 뒤 (철자 pr- tr- cr-): 앞 자음 블록의 받침 ㅎ + 초성 ㅎ (prix 픟히, premier 픟희, trou 틓후).
@@ -259,11 +260,10 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
             v2 = if v == 'ᅵ' && k != "ɲ" { 'ᆜ' } else { with_j(v) };
         }
         (None, Some("j")) | (Some("ʃ" | "ʒ" | "ɲ"), Some("j")) => v2 = with_j(v),
-        // [i] [e] [ɛ] [ɛ̃] 앞의 k 는 사전 (MFA) 이 [c] 로 적는 소리다. 정음키의 IPA 자음표에서 [c] = 끼 이므로 끼 + 모음 한 블록:
-        // quel qu'elle [cɛl] 꺨, raquette ㅎ라꺹, hoquet ᄋᆟ꺠, quai 꼐, quinze 꺄ᇰᅀᅠ (사용자 지정 2026-12-25 09:53. 2026-12-13 의
-        // qu + [ɛ] = 퀘 와 같은 날 아침의 깨 를 대신한다). 소리로 판정하므로 사전이 드물게 [k] 로 남긴 dominicain 도, 사전에 없는
-        // qu'est 도 같다. 적는 법만이고 소리는 [k] 그대로
-        (Some("k"), None) if matches!(s.nucleus.ipa.as_str(), "iᶠ" | "eᶠ" | "ɛᶠ" | "ɛᶠⁿ") => v2 = with_j(v),
+        // 사전 (MFA) 이 [c] [ɟ] 로 적은 자리만: 정음키의 IPA 자음표에서 [c] = 끼, [ɟ] = 기 이므로 끼 기 + 모음 한 블록. quel qu'elle [cɛl]
+        // 꺨, raquette ㅎ라꺹, hoquet ᄋᆟ꺠, guerre [ɟɛʁ] 걔ᇶ (사용자 지정 2026-12-25 09:53·09:58. 2026-12-13 의 qu + [ɛ] = 퀘 를 대신한다).
+        // 사전이 [k] 로 적은 dominicain [kɛ̃] 은 까ᇰ 그대로다. 적는 법만이고 소리는 k g 그대로
+        (Some("k" | "g"), None) if palatal => v2 = with_j(v),
         // t + j 는 ㅊ 한 글자 + y계 중성 (question 꺠스춍, tiens 챠ᇰ; 사용자 지정 2026-12-13)
         (Some("t"), Some("j")) => {
             l = 'ᄎ';
