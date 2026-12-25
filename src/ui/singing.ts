@@ -18,8 +18,9 @@ import type { Gesture } from "../wasm/types.ts";
 import { nearestBody, type BodyMix } from "./body.ts";
 import { TUNES } from "../song/tunes.ts";
 // 正音 AYRE box: its switch and the Tone page's selector change how lyrics are read
-import { shownLayer, useMood } from "../mood/store.ts";
-import { fitSong, la, readSong } from "../song/fit.ts";
+import "../mood/chimera.ts"; // the box is fitted before the last session's tune sets its switch (below)
+import { shownLayer, useMood, type Marks } from "../mood/store.ts";
+import { fitSong, la, readSong, withScoreE } from "../song/fit.ts";
 
 /** A note on the piano roll, on the voice clock (s); t1 is null while it is held. */
 export interface RollNote {
@@ -99,6 +100,36 @@ const atLoad = kept();
 /** the player's words and their language while a demo song's are in the lyrics */
 let ownWords: { lyrics: string; lang: Lang } | null = null;
 
+/** 正音: whether the switch should read French for the player: a French tune is chosen, or its words are in the lyrics. */
+const isFrench = (tune: string, lyrics: string) => TUNES.some((t) => t.french && (t.id === tune || t.lyrics === lyrics));
+/**
+ * 正音: while `isFrench`, the switch's left and right slices are on, so that Latin script is read as French for a
+ * visitor who has never met the switch; this is how the player had the two. null: the switch is the player's own (no
+ * French tune, or they have turned one of the two since).
+ */
+let ownSlices: Pick<Marks, "i" | "eu"> | null = null;
+/** the switch is being set by `readFrench`, not by the player */
+let settingSlices = false;
+
+/** Turn the two French slices on for a French tune, or give the player's back. */
+function readFrench(on: boolean): void {
+  if (inPlugin || (!on && !ownSlices)) return;
+  const { i, eu } = useMood.getState().marks;
+  const next = on ? { i: true, eu: true } : ownSlices!;
+  ownSlices = on ? (ownSlices ?? { i, eu }) : null;
+  if (next.i === i && next.eu === eu) return;
+  settingSlices = true;
+  useMood.getState().setMarks(next);
+  settingSlices = false;
+}
+
+useMood.subscribe((m, p) => {
+  if (!settingSlices && (m.marks.i !== p.marks.i || m.marks.eu !== p.marks.eu)) ownSlices = null;
+});
+
+// the last session ended on a French tune: the switch starts off every time, its words are French all the same
+readFrench(isFrench(atLoad.tune, atLoad.lyrics));
+
 export const useSing = create<SingState>((set, get) => ({
   lyrics: atLoad.lyrics,
   lang: atLoad.lang,
@@ -120,7 +151,7 @@ export const useSing = create<SingState>((set, get) => ({
     }
     stopDemo();
     set({ lyrics: text, syllables: lyricsToSyllables(text, get().lang), cursor: 0 });
-    if ((hasHan(text) && !zh.loaded) || wantsArabic(text) || wantsJapanese(text)) ensureDictionary();
+    if ((hasHan(text) && !zh.loaded) || wantsArabic(text) || wantsFrench(text) || wantsJapanese(text)) ensureDictionary();
   },
   setLang: (lang) => {
     const s = get();
@@ -143,6 +174,7 @@ export const useSing = create<SingState>((set, get) => ({
     const words = TUNES.find((t) => t.id === id)?.lyrics;
     const { lyrics, lang } = get();
     const asWritten = TUNES.some((t) => t.lyrics === lyrics);
+    readFrench(isFrench(id, words ?? (asWritten ? (ownWords?.lyrics ?? lyrics) : lyrics)));
     if (words !== undefined) {
       // a demo song brings its words, in English or a script of its own; the player's own words
       // and language come back with a mood
@@ -506,8 +538,11 @@ export async function playTune(id: string, body: BodyMix, ready?: () => Promise<
   const words = own.length ? own : lyricsToSyllables(la(tune), st.lang);
   const shift = tune.octave[nearestBody(body)] * 12 + st.key;
   // a demo song's own words, unedited: a syllable to each note as written (as `chimera render song`)
-  const { notes, from } =
-    tune.lyrics !== undefined && st.lyrics === tune.lyrics && own.length
+  const asWritten = tune.lyrics !== undefined && st.lyrics === tune.lyrics && own.length > 0;
+  const { notes, from } = asWritten && tune.french
+    ? // 正音: a French score gives its e muets notes of their own, line ends included
+      fitSong(tune, withScoreE(own, st.lyrics, (text) => lyricsToSyllables(text, st.lang)), shift)
+    : asWritten
       ? {
           notes: tune.phrases[0].map(([midi, beats], i) => ({ midi: midi + shift, beats, syl: own[i % own.length] })),
           from: tune.phrases[0].map((_, i) => i % own.length),

@@ -70,6 +70,8 @@ interface MoodState {
   setRoom: (v: number) => void;
   setRoomShape: (shape: { roomSize?: number; roomDecay?: number }) => void;
   toggleMark: (k: Slice) => void;
+  /** set some slices at once (a French tune turns left and right on, and gives them back) */
+  setMarks: (m: Partial<Marks>) => void;
   /** choose a region (and leave tone-mute) */
   setHanRegion: (id: number) => void;
   toggleToneMute: () => void;
@@ -124,6 +126,10 @@ export const useMood = create<MoodState>((set, get) => ({
   },
   toggleMark: (k) => {
     set((s) => ({ marks: { ...s.marks, [k]: !s.marks[k] } }));
+    moodHost().setReadingMarks(readingBits(get().marks));
+  },
+  setMarks: (m) => {
+    set((s) => ({ marks: { ...s.marks, ...m } }));
     moodHost().setReadingMarks(readingBits(get().marks));
   },
   setHanRegion: (id) => {

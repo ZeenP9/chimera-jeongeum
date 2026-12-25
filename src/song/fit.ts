@@ -139,6 +139,17 @@ export function withMuteE(line: Syllable[], index: number[], noteCount: number):
   return { syls, index: at };
 }
 
+/**
+ * 正音 (프랑스어 곡, `tune.french`): 곡의 제 가사 `syls` 에, 줄 끝과 붙임표 앞에서도 부를 수 있는 e muet 를 더한다. 읽개는
+ * 작시법대로 그 자리의 e 를 세지 않지만 (lune ⏎, Prête-moi), 전통 악보는 lu-ne, Prê-te 로 음을 하나씩 준다. `read` 로 같은
+ * 가사를 줄과 붙임표 없이 이어 읽어 e 만 가져온다: 음절의 소리와 표기 (ᄅᆛᆫ), 숨 쉬는 자리는 적힌 가사 그대로다.
+ */
+export function withScoreE(syls: Syllable[], lyrics: string, read: (text: string) => Syllable[]): Syllable[] {
+  const flow = read(lyrics.replace(/[\n-]+/g, " "));
+  if (flow.length !== syls.length) return syls;
+  return syls.map((s, i) => (s.muteE ? s : { ...s, muteE: flow[i].muteE }));
+}
+
 /** 읽기용 곡에서 자음 묶음으로 세지 않는 소리: 반모음과, 된소리·모음 첫머리의 성문 폐쇄 (까 [k ʔ], 과 [k w]) */
 const NOT_A_CLUSTER = new Set(["j", "w", "ɥ", "ɰ", "ʔ"]);
 /** 읽기용 곡에서 자음 묶음의 자음 하나에 더 주는 박 */
