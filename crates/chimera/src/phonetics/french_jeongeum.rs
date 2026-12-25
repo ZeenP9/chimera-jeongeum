@@ -371,8 +371,10 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
 /// 귀로 들은 대로 적는 낱말: 사용자가 실제 노래를 듣고 적은 표기 (french.hwpx). 음절 수가 맞을 때만 쓴다.
 /// Hélène 은 [e] 가 아니라 [i] 로 들리고 첫 음절에 강세가 있어 ㆆ 을 넣는다 (사용자 지정 2026-12-12).
 /// dominicain (복수도) 은 규칙대로면 ᄃᆟ미니까ᇰ 인데 들어 보고 도미ᄂᆜ꺄ᇰ 으로 정했다 (사용자 지정 2026-12-25 10:00). 이 낱말만이다.
+/// quinze 는 꺄ᅀᅳ (사용자 지정 2026-12-25 10:02; 규칙대로면 꺄ᇰᅀᅠ). 끝 z 가 뒤 낱말로 넘어간 quinze ans 는 규칙대로 (꺄ᇰ ᅀힺᇰ).
 const HEARD: &[(&str, &[&str])] = &[
     ("hélène", &["ᅙᅵᆯ", "렌"]),
+    ("quinze", &["\u{AE84}\u{1140}\u{1173}"]),
     ("dominicain", &["도", "미", "\u{1102}\u{119C}", "\u{1101}\u{1163}\u{11F0}"]),
     ("dominicains", &["도", "미", "\u{1102}\u{119C}", "\u{1101}\u{1163}\u{11F0}"]),
 ];
@@ -498,7 +500,8 @@ fn hieut_head(text: &str) -> String {
 /// `more`: 이 음절들 뒤에 같은 낱말의 자음이 더 적힌다 (끝 음절을 낱말 끝으로 보지 않는다).
 fn spell(word: &str, syls: &mut [Syllable], linked: bool, more: bool) {
     let lower = word.to_lowercase();
-    if let Some((_, heard)) = HEARD.iter().find(|(w, h)| *w == lower && h.len() == syls.len()) {
+    let gave_z = lower == "quinze" && syls.last().is_some_and(|s| s.coda.is_empty());
+    if let Some((_, heard)) = HEARD.iter().find(|(w, h)| *w == lower && h.len() == syls.len() && !gave_z) {
         for (s, t) in syls.iter_mut().zip(heard.iter()) {
             s.jeongeum = Some(t.to_string());
         }
