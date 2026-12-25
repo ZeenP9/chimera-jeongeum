@@ -207,7 +207,7 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         ons.pop();
     }
     let head = ons.pop();
-    let palatal = s.onset.iter().rfind(|x| !matches!(x.ipa.as_str(), "j" | "w" | "ɥ")).is_some_and(|x| x.written_palatal);
+    let palatal = palatal(s);
     // 자음 뒤의 r (IPA 의 자음 무리로 판정). 사용자 지정 2026-12-22 저녁 (20:35, 21:31; 그날 아침·오전의 규칙과 french.rs 의
     // 옛 규칙보다 이것이 먼저다: 「과거 일부 파편적인 규칙설정이 있었다면 지금 규정을 우선」):
     // - 낱말 첫머리의 무성 폐쇄음 p t k 뒤 (철자 pr- tr- cr-): 앞 자음 블록의 받침 ㅎ + 초성 ㅎ (prix 픟히, premier 픟희, trou 틓후).
@@ -260,9 +260,8 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
             v2 = if v == 'ᅵ' && k != "ɲ" { 'ᆜ' } else { with_j(v) };
         }
         (None, Some("j")) | (Some("ʃ" | "ʒ" | "ɲ"), Some("j")) => v2 = with_j(v),
-        // 사전 (MFA) 이 [c] [ɟ] 로 적은 자리만: 정음키의 IPA 자음표에서 [c] = 끼, [ɟ] = 기 이므로 끼 기 + 모음 한 블록. quel qu'elle [cɛl]
-        // 꺨, raquette ㅎ라꺹, hoquet ᄋᆟ꺠, guerre [ɟɛʁ] 걔ᇶ (사용자 지정 2026-12-25 09:53·09:58. 2026-12-13 의 qu + [ɛ] = 퀘 를 대신한다).
-        // 사전이 [k] 로 적은 Lucain [lykɛ̃] 은 까ᇰ 그대로다. 적는 법만이고 소리는 k g 그대로
+        // 정음키의 IPA 자음표에서 [c] = 끼, [ɟ] = 기 이므로 끼 기 + 모음 한 블록: quel qu'elle [cɛl] 꺨, raquette ㅎ라꺹, guerre [ɟɛʁ] 걔ᇶ
+        // (사용자 지정 2026-12-25 09:53·09:58. 2026-12-13 의 qu + [ɛ] = 퀘 를 대신한다). 적는 법만이고 소리는 k g 그대로
         (Some("k" | "g"), None) if palatal => v2 = with_j(v),
         // t + j 는 ㅊ 한 글자 + y계 중성 (question 꺠스춍, tiens 챠ᇰ; 사용자 지정 2026-12-13)
         (Some("t"), Some("j")) => {
@@ -370,14 +369,47 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
 
 /// 귀로 들은 대로 적는 낱말: 사용자가 실제 노래를 듣고 적은 표기 (french.hwpx). 음절 수가 맞을 때만 쓴다.
 /// Hélène 은 [e] 가 아니라 [i] 로 들리고 첫 음절에 강세가 있어 ㆆ 을 넣는다 (사용자 지정 2026-12-12).
-/// dominicain (복수도) 은 규칙대로면 ᄃᆟ미니까ᇰ 인데 들어 보고 도미ᄂᆜ꺄ᇰ 으로 정했다 (사용자 지정 2026-12-25 10:00). 이 낱말만이다.
-/// quinze 는 꺄ᅀᅳ (사용자 지정 2026-12-25 10:02; 규칙대로면 꺄ᇰᅀᅠ). 끝 z 가 뒤 낱말로 넘어간 quinze ans 는 규칙대로 (꺄ᇰ ᅀힺᇰ).
-const HEARD: &[(&str, &[&str])] = &[
-    ("hélène", &["ᅙᅵᆯ", "렌"]),
-    ("quinze", &["\u{AE84}\u{1140}\u{1173}"]),
-    ("dominicain", &["도", "미", "\u{1102}\u{119C}", "\u{1101}\u{1163}\u{11F0}"]),
-    ("dominicains", &["도", "미", "\u{1102}\u{119C}", "\u{1101}\u{1163}\u{11F0}"]),
-];
+const HEARD: &[(&str, &[&str])] = &[("hélène", &["ᅙᅵᆯ", "렌"])];
+
+/// 들어 보고 한 자리만 다르게 정한 낱말 (사용자 지정 2026-12-25 10:24): dominicain dominicaine (복수도) 의 ni 는 ᄂᆜ (ᄃᆟ미ᄂᆜ꺄ᇰ,
+/// ᄃᆟ미ᄂᆜ꺤), quinze 의 끝 z 는 작은 스가 아니라 ᅀᅳ (꺄ᇰᅀᅳ). 나머지 글자는 규칙이 적는다.
+fn by_word(lower: &str, texts: &mut [String]) {
+    if lower.starts_with("dominicain")
+        && let Some(ni) = texts.get_mut(2)
+        && ni == "니"
+    {
+        *ni = "\u{1102}\u{119C}".into();
+    }
+    if lower == "quinze"
+        && let Some(z) = texts.last_mut()
+        && let Some(head) = z.strip_suffix("\u{1140}\u{1160}")
+    {
+        *z = format!("{head}\u{1140}\u{1173}");
+    }
+}
+
+/// 끼 기 로 적는 k g 인가: 사전이 [c] [ɟ] 로 적었거나 (kiosque [cɔsk]), [i] [e] [ɛ] [ɛ̃] 앞이다. 사전은 앞모음 앞을 거의 [c] [ɟ] 로
+/// 적고 드물게 [k] [ɡ] 로 남기는데 (dominicain [kɛ̃]), 앞 낱말의 k 가 넘어온 avec elle [avɛk ɛl] 까지 모두 끼 로 정했다
+/// (사용자 지정 2026-12-25 10:24: dominicain ~꺄ᇰ, dominicaine ~꺤, avec elle 아ᄫᅢ꺨).
+fn palatal(s: &Syllable) -> bool {
+    let front = matches!(s.nucleus.ipa.as_str(), "iᶠ" | "eᶠ" | "ɛᶠ" | "ɛᶠⁿ");
+    s.onset.last().is_some_and(|x| matches!(x.ipa.as_str(), "k" | "g") && (front || x.written_palatal))
+}
+
+/// 모음 글자 (또는 h) 로 시작하는 낱말인가: 그 첫소리의 자음은 앞 낱말에서 넘어온 것이다.
+fn starts_with_vowel_letter(first: &Syllable) -> bool {
+    let mut letters = first.text.chars().flat_map(char::to_lowercase);
+    let c = match letters.next() {
+        Some('h') => letters.next(),
+        c => c,
+    };
+    c.is_some_and(|c| "aàâäeéèêëiîïoôöuùûüyœæ".contains(c))
+}
+
+/// 앞 낱말의 k g 를 받아 끼 기 로 적힌 첫 음절인가 (avec elle 아ᄫᅢ꺨).
+pub fn took_palatal(first: &Syllable) -> bool {
+    starts_with_vowel_letter(first) && palatal(first)
+}
 
 /// 낱말의 끝에 대해 소리만으로는 모르는 것.
 #[derive(Clone, Copy, Default)]
@@ -407,12 +439,7 @@ fn rieul_block(k: &str) -> String {
 /// 모음으로 시작하는 낱말의 첫 음절이 앞 낱말 끝의 자음 + r 을 받았으면 그 자음 (quatre amis 의 amis: "t"). 낱말의 첫 글자로
 /// 판정한다: 모음 글자 (또는 h) 로 시작하는 낱말의 첫소리가 자음 + r 인 것은 앞 낱말에서 넘어왔을 때뿐이다.
 pub fn took_r(first: &Syllable) -> Option<&'static str> {
-    let mut letters = first.text.chars().flat_map(char::to_lowercase);
-    let mut c = letters.next()?;
-    if c == 'h' {
-        c = letters.next()?;
-    }
-    if !"aàâäeéèêëiîïoôöuùûüyœæ".contains(c) {
+    if !starts_with_vowel_letter(first) {
         return None;
     }
     let n = first.onset.iter().rposition(|x| !matches!(x.ipa.as_str(), "j" | "w" | "ɥ"))?;
@@ -500,8 +527,7 @@ fn hieut_head(text: &str) -> String {
 /// `more`: 이 음절들 뒤에 같은 낱말의 자음이 더 적힌다 (끝 음절을 낱말 끝으로 보지 않는다).
 fn spell(word: &str, syls: &mut [Syllable], linked: bool, more: bool) {
     let lower = word.to_lowercase();
-    let gave_z = lower == "quinze" && syls.last().is_some_and(|s| s.coda.is_empty());
-    if let Some((_, heard)) = HEARD.iter().find(|(w, h)| *w == lower && h.len() == syls.len() && !gave_z) {
+    if let Some((_, heard)) = HEARD.iter().find(|(w, h)| *w == lower && h.len() == syls.len()) {
         for (s, t) in syls.iter_mut().zip(heard.iter()) {
             s.jeongeum = Some(t.to_string());
         }
@@ -519,6 +545,7 @@ fn spell(word: &str, syls: &mut [Syllable], linked: bool, more: bool) {
         let before_consonant = more && i + 1 == n || syls.get(i + 1).is_some_and(|x| x.onset.first().is_some_and(|o| !matches!(o.ipa.as_str(), "j" | "w" | "ɥ")));
         texts.push(syllable(&syls[i], extra, took, before_consonant, has_ill, i == 0, i + 1 == n && !more, linked));
     }
+    by_word(&lower, &mut texts);
     for (s, t) in syls.iter_mut().zip(texts) {
         s.jeongeum = Some(t);
     }

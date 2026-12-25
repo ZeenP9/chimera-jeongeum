@@ -474,20 +474,6 @@ fn un_nasal(word: &str, mut phones: Vec<String>) -> Vec<String> {
 /// 귀로 들은 소리가 사전과 다른 낱말: (낱말, 사전 기호로 적은 소리).
 const HEARD_SOUND: &[(&str, &str)] = &[("hélène", "ʔ i l ɛ n")];
 
-/// 사전에 없는 낱말의 k g 를 사전처럼 적는다: [i] [e] [ɛ] [ɛ̃] 앞은 [c] [ɟ] (사전의 qu'il [cil], qu'elle [cɛl] 처럼 qu'est 도 [cɛ]).
-fn like_dict(mut phones: Vec<String>) -> Vec<String> {
-    for i in 1..phones.len() {
-        if matches!(phones[i].as_str(), "i" | "e" | "ɛ" | "ɛ\u{303}") {
-            match phones[i - 1].as_str() {
-                "k" => phones[i - 1] = "c".into(),
-                "ɡ" | "g" => phones[i - 1] = "ɟ".into(),
-                _ => {}
-            }
-        }
-    }
-    phones
-}
-
 /// 모음 앞에서 줄어든 앞머리 (l' qu' …) 의 자음.
 fn head_phones(head: &str) -> Vec<String> {
     let p: &[&str] = match head.trim_end_matches('\'') {
@@ -564,16 +550,11 @@ impl<'a> French<'a> {
             let (head, rest) = word.split_at(k + 1);
             let mut p = self.lex.get(head).unwrap_or_else(|| head_phones(head));
             if !rest.is_empty() {
-                let tail = self.phones(rest);
-                // 앞머리의 자음과 뒤 낱말의 첫 모음만: 뒤 낱말 안은 사전이 적은 대로
-                if let (Some(k), Some(v)) = (p.pop(), tail.first()) {
-                    p.extend(like_dict(vec![k, v.clone()]).into_iter().take(1));
-                }
-                p.extend(tail);
+                p.extend(self.phones(rest));
             }
             return p;
         }
-        like_dict(spell(word))
+        spell(word)
     }
 
     /// 사전이 단수에는 적지 않고 복수에만 적은 끝소리 [k] [t] [ɡ] [l] (banc [bɑ̃] / bancs [bɑ̃k], lait [lɛ] / laits [lɛt]) 는 사전의

@@ -276,11 +276,12 @@ fn layer_of<'a>(syls: impl Iterator<Item = &'a Syllable>, north: bool, sep: &str
 struct FrenchEnds {
     r_head: bool,
     took_r: bool,
+    took_palatal: bool,
     vowel_end: bool,
 }
 
 /// 프랑스어 正音 낱말의 두 끝 (사전 IPA 의 소리로 본다): 첫소리가 r 하나 (+ 반모음) 이고 ㅎ + 초성 ㄹ 로 적혔는가 (rêve
-/// ㅎ래ᇦ, roi ㅎ롸), 앞 낱말의 자음 + r 을 받아 초성이 ㅎ 이 되었는가 (quatre amis 까틀하미; 사용자 지정 2026-12-25), 끝 음절이 모음 (비모음 포함) 으로 끝나는가 (le 릐, mon 모ᇰ, 리에종으로 r 을 넘긴 premier 픟희먜).
+/// ㅎ래ᇦ, roi ㅎ롸), 앞 낱말의 자음 + r 을 받아 초성이 ㅎ 이 되었는가 (quatre amis 까틀하미; 사용자 지정 2026-12-25), 앞 낱말의 k g 를 받아 끼 기 가 되었는가 (avec elle 아ᄫᅢ꺨; 같은 날), 끝 음절이 모음 (비모음 포함) 으로 끝나는가 (le 릐, mon 모ᇰ, 리에종으로 r 을 넘긴 premier 픟희먜).
 fn french_ends(syls: &[Syllable]) -> FrenchEnds {
     let (first, last) = (sung(syls).next(), sung(syls).last());
     let r_head = first.is_some_and(|x| {
@@ -289,7 +290,7 @@ fn french_ends(syls: &[Syllable]) -> FrenchEnds {
     });
     // -re 의 흐 는 모음이 아니다 (notre rêve ᄂᆟ틀흐 ㅎ래ㅸ: 사전의 끝 schwa 를 적지 않았다)
     let vowel_end = last.is_some_and(|x| x.coda.is_empty() && !x.jeongeum.as_deref().is_some_and(|j| j.ends_with('흐')));
-    FrenchEnds { r_head, took_r: first.and_then(super::french_jeongeum::took_r).is_some(), vowel_end }
+    FrenchEnds { r_head, took_r: first.and_then(super::french_jeongeum::took_r).is_some(), took_palatal: first.is_some_and(super::french_jeongeum::took_palatal), vowel_end }
 }
 
 /// 입력창의 글 → 소리를 적은 글. `bits`: 네 조각 (jeongeum::MARK_I | MARK_EU | MARK_ARAE | MARK_AIN),
@@ -454,7 +455,7 @@ fn convert_part(text: &str, en: &EnglishG2P, zh: &MandarinLexicon, bits: u8, reg
         };
         let ends = ends.filter(|_| said.is_some());
         if let Some((space, vowel)) = held.take()
-            && !ends.is_some_and(|e| e.took_r || e.r_head && vowel)
+            && !ends.is_some_and(|e| e.took_r || e.took_palatal || e.r_head && vowel)
         {
             out.push_str(&space);
         }
