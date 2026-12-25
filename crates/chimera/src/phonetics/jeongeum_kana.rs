@@ -293,6 +293,8 @@ impl JeongeumKana {
         let mut geminate: Option<usize> = None;
         // the next mora is a word's first
         let mut word_first = at_start;
+        // a っ came just before, though there is no syllable to close (after a kanji nothing reads: 鬱って)
+        let mut after_sokuon = false;
         let mut i = 0;
         while i < cs.len() {
             let c = cs[i];
@@ -305,6 +307,7 @@ impl JeongeumKana {
             }
             // 촉음 っ: 앞 음절의 받침 ㆆ [ʔ]
             if c == 'っ' {
+                after_sokuon = true;
                 if let Some(prev) = out.last_mut() {
                     prev.text.push('ᇹ');
                     prev.coda.push(Segment::new("ʔ"));
@@ -364,7 +367,7 @@ impl JeongeumKana {
             };
             // 청음 (사용자 지정 2026-12-26): ㅋㅌㅍㅊ as a word's first and after a final ㆆ (っ, ん [ɲ]), else ㄲㄸㅃㅉ. The
             // light breath is only the word's first: after ㆆ the ㅋ is how the tense sound is written
-            let after_hieuh = out.last().is_some_and(|s| s.text.ends_with('ᇹ'));
+            let after_hieuh = after_sokuon || out.last().is_some_and(|s| s.text.ends_with('ᇹ'));
             let (onset, nucleus) = sound(&m, word_first);
             // し 는 ᄉᆜ: ㅅ 뒤 짧은 숨 [ɕʰi] — 正音 처리기의 ᄉᆜ 와 같은 소리 (책; 일본어 고모음 무성화)
             let mut onset = onset;
@@ -381,6 +384,7 @@ impl JeongeumKana {
             starts.push(start);
             last_vowel = Some(m.vowel);
             word_first = false;
+            after_sokuon = false;
             i += 1;
         }
         out.into_iter().zip(starts).collect()
@@ -410,6 +414,10 @@ pub const FILL: &str = "•";
 /// of 心 a word's first mora, 청음 ㅋ. Not the later part of a compound (足首, 繰り返す, お金), which is medial
 /// (사용자 지정 2026-12-26; [`KanaReader::starts_word`]).
 pub const WORD_START: char = '\u{E002}';
+
+/// The kanji that begin a compound's later part after a verb's continuative form, of those read with a 청음 first
+/// (繰り返す, 立ち止まる, 溶け込む, 食べ方, 歌い手). Any other kanji there is a new word: 願い叶え, 想い届け, 降り傘.
+const COMPOUND_LATER: &str = "返切掛懸止留立建取捕採消越超込交替換変代違通散飛組殺倒溶解絡崩砕暮固食喰溜貯垂耐堪続着付尽継詰積突繋方手子";
 
 /// The particles は and へ, read wa and e (사용자 지정 2026-12-14): with the north slice on, [`KanaReader`] marks
 /// them in a run, and sings わ え while the page shows は へ (north off, upstream reads them as written). A は or へ right after a kanji
@@ -520,11 +528,11 @@ impl JapaneseLexicon {
         self.joined.contains(&w) || self.words.contains_key(&w)
     }
 
-    /// Whether `kana` after the kanji `han` is a verb's continuative form (繰り of 繰る, 食べ of 食べる): the kanji
-    /// after it is a compound's later part (繰り返す, 食べ方).
-    fn is_continuative(&self, han: &str, kana: &str) -> bool {
+    /// Whether `kana` after the kanji `han`, read `reading` together, is a verb's continuative form: 繰り of 繰る,
+    /// 食べ of 食べる. The reading tells 強い tsuyo·i, an adjective, from 強いる shi·iru.
+    fn is_continuative(&self, han: &str, kana: &str, reading: &str) -> bool {
         let han: String = han.chars().map(|c| *self.variants.get(&c).unwrap_or(&c)).collect();
-        self.stems.get(&han).into_iter().flatten().any(|(_, tail, cls, _)| {
+        self.stems.get(&han).into_iter().flatten().any(|(stem, tail, cls, _)| {
             let mut t: Vec<char> = tail.chars().collect();
             let Some(last) = t.pop() else { return false };
             if *cls == '5' {
@@ -533,7 +541,7 @@ impl JapaneseLexicon {
             } else if *cls != '1' {
                 return false;
             }
-            !t.is_empty() && kana.chars().eq(t)
+            !t.is_empty() && kana.chars().eq(t) && reading.ends_with(&format!("{stem}{kana}"))
         })
     }
 
@@ -901,30 +909,46 @@ impl<'a> KanaReader<'a> {
     }
 
     /// Whether the kanji piece `k` begins a word, by `word_of` (kanji side by side that are one word of the
-    /// dictionary): not the later part of a compound (足首, 繰り返す, 食べ方), nor after the prefix お ご (お金,
-    /// 今日のお金; not りんご買う).
+    /// dictionary): not the later part of a compound (足首, 繰り返す, 食べ方: [`COMPOUND_LATER`]), nor after the
+    /// prefix お ご (お金, 大切なお金, 今日のご家族; not なお悲しい, りんご買う).
     fn starts_word(&self, pieces: &[&Piece], word_of: &[usize], k: usize) -> bool {
         if word_of[k] != k {
             return false;
         }
-        // what is written before it: kanji, then kana
-        let mut before: Vec<char> = Vec::new();
+        // what is written before it, kanji then kana, and how that is read
+        let (mut before, mut reading_before): (Vec<char>, String) = Default::default();
         for p in pieces[..k].iter().rev().take(2).rev() {
             match p {
-                Piece::Kana(t) => before.extend(t.chars().map(particle_shown)),
-                Piece::Kanji { written, .. } => before.extend(written.chars()),
+                Piece::Kana(t) => {
+                    before.extend(t.chars().map(particle_shown));
+                    reading_before.push_str(t);
+                }
+                Piece::Kanji { written, reading, .. } => {
+                    before.extend(written.chars());
+                    reading_before.push_str(reading);
+                }
                 Piece::Unknown(_) => {}
             }
         }
         let kana_at = before.iter().rposition(|c| is_kanji(*c)).map_or(0, |i| i + 1);
         let (head, kana) = before.split_at(kana_at);
-        if let [rest @ .., 'お' | 'ご'] = kana
-            && rest.last().is_none_or(|c| "はがをにのもとでへ".contains(*c))
-        {
+        let kana_text: String = kana.iter().collect();
+        // お is a prefix but in the few words it ends; ご ends more of them (りんご いちご), so only after a particle or な
+        let prefixed = match kana {
+            [.., 'お'] => !(kana_text.ends_with("ほのお") || (head.is_empty() && matches!(kana_text.as_str(), "なお" | "かお" | "しお" | "あお"))),
+            [rest @ .., 'ご'] => rest.last().is_none_or(|c| "はがをにのもとでへな".contains(*c)),
+            _ => false,
+        };
+        if prefixed {
             return false;
         }
+        let next = match pieces[k] {
+            Piece::Kanji { written, .. } => written.chars().next(),
+            _ => None,
+        };
         let han_at = head.iter().rposition(|c| !is_kanji(*c)).map_or(0, |i| i + 1);
-        !self.lexicon.is_continuative(&head[han_at..].iter().collect::<String>(), &kana.iter().collect::<String>())
+        let han: String = head[han_at..].iter().collect();
+        !(next.is_some_and(|c| COMPOUND_LATER.contains(c)) && self.lexicon.is_continuative(&han, &kana_text, &reading_before))
     }
 
     /// Pieces as one run of kana; each syllable then shown as its piece is written.

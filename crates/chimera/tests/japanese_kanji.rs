@@ -156,6 +156,8 @@ fn kana_after_a_kanji_are_not_a_words_first() {
     assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["歩(aru)", "•", "ᄁᆕ"]);
     // a space: か is a word's first again (歩 alone is ほ)
     assert_eq!(layer(&read("歩 かさ", MARK_ARAE), |x| x.jeongeum.as_deref()), ["歩(ho)", "카", "사"]);
+    // っ after a kanji nothing reads has no note to close, and the 청음 after it is still ㅋㅌㅍㅊ
+    assert_eq!(layer(&read("鬱ったか", MARK_ARAE), |x| x.jeongeum.as_deref()), ["鬱(?)", "타", "까"]);
     // っ after a kanji closes the kanji's last note (行って: い + ʔ, then て)
     let s = read("行って", MARK_ARAE);
     assert_eq!(s.len(), 2, "{s:?}");
@@ -372,7 +374,8 @@ fn a_compounds_later_part_is_medial_and_a_new_word_is_not() {
     let mut l = MandarinLexicon::new();
     l.japanese.load(
         "W\t足\tあし\nW\t首\tくび\nJ\t足首\nW\t今日\tきょう\nW\t心\tこころ\nW\t金\tかね\nW\t家族\tかぞく\nW\t方\tかた\nW\t光\tひかり\n\
-         S\t繰\tく\tる\t5\nS\t返\tかえ\tす\t5\nS\t食\tた\tべる\t1\nS\t買\tか\tう\t5\nS\t照\tて\tらす\t5\nS\t消\tき\tえる\t1\n",
+         S\t繰\tく\tる\t5\nS\t返\tかえ\tす\t5\nS\t食\tた\tべる\t1\nS\t買\tか\tう\t5\nS\t照\tて\tらす\t5\nS\t消\tき\tえる\t1\n\
+         S\t強\tつよ\tい\ta\nS\t強\tし\tいる\t1\nS\t願\tねが\tう\t5\nS\t叶\tかな\tう\t5\nS\t悲\tかな\tしい\ta\nW\t大切\tたいせつ\n",
     );
     set_marks(MARK_ARAE);
     for (lyric, at, first) in [
@@ -388,6 +391,15 @@ fn a_compounds_later_part_is_medial_and_a_new_word_is_not() {
         ("今日のお金", 4, false),
         ("ご家族", 1, false),
         ("りんご買う", 2, true),
+        ("大切なお金", 6, false),
+        ("いいお金", 3, false),
+        ("大切なご家族", 6, false),
+        ("なお悲しい", 2, true),
+        ("心のほのお消えて", 7, true),
+        // an adjective, not 強いる; a noun and its verb, not a compound
+        ("強い方", 3, true),
+        ("強い心", 3, true),
+        ("願い叶え", 3, true),
     ] {
         let s = lyrics_to_syllables_with(lyric, &EnglishG2P::new(), &l);
         assert_eq!(s[at].onset[0].aspirated, Some(first), "{lyric}: {s:?}");
