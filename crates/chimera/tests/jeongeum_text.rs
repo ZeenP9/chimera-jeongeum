@@ -193,6 +193,9 @@ const CASES: &[(&str, u8, u8, &str)] = &[
     ("banc, bancs, blancs, tabacs, fusils", N | E | W, 1, "ᄇힺᇰ, ᄇힺᇰ, 블ᄅힺᇰ, 따바, ᅗᆛᅀᅵ"),
     ("lait, laits, culs, portraits, bourgs, parcs, reconnaissables", N | E | W, 1, "래, 래, ᄁᆛ, ᄈᆟᇶ틓래, 부ᇶ, 빠ᇶ크, ㅎ릐ᄁᆟ내쌉르"),
     ("lait et", N | E | W, 1, "래 에"),
+    // 끝이 -quet -quette 인 낱말의 qu + [ɛ] 는 깨, qu'elle 은 깰 그대로, quel question 은 퀘 그대로
+    ("raquette, hoquet, banquets, étiquettes", N | E | W, 1, "ㅎ라꺁, ᄋᆟ깨, ᄇힺᇰ깨, 에띠꺁"),
+    ("qu'elle, quelle, question", N | E | W, 1, "깰, 퀠, 퀘스쵸ᇰ"),
     // que 는 t d 로 시작하는 낱말 앞에서만 ᄁᆜ
     ("que tu, que des, que je, que", N | E | W, 1, "ᄁᆜ ᄄᆛ, ᄁᆜ 데, 끠 ᅀᅴ, 끠"),
     ("rêve encore", N | E | W, 1, "ㅎ래 ᄫힺᇰᄁᆟᇶ"),

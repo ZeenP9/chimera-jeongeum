@@ -501,8 +501,10 @@ fn spell(word: &str, syls: &mut [Syllable], linked: bool, more: bool) {
     }
     let n = syls.len();
     let gives: Vec<Option<char>> = syls.iter().map(gives_tail).collect();
-    // qu 다음 e è ê: 그 [k] + [ɛ] 음절은 퀘 (question, quel, requête)
-    let has_qu = ["que", "què", "quê"].iter().any(|q| lower.contains(q));
+    // qu 다음 e è ê: 그 [k] + [ɛ] 음절은 퀘 (question, quel, requête). 끝이 -quet -quette 인 낱말은 다른 [k] 처럼 깨 (hoquet ᄋᆟ깨,
+    // raquette ㅎ라꺁; 사용자 지정 2026-12-25). qu'elle 은 que 가 아니라 qu' + elle 이라 깰 그대로 (같은 날 확인)
+    let has_qu = ["que", "què", "quê"].iter().any(|q| lower.contains(q))
+        && !["quet", "quets", "quette", "quettes"].iter().any(|e| lower.ends_with(e));
     // 철자 -il -ill (fille famille gentille): [ij] 를 ᆜ 로 적는다
     let has_ill = lower.contains("ill") || lower.ends_with("il");
     let mut texts = Vec::with_capacity(n);
