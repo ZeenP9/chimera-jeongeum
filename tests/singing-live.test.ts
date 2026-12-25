@@ -312,14 +312,12 @@ describe("Sing mode, live keys", () => {
     // a visitor who has touched nothing: the words come with the tune, and are read as French
     sing().setTune("clair-de-lune");
     expect(slices()).toEqual(french);
-    // the 正音 approved by the user (2026-12-25)
-    expect(heard()).toBe("오 클래ᇶ 듸 라 ᄅᆛᆫ 모ᇰ 나 미 삐얳 로 픟햍 므와 따 플ᄅᆛᆷ 뿌 ㅎ레 킇리 ㅎᄅᆟᇰ 모");
+    // a box to each note, the final gone to the e's syllable (사용자 지정 2026-12-26: 픟해 띄 므와, not 픟햍 므와)
+    expect(heard()).toBe("오 클래ᇶ 듸 라 ᄅᆛ 늬 모ᇰ 나 미 삐얳 로 픟해 띄 므와 따 플ᄅᆛ 믜 뿌 ㅎ레 킇리 ㅎᄅᆟᇰ 모");
     const SCORE = [
       [60, 1], [60, 1], [60, 1], [62, 1], [64, 2], [62, 2], [60, 1], [64, 1], [62, 1], [62, 1], [60, 4],
       [60, 1], [60, 1], [60, 1], [62, 1], [64, 2], [62, 2], [60, 1], [64, 1], [62, 1], [62, 1], [60, 4],
     ];
-    // which syllable each note sings: lu-ne, Prê-te and plu-me take two notes, and no vowel is held over
-    const SUNG = [0, 1, 2, 3, 4, 4, 5, 6, 7, 8, 9, 10, 10, 11, 12, 13, 13, 14, 15, 16, 17, 18];
     for (const [body, octave] of [[MALE, -12], [{ female: 1, child: 0 }, 0], [{ female: 0, child: 1 }, 0]] as const) {
       expect(await playTune("clair-de-lune", body, () => Promise.resolve())).toBe(true);
       roll.notes = [];
@@ -333,7 +331,7 @@ describe("Sing mode, live keys", () => {
       SCORE.forEach(([, beats], k) => {
         planned({ type: "planned", id: 1, t0: voice.clock - into, end: 0 });
         tickSinging();
-        expect(sing().at).toBe(SUNG[k]);
+        expect(sing().at).toBe(k);
         into += beats * beat;
       });
       stopSinging();

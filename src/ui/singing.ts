@@ -20,7 +20,7 @@ import { TUNES } from "../song/tunes.ts";
 // 正音 AYRE box: its switch and the Tone page's selector change how lyrics are read
 import "../mood/chimera.ts"; // the box is fitted before the last session's tune sets its switch (below)
 import { shownLayer, useMood, type Marks } from "../mood/store.ts";
-import { fitSong, la, readSong, withScoreE } from "../song/fit.ts";
+import { fitSong, la, readSong, scoreSyllables } from "../song/fit.ts";
 
 /** A note on the piano roll, on the voice clock (s); t1 is null while it is held. */
 export interface RollNote {
@@ -111,6 +111,12 @@ let ownSlices: Pick<Marks, "i" | "eu"> | null = null;
 /** the switch is being set by `readFrench`, not by the player */
 let settingSlices = false;
 
+/** The lyrics' syllables. 正音: a French tune's own words are cut as its score sings them (lu-ne, Prê-te-moi). */
+function readLyrics(text: string, lang: Lang): Syllable[] {
+  const syls = lyricsToSyllables(text, lang);
+  return TUNES.some((t) => t.french && t.lyrics === text) ? scoreSyllables(syls, text, (t) => lyricsToSyllables(t, lang)) : syls;
+}
+
 /** Turn the two French slices on for a French tune, or give the player's back. */
 function readFrench(on: boolean): void {
   if (inPlugin || (!on && !ownSlices)) return;
@@ -133,7 +139,7 @@ readFrench(isFrench(atLoad.tune, atLoad.lyrics));
 export const useSing = create<SingState>((set, get) => ({
   lyrics: atLoad.lyrics,
   lang: atLoad.lang,
-  syllables: lyricsToSyllables(atLoad.lyrics, atLoad.lang),
+  syllables: readLyrics(atLoad.lyrics, atLoad.lang),
   cursor: 0,
   vibrato: 35,
   tune: atLoad.tune,
@@ -152,7 +158,7 @@ export const useSing = create<SingState>((set, get) => ({
     stopDemo();
     // a French tune's words left on another tune (after a reload) and written over: the switch goes back
     if (!isFrench(get().tune, text)) readFrench(false);
-    set({ lyrics: text, syllables: lyricsToSyllables(text, get().lang), cursor: 0 });
+    set({ lyrics: text, syllables: readLyrics(text, get().lang), cursor: 0 });
     if ((hasHan(text) && !zh.loaded) || wantsArabic(text) || wantsFrench(text) || wantsJapanese(text)) ensureDictionary();
   },
   setLang: (lang) => {
@@ -161,7 +167,7 @@ export const useSing = create<SingState>((set, get) => ({
     stopDemo();
     // the other language's opening words give way to this one's
     const lyrics = s.lyrics === DEFAULT_LYRICS_OF[s.lang] ? DEFAULT_LYRICS_OF[lang] : s.lyrics;
-    set({ lang, lyrics, syllables: lyricsToSyllables(lyrics, lang), cursor: 0 });
+    set({ lang, lyrics, syllables: readLyrics(lyrics, lang), cursor: 0 });
   },
   setCursor: (i) => {
     const index = Math.max(0, Math.min(i, Math.max(0, get().syllables.length - 1)));
@@ -213,7 +219,7 @@ useMood.subscribe((m, p) => {
   // after the box has told the engine (its setters send right after they set)
   queueMicrotask(() => {
     const s = useSing.getState();
-    const syllables = lyricsToSyllables(s.lyrics, s.lang);
+    const syllables = readLyrics(s.lyrics, s.lang);
     useSing.setState({ syllables, cursor: Math.min(s.cursor, Math.max(0, syllables.length - 1)) });
     if ((hasHan(s.lyrics) && !zh.loaded) || wantsArabic(s.lyrics) || wantsFrench(s.lyrics) || wantsJapanese(s.lyrics)) ensureDictionary();
   });
@@ -263,7 +269,7 @@ export function ensureDictionary(): void {
   // a failed load leaves the rest working (letter-to-sound rules for English)
   void Promise.allSettled(needs).then(() => {
     const s = useSing.getState();
-    const syllables = lyricsToSyllables(s.lyrics, s.lang);
+    const syllables = readLyrics(s.lyrics, s.lang);
     useSing.setState({ syllables, cursor: Math.min(s.cursor, Math.max(0, syllables.length - 1)) });
   });
 }
@@ -536,14 +542,14 @@ export async function playTune(id: string, body: BodyMix, ready?: () => Promise<
   if (token !== demoToken) return false;
   const st = useSing.getState();
   // read again: the dictionary may have arrived since the words were typed
-  const own = lyricsToSyllables(st.lyrics, st.lang);
+  const own = readLyrics(st.lyrics, st.lang);
   const words = own.length ? own : lyricsToSyllables(la(tune), st.lang);
   const shift = tune.octave[nearestBody(body)] * 12 + st.key;
   // a demo song's own words, unedited: a syllable to each note as written (as `chimera render song`)
   const asWritten = tune.lyrics !== undefined && st.lyrics === tune.lyrics && own.length > 0;
   const { notes, from } = asWritten && tune.french
-    ? // 正音: a French score gives its e muets notes of their own, line ends included
-      fitSong(tune, withScoreE(own, st.lyrics, (text) => lyricsToSyllables(text, st.lang)), shift)
+    ? // 正音: the French score's syllables (`readLyrics`), a line to each phrase
+      fitSong(tune, own, shift)
     : asWritten
       ? {
           notes: tune.phrases[0].map(([midi, beats], i) => ({ midi: midi + shift, beats, syl: own[i % own.length] })),
