@@ -142,19 +142,18 @@ fn a_reading_in_the_lyrics_comes_before_the_dictionary() {
 #[test]
 fn a_kanji_nothing_reads_is_a_silent_note_asking_for_its_reading() {
     let s = read("さ鬱く", MARK_ARAE);
-    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["사", "鬱(?)", "ᄏᆕ"]);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["사", "鬱(?)", "ᄁᆕ"]);
     assert!(silent(&s[1]));
     // with every slice off the character itself, as written
     assert_eq!(read("さ鬱く", 0)[1].text, "鬱");
 }
 
-/// 사용자 지정 2026-12-13: kana after a kanji go on in the word; their 청음 follows the medial rule (2026-12-14:
-/// ㅋㅌㅍㅊ, ㄲㄸㅃㅉ only after っ and a devoiced vowel); a space starts a word again.
+/// 사용자 지정 2026-12-13: kana after a kanji go on in the word; their 청음 is medial, ㄲㄸㅃㅉ (2026-12-26); a space
+/// starts a word again.
 #[test]
 fn kana_after_a_kanji_are_not_a_words_first() {
-    // 歩く: く after る (not devoiced): ㅋ
     let s = read("歩く", MARK_ARAE);
-    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["歩(aru)", "•", "ᄏᆕ"]);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["歩(aru)", "•", "ᄁᆕ"]);
     // a space: か is a word's first again (歩 alone is ほ)
     assert_eq!(layer(&read("歩 かさ", MARK_ARAE), |x| x.jeongeum.as_deref()), ["歩(ho)", "카", "사"]);
     // っ after a kanji closes the kanji's last note (行って: い + ʔ, then て)
@@ -212,7 +211,7 @@ fn two_words_of_kanji_side_by_side_stay_two() {
 fn chinese_forms_are_read_as_the_japanese_kanji() {
     assert_eq!(readings("步いて"), "あるいて");
     let s = read("氣の步いて", MARK_ARAE);
-    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["氣(ki)", "노", "步(aru)", "•", "이", "테"]);
+    assert_eq!(layer(&s, |x| x.jeongeum.as_deref()), ["氣(ki)", "노", "步(aru)", "•", "이", "떼"]);
 }
 
 /// Without kana, Han characters are Chinese, as before.
@@ -303,27 +302,97 @@ fn the_built_dictionary_reads_common_lyrics() {
     assert!(!l.is_word("今年最初"));
 }
 
-/// 청음 (사용자 지정 2026-12-14, by ear): ㅋㅌㅍㅊ at a word's start and medially; ㄲㄸㅃㅉ after っ and after a devoiced
-/// vowel (a voiceless consonant's i u: ちから chi̥·kka, きく ki̥·kku, した shi̥·tta); a kanji word's first mora is a word's
-/// first, ㅋ, even after a devoiced vowel (地球 chi·kyū).
+/// A text's jamo: a block and the same block with its final written after it (반, 반) compare equal.
+fn jamo(s: &str) -> String {
+    let mut out = String::new();
+    for c in s.chars() {
+        let k = c as u32;
+        if (0xAC00..=0xD7A3).contains(&k) {
+            let k = k - 0xAC00;
+            out.extend([0x1100 + k / 588, 0x1161 + k % 588 / 28].map(|x| char::from_u32(x).unwrap()));
+            out.extend((k % 28 > 0).then(|| char::from_u32(0x11A7 + k % 28).unwrap()));
+        } else {
+            out.push(c);
+        }
+    }
+    out
+}
+
+/// 청음 (사용자 지정 2026-12-26, in place of 2026-12-14's): ㅋㅌㅍㅊ at a word's start and after a final ㆆ (っ, ん [ɲ]),
+/// ㄲㄸㅃㅉ everywhere else in a word, after つ and after a devoiced vowel too.
 #[test]
-fn voiceless_stops_are_tense_only_after_a_geminate_or_a_devoiced_vowel() {
+fn voiceless_stops_are_tense_but_at_a_words_start_and_after_hieuh() {
     let shown = |t: &str| layer(&read(t, MARK_ARAE), |x| x.jeongeum.as_deref()).join("|");
     for (lyric, want) in [
-        ("さくら", "사|ᄏᆕ|라"),
-        ("わたし", "와|타|ᄉᆜ"),
+        ("か", "카"),
+        ("さくら", "사|ᄁᆕ|라"),
+        ("わたしと", "와|따|ᄉᆜ|또"),
         ("ちから", "치|까|라"),
         ("きく", "키|ᄁᆕ"),
         ("した", "ᄉᆜ|따"),
-        ("きって", "키ᇹ|떼"),
-        ("まっか", "마ᇹ|까"),
-        // after つ ㅋ (사용자 지정 2026-12-14): its 츻 's ㅎ breathes into the next 청음
-        ("つき", "츻|키"),
-        ("つくえ", "츻|ᄏᆕ|에"),
+        // after つ, whose 츻 ends in ㅎ
+        ("つき", "츻|끼"),
+        ("つくえ", "츻|ᄁᆕ|에"),
+        ("ふつか", "ᄒᆕ|츻|까"),
+        ("いつか", "이|츻|까"),
         ("ふたつ", "ᄒᆕ|따|츻"),
+        // after っ: ㆆ is already the tense side
+        ("きって", "키ᇹ|테"),
+        ("まっか", "마ᇹ|카"),
+        ("いっぱい", "이ᇹ|파|이"),
+        ("まっちゃ", "마ᇹ|챠"),
+        // after ん: ㄴㆆ as っ, the others medial
+        ("ばんち", "반ᇹ|치"),
+        ("さんぽ", "삼|뽀"),
+        ("かんたん", "칸|딶"),
+        ("みかん", "미|깒"),
+        ("こんにゃく", "콘ᇹ|냐|ᄁᆕ"),
+        ("げんき", "ᄀힻᆼ|끼"),
+        // a space starts a word
+        ("はるかに てらせ", "하|ᄅᆕ|까|니|테|라|세"),
     ] {
-        assert_eq!(shown(lyric), want, "{lyric}");
+        assert_eq!(jamo(&shown(lyric)), jamo(want), "{lyric}");
     }
+}
+
+/// The light breath is only a word's first mora's: the ㅋㅌㅍㅊ after っ and ん [ɲ] is spelling, its sound unbreathed.
+#[test]
+fn only_a_words_first_voiceless_stop_is_breathed() {
+    let breath = |t: &str| read(t, MARK_ARAE).iter().map(|s| s.onset.first().and_then(|o| o.aspirated)).collect::<Vec<_>>();
+    assert_eq!(breath("きって"), [Some(true), Some(false)]);
+    assert_eq!(breath("ばんち"), [None, Some(false)]);
+    assert_eq!(breath("かたつき"), [Some(true), Some(false), Some(false), Some(false)]);
+}
+
+/// A kanji word inside a run: after kana it is a new word (私の心, 遥かに照らせ), but not as a compound's later part
+/// (사용자 지정 2026-12-26: 앞말에 붙으므로 어중): kanji the dictionary has as one word, a verb's continuative form
+/// before it (繰り返す, 食べ方), the prefix お ご (お金). Its chip shows Hepburn, so the breath tells.
+#[test]
+fn a_compounds_later_part_is_medial_and_a_new_word_is_not() {
+    let mut l = MandarinLexicon::new();
+    l.japanese.load(
+        "W\t足\tあし\nW\t首\tくび\nJ\t足首\nW\t今日\tきょう\nW\t心\tこころ\nW\t金\tかね\nW\t家族\tかぞく\nW\t方\tかた\nW\t光\tひかり\n\
+         S\t繰\tく\tる\t5\nS\t返\tかえ\tす\t5\nS\t食\tた\tべる\t1\nS\t買\tか\tう\t5\nS\t照\tて\tらす\t5\nS\t消\tき\tえる\t1\n",
+    );
+    set_marks(MARK_ARAE);
+    for (lyric, at, first) in [
+        ("足首の", 2, false),
+        ("足の首", 3, true),
+        ("足今日の", 2, true),
+        ("光の心", 4, true),
+        ("はるかに照らせ", 4, true),
+        ("光に消える", 4, true),
+        ("繰り返す", 2, false),
+        ("食べ方", 2, false),
+        ("お金", 1, false),
+        ("今日のお金", 4, false),
+        ("ご家族", 1, false),
+        ("りんご買う", 2, true),
+    ] {
+        let s = lyrics_to_syllables_with(lyric, &EnglishG2P::new(), &l);
+        assert_eq!(s[at].onset[0].aspirated, Some(first), "{lyric}: {s:?}");
+    }
+    set_marks(0);
 }
 
 /// The particles は へ are sung wa e (사용자 지정 2026-12-14): right after a kanji word (幸せは, 桜へ) or ending a run
@@ -346,7 +415,7 @@ fn the_particles_ha_and_he_are_sung_wa_and_e() {
     // with every slice off, upstream's reading: は as written
     assert_eq!(shown("ぼくは", 0, |x| x.roman.as_deref()), "bo|ku|ha");
     assert_eq!(shown("雪は", 0, |x| x.roman.as_deref()), "雪(yuki)|•|ha");
-    assert_eq!(shown("ぼくは", MARK_ARAE, |x| x.jeongeum.as_deref()), "보|ᄏᆕ|와");
+    assert_eq!(shown("ぼくは", MARK_ARAE, |x| x.jeongeum.as_deref()), "보|ᄁᆕ|와");
     // a word's own は, a laugh: ha
     assert_eq!(shown("はな", MARK_ARAE, |x| x.jeongeum.as_deref()), "하|나");
     assert_eq!(shown("ははは", MARK_ARAE, |x| x.roman.as_deref()), "ha|ha|ha");
