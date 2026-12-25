@@ -84,6 +84,10 @@ pub struct Segment {
     /// before ğ, "dağ" [daː]); None: as they give. An explicit `dur` wins.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub length: Option<f64>,
+    /// the dictionary writes this k or g as a palatal stop (French [c] [ɟ]): it is said as `ipa`
+    /// and only its 正音 spelling differs, so it never leaves the front end
+    #[serde(skip)]
+    pub written_palatal: bool,
 }
 
 impl Segment {

@@ -205,9 +205,9 @@ fn jeongeum_consonant_j_squeezes_across_a_liaison() {
 
 #[test]
 fn jeongeum_tj_s_qu_and_zj() {
-    // 사용자 지정 2026-12-13: t+j = ㅊ + y계 (춍), 자음 앞 s = 스 블록, qu + ɛ = 퀘, z+j = ㅿ + y계 한 블록
-    assert_eq!(jeongeum("question"), jamo("퀘스·쵸ᇰ"));
-    assert_eq!(jeongeum("quel"), jamo("퀠"));
+    // 사용자 지정 2026-12-13: t+j = ㅊ + y계 (춍), 자음 앞 s = 스 블록, qu + ɛ = 꺠 (2026-12-25 전에는 퀘), z+j = ㅿ + y계 한 블록
+    assert_eq!(jeongeum("question"), jamo("꺠스·쵸ᇰ"));
+    assert_eq!(jeongeum("quel"), jamo("꺨"));
     assert_eq!(jeongeum("tiens"), jamo("챠ᇰ"));
     assert_eq!(jeongeum("reste"), jamo("ㅎ래스트"));
     assert_eq!(jeongeum("les yeux bleus"), jamo("레 ᅀퟂ 블ᄅᆚ"));
@@ -364,18 +364,18 @@ fn jeongeum_a_final_re_is_rieul_hieut() {
     // 모음으로 시작하는 낱말 앞: 틀 은 앞 낱말에 남고 r 은 뒤 모음의 초성 ㅎ. 소리는 그대로 뒤 음절에 넘어간다
     spells(&[("quatre amis", "까틀 하·미"), ("entre eux", "ᄋힺᇰ틀 ᄒᆚ"), ("livre ouvert", "리ᄫᅳᆯ 후·ᄫᅢᇶ")]);
     assert_eq!(read("quatre amis"), "ka.tʁa.mi");
-    // 노래에서 끝 e 를 음표로 부르면 릐
+    // 노래에서 끝 e 를 음표로 부르는 칸도 ㄹ흐 (사용자 지정 2026-12-25 16:35)
     let s = syllables("livre rouge", MARK_FR);
     assert_eq!(s[0].jeongeum.as_deref().map(jamo), Some(jamo("리ᄫᅳᆯ흐")));
     let e = s[0].mute_e.as_ref().unwrap();
-    assert_eq!((e.mute_host.as_deref().map(jamo), e.jeongeum.as_deref().map(jamo)), (Some(jamo("리")), Some(jamo("ᄫᅳᇂ릐"))));
+    assert_eq!((e.mute_host.as_deref().map(jamo), e.jeongeum.as_deref().map(jamo)), (Some(jamo("리")), Some(jamo("ᄫᅳᆯ흐"))));
 }
 
 #[test]
 fn jeongeum_r_and_glides_as_in_the_keyboard() {
     // 사용자 지정 2026-12-25: fr + w계 는 낱말 안에서도 ㅎ + ㅎ, p t k + r 은 [wa] 만이 아니라 w계 모두 ㆅ 한 블록.
-    // 유성 자음 뒤는 [wa] 만 ㅇ 이고 나머지는 ㄹ 그대로 (groin)
-    spells(&[("effroi", "에·ᅗᅳᇂ화"), ("trouait", "트ᅘᅫ"), ("groin", "긓롸ᇰ")]);
+    // 유성 자음 뒤는 w계 모두 받침 ㅎ + ㅇ (groin, droit)
+    spells(&[("effroi", "에·ᅗᅳᇂ화"), ("trouait", "트ᅘᅫ"), ("groin", "긓와ᇰ")]);
     // 낱말 안 p t k + r + [ɥi] 는 받침 ㄹ + ㅎ, 첫머리와 s 뒤는 그대로
     spells(&[("construire", "꼬ᇰ스·틀ᄒᆔᇶ"), ("truite", "틓ᄒᆔᇀ"), ("stress", "스틓랫")]);
 }
@@ -399,4 +399,18 @@ fn a_consonant_the_dictionary_gives_only_the_plural_is_silent() {
     // 복수 -s 를 [z] 로 잇지도 않는다. 단수에도 있는 끝소리는 그대로 (parcs)
     assert_eq!(read("laits et"), "lɛ.e");
     assert_eq!(read("parcs"), "paʁk");
+}
+
+#[test]
+fn jeongeum_k_g_before_a_front_vowel_are_palatal() {
+    // 사용자 지정 2026-12-25 (정음키 1c1e151 과 같게): 사전의 [c] [ɟ], 그리고 [i e ɛ ɛ̃] 앞의 k g 는 끼 기 + 모음 한 블록.
+    // 전의 퀘 (quel question) 를 대신한다. 앞 낱말의 k 가 넘어온 자리 (avec elle) 도 같다
+    spells(&[("raquette", "ㅎ라·꺹"), ("qu'elle", "꺨"), ("quai", "꼐"), ("qui", "끼"), ("guerre", "걔ᇶ"), ("avec elle", "아·ᄫᅢ 꺨")]);
+    // 뒷모음과 un 앞은 그대로
+    spells(&[("qu'un", "ᄁᆟᇰ"), ("que", "끠")]);
+    // 낱말로 정한 것: dominicain- 의 ni 는 ᄂᆜ, quinze 의 끝 z 는 ᅀᅳ (뒤로 넘어가면 규칙대로)
+    spells(&[("dominicain", "ᄃᆟ·미·ᄂᆜ·꺄ᇰ"), ("dominicaine", "ᄃᆟ·미·ᄂᆜ·꺤"), ("quinze", "꺄ᇰᅀᅳ"), ("quinze ans", "꺄ᇰ ᅀힺᇰ")]);
+    // 소리는 k g 그대로, bouquets 는 사전의 잘못 ([bukt]) 이라 단수의 소리
+    assert_eq!(read("quel"), "kɛl");
+    assert_eq!(read("bouquets"), "bu.kɛ");
 }

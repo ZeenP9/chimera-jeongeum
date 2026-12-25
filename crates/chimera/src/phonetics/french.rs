@@ -92,7 +92,7 @@ fn is_dict_vowel(p: &str) -> bool {
 }
 
 /// 사전의 음소 → 엔진의 소리. 사전은 앞모음 앞의 k g l n m 을 구개음 기호 (c ɟ ʎ ɲ mʲ) 로 적는다:
-/// i 앞에서는 그 자음 그대로, 다른 모음 앞의 ʎ mʲ 는 자음 + j (lieu [ljø], premier [pʁəmje]).
+/// c ɟ 는 소리로는 k g 이고 正音 표기에서만 가른다 (`written_palatal`: 끼 기). i 앞에서는 그 자음 그대로, 다른 모음 앞의 ʎ mʲ 는 자음 + j (lieu [ljø], premier [pʁəmje]).
 fn sounds(phones: &[String]) -> Vec<Sound> {
     let mut pending: Vec<Sound> = Vec::new();
     for (i, p) in phones.iter().enumerate() {
@@ -124,8 +124,9 @@ fn sounds(phones: &[String]) -> Vec<Sound> {
             continue;
         }
         match p.as_str() {
-            "c" => pending.push(Sound { seg: consonant("k"), vowel: false }),
-            "ɟ" | "ɡ" | "g" => pending.push(Sound { seg: consonant("g"), vowel: false }),
+            "c" => pending.push(Sound { seg: Segment { written_palatal: true, ..consonant("k") }, vowel: false }),
+            "ɟ" => pending.push(Sound { seg: Segment { written_palatal: true, ..consonant("g") }, vowel: false }),
+            "ɡ" | "g" => pending.push(Sound { seg: consonant("g"), vowel: false }),
             "ʎ" | "mʲ" => {
                 pending.push(Sound { seg: consonant(if p == "ʎ" { "l" } else { "m" }), vowel: false });
                 if glide {
@@ -454,6 +455,12 @@ fn un_nasal(word: &str, mut phones: Vec<String>) -> Vec<String> {
         for (is_un, k) in runs.into_iter().zip(nasal_phones) {
             if is_un && phones[k] == "ɛ\u{303}" {
                 phones[k] = "œ\u{303}".to_string();
+                // 앞의 [c] [ɟ] 는 [ɛ̃] 앞이라 적힌 것이다: [œ̃] 앞에서는 k g (qu'un ᄁᆟᇰ, aucun 오ᄁᆟᇰ)
+                match k.checked_sub(1).map(|j| phones[j].as_str()) {
+                    Some("c") => phones[k - 1] = "k".to_string(),
+                    Some("ɟ") => phones[k - 1] = "ɡ".to_string(),
+                    _ => {}
+                }
             }
         }
     }
@@ -530,6 +537,8 @@ impl<'a> French<'a> {
         if ligature != word && let Some(p) = self.lex.get(&ligature) {
             return p;
         }
+        // 사전의 bouquets 는 [bukt] 로 잘못 적혀 있다: 단수 bouquet [bucɛ] 와 같이 (사용자 지정 2026-12-25)
+        let word = if word == "bouquets" { "bouquet" } else { word };
         if let Some(p) = self.silent_plural(word).or_else(|| self.lex.get(word)) {
             return p;
         }
@@ -612,7 +621,7 @@ impl<'a> French<'a> {
             h.coda.truncate(h.coda.len() - n);
         }
         sung.push(e.clone());
-        super::french_jeongeum::spell_word_end(word, &mut sung, End { sung_e: true, ..Default::default() });
+        super::french_jeongeum::spell_word(word, &mut sung);
         e.jeongeum = sung.last().and_then(|x| x.jeongeum.clone());
         // 받침으로 적히지 않은 자음 (자음 무리의 끝, 비모음 뒤의 ㅡ 블록) 이 넘어가면 앞 음절을 다시 적는다
         if last.coda.len() > n || n > 1 || nasal {

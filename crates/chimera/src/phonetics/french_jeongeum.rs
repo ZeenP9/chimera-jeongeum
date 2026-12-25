@@ -198,8 +198,8 @@ fn gives_tail(s: &Syllable) -> Option<char> {
 
 /// 음절 하나의 正音. `extra`: 뒤 음절이 준 받침 (이 음절에 받침이 없을 때만 붙는다), `took`: 이 음절의
 /// 머리 r·l 이 앞 음절의 받침으로 이미 적혔다. `before_consonant`: 같은 낱말의 뒤 음절이 자음으로 시작한다.
-/// `qu`: qu 로 적은 [k] + [ɛ] 음절 (question, quel). `first`·`last`: 낱말의 첫·끝 음절.
-fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: bool, qu: bool, ill: bool, first: bool, last: bool, squeeze: bool) -> String {
+/// `first`·`last`: 낱말의 첫·끝 음절.
+fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: bool, ill: bool, first: bool, last: bool, squeeze: bool) -> String {
     let mut out = String::new();
     let mut ons: Vec<&str> = s.onset.iter().map(|x| x.ipa.as_str()).collect();
     let glide = ons.last().copied().filter(|k| matches!(*k, "j" | "w" | "ɥ"));
@@ -207,6 +207,7 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         ons.pop();
     }
     let head = ons.pop();
+    let palatal = palatal(s);
     // 자음 뒤의 r (IPA 의 자음 무리로 판정). 사용자 지정 2026-12-22 저녁 (20:35, 21:31; 그날 아침·오전의 규칙과 french.rs 의
     // 옛 규칙보다 이것이 먼저다: 「과거 일부 파편적인 규칙설정이 있었다면 지금 규정을 우선」):
     // - 낱말 첫머리의 무성 폐쇄음 p t k 뒤 (철자 pr- tr- cr-): 앞 자음 블록의 받침 ㅎ + 초성 ㅎ (prix 픟히, premier 픟희, trou 틓후).
@@ -216,7 +217,7 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
     // - 낱말 안의 p t k + r + [ɥi]: 앞 자음은 받침 ㄹ, r 은 초성 ㅎ (construire 꼬ᇰ스틀ᄒᆔᇶ; 낱말 끝 -tre 의 틀흐 와 이어지는 꼴,
     //   사용자 지정 2026-12-25). 첫머리는 틓ᄒᆔ 그대로 (truite 틓ᄒᆔᇀ)
     // - r + [wa]: p t k 뒤는 받침 없이 ㆅ [x] + w계 한 블록 (croissant 크ᅘᅪᄊힺᇰ, trois 트ᅘᅪ: ᄒ+ㅡ결합 w계 블록은 조합이 안
-    //   되어 ㆅ 으로 적는다), f 뒤는 받침 ㅎ + 초성 ㅎ + w계 (froid ᅗᅳᇂ화), 유성 자음 뒤의 [wa] 는 받침 ㅎ + ㅇ + w계 (droit 듷와).
+    //   되어 ㆅ 으로 적는다), f 뒤는 받침 ㅎ + 초성 ㅎ + w계 (froid ᅗᅳᇂ화), 유성 자음 뒤는 받침 ㅎ + ㅇ + w계 (droit 듷와, groin 긓와ᇰ).
     //   반모음이 모음과 한 블록이 될 때만이다
     let cluster_r = head == Some("ʁ") && !ons.is_empty();
     let after_stop = cluster_r && ons.last().is_some_and(|k| matches!(*k, "p" | "t" | "k"));
@@ -259,7 +260,10 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
             v2 = if v == 'ᅵ' && k != "ɲ" { 'ᆜ' } else { with_j(v) };
         }
         (None, Some("j")) | (Some("ʃ" | "ʒ" | "ɲ"), Some("j")) => v2 = with_j(v),
-        // t + j 는 ㅊ 한 글자 + y계 중성 (question 퀘스춍, tiens 챠ᇰ; 사용자 지정 2026-12-13)
+        // 정음키의 IPA 자음표에서 [c] = 끼, [ɟ] = 기 이므로 끼 기 + 모음 한 블록: quel qu'elle [cɛl] 꺨, raquette ㅎ라꺹, guerre [ɟɛʁ] 걔ᇶ
+        // (사용자 지정 2026-12-25 09:53·09:58. 2026-12-13 의 qu + [ɛ] = 퀘 를 대신한다). 적는 법만이고 소리는 k g 그대로
+        (Some("k" | "g"), None) if palatal => v2 = with_j(v),
+        // t + j 는 ㅊ 한 글자 + y계 중성 (question 꺠스춍, tiens 챠ᇰ; 사용자 지정 2026-12-13)
         (Some("t"), Some("j")) => {
             l = 'ᄎ';
             v2 = with_j(v);
@@ -289,8 +293,7 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
                         'ᅘ'
                     } else if hieut_r {
                         'ᄒ'
-                    } else if cluster_r && matches!(v, 'ᅡ' | 'ힺ') && !nasal {
-                        // 유성 자음 뒤는 [wa] 만 (droit 듷와): 그 밖 (groin 긓롸ᇰ) 은 지정이 없어 ㄹ 그대로
+                    } else if cluster_r {
                         'ᄋ'
                     } else {
                         'ᄅ'
@@ -316,14 +319,9 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
         }
         _ => {}
     }
-    // qu + [ɛ]: ㅋ + ㅞ (question 퀘스춍, quel 퀠; 사용자 지정 2026-12-13)
-    if qu && head == Some("k") && glide.is_none() {
-        l = 'ᄏ';
-        v2 = 'ᅰ';
-    }
     // 받침
     let mut rest: Vec<&str> = s.coda.iter().map(|x| x.ipa.as_str()).collect();
-    // 자음 앞의 s 는 받침이 아니라 스 블록: 뒤 음절의 자음 앞 (question 퀘스춍) 이든 같은 음절의 받침 자음 앞
+    // 자음 앞의 s 는 받침이 아니라 스 블록: 뒤 음절의 자음 앞 (question 꺠스춍) 이든 같은 음절의 받침 자음 앞
     // (reste ㅎ래스트) 이든 (사용자 지정 2026-12-13)
     let s_block = rest.first() == Some(&"s") && (before_consonant || rest.len() > 1);
     // 철자 -il -ill 의 [ij] 는 중성 ᆜ 하나 (fille ᅗᆜ, famille ᅗᅡ믜; 사용자 지정 2026-12-13). 받침 [j] 는 적지 않는다.
@@ -371,6 +369,41 @@ fn syllable(s: &Syllable, extra: Option<char>, took: bool, before_consonant: boo
 /// Hélène 은 [e] 가 아니라 [i] 로 들리고 첫 음절에 강세가 있어 ㆆ 을 넣는다 (사용자 지정 2026-12-12).
 const HEARD: &[(&str, &[&str])] = &[("hélène", &["ᅙᅵᆯ", "렌"])];
 
+/// 들어 보고 한 자리만 다르게 정한 낱말 (사용자 지정 2026-12-25 10:24): dominicain dominicaine (복수도) 의 ni 는 ᄂᆜ (ᄃᆟ미ᄂᆜ꺄ᇰ,
+/// ᄃᆟ미ᄂᆜ꺤), quinze 의 끝 z 는 작은 스가 아니라 ᅀᅳ (꺄ᇰᅀᅳ). 나머지 글자는 규칙이 적는다.
+fn by_word(lower: &str, texts: &mut [String]) {
+    if lower.starts_with("dominicain")
+        && let Some(ni) = texts.get_mut(2)
+        && ni == "니"
+    {
+        *ni = "\u{1102}\u{119C}".into();
+    }
+    if lower == "quinze"
+        && let Some(z) = texts.last_mut()
+        && let Some(head) = z.strip_suffix("\u{1140}\u{1160}")
+    {
+        *z = format!("{head}\u{1140}\u{1173}");
+    }
+}
+
+/// 끼 기 로 적는 k g 인가: 사전이 [c] [ɟ] 로 적었거나 (kiosque [cɔsk]), [i] [e] [ɛ] [ɛ̃] 앞이다. 사전은 앞모음 앞을 거의 [c] [ɟ] 로
+/// 적고 드물게 [k] [ɡ] 로 남기는데 (dominicain [kɛ̃]), 앞 낱말의 k 가 넘어온 avec elle [avɛk ɛl] 까지 모두 끼 로 정했다
+/// (사용자 지정 2026-12-25 10:24: dominicain ~꺄ᇰ, dominicaine ~꺤, avec elle 아ᄫᅢ꺨).
+fn palatal(s: &Syllable) -> bool {
+    let front = matches!(s.nucleus.ipa.as_str(), "iᶠ" | "eᶠ" | "ɛᶠ" | "ɛᶠⁿ");
+    s.onset.last().is_some_and(|x| matches!(x.ipa.as_str(), "k" | "g") && (front || x.written_palatal))
+}
+
+/// 모음 글자 (또는 h) 로 시작하는 낱말인가: 그 첫소리의 자음은 앞 낱말에서 넘어온 것이다.
+fn starts_with_vowel_letter(first: &Syllable) -> bool {
+    let mut letters = first.text.chars().flat_map(char::to_lowercase);
+    let c = match letters.next() {
+        Some('h') => letters.next(),
+        c => c,
+    };
+    c.is_some_and(|c| "aàâäeéèêëiîïoôöuùûüyœæ".contains(c))
+}
+
 /// 낱말의 끝에 대해 소리만으로는 모르는 것.
 #[derive(Clone, Copy, Default)]
 pub struct End {
@@ -378,8 +411,6 @@ pub struct End {
     pub linked: bool,
     /// 끝의 자음 + r 이 모음으로 시작하는 뒤 낱말에 넘어갔다: 그 자음 (quatre amis 의 "t")
     pub gave_r: Option<&'static str>,
-    /// 끝 schwa 를 음표로 부른다 (e muet): -re 를 ㄹ흐 로 줄이지 않는다
-    pub sung_e: bool,
 }
 
 /// 자음 + r 의 그 자음: 낱말 끝 -re 에서 ㄹ흐 로 적는 무리 (tr dr pr br cr gr fr vr).
@@ -399,12 +430,7 @@ fn rieul_block(k: &str) -> String {
 /// 모음으로 시작하는 낱말의 첫 음절이 앞 낱말 끝의 자음 + r 을 받았으면 그 자음 (quatre amis 의 amis: "t"). 낱말의 첫 글자로
 /// 판정한다: 모음 글자 (또는 h) 로 시작하는 낱말의 첫소리가 자음 + r 인 것은 앞 낱말에서 넘어왔을 때뿐이다.
 pub fn took_r(first: &Syllable) -> Option<&'static str> {
-    let mut letters = first.text.chars().flat_map(char::to_lowercase);
-    let mut c = letters.next()?;
-    if c == 'h' {
-        c = letters.next()?;
-    }
-    if !"aàâäeéèêëiîïoôöuùûüyœæ".contains(c) {
+    if !starts_with_vowel_letter(first) {
         return None;
     }
     let n = first.onset.iter().rposition(|x| !matches!(x.ipa.as_str(), "j" | "w" | "ɥ"))?;
@@ -424,6 +450,7 @@ pub fn spell_word(word: &str, syls: &mut [Syllable]) {
 /// `spell_word`, 낱말의 끝 (`End`) 을 알 때. 낱말 끝의 -re (사용자 지정 2026-12-25): 앞 자음 블록에 받침 ㄹ + 흐 (livre 리ᄫᅳᆯ흐,
 /// mètre 매틀흐, prendre 픟ᄒힺᇰ들흐, notre ᄂᆟ틀흐). r 이 [ʀ] [ʁ] [χ] 가운데 무엇이든 뜻을 가르지 않으므로 [ʀ] 의 표기 ㄹㅎ 을 쓴다.
 /// - 철자가 -re 로 끝나면 사전에 끝 schwa 가 있든 없든 (사전은 mètre 에는 적고 mètres 에는 안 적는다)
+/// - 노래에서 끝 e 를 음표로 부르는 칸도 같다 (livre rouge 리 | ᄫᅳᆯ흐; 사용자 지정 2026-12-25 16:35)
 /// - -res -rent 는 사전에 schwa 가 없을 때만. 있으면 받침 ㅎ + 릐 (livres 리ᄫᅳᇂ릐)
 /// - 모음으로 시작하는 뒤 낱말이 오면 흐 의 ㅎ 이 그 모음의 초성이 된다 (quatre amis 까틀하미, livre ouvert 리ᄫᅳᆯ후ᄫᅢᇶ)
 pub fn spell_word_end(word: &str, syls: &mut [Syllable], end: End) {
@@ -450,7 +477,7 @@ pub fn spell_word_end(word: &str, syls: &mut [Syllable], end: End) {
     // 이 음절까지만 앞의 규칙대로 적고 뒤에 `tail` 을 잇는다: (남기는 받침 수, 덧붙일 글자)
     let coda = last.coda.len();
     let cluster = before_r(&last.coda).filter(|_| ends_in_re(&lower));
-    let schwa = last.nucleus.ipa == SCHWA && last.coda.is_empty() && lower.ends_with("re") && syls.len() > 1 && !end.sung_e;
+    let schwa = last.nucleus.ipa == SCHWA && last.coda.is_empty() && lower.ends_with("re") && syls.len() > 1;
     if schwa && let Some(k) = before_r(&last.onset) {
         // 사전이 끝 schwa 를 적은 -re (mètre [mɛtʁə]): 끝 음절이 자음 블록들 + 흐
         let front: String = last.onset[..last.onset.len() - 2].iter().map(|x| alone(&x.ipa)).collect();
@@ -500,8 +527,6 @@ fn spell(word: &str, syls: &mut [Syllable], linked: bool, more: bool) {
     }
     let n = syls.len();
     let gives: Vec<Option<char>> = syls.iter().map(gives_tail).collect();
-    // qu 다음 e è ê: 그 [k] + [ɛ] 음절은 퀘 (question, quel, requête)
-    let has_qu = ["que", "què", "quê"].iter().any(|q| lower.contains(q));
     // 철자 -il -ill (fille famille gentille): [ij] 를 ᆜ 로 적는다
     let has_ill = lower.contains("ill") || lower.ends_with("il");
     let mut texts = Vec::with_capacity(n);
@@ -510,9 +535,9 @@ fn spell(word: &str, syls: &mut [Syllable], linked: bool, more: bool) {
         let extra = if i + 1 < n && open(i) { gives[i + 1] } else { None };
         let took = i > 0 && open(i - 1) && gives[i].is_some();
         let before_consonant = more && i + 1 == n || syls.get(i + 1).is_some_and(|x| x.onset.first().is_some_and(|o| !matches!(o.ipa.as_str(), "j" | "w" | "ɥ")));
-        let qu = has_qu && syls[i].nucleus.ipa == "ɛᶠ" && syls[i].onset.len() == 1 && syls[i].onset[0].ipa == "k";
-        texts.push(syllable(&syls[i], extra, took, before_consonant, qu, has_ill, i == 0, i + 1 == n && !more, linked));
+        texts.push(syllable(&syls[i], extra, took, before_consonant, has_ill, i == 0, i + 1 == n && !more, linked));
     }
+    by_word(&lower, &mut texts);
     for (s, t) in syls.iter_mut().zip(texts) {
         s.jeongeum = Some(t);
     }
