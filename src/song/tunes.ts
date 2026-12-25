@@ -22,6 +22,11 @@ export interface Tune {
    * `phrases` 의 첫 음이 읽는 높이.
    */
   read?: { fall: number; end: number };
+  /**
+   * 正音: 가사가 프랑스어인 곡. 고르면 正音 스위치의 왼쪽·오른쪽 조각이 켜지고 (로마자를 프랑스어로 읽는다), 다른 곡으로 가면
+   * 켜기 전으로 돌아간다 (singing.ts `setTune`). 제 가사는 악보대로 줄 끝과 붙임표 앞의 e 도 부른다 (fit.ts `withScoreE`).
+   */
+  french?: boolean;
 }
 
 /** the demo songs the moods take their melodies from */
@@ -98,6 +103,19 @@ const MOODS: Tune[] = [
   // 正音: 문장 읽기. 한 음으로 평평하게 / 줄 안에서 조금씩 내려가고 끝을 내리는 말투
   { id: "read-flat", name: "Reading (flat)", bpm: 280, octave: { male: -1, female: 0, child: 0 }, phrases: [READ_LINE], read: { fall: 0, end: 0 } },
   { id: "read-fall", name: "Reading (falling)", bpm: 280, octave: { male: -1, female: 0, child: 0 }, phrases: [READ_LINE], read: { fall: 2, end: 2 } },
+  {
+    // 正音: 프랑스 전래 동요 (18세기, 지은이 모름), 첫 절. 전통 악보: lu-ne, Prê-te, plu-me 의 e 도 음 하나씩
+    id: "clair-de-lune",
+    name: "Au clair de la lune",
+    bpm: 112,
+    octave: { male: -1, female: 0, child: 0 },
+    phrases: [
+      [[60, 1], [60, 1], [60, 1], [62, 1], [64, 2], [62, 2]],
+      [[60, 1], [64, 1], [62, 1], [62, 1], [60, 4]],
+    ],
+    lyrics: "Au clair de la lune\nMon ami Pierrot\nPrête-moi ta plume\nPour écrire un mot",
+    french: true,
+  },
 ];
 
 /** every other demo song as written: one phrase, its own words (a song added to the engine's catalog shows up here) */

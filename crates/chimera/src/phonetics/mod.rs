@@ -194,8 +194,10 @@ pub struct Syllable {
     /// fork (正音, 프랑스어): 이 낱말 끝에서 노래로 부를 수 있는 e muet 음절 (comme → com·me). 곡조의 줄에 음표가
     /// 남을 때만 화면 (src/song/fit.ts `fitSong`) 이 이 음절 뒤에 넣는다: 이 음절의 마지막 받침이 그 첫소리가 된다.
     /// 작시법의 e caduc 규칙 (사용자 지정 2026-12-13): 자음 소리 뒤의 끝 e (-e -es, 동사 -ent) 가 자음 (h aspiré
-    /// 포함) 으로 시작하는 뒤 낱말 앞에 올 때만. 모음 앞 (앙셰느망) 과 줄 끝은 셈하지 않는다. `ForPage` 로만 간다
-    #[serde(default, skip_serializing)]
+    /// 포함) 으로 시작하는 뒤 낱말 앞에 올 때만. 모음 앞 (앙셰느망) 과 줄 끝은 셈하지 않는다. `ForPage` 로만 간다.
+    /// 화면이 되돌려 보낸 것은 읽지 않는다 (skip): `ForPage` 는 이것을 배열로 적으므로, 부르지 않은 e 가 남은 가사
+    /// (comme les autres) 를 planSong·planNoteOn 이 거부해 소리가 나지 않았다 (2026-12-25)
+    #[serde(skip)]
     pub mute_e: Option<Box<Syllable>>,
     /// fork (正音): `mute_e` 음절에만: 그 e 를 부를 때 앞 음절의 正音 (reste: ㅎ래스트 → ㅎ래스 + 띄). None: 앞 음절의
     /// 표기 그대로 (받침 하나가 넘어간 comme 는 ᄁᆟᆷ + 믜)

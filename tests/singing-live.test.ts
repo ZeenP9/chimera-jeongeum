@@ -42,7 +42,7 @@ const engineStub = new Proxy(
   { get: (t, k) => (k in t ? t[k as string] : () => {}), set: (t, k, v) => ((t[k as string] = v), true) },
 );
 mock.module("../src/audio/AudioEngine.ts", () => ({ engine: engineStub }));
-const { useSing, singNoteOn, singNoteOff, playTune, stopSinging, tickSinging } = await import("../src/ui/singing.ts");
+const { useSing, singNoteOn, singNoteOff, playTune, stopSinging, tickSinging, roll } = await import("../src/ui/singing.ts");
 const gesturesOf = () => voice.score();
 /** breath the score is giving now (strength-weighted activation of breath gestures) */
 const breathNow = () => {
@@ -224,7 +224,8 @@ describe("Sing mode, live keys", () => {
     const { TUNES } = await import("../src/song/tunes.ts");
     const melodies = TUNES.map((t) => JSON.stringify(t.phrases.flat()));
     for (const d of DEMO_SONGS) expect(melodies).toContain(JSON.stringify(d.notes.map(([m, b]) => [m, b])));
-    const songs = TUNES.filter((t) => t.lyrics !== undefined);
+    // (the French tune is no demo song: its e muets have notes of their own, tested below)
+    const songs = TUNES.filter((t) => t.lyrics !== undefined && !t.french);
     expect(songs.map((t) => t.name)).toContain("Ночной ветер");
     // a song in Han characters (送别) is read through the Mandarin lexicon, which the page fetches when lyrics have
     // them (engine.ts load): without it the song had no syllables here and `at` was compared with n % 0 (fork, 2026-12-20)
@@ -289,6 +290,86 @@ describe("Sing mode, live keys", () => {
     expect(sing().lang).toBe("tr");
     expect(sing().lyrics).toBe("çok güzel");
     sing().setLang("en");
+    sing().setTune("dreamy");
+    sing().setLyrics("Hello there");
+  });
+
+  test("Au clair de la lune: choosing it reads French and sings the old score note for note; leaving gives the switch back", async () => {
+    const { useMood } = await import("../src/mood/store.ts");
+    const { call } = await import("../src/wasm/chimera.ts");
+    const { gunzipSync } = await import("node:zlib");
+    const { readFileSync } = await import("node:fs");
+    call("frLoad", { text: gunzipSync(readFileSync(new URL("../public/data/french.txt.gz", import.meta.url))).toString("utf8") });
+    voice = new WasmVoice(FS);
+    const sing = useSing.getState, marks = () => useMood.getState().marks;
+    const slices = () => [marks().i, marks().arae, marks().eu, marks().hieut];
+    const heard = () => sing().syllables.map((s) => s.jeongeum).join(" ").normalize("NFC");
+    const off = [false, false, false, false], french = [true, false, true, false];
+    sing().setTune("joyful");
+    sing().setLyrics("my own words");
+    const english = heard();
+    expect(slices()).toEqual(off);
+    // a visitor who has touched nothing: the words come with the tune, and are read as French
+    sing().setTune("clair-de-lune");
+    expect(slices()).toEqual(french);
+    // the 正音 approved by the user (2026-12-25)
+    expect(heard()).toBe("오 클래ᇶ 듸 라 ᄅᆛᆫ 모ᇰ 나 미 삐얳 로 픟햍 므와 따 플ᄅᆛᆷ 뿌 ㅎ레 킇리 ㅎᄅᆟᇰ 모");
+    const SCORE = [
+      [60, 1], [60, 1], [60, 1], [62, 1], [64, 2], [62, 2], [60, 1], [64, 1], [62, 1], [62, 1], [60, 4],
+      [60, 1], [60, 1], [60, 1], [62, 1], [64, 2], [62, 2], [60, 1], [64, 1], [62, 1], [62, 1], [60, 4],
+    ];
+    // which syllable each note sings: lu-ne, Prê-te and plu-me take two notes, and no vowel is held over
+    const SUNG = [0, 1, 2, 3, 4, 4, 5, 6, 7, 8, 9, 10, 10, 11, 12, 13, 13, 14, 15, 16, 17, 18];
+    for (const [body, octave] of [[MALE, -12], [{ female: 1, child: 0 }, 0], [{ female: 0, child: 1 }, 0]] as const) {
+      expect(await playTune("clair-de-lune", body, () => Promise.resolve())).toBe(true);
+      roll.notes = [];
+      planned({ type: "planned", id: 1, t0: voice.clock, end: 0 });
+      const beat = 60 / 112;
+      expect(roll.notes.map((n) => [n.midi - octave, Math.round((n.t1! - n.t0 + 0.02) / beat)])).toEqual(SCORE);
+      expect(roll.notes.map((n) => n.text)).toEqual(
+        ["Au", "clair", "de", "la", "lu", "ne", "Mon", "a", "mi", "Pier", "rot", "Prê", "te", "moi", "ta", "plu", "me", "Pour", "é", "crire", "un", "mot"],
+      );
+      let into = 0.35 + 0.01;
+      SCORE.forEach(([, beats], k) => {
+        planned({ type: "planned", id: 1, t0: voice.clock - into, end: 0 });
+        tickSinging();
+        expect(sing().at).toBe(SUNG[k]);
+        into += beats * beat;
+      });
+      stopSinging();
+    }
+    // to a mood: the player's words, read as before, and the switch as they had it
+    sing().setTune("joyful");
+    expect([slices(), sing().lyrics, heard()]).toEqual([off, "my own words", english]);
+    // to a demo song, by way of edited words: the switch goes back too
+    sing().setTune("clair-de-lune");
+    sing().setLyrics("Au clair de la lune, mon amie");
+    expect(slices()).toEqual(french);
+    sing().setTune("song:Daisy Bell");
+    expect(slices()).toEqual(off);
+    // a player already reading French with 正音 shown keeps all of it
+    sing().setTune("joyful");
+    useMood.getState().setMarks({ i: true, eu: true, arae: true });
+    sing().setTune("clair-de-lune");
+    sing().setTune("joyful");
+    expect(slices()).toEqual([true, true, true, false]);
+    useMood.getState().setMarks({ i: false, eu: false, arae: false });
+    // the player's hand on the switch wins: nothing is put back over it
+    useMood.getState().setMarks({ i: true });
+    sing().setTune("clair-de-lune");
+    useMood.getState().toggleMark("i");
+    sing().setTune("joyful");
+    expect(slices()).toEqual([false, false, true, false]);
+    useMood.getState().setMarks({ eu: false });
+    sing().setTune("clair-de-lune");
+    // an e muet the tune has no note for (comme les, on a line of its own length) still sings, from the tune and from a key
+    sing().setLyrics("comme les comme les comme les");
+    expect(sing().syllables[0].muteE).toBeDefined();
+    expect(await playTune("clair-de-lune", MALE, () => Promise.resolve())).toBe(true);
+    stopSinging();
+    singNoteOn(60, 96, MALE);
+    singNoteOff(60, MALE);
+    stopSinging();
     sing().setTune("dreamy");
     sing().setLyrics("Hello there");
   });
