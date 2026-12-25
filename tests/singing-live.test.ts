@@ -341,6 +341,14 @@ describe("Sing mode, live keys", () => {
     // to a mood: the player's words, read as before, and the switch as they had it
     sing().setTune("joyful");
     expect([slices(), sing().lyrics, heard()]).toEqual([off, "my own words", english]);
+    // the French words on a mood (a session reloaded on the tune has no words to go back to): French until written over
+    sing().setLyrics("Au clair de la lune\nMon ami Pierrot\nPrête-moi ta plume\nPour écrire un mot");
+    expect(slices()).toEqual(off);
+    sing().setTune("clair-de-lune");
+    useSing.setState({ tune: "joyful" });
+    expect(slices()).toEqual(french);
+    sing().setLyrics("my own words");
+    expect([slices(), heard()]).toEqual([off, english]);
     // to a demo song, by way of edited words: the switch goes back too
     sing().setTune("clair-de-lune");
     sing().setLyrics("Au clair de la lune, mon amie");

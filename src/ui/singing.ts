@@ -150,6 +150,8 @@ export const useSing = create<SingState>((set, get) => ({
       return;
     }
     stopDemo();
+    // a French tune's words left on another tune (after a reload) and written over: the switch goes back
+    if (!isFrench(get().tune, text)) readFrench(false);
     set({ lyrics: text, syllables: lyricsToSyllables(text, get().lang), cursor: 0 });
     if ((hasHan(text) && !zh.loaded) || wantsArabic(text) || wantsFrench(text) || wantsJapanese(text)) ensureDictionary();
   },
