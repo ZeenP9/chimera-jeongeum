@@ -92,7 +92,7 @@ the dictionary has them as one word: 夕闇(yūyami), but 今年(kotoshi) 最初
 as written. A chip is dimmed, rarely, where the dictionary had to choose between words written alike (何 nani or
 nan, 開く hiraku or aku, a verb such as 行く iku or yuku) or a singer must choose (明日 ashita or asu; 瞬間 shunkan, which a lyric may give as toki in furigana a copied lyric loses: a hand-kept list): write the
 reading you want after the kanji. Kana voiceless stops lie between 正音's breathed ㅋ ㅌ ㅍ ㅊ
-and tense ㄲ ㄸ ㅃ ㅉ: they are written ㅋ ㅌ ㅍ ㅊ at a word's start and after a final ㆆ (っ, and ん before ち: きって 키ᇹ테, ばんち 반ᇹ치),
+and tense ㄲ ㄸ ㅃ ㅉ: they are written ㅋ ㅌ ㅍ ㅊ at a word's start and after a final ㆆ (っ, and ん before ち: きって 키ᇹ테, ばんち 반ᇹ치; つっ is 츻 alone, whose ㅎ takes no ㆆ: つった 츻타),
 and ㄲ ㄸ ㅃ ㅉ everywhere else (さくら 사ᄁᆕ라, つき 츻끼, さんぽ 삼뽀), a particle and a compound's later part included (私と 와따ᄉᆜ또,
 足首 아ᄉᆜᄁᆕ비); only a word's first is sung with a light breath. A space starts a word again. The particles は and へ are sung wa and e, where they follow a kanji
 word (雪は yuki wa, 空へ sora e), come right before one (悲しみは星 kanashimi wa hoshi) or end a run of kana (ぼくは boku wa); the chip still shows は へ. With every piece off,
