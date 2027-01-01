@@ -343,6 +343,17 @@ fn voiceless_stops_are_tense_but_at_a_words_start_and_after_hieuh() {
         ("まっか", "마ᇹ|카"),
         ("いっぱい", "이ᇹ|파|이"),
         ("まっちゃ", "마ᇹ|챠"),
+        // つっ is 츻, not 츻ᇹ: what follows tells it (사용자 지정 2027-01-01)
+        ("つった", "츻|타"),
+        ("つた", "츻|따"),
+        ("つって", "츻|테"),
+        ("つて", "츻|떼"),
+        ("あつっ", "아|츻"),
+        // っ written again and again is one ㆆ (the same day)
+        ("ゥッッッ", "ᄋᆕᇹ"),
+        ("あっっ", "아ᇹ"),
+        ("つっっ", "츻"),
+        ("きっっって", "키ᇹ|테"),
         // after ん: ㄴㆆ as っ, the others medial
         ("ばんち", "반ᇹ|치"),
         ("さんぽ", "삼|뽀"),
@@ -354,6 +365,41 @@ fn voiceless_stops_are_tense_but_at_a_words_start_and_after_hieuh() {
         ("はるかに てらせ", "하|ᄅᆕ|까|니|테|라|세"),
     ] {
         assert_eq!(jamo(&shown(lyric)), jamo(want), "{lyric}");
+    }
+}
+
+/// つっ and ッッッ are spelling rules: the glottal stop still closes the mora, once.
+#[test]
+fn a_sokuon_closes_its_mora_once_however_it_is_spelled() {
+    for (lyric, roman) in [("つった", "tsut"), ("きって", "kit"), ("きっっって", "kit"), ("つっった", "tsut")] {
+        let s = read(lyric, MARK_ARAE);
+        assert_eq!(s[0].coda.iter().map(|c| c.ipa.as_str()).collect::<Vec<_>>(), ["ʔ"], "{lyric}");
+        assert_eq!(s[0].roman.as_deref(), Some(roman), "{lyric}");
+    }
+}
+
+/// A verb with っ between its kanji is read whole from the dictionary (突っ込ん was とっ + っ + こん, 引っ張る had no reading).
+#[test]
+fn a_compound_verb_with_a_sokuon_is_read_whole() {
+    let gz = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../public/data/japanese.txt.gz")).unwrap();
+    let mut text = String::new();
+    std::io::Read::read_to_string(&mut flate2::read::GzDecoder::new(&gz[..]), &mut text).unwrap();
+    let mut l = JapaneseLexicon::new();
+    l.load(&text);
+    for (lyric, want) in [
+        ("突っ込んで", "つっこ"),
+        ("突っ張る", "つっぱ"),
+        ("突っ立つ", "つった"),
+        ("突っ走れ", "つっぱし"),
+        ("突っ慳貪", "つっけんどん"),
+        ("引っ張って", "ひっぱ"),
+        ("引っ掛かる", "ひっか"),
+        ("引っ捕まえた", "ひっつかまえ"),
+        ("酔っ払って", "よっぱら"),
+        ("素っ気ない", "そっけ"),
+    ] {
+        let w: Vec<char> = lyric.chars().collect();
+        assert_eq!(l.at(&w, 0).map(|x| x.1).as_deref(), Some(want), "{lyric}");
     }
 }
 
