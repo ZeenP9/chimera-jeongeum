@@ -32,6 +32,11 @@ What is kept (사용자 지정 2026-12-13: one dictionary, a reading per word, n
   as a word, without its reading (`J` lines): the page shows 夕闇(yūyami) as one word, but 今年最初 as
   今年(kotoshi) 最初(saisho), two (사용자 지정 2026-12-14).
 
+- A verb or adjective with っ between its kanji (突っ込む つっこむ) whose parts read otherwise (突 とっ + っ + 込む gave
+  とっっこむ, 引 had no reading before っ, and 張る is ぱる in 引っ張る) is a W line up to its last kanji (突っ込 つっこ): the
+  okurigana after it changes with the verb's form (突っ込んで). na-adjectives with っ as nouns (突っ慳貪, 真っ当; not 知った風,
+  which a lyric may mean as the wind).
+
 Source: JMdict (the Electronic Dictionary Research and Development Group, EDRDG), CC BY-SA 4.0 under the
 Group's licence (https://www.edrdg.org/edrdg/licence.html), as published in @johnmorrisdotca/jisho
 (JMdict release named in its data files). This table is derived from it and is under the same licence:
@@ -51,6 +56,8 @@ RE_HAN = re.compile(f"^[{HAN}]+$")
 RE_OKURI = re.compile(f"^([{HAN}]+)([{HIRA}]+)$")
 RE_INNER = re.compile(f"^(?:[{HAN}]+[{HIRA}]{{1,3}})+[{HAN}]*[{HIRA}]{{0,3}}$")
 RE_PREFIX = re.compile(f"^[おご][{HAN}]+$")
+# a compound verb or adjective with っ between its kanji: 突っ込 + む, 引っ繰り返 + す, 素っ気 + ない
+RE_SOKUON = re.compile(f"^([{HAN}]+っ(?:[{HAN}]+[{HIRA}]{{0,2}})*[{HAN}]+)([{HIRA}]+)$")
 PARTICLES = set("のはがをにへとでもやか")
 RE_KANA_RUN = re.compile(f"[{HIRA}]+")
 HAS_HAN = re.compile(f"[{HAN}]")
@@ -240,6 +247,7 @@ def main():
     # candidates: form -> [(rank, reading, is_okuri_form)]
     cand = defaultdict(list)
     stems = defaultdict(list)
+    sokuon = []
     for r in data["e"]:
         p = r.split("\t")
         if len(p) < 4 or not p[1]:
@@ -266,11 +274,15 @@ def main():
             if marks & {"sK", "oK"} or not HAS_HAN.search(text):
                 continue
             okuri = RE_OKURI.match(text)
+            inner = RE_SOKUON.match(text) if cls else None
+            if inner and "を" not in text and readings and readings[0][1].endswith(inner.group(2)):
+                rank = (0 if common.get(ident) else 1, 1 if "rK" in marks else 0, 1 if fi else 0, band.get(ident, 99), ident)
+                sokuon.append((rank, text, inner.group(1), readings[0][1], readings[0][1][: -len(inner.group(2))]))
             if RE_HAN.match(text) or RE_PREFIX.match(text):
                 pass
             elif okuri and cls:
                 pass
-            elif RE_INNER.match(text) and "n" in pos and not any(seg[0] in PARTICLES for seg in RE_KANA_RUN.findall(text)):
+            elif RE_INNER.match(text) and ("n" in pos or ("adj-na" in pos and re.search("っ(?![てた])", text))) and not any(seg[0] in PARTICLES for seg in RE_KANA_RUN.findall(text)):
                 pass
             else:
                 continue
@@ -377,6 +389,15 @@ def main():
         # a form always marked a guess keeps its line, else the mark goes with it (地球 = 地 + 球, but ? hoshi)
         if len(form) > 1 and form not in always and read(form, form) == best[form][0]:
             del table[form]
+    # the verbs with っ between their kanji that their parts misread, up to the last kanji; the commoner verb first
+    # (引っ掛 is ひっか of 引っ掛ける, not ひっかか of the rare spelling 引っ掛る)
+    for _, text, head, reading, stem in sorted(sokuon):
+        if head not in best and read(text, None) != reading:
+            best[head] = table[head] = (stem, False)
+    # one whose kanji another verb took (引っ捕らえる, 引っ捕まえる): with its okurigana but the last
+    for _, text, head, reading, stem in sorted(sokuon):
+        if len(text) > len(head) + 1 and text[:-1] not in best and read(text, None) != reading:
+            best[text[:-1]] = table[text[:-1]] = (reading[:-1], False)
     # a form the smaller table reads otherwise than before goes back in (removals can interact)
     for _ in range(20):
         back = [f for f in best if f not in table and read(f, None) != best[f][0]]

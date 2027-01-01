@@ -19,6 +19,8 @@
 //! - う단은 ㅜ 대신 ᅟᆕ [ʉ] (ᄏᆕ ᄉᆕ ᄂᆕ ᄆᆕ ᄅᆕ ᄒᆕ ᄇᆕ ᄑᆕ, う 단독 ᄋᆕ); し ᄉᆜ, つ 츻 (ᄎᆕᇹ 의 줄인 꼴).
 //! - 촉음 っ = 받침 ㆆ [ʔ] (나ᅙᅡ떼 처럼 다음 음절 첫소리로 적은 곳도 있지만 받침으로 통일), 발음 ん = 받침: 낱말 안에서는
 //!   뒤 박을 따라 ㅁ ㄴ ㄴㆆ ㅇ 종성ㆁ(비모음), 낱말 끝은 ㄶ [ɴ] (사용자 지정 2026-12-14).
+//!   つっ 는 츻ᇹ 이 아니라 츻: ㅎ 받침이 이미 있어 ㆆ 을 더하지 않고, 뒤 청음의 ㅋㅌㅍㅊ 가 っ 를 알린다 (つった 츻타, つた 츻따;
+//!   사용자 지정 2027-01-01). 겹쳐 쓴 っ (ゥッッッ) 는 몇 개든 ㆆ 하나 (ᄋᆕᇹ; 같은 날). 둘 다 표기만의 규칙이라 つっ 도 소리는 [ʔ] 로 막는다.
 //! - 장음 ー 와 おう 의 う 는 모음을 한 박 더 (호도오).
 //! 소리: a i ʉ e̞ o̞, 청음은 첫머리만 가볍게 기식, 탁음은 유성 g d b z dʑ, し ɕ ち tɕ つ ts ひ ç ふ ɸ.
 //! 아직: 조사 は·へ 를 wa·e 로 읽는 일(형태소 분석이 필요), 문장 속 한자의 일본어 독음(사전이 필요).
@@ -309,8 +311,13 @@ impl JeongeumKana {
             if c == 'っ' {
                 after_sokuon = true;
                 if let Some(prev) = out.last_mut() {
-                    prev.text.push('ᇹ');
-                    prev.coda.push(Segment::new("ʔ"));
+                    // 츻 has its final already (つった 츻타), and a っ again after a っ is one ㆆ (ゥッッッ ᄋᆕᇹ)
+                    if prev.text != "츻" && !prev.text.ends_with('ᇹ') {
+                        prev.text.push('ᇹ');
+                    }
+                    if prev.coda.last().is_none_or(|c| c.ipa != "ʔ") {
+                        prev.coda.push(Segment::new("ʔ"));
+                    }
                     geminate = Some(out.len() - 1);
                 }
                 i += 1;
