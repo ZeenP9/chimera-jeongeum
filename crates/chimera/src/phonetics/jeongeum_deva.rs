@@ -12,8 +12,8 @@
 //! - anusvāra ं 는 뒤 초성의 계열에 맞춘 받침 (책 105–108쪽): 연구개 ㅇ (책은 ㆁ, 2026-12-14 규정으로 종성 [ŋ] = ㅇ),
 //!   구개 ㄴㆆ, 권설 ㄴㅿ, 치 ㄴ, 순 ㅁ. 마찰음·ह·r l v y·낱말 끝 앞은 비모음 (받침 ㆁ). 앞의 짧은 a 는 ㅓ 대신 ㆍ
 //!   (ᄊᆞᆫ, ᄊᆞᇰ), 긴 ā 는 ㅏ 대신 ᅟퟅ (गांधी ᄀퟅᆫᄃᆜ; ś ṣ y 뒤는 y 계열 그대로: शांति 샨띠). candrabindu 에는 쓰지 않는다.
-//!   visarga ः 는 받침 ㅎ. candrabindu ँ 는 비모음: 산스크리트는 받침 ㅎㄴ (책: 종성 ㅎㄴ 또는 다음 음절 초성 ㆁ),
-//!   힌디어는 아래 힌디어 읽기.
+//!   visarga ः 는 받침 ㅎ. candrabindu ँ 는 비모음: 받침 ㅎㄴ (책: 종성 ㅎㄴ 또는 다음 음절 초성 ㆁ),
+//!   힌디어의 세부는 아래 힌디어 읽기.
 //! - 자음 연결(virāma ्): 앞 음절이 있으면 그 받침으로, 아니면 ㅡ 를 붙인 한 음절(끄).
 //!
 //! 소리: a [ɐ], ā [aː], i, ī [iː], u, ū [uː], e [eː], o [oː], ai [ɐi], au [ɐu]; 무기 파열음은 기식 없음,
@@ -27,8 +27,11 @@
 //   h 는 a ā 뒤에서 가로지른ㅡ (मल्लाह 멀ᄅᆣ), 그 밖에는 흐. y 로 끝나는 낱말과 낱말 안의 v y h 는 탈락시키지 않는다.
 // - ai = ㅐ [ɛ], au = ᆟ [ɔ] (유성 유기음 뒤에는 ㅡ 를 따로: ओघैः 오개ㅡ해), 짧은 i [ɪ], 짧은 u = ᆗ [ʊ], a [ə], ṛ = 리 [ɾɪ],
 //   비모음이 된 a 는 ㆍ (संस्कृत ᄊᆞᇰ쓰끄리ᇹ뜨).
-// - 긴 ū 는 'ㅇ' 블록을 더해 적는다 (पूछ 뿌우츠, 사용자 지정 2026-12-15). candrabindu 가 붙으면 그 블록의 초성이
-//   ㆁ (पूँछ 뿌ᅌᅮ츠), 그 밖의 모음의 candrabindu 는 받침 ㆁ (साँस 싸ᇰ쓰). 받침은 뒤 블록에 붙는다.
+// - 긴 ū 는 'ㅇ' 블록을 더해 적는다 (पूछ 뿌우츠, 사용자 지정 2026-12-15). 받침은 뒤 블록에 붙는다.
+// - candrabindu ँ 는 산스크리트처럼 받침 ㅎㄴ 이다 (हाँ 하ᇵ, 사용자 지정 2027-01-02; 그 전에는 받침 ㆁ). 뒤 자음은 앞
+//   블록의 받침으로 올리지 않고 제 블록에 적는다 (माँगने 마ᇵ그네, बाँटने 바ᇵ뜨ᇫ네, हँसते 허ᇵ스떼; 전에는 마ᇰᆨ네 처럼 받침
+//   둘이 겹쳤다). 뒤 음절의 초성이 비었으면 받침 대신 그 자리에 ㆁ (कुँआ ᄁᆗᅌᅡ; 긴 ū 의 'ㅇ' 블록도: पूँछ 뿌ᅌᅮ츠).
+//   권설 음절은 블록의 ㅿ 과 한 글자인 ᇲ 그대로 (टाँग 따ᇲ그: ㅿ 과 ㅎㄴ 을 합친 글자가 없다).
 // - ड़ ढ़ 는 앞 음절의 받침 ퟛ ᆶ, 제 모음은 ㅇ 음절 (बड़ा 버ퟛ아, बढ़िया 벓이야). 모음 사이의 l 은 ㄹㄹ (भला ᄇᅼᆯ라),
 //   권설 음절 아래에서는 ᇗ (कुण्डलिनी ᄁᆗᇈ더ᇗ리니). 받침 ṇ 은 ᇈ, 받침 r 은 '르' (कर्म 꺼르므).
 // - 짧은 a 는 책에 ㅓ (벌 멀) 와 ㅏ (라쓰 랏씨) 가 섞여 있어 ㅓ 로 통일했다 (Claude 판단, 사용자에게 알림).
@@ -261,12 +264,16 @@ struct Syl {
     anusvara: bool,
     /// candrabindu 가 붙었다
     candrabindu: bool,
+    /// 힌디어: 이 음절의 candrabindu 를 받침 대신 다음 음절의 빈 초성 자리에 ㆁ 으로 적는다 (कुँआ ᄁᆗᅌᅡ)
+    nasal_moves: bool,
+    /// 힌디어: 앞 음절의 candrabindu 를 이 음절의 빈 초성 자리에 ㆁ 으로
+    nasal_lead: bool,
 }
 
 impl Syl {
     fn new(onset: Vec<Cons>, vowel: (char, &'static str, bool), roman: String, hindi: bool, inherent: bool) -> Syl {
         let vowel = if hindi { hindi_vowel(vowel) } else { vowel };
-        Syl { onset, vowel, tail: Vec::new(), nasal_vowel: false, visarga: false, short_i_inside: false, roman, hindi, inherent, after: String::new(), h_cross: false, hide_lead: false, anusvara: false, candrabindu: false }
+        Syl { onset, vowel, tail: Vec::new(), nasal_vowel: false, visarga: false, short_i_inside: false, roman, hindi, inherent, after: String::new(), h_cross: false, hide_lead: false, anusvara: false, candrabindu: false, nasal_moves: false, nasal_lead: false }
     }
     /// 받침도, 뒤에 붙은 블록도 없다
     fn open(&self) -> bool {
@@ -274,6 +281,10 @@ impl Syl {
     }
     fn retro(&self) -> bool {
         self.onset.last().is_some_and(|k| k.retro) && !self.hide_lead
+    }
+    /// 힌디어의 긴 ū: 'ㅇ' 블록을 더해 적는다. 유성 유기음 뒤는 이미 ㅎ 블록으로 적고 (धूलि 두훌), ś ṣ y 뒤는 ㅠ 다
+    fn long_u(&self) -> bool {
+        self.hindi && self.vowel.0 == 'ᅮ' && self.vowel.2 && !self.onset.last().is_some_and(|k| k.palatal_vowel || (k.murmur && !self.hide_lead))
     }
 }
 
@@ -304,9 +315,11 @@ fn close(prev: &mut Syl, p: &Cons) {
 fn attach(prev: &mut Syl, k: &Cons, last: bool) {
     let seg = Segment { aspirated: k.asp, ..Segment::new(if k.ipa == "ɦ" { "h" } else { k.ipa }) };
     let open = prev.open();
+    // candrabindu 뒤의 자음은 받침으로 올리지 않고 제 블록에 (माँगने 마ᇵ그네; 사용자 지정 2027-01-02)
+    let nasal = prev.candrabindu;
     let plain_a = matches!(prev.vowel.0, 'ᅥ' | 'ᅡ') && !prev.nasal_vowel && !prev.onset.last().is_some_and(|c| c.murmur || c.palatal_vowel);
     // 권설 음절 아래에는 ㄹ ㄴ 만 겹쳐 적을 수 있다 (ᇗ ᇈ)
-    let fits = |ch: char| open && (!prev.retro() || matches!(ch, 'ᆯ' | 'ᆫ'));
+    let fits = |ch: char| open && !nasal && (!prev.retro() || matches!(ch, 'ᆯ' | 'ᆫ'));
     let sonorant = matches!(k.ipa, "m" | "n" | "l" | "ɽ" | "ɳ" | "ɭ");
     let block = match (k.ipa, k.tail) {
         ("ɦ", _) if open && plain_a => {
@@ -320,6 +333,8 @@ fn attach(prev: &mut Syl, k: &Cons, last: bool) {
             return;
         }
         ("ʋ", _) => Some("ㅸ".to_string()),
+        // 낱말 안의 s 는 스 (हँसते 허ᇵ스떼), 낱말 끝은 전처럼 쓰 (साँस 싸ᇵ쓰)
+        ("s", _) if nasal && !last => Some("스".to_string()),
         ("ʂ", _) => Some(compose(&format!("{}ᅴ", k.lead))),
         _ => Some(compose(&format!("{}ᅳ{}", k.lead, if k.retro { "ᇫ" } else { "" }))),
     };
@@ -364,7 +379,7 @@ fn lateral_text(syls: &mut [Syl], hindi: bool) {
     for j in 1..syls.len() {
         let (a, b) = syls.split_at_mut(j);
         let (prev, cur) = (a.last_mut().unwrap(), &mut b[0]);
-        if cur.onset.len() != 1 || !prev.open() || prev.visarga {
+        if cur.onset.len() != 1 || !prev.open() || prev.visarga || (hindi && prev.candrabindu) {
             continue;
         }
         let k = &cur.onset[0];
@@ -433,7 +448,9 @@ impl FrontEnd for JeongeumDeva {
                     // ᇫ 뒤의 받침은 글꼴에서 깨진다 (णस्य 너ᇫ.셔, षष्ठ 셔ᇫ.싀터ᇫ; 사용자 지정 2026-12-12)
                     // 성절 r·l 음절(그ᇹᆯ, 끄ᇗ)도 받침 자리가 차 있으므로 같다 (कृष्ण 끄ᇹᆯ.싀너ᇫ)
                     let retro_syllable = prev.onset.last().is_some_and(|k| k.retro) || (!hindi && matches!(prev.vowel.1, "ri" | "rii" | "li" | "lii"));
-                    let n = if prev.tail.is_empty() && !onset.is_empty() && !retro_syllable {
+                    // 힌디어의 candrabindu 뒤도 모두 초성으로 (अँग्रेज़ी 어ᇵ.그레.지)
+                    let nasal = hindi && prev.candrabindu;
+                    let n = if prev.tail.is_empty() && !onset.is_empty() && !retro_syllable && !nasal {
                         1 + onset[1..].iter().take_while(|p| p.lead == onset[0].lead && p.ipa == onset[0].ipa).count()
                     } else {
                         0
@@ -504,7 +521,11 @@ impl FrontEnd for JeongeumDeva {
         // 낱말 끝의 virāma 자음: 마지막 음절의 받침
         for p in pending.drain(..) {
             if let Some(prev) = syls.last_mut() {
-                close(prev, &p);
+                if hindi && prev.candrabindu {
+                    attach(prev, &p, true);
+                } else {
+                    close(prev, &p);
+                }
             }
         }
         if let Some(prev) = syls.last_mut() {
@@ -514,6 +535,16 @@ impl FrontEnd for JeongeumDeva {
             hindi_schwa(&mut syls);
         }
         lateral_text(&mut syls, hindi);
+        if hindi {
+            for j in 1..syls.len() {
+                let (a, b) = syls.split_at_mut(j);
+                let (prev, cur) = (a.last_mut().unwrap(), &mut b[0]);
+                if prev.candrabindu && !prev.long_u() && cur.onset.is_empty() && !matches!(cur.vowel.1, "ri" | "rii" | "li" | "lii") {
+                    prev.nasal_moves = true;
+                    cur.nasal_lead = true;
+                }
+            }
+        }
         // 책: 짧은 i 뒤 무성 자음 앞에서만 ㆆ (빠러미ᇹ따, 보ᄃᆜᇹ싿, 바후띠ᇹ꺼; ᄫᅵ베더 는 없음)
         let next_voiceless: Vec<bool> = (0..syls.len())
             .map(|j| {
@@ -530,7 +561,8 @@ impl FrontEnd for JeongeumDeva {
         for (j, s) in syls.iter_mut().enumerate() {
             s.short_i_inside = if s.hindi {
                 let short_i = (s.vowel.0 == 'ᅵ' && !s.vowel.2) || s.vowel.1 == "ri";
-                short_i && s.tail.iter().all(|(t, _)| t.is_none()) && !s.h_cross && !s.visarga && own_voiceless[j].unwrap_or(next_voiceless[j])
+                // candrabindu 의 ㅎㄴ 도 받침이다: ㆆ 을 겹쳐 적지 않는다 (सिँचाई 씨ᇵ차ᇹ이; 그 전에는 씨ᇰᇹ)
+                short_i && !s.candrabindu && s.tail.iter().all(|(t, _)| t.is_none()) && !s.h_cross && !s.visarga && own_voiceless[j].unwrap_or(next_voiceless[j])
             } else {
                 s.vowel.1 == "i" && !s.vowel.2 && s.vowel.0 == 'ᅵ' && s.tail.is_empty() && next_voiceless[j]
             };
@@ -580,7 +612,7 @@ fn render(s: Syl) -> Syllable {
     }
     // anusvāra 앞의 짧은 a 는 ㅓ 대신 ㆍ: 받침을 비음 자음으로 만들거나 모음을 비음화하므로 (책: ᄊᆞᆫ쓰까르,
     // ᄊᆞᇰ쓰끄리ᇹ뜨). 긴 ā 는 ㅏ 대신 ᅟퟅ (गांधी ᄀퟅᆫᄃᆜ). ś ṣ y 뒤의 y 계열(샨)과 유성 유기음 뒤의 ᆣ 는 그대로.
-    // candrabindu 에는 쓰지 않는다 (हाँ 하ᇰ, हँस 허ᇵ). 사용자 지정 2026-12-15. 소리는 그대로
+    // candrabindu 에는 쓰지 않는다 (हाँ 하ᇵ, हँस 허ᇵ). 사용자 지정 2026-12-15. 소리는 그대로
     if s.anusvara {
         if vj == 'ᅥ' {
             vj = '\u{119E}';
@@ -589,9 +621,8 @@ fn render(s: Syl) -> Syllable {
         }
     }
     // 힌디어의 긴 ū: 'ㅇ' 블록을 더해 길이를 적는다 (पूछ 뿌우츠). candrabindu 가 붙으면 그 블록의 초성이 ㆁ
-    // (पूँछ 뿌ᅌᅮ츠; 사용자 지정 2026-12-15). 받침은 뒤 블록에 붙는다. 유성 유기음 뒤는 이미 ㅎ 블록으로 적는다
-    // (धूलि 두훌). 소리는 모음 하나 그대로
-    let long_u = s.hindi && long && vj == 'ᅮ' && !main.is_some_and(|k| k.murmur && !s.hide_lead);
+    // (पूँछ 뿌ᅌᅮ츠; 사용자 지정 2026-12-15). 받침은 뒤 블록에 붙는다. 소리는 모음 하나 그대로
+    let long_u = s.long_u();
     let nasal_block = long_u && s.candrabindu;
     // 正音 글자: 겹자음 초성은 앞 자음마다 ㅡ 를 붙인 블록 (끄셔ᇫ), 마지막 자음 + 모음 + 받침
     let mut text = String::new();
@@ -611,6 +642,8 @@ fn render(s: Syl) -> Syllable {
         'ᄉ'
     } else if s.hide_lead {
         'ᄋ'
+    } else if s.nasal_lead {
+        'ᅌ'
     } else {
         main.map_or('ᄋ', |k| k.lead)
     };
@@ -652,9 +685,11 @@ fn render(s: Syl) -> Syllable {
             tails.push(t);
         }
     }
-    // candrabindu: 산스크리트는 받침 ㅎㄴ (책 105–108쪽), 힌디어는 받침 ㆁ 이나 다음 블록의 초성 ㆁ (사용자 지정 2026-12-15)
-    if s.candrabindu && !nasal_block {
-        tails.insert(0, if s.hindi { 'ᇰ' } else { 'ᇵ' });
+    // candrabindu: 받침 ㅎㄴ (책 105–108쪽, 힌디어도: 사용자 지정 2027-01-02), 힌디어는 다음 블록의 초성이 비었으면 그 자리의 ㆁ.
+    // 힌디어의 권설 음절은 받침 ㆁ 으로 두어 아래에서 블록의 ㅿ 과 함께 ᇲ 가 된다 (टाँग 따ᇲ그). ㅎ 를 살린 블록(ढूँ 두ᇫ후ᇵ)에는
+    // ㅿ 이 없다
+    if s.candrabindu && !nasal_block && !s.nasal_moves {
+        tails.insert(0, if s.hindi && retro && revived.is_none() { 'ᇰ' } else { 'ᇵ' });
     }
     // 권설 음절 + 권설 앞 anusvāra (ㄴㅿ): 블록의 ㅿ 은 ᇈ 에 든다
     if retro && tails.first() == Some(&'ᇈ') {
