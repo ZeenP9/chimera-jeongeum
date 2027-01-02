@@ -865,6 +865,31 @@ fn dongbei_sings_the_same_syllables_with_its_own_tone_values() {
     assert!(beijing.iter().all(|s| s.pitch.is_empty() && s.tone.is_some()) && dongbei.iter().all(|s| s.tone.is_none()), "北京 sings targets, 東北 bends");
 }
 
+/// 앞에 자음이 없는 北京 ou 는 초성 ㅇ 으로 적는다 (사용자 지정 2027-01-02): 歐洲 ᄋᆟ우져우. 그 전에는 초성 채움
+/// (U+115F) 이라 초성 자리가 비어 보였다. 소리는 중국어 처리기의 것 그대로다.
+#[test]
+fn a_beijing_ou_without_an_initial_is_written_with_ieung() {
+    north(0);
+    use chimera::phonetics::jeongeum::{HAN_TONES_BEIJING, JeongeumHan, pinyin_to_jeongeum, set_han_tones};
+    use chimera::phonetics::mandarin::MandarinLexicon;
+    use chimera::phonetics::syllables::read_lyrics;
+    for (py, want) in [
+        ("ou1", "\u{110B}\u{119F}우"),
+        ("ou2", "\u{110B}\u{119F}\u{114C}\u{116E}"),
+        ("ou3", "\u{110B}\u{D7BA}우"),
+        ("ou4", "\u{110B}\u{119F}\u{1159}\u{116E}"),
+        ("ou5", "\u{110B}\u{119F}우"),
+    ] {
+        assert_eq!(pinyin_to_jeongeum(py), Some(want), "{py}");
+    }
+    let mut l = MandarinLexicon::new();
+    l.load("歐\tou1\n洲\tzhou1\n偶\tou3\n像\txiang4\n");
+    set_han_tones(HAN_TONES_BEIJING);
+    let text = |s: &str| read_lyrics(s, &[&JeongeumHan(&l)]).iter().map(|s| s.jeongeum.clone().unwrap()).collect::<String>();
+    assert_eq!(text("歐洲"), "\u{110B}\u{119F}우져우");
+    assert_eq!(text("偶像"), "\u{110B}\u{D7BA}우샹");
+}
+
 /// 東北 reads a character with the tone class it has in Harbin (사용자 지정 2026-11-30): 国 is a second
 /// tone in the lexicon and a third in Harbin, so 東北 sings it 21 inside a phrase where 北京 sings a
 /// second tone. A character the table doesn't list keeps the lexicon's tone, a reading with
